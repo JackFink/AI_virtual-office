@@ -4,60 +4,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NEXUS · 실행 기록 & 최근 Triad 파이프라인 로그</title>
-  <link rel="stylesheet" href="styles.css?v=triad50">
+  <title>VINCO · 파이프라인 실행 기록 및 활동 로그</title>
+  <link rel="stylesheet" href="styles.css?v=triad52">
 </head>
 
 <body data-page="logs">
   <div class="app">
     <aside class="sidebar">
       <a class="brand" href="index.html">
-        <div class="brand-mark">N</div>
+        <div class="brand-mark">V</div>
         <div class="brand-copy">
           <div class="brand-name">VINCO OFFICE</div>
-          <div class="brand-sub">AI DEV DIRECTOR</div>
+          <div class="brand-sub">AI 오케스트레이션 콘솔</div>
         </div>
       </a>
       <div class="nav-label">작업공간</div>
       <nav class="nav-group">
-        <a class="nav-link" href="index.html"><span class="nav-icon">▦</span><span class="nav-text">현황판</span></a>
-        <a class="nav-link" href="office.html"><span class="nav-icon">⬡</span><span class="nav-text">가상 사무실</span><span
-            class="nav-pill">LIVE</span></a>
-        <a class="nav-link" href="agents.html"><span class="nav-icon">♙</span><span class="nav-text">직원 관리</span></a>
-        <a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span><span class="nav-text">설정</span></a>
-        <a class="nav-link" href="logs.html"><span class="nav-icon">≋</span><span class="nav-text">업무 활동 로그</span></a>
+        <a class="nav-link" href="index.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-text">현황판</span></a>
+        <a class="nav-link" href="office.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/></svg></span><span class="nav-text">가상 사무실</span><span class="nav-pill">LIVE</span></a>
+        <a class="nav-link" href="agents.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-text">직원 관리</span></a>
+        <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
       </nav>
-      <div class="nav-label" style="margin-top:30px">MANAGEMENT</div>
+      <div class="nav-label">운영 기록</div>
       <nav class="nav-group">
-        <a class="nav-link active" href="logs.html" aria-current="page"><span class="nav-icon">◷</span><span
-            class="nav-text">실행 기록</span></a>
+        <a class="nav-link active" href="logs.html" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span><span class="nav-text">실행 기록</span></a>
       </nav>
       <div class="sidebar-bottom">
         <div class="workspace-card">
-          <div class="workspace-top"><span class="pulse"></span>Triad CLI Status</div>
-          <div class="workspace-caption" id="sidebarTriadCaption">Antigravity SDK ($0 구독 공유)<br>LEAD · PART_RESEARCH ·
-            PART_STRUCTURE · PART_BUILD</div>
+          <div class="workspace-top"><span class="pulse"></span>구독 엔진 상태</div>
+          <div class="workspace-caption" id="sidebarTriadCaption">Antigravity SDK ($0 구독 공유)<br>LEAD · PART_RESEARCH · PART_STRUCTURE · PART_BUILD</div>
           <div class="usage"><span>미션 단계 예산</span><strong id="sidebarStepUsage">7 / 7</strong></div>
           <div class="usage-track"><span style="width:100%"></span></div>
         </div>
         <div class="profile">
           <div class="avatar-sm">팀장</div>
           <div class="profile-copy">
-            <div class="profile-name">Workspace Admin</div>
-            <div class="profile-role">Director · Subscription CLI</div>
-          </div><span class="profile-more">···</span>
+            <div class="profile-name">프로젝트 관리자</div>
+            <div class="profile-role">로컬 구독 SDK · CLI</div>
+          </div>
         </div>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div class="crumbs">Workspace <span style="padding:0 7px;color:#c2cbd4">/</span> <strong>실행 기록 · 최근 Triad 파이프라인
-            로그</strong></div>
+        <div class="crumbs">작업공간 <span style="padding:0 8px;color:#cbd5e1">/</span> <strong>실행 기록 · 파이프라인 활동 로그</strong></div>
         <div class="top-actions">
-          <div class="system-pill" id="topSystemPill"><span class="system-dot"></span> <span id="topSystemText">TRIAD
-              STANDBY · 구독 CLI 전용</span></div>
-          <button class="icon-button" aria-label="알림">♧<span class="notify"></span></button>
+          <div class="system-pill" id="topSystemPill"><span class="system-dot"></span> <span id="topSystemText">대기 중 · 구독 SDK/CLI 전용</span></div>
+          <button class="icon-button" type="button" aria-label="알림"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notify"></span></button>
           <div class="top-user">팀장</div>
         </div>
       </header>
@@ -65,122 +60,61 @@
       <div class="content">
         <div class="page-heading">
           <div>
-            <div class="eyebrow">TRIAD PIPELINE EXECUTION HISTORY & EVENT STREAM</div>
-            <h1>◷ 실행 기록 & 최근 Triad 파이프라인 로그</h1>
-            <p>HEAD · BUILDER · REVIEWER · RESEARCHER · DIRECTOR의 단계별 파이프라인 이벤트 스트림과 생성된 1사이클 미션 산출물 기록을 확인합니다.</p>
+            <div class="eyebrow">이벤트 스트림 · 산출물 이력</div>
+            <h1>파이프라인 실행 기록 및 활동 로그</h1>
+            <p>총괄팀장, 실무 파트장, 일반 사원의 단계별 실행 이벤트(24시간제 시각 기록)와 완료된 프로젝트 산출물 리포트를 조회합니다.</p>
           </div>
           <div class="heading-actions">
-            <a class="btn" href="settings.html">⚙ AI 설정 & 질문</a>
-            <a class="btn" href="agents.html">♙ AI 직원 관리</a>
-            <a class="btn primary" href="office.html">⬡ 가상 오피스 입장 <span class="arrow">↗</span></a>
+            <a class="btn" href="settings.html">새 미션 지시</a>
+            <a class="btn primary" href="office.html">가상 사무실 열기 <span class="arrow" aria-hidden="true">↗</span></a>
           </div>
         </div>
 
         <div class="overview-grid">
-          <!-- 이동된 최근 Triad 파이프라인 로그 섹션 -->
           <section class="panel" id="pipelineLogSection">
             <div class="panel-head">
               <div>
-                <div class="panel-title">최근 Triad 파이프라인 로그</div>
-                <div class="panel-sub">HEAD · BUILDER · REVIEWER · RESEARCHER · DIRECTOR 이벤트 스트림</div>
+                <div class="panel-title">전체 파이프라인 이벤트 스트림</div>
+                <div class="panel-sub">팀별 분장 · 사원 수행 · 파트장 취합 · 상호검토 · 결재 기록</div>
               </div>
               <span class="system-dot"></span>
             </div>
             <div class="log-list" id="activity">
-              <div class="log-row">
-                <div class="log-marker ico-mint">✓</div>
-                <div class="log-copy"><strong>HEAD (Claude Code) · 최종 PASS 판정</strong>
-                  <p>검증 및 독립 리뷰 통과 확인 후 산출물을 안전하게 반영했습니다.</p><time>방금 전 · mission-20558</time>
-                </div>
-              </div>
-              <div class="log-row">
-                <div class="log-marker ico-amber">◷</div>
-                <div class="log-copy"><strong>REVIEWER (OpenAI Codex) · 독립 검수 통과</strong>
-                  <p>read-only 샌드박스에서 git diff 및 테스트 증거를 대조해 pass 판정을 반환했습니다.</p><time>1분 전 · run-104</time>
-                </div>
-              </div>
-              <div class="log-row">
-                <div class="log-marker ico-blue">↗</div>
-                <div class="log-copy"><strong>BUILDER (Google Antigravity) · JSON 제출</strong>
-                  <p>격리 Worktree에 전체 파일 JSON 제안을 제출하고 Scope Guard 검사를 통과했습니다.</p><time>2분 전 · run-102</time>
-                </div>
-              </div>
-              <div class="log-row">
-                <div class="log-marker" style="background:#ffebed;color:#ce5a65">!</div>
-                <div class="log-copy"><strong>DIRECTOR · 환경 변수 정화 (Sanitized Env)</strong>
-                  <p>OPENAI/ANTHROPIC/GOOGLE_API_KEY 등 종량제 키를 제거하고 구독 CLI 세션을 강제했습니다.</p><time>3분 전 ·
-                    safety-guard</time>
-                </div>
-              </div>
-              <div class="log-row">
-                <div class="log-marker ico-purple">⌁</div>
-                <div class="log-copy"><strong>HEAD (Claude Code) · ORDER 명세 수립</strong>
-                  <p>허용 경로 6개, 최대 변경 파일 15개, diff 상한 1500줄로 작업 지시서를 생성했습니다.</p><time>4분 전 · run-101</time>
-                </div>
-              </div>
+              <div style="padding:24px;text-align:center;color:var(--muted-subtle);font-size:13px">실시간 파이프라인 이벤트 로그를 동기화하는 중입니다</div>
             </div>
-            <div class="right-note" style="margin-top:10px">
-              <strong>Triad 오케스트레이터 안내</strong>
-              <p>'AI 설정 & 질문' 탭에서 HEAD · BUILDER · REVIEWER · RESEARCHER 담당 CLI를 변경하거나 1사이클 미션을 실행하면 이곳에 실시간으로 기록됩니다.
-              </p>
+            <div class="right-note" style="margin-top:12px">
+              <strong>실행 기록 동기화 안내</strong>
+              <p>현황판이나 설정 탭에서 프로젝트를 지시하면 단계별 소요 시각(MM-DD HH:MM:SS)과 담당 에이전트 기록이 이곳에 실시간으로 누적됩니다.</p>
             </div>
           </section>
 
-          <!-- 우측: 생성된 산출물 및 최근 CLI 호출 내역 -->
           <section class="panel">
             <div class="panel-head">
               <div>
-                <div class="panel-title">생성된 1사이클 미션 산출물 & 실행 결과</div>
-                <div class="panel-sub">5단계 파이프라인을 통과해 생성된 마크다운 리포트(.md)입니다.</div>
+                <div class="panel-title">완료된 프로젝트 산출물 · 통합보고서</div>
+                <div class="panel-sub">승인 완료된 프로젝트 폴더와 마크다운 통합보고서 목록</div>
               </div>
               <a href="settings.html" class="text-link">새 미션 실행 ↗</a>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px">
-              <a href="deliverables/mission-20558.md" target="_blank"
-                style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #cbeee0;background:#f2fcf8;border-radius:10px;text-decoration:none;color:#0f6848;font-size:12px;font-weight:700">
-                <span>📄 deliverables/mission-20558.md — 파이썬 로또 번호 5세트 자동 추천기 함수 (5/5 PASS)</span>
-                <span>리포트 열기 ↗</span>
-              </a>
+            <div class="settings-panel-body" id="deliverablesListBox" style="display:flex;flex-direction:column;gap:8px">
+              <div style="padding:20px;text-align:center;color:var(--muted-subtle);font-size:13px">완료된 산출물 목록을 불러오는 중입니다</div>
             </div>
 
-            <div class="panel-head" style="margin-top:18px;padding-top:14px;border-top:1px solid #eef2f5">
+            <div class="panel-head" style="border-top:1px solid var(--line)">
               <div>
-                <div class="panel-title">최근 CLI 단계별 호출 요약</div>
-                <div class="panel-sub">각 단계에서 호출된 AI CLI, 소요 시간, 토큰 수</div>
+                <div class="panel-title">최근 단계별 호출 요약</div>
+                <div class="panel-sub">담당 에이전트, 실행 시각, 단계 상태 요약</div>
               </div>
             </div>
             <div class="activity-list" id="dashboardActivity">
-              <div class="activity-item">
-                <div class="event-icon ico-mint">✓</div>
-                <div class="event-main">
-                  <div class="event-title">HEAD 최종 PASS 판정 · 원본 안전 반영</div>
-                  <div class="event-desc">HEAD (Claude Code CLI) · mission-20558</div>
-                </div>
-                <div class="event-time">11-25 00:00:00</div>
-              </div>
-              <div class="activity-item">
-                <div class="event-icon ico-amber">◷</div>
-                <div class="event-main">
-                  <div class="event-title">REVIEWER 독립 코드 검수 통과 (P0:0, P1:0)</div>
-                  <div class="event-desc">REVIEWER (OpenAI Codex CLI) · 5초 · 120 tok</div>
-                </div>
-                <div class="event-time">11-25 00:00:00</div>
-              </div>
-              <div class="activity-item">
-                <div class="event-icon ico-blue">↗</div>
-                <div class="event-main">
-                  <div class="event-title">BUILDER 파이썬 코드 생성 완료</div>
-                  <div class="event-desc">BUILDER (Google Antigravity CLI) · 7초 · 134 tok</div>
-                </div>
-                <div class="event-time">11-25 00:00:00</div>
-              </div>
+              <div style="padding:20px;text-align:center;color:var(--muted-subtle);font-size:13px">최근 단계별 호출 내역을 불러오는 중입니다</div>
             </div>
           </section>
         </div>
       </div>
     </main>
   </div>
-  <script src="app.js?v=triad81"></script>
+  <script src="app.js?v=triad83"></script>
 </body>
 
 </html>

@@ -1,383 +1,473 @@
 <!doctype html>
 <html lang="ko">
+
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS · AI 설정 & 직원 질문 / 미션 컨트롤</title>
-<link rel="stylesheet" href="styles.css?v=triad50">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VINCO · AI 엔진 설정 및 프로젝트 지시</title>
+  <link rel="stylesheet" href="styles.css?v=triad52">
 </head>
+
 <body data-page="settings">
-<div class="app">
-<aside class="sidebar">
-  <a class="brand" href="index.html">
-    <div class="brand-mark">N</div>
-    <div class="brand-copy">
-      <div class="brand-name">VINCO OFFICE</div>
-      <div class="brand-sub">AI DEV DIRECTOR</div>
-    </div>
-  </a>
-  <div class="nav-label">작업공간</div>
-  <nav class="nav-group">
-    <a class="nav-link" href="index.html"><span class="nav-icon">▦</span><span class="nav-text">현황판</span></a>
-    <a class="nav-link" href="office.html"><span class="nav-icon">⬡</span><span class="nav-text">가상 사무실</span><span class="nav-pill">LIVE</span></a>
-    <a class="nav-link" href="agents.html"><span class="nav-icon">♙</span><span class="nav-text">직원 관리</span></a>
-    <a class="nav-link active" href="settings.html" aria-current="page"><span class="nav-icon">⚙</span><span class="nav-text">설정</span></a>
-    <a class="nav-link" href="logs.html"><span class="nav-icon">≋</span><span class="nav-text">업무 활동 로그</span></a>
-  </nav>
-  <div class="nav-label" style="margin-top:30px">MANAGEMENT</div>
-  <nav class="nav-group">
-    <a class="nav-link" href="logs.html"><span class="nav-icon">◷</span><span class="nav-text">실행 기록</span></a>
-  </nav>
-  <div class="sidebar-bottom">
-    <div class="workspace-card">
-      <div class="workspace-top"><span class="pulse"></span>Triad CLI Status</div>
-      <div class="workspace-caption" id="sidebarTriadCaption">Antigravity SDK ($0 구독 공유)<br>LEAD · PART_RESEARCH · PART_STRUCTURE · PART_BUILD</div>
-      <div class="usage"><span>미션 단계 예산</span><strong id="sidebarStepUsage">7 / 7</strong></div>
-      <div class="usage-track"><span style="width:100%"></span></div>
-    </div>
-    <div class="profile">
-      <div class="avatar-sm">팀장</div>
-      <div class="profile-copy">
-        <div class="profile-name">Workspace Admin</div>
-        <div class="profile-role">Director · Subscription CLI</div>
-      </div><span class="profile-more">···</span>
-    </div>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">V</div>
+        <div class="brand-copy">
+          <div class="brand-name">VINCO OFFICE</div>
+          <div class="brand-sub">AI 오케스트레이션 콘솔</div>
+        </div>
+      </a>
+      <div class="nav-label">작업공간</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="index.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-text">현황판</span></a>
+        <a class="nav-link" href="office.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/></svg></span><span class="nav-text">가상 사무실</span><span class="nav-pill">LIVE</span></a>
+        <a class="nav-link" href="agents.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-text">직원 관리</span></a>
+        <a class="nav-link active" href="settings.html" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
+      </nav>
+      <div class="nav-label">운영 기록</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span><span class="nav-text">실행 기록</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-card">
+          <div class="workspace-top"><span class="pulse"></span>구독 엔진 상태</div>
+          <div class="workspace-caption" id="sidebarTriadCaption">Antigravity SDK ($0 구독 공유)<br>LEAD · PART_RESEARCH · PART_STRUCTURE · PART_BUILD</div>
+          <div class="usage"><span>미션 단계 예산</span><strong id="sidebarStepUsage">7 / 7</strong></div>
+          <div class="usage-track"><span style="width:100%"></span></div>
+        </div>
+        <div class="profile">
+          <div class="avatar-sm">팀장</div>
+          <div class="profile-copy">
+            <div class="profile-name">프로젝트 관리자</div>
+            <div class="profile-role">로컬 구독 SDK · CLI</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs">작업공간 <span style="padding:0 8px;color:#cbd5e1">/</span> <strong>설정 · AI 엔진 연결 및 프로젝트 지시</strong></div>
+        <div class="top-actions">
+          <div class="system-pill" id="topSystemPill"><span class="system-dot"></span> <span id="topSystemText">대기 중 · 구독 SDK/CLI 전용</span></div>
+          <button class="icon-button" type="button" aria-label="알림"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notify"></span></button>
+          <div class="top-user">팀장</div>
+        </div>
+      </header>
+
+      <div class="content settings-page-content">
+        <div class="page-heading settings-page-heading">
+          <div style="flex:1;min-width:280px">
+            <div class="eyebrow">구독 엔진 · 작업 폴더 · 미션 실행</div>
+            <h1>AI 엔진 설정 및 프로젝트 지시</h1>
+            <p>로컬 구독 기반 AI SDK·CLI 연결 계정과 일일·월간 쿼터를 확인하고, 팀별 작업 폴더 지정 및 멀티 에이전트 협업 미션을 실행합니다.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" class="btn" id="btnStopMission" style="color:var(--red);border-color:#fecaca">작업 정지</button>
+            <a class="btn primary" href="office.html">가상 사무실 열기 <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <!-- [1] 연결된 AI 계정 목록 & 구독 한도 현황 -->
+        <section class="panel settings-section-panel" id="connectedAccountsSection" aria-label="연결된 AI 계정 목록 및 구독 한도 현황">
+          <div class="panel-head settings-panel-head">
+            <div>
+              <div class="panel-title">01 · 연결된 AI 계정 및 구독 한도 현황</div>
+              <div class="panel-sub">실제로 로그인이 확인된 구독 계정만 표시됩니다. 슬롯 추가·로그인 및 실행 경로는 하단 03번 섹션에서 관리합니다.</div>
+            </div>
+            <span class="status running" id="connectedAccountsCountBadge">연결 계정 확인 중</span>
+          </div>
+          <div class="settings-panel-body">
+            <div class="triad-bar settings-triad-grid" id="connectedAccountsGrid">
+              <div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--muted-subtle);font-size:13px">연결된 AI 계정 목록을 불러오는 중입니다</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Antigravity SDK (uv 자동설치) · 로컬 구독 계정 자동 공유 -->
+        <section class="panel settings-section-panel" id="antigravitySdkSection" aria-label="Antigravity SDK 자동설치 및 로컬 구독 공유">
+          <div class="panel-head settings-panel-head">
+            <div style="flex:1;min-width:260px">
+              <div class="panel-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span>Antigravity SDK (<code>uv</code> 격리 환경) · 로컬 구독 인증 공유</span>
+                <span class="status running">API 키 불필요 · 추가 과금 $0</span>
+              </div>
+              <div class="panel-sub"><code>uv</code> 패키지 매니저와 프로젝트 격리 가상환경(<code>.venv</code>)에 공식 <code>google-antigravity</code> SDK를 구성하고 로컬 구독 계정을 공유합니다.</div>
+            </div>
+            <span class="status running" id="sdkStatusMainBadge" style="flex-shrink:0">SDK 상태 확인 중</span>
+          </div>
+          <div class="settings-panel-body" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(216px,1fr));gap:12px" id="sdkStatusCardsRow">
+              <div style="padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-subtle);display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:11.5px;font-weight:500;color:var(--muted)">1. uv 패키지 매니저</span>
+                <strong id="sdkUvStatusVal" style="font-size:13px;color:var(--ink)">확인 중</strong>
+                <span id="sdkUvPathSub" style="font-size:11px;color:var(--muted-subtle);font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">미설치 시 공식 스크립트 자동 설치</span>
+              </div>
+              <div style="padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-subtle);display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:11.5px;font-weight:500;color:var(--muted)">2. Python SDK (<code>.venv</code>)</span>
+                <strong id="sdkPkgStatusVal" style="font-size:13px;color:var(--ink)">확인 중</strong>
+                <span id="sdkVenvPathSub" style="font-size:11px;color:var(--muted-subtle);font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">.venv/ (google-antigravity)</span>
+              </div>
+              <div style="padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-subtle);display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:11.5px;font-weight:500;color:var(--muted)">3. 로컬 구독 계정 공유</span>
+                <strong id="sdkSharedAccVal" style="font-size:13px;color:var(--ink)">확인 중</strong>
+                <span id="sdkSharedPlanSub" style="font-size:11px;color:var(--muted-subtle);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Antigravity 통합 인증 레이어</span>
+              </div>
+              <div style="padding:12px 14px;border-radius:8px;border:1px solid var(--accent-border);background:var(--accent-tint);display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:11.5px;font-weight:500;color:var(--accent)">4. 종량제 과금 차단 보호</span>
+                <strong style="font-size:13px;color:var(--accent)">유료 API 키 환경변수 자동 제거</strong>
+                <span style="font-size:11px;color:var(--muted)">로컬 구독 쿼터만 사용 ($0)</span>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--line)">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button type="button" class="btn small primary" id="btnAutoInstallSdkUv">uv + Antigravity SDK 자동설치</button>
+                <button type="button" class="btn small" id="btnTestSdkSharedAuth">구독 공유 응답 테스트</button>
+                <button type="button" class="btn small mint" id="btnLoginForSdkShare">구독 계정 로그인 · 전환</button>
+                <button type="button" class="btn small" id="btnRefreshSdkStatus">상태 새로고침</button>
+                <a href="agents.html" class="btn small">직원별 SDK 배정 ↗</a>
+              </div>
+              <span id="sdkActionFeedbackText" style="font-size:12px;color:var(--muted)">Antigravity SDK를 직원 캐릭터 및 팀 역할에 연결해 다중 서브에이전트 협업과 실시간 스트리밍을 실행합니다.</span>
+            </div>
+
+            <div id="sdkInstallLogBox" style="display:none;background:#0f172a;color:#e2e8f0;padding:12px 16px;border-radius:8px;font:11.5px/1.55 var(--font-mono);max-height:210px;overflow-y:auto;white-space:pre-wrap"></div>
+          </div>
+        </section>
+
+        <!-- [2] 프로젝트 지시 & 멀티 에이전트 파이프라인 실행 -->
+        <section class="panel settings-section-panel" aria-label="직원 선택 질문 및 멀티 에이전트 파이프라인 실행">
+          <div class="panel-head settings-panel-head">
+            <div>
+              <div class="panel-title">02 · 총괄팀장 지휘 · 파트별 협업 미션 실행</div>
+              <div class="panel-sub">총괄팀장이 지시문을 분석해 파트별로 분장하고, 사원 병렬 수행과 파트장 상호검토 완료 후 통합보고서를 결재함에 상정합니다.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0">
+              <a href="agents.html#partRolesManagerSection" class="btn small">팀별 파트 구성 편집 ↗</a>
+              <span class="cli-pill" id="triadReplyMeta" style="font-size:11.5px;padding:4px 8px">Ready</span>
+            </div>
+          </div>
+
+          <div class="settings-panel-body" style="display:flex;flex-direction:column;gap:16px">
+            <div id="settingsPerTeamMissionBoard" style="display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--line)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <div>
+                  <strong style="font-size:14px;font-weight:600;color:var(--ink)">팀별 프로젝트 독립 입력창 (동시 병렬 가동)</strong>
+                  <div style="font-size:12px;color:var(--muted);margin-top:2px">팀마다 분리된 입력창에 프로젝트를 지시하면 대기 없이 동시 가동됩니다. 완료 보고서는 <a href="index.html#dashboardMyAiOfficeSection" style="color:var(--accent);font-weight:500;text-decoration:underline">현황판 최종 결재함 ↗</a>에서도 확인됩니다.</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <button type="button" class="btn small primary" id="btnPerTeamBoardAddTeam">＋ 새 팀 및 입력창 추가</button>
+                  <a href="index.html#dashboardMyAiOfficeSection" class="btn small">현황판 결재함 ↗</a>
+                </div>
+              </div>
+              <div id="settingsPerTeamMissionGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+                <div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--muted-subtle);font-size:12.5px">팀별 프로젝트 입력창을 불러오는 중입니다</div>
+              </div>
+
+              <div class="connected-ws-box" id="settingsConnectedWorkspacesBox" style="background:var(--panel)">
+                <div class="connected-ws-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span class="status running">연결된 작업 폴더 목록</span>
+                    <span id="settingsConnectedWsSummaryLabel" style="font-size:12px;color:var(--muted)">팀별 지정 폴더 · 기본 폴더 · Google Drive 클라우드 경로 현황</span>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <button type="button" class="btn small" id="btnSettingsBoardOpenGdrive">Google Drive 설정</button>
+                    <button type="button" class="btn small" id="btnSettingsBoardRefreshWs">폴더 새로고침</button>
+                  </div>
+                </div>
+                <div class="connected-ws-list" id="settingsConnectedWorkspacesList"></div>
+              </div>
+            </div>
+
+            <form class="settings-question-form" id="triadGoalForm">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:240px">
+                  <span style="font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap">작업 수행 팀 선택</span>
+                  <select id="triadTeamSelect" class="triad-cli-select" style="height:34px;font-size:12.5px;min-width:232px;background:var(--panel)" aria-label="미션 수행 팀 선택"></select>
+                  <span id="triadTeamMetaText" style="font-size:12px;color:var(--muted)">선택한 팀의 소속 AI 편제와 전용 작업 폴더로 실행됩니다</span>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <button type="button" class="btn small" id="btnEditSelectedTeam">선택 팀 · 폴더 편집</button>
+                  <button type="button" class="btn small primary" id="btnSettingsCreateTeam">＋ 새 팀 만들기</button>
+                  <a href="index.html#teamsWorkspaceDashboardSection" class="btn small">전체 작업폴더 현황판 ↗</a>
+                </div>
+              </div>
+
+              <div class="orch-mode-bar" id="orchestratorModeBar" aria-label="로그인된 AI 실제 모델 선택">
+                <div class="orch-mode-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span style="font-size:12.5px;font-weight:600;color:var(--ink)">로그인 계정 실제 사용 가능 모델</span>
+                    <span id="orchestratorTierStatusBadge" class="orch-tier-pill pro">실시간 모델 목록 조회 중</span>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <button type="button" class="btn small" id="btnRefreshRealModels">모델 목록 새로고침</button>
+                    <a href="#cliAuthSection" class="btn small" id="btnJumpToPlanVerify">계정별 플랜 설정 ↓</a>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:minmax(180px,0.8fr) minmax(260px,1.8fr);gap:10px;align-items:end">
+                  <label class="settings-select-field">
+                    <span style="font-size:12px;font-weight:500;color:var(--muted)">대상 연결 계정 (슬롯)</span>
+                    <select id="realModelSlotSelect" class="triad-cli-select" style="height:36px;background:var(--panel)" aria-label="모델을 변경할 연결 계정 선택"></select>
+                  </label>
+                  <label class="settings-select-field">
+                    <span style="font-size:12px;font-weight:500;color:var(--ink)">실행 모델 선택 (<code>agy.exe models</code> 연동)</span>
+                    <select id="realAntigravityModelSelect" class="triad-cli-select" style="height:36px;background:var(--panel)" aria-label="실제 사용할 AI 모델 선택"></select>
+                  </label>
+                </div>
+                <div id="orchestratorFeedbackText" style="font-size:12px;color:var(--muted);line-height:1.5">
+                  PC에 로그인된 Antigravity CLI(<code>agy.exe models</code>)가 반환하는 공식 모델 목록을 조회하여 <code>--model</code> 옵션으로 직접 실행합니다.
+                </div>
+              </div>
+
+              <div class="settings-question-selectors">
+                <label class="settings-select-field">
+                  <span style="font-size:12px;font-weight:500">질문 · 지시할 대상 직원 선택</span>
+                  <select class="triad-cli-select" id="triadAgentTargetSelect" aria-label="질문할 AI 직원 선택">
+                    <option value="head" selected>총괄 디렉터 AI (LEAD)</option>
+                    <option value="builder">제작·구현 AI (BUILDER)</option>
+                    <option value="sub_builder">서브 빌더 AI (SUB-BUILDER)</option>
+                    <option value="reviewer">독립 검수 AI (REVIEWER)</option>
+                    <option value="researcher">자료수집 AI (RESEARCHER)</option>
+                    <option value="director">안전 검증 AI (DIRECTOR)</option>
+                    <option value="triad">교차 연구 AI (TRIAD)</option>
+                  </select>
+                </label>
+                <label class="settings-select-field">
+                  <span style="font-size:12px;font-weight:500">실행 모드 (1:1 즉답 / Quick / Standard / Deep)</span>
+                  <select class="triad-cli-select" id="triadProfileSelect" aria-label="실행 모드 선택">
+                    <option value="ask" selected>간단 질문 (선택 직원 1:1 즉답)</option>
+                    <option value="quick">Quick 미션 (고속 실행 · 자동검증 1회)</option>
+                    <option value="standard">Standard 미션 (표준 전 단계 · 자동검증 2회)</option>
+                    <option value="deep">Deep 미션 (심층 다중 모듈 빌더 · 자동검증 3회)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="projectOutputDirBar" style="display:flex;flex-direction:column;gap:10px;padding:12px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span id="outputDirModeBadge" class="status running">기본 저장 폴더 (deliverables/)</span>
+                    <span style="font-size:12px;color:var(--muted)">로컬 경로: <strong id="outputDirActiveText" style="font-family:var(--font-mono);color:var(--ink)">deliverables/</strong></span>
+                  </div>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none" title="외부 폴더나 Google Drive에 저장할 때 로컬 deliverables/ 폴더에도 사본을 보관합니다">
+                    <input type="checkbox" id="chkMirrorLocalDeliverables" style="accent-color:var(--accent)">
+                    <span>로컬 <code>deliverables/</code>에도 사본 보관</span>
+                  </label>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--line)">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span id="gdriveDirectBadge" class="status idle">Google Drive 미연결</span>
+                    <span id="gdriveDirectSummaryText" style="font-size:12px;color:var(--muted)">구글 계정을 연결하면 클라우드 폴더를 직접 지정해 산출물을 자동 동기화합니다.</span>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <a id="gdriveDirectOpenWebBtn" href="https://drive.google.com/drive/my-drive" target="_blank" class="btn small" style="display:none">웹 드라이브 열기 ↗</a>
+                    <button type="button" class="btn small" id="btnOpenGdriveModal">Google Drive 연결 및 폴더 지정</button>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <input type="text" id="outputDirInput" class="triad-goal-input" style="height:36px;font-size:12.5px;flex:1;min-width:240px;background:var(--panel)" placeholder="로컬 경로(예: D:\Projects) 또는 Google Drive 폴더 URL 입력">
+                  <button type="button" class="btn small primary" id="btnApplyOutputDir">저장 폴더 지정</button>
+                  <button type="button" class="btn small" id="btnBrowseLocalDir">내 PC 찾아보기</button>
+                  <button type="button" class="btn small" id="btnBrowseGoogleDriveDir">로컬 드라이브 선택</button>
+                  <button type="button" class="btn small" id="btnQuickSetGoogleDrive" style="display:none">드라이브 자동 지정</button>
+                  <button type="button" class="btn small" id="btnOpenOutputExplorer">폴더 열기</button>
+                  <button type="button" class="btn small" id="btnResetOutputDir">기본값</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span id="outputDirFeedbackText" style="font-size:12px;color:var(--muted-subtle)">로컬 디스크, 마운트 드라이브, Google Drive 클라우드 직접 연결을 모두 지원합니다</span>
+                  <select id="recentOutputDirsSelect" class="triad-cli-select" style="display:none;height:30px;font-size:12px;max-width:300px" aria-label="최근 사용한 저장 폴더 빠른 선택"></select>
+                </div>
+              </div>
+
+              <div id="settingsGlobalContinueMount"></div>
+
+              <div class="settings-question-input-row">
+                <input type="text" class="triad-goal-input" id="triadGoalInput" style="font-size:13px" placeholder="선택한 직원에게 질문하거나 미션 목표를 입력하세요" required>
+                <button type="submit" class="btn primary" id="triadGoalSubmit" style="height:40px;padding:0 20px;white-space:nowrap;flex-shrink:0">질문 / 미션 실행 ↗</button>
+              </div>
+            </form>
+
+            <div id="triadChatReplyBox" class="settings-reply-box" style="font-size:12.5px">
+              <div>
+                <strong style="color:var(--accent);display:inline-block;margin-right:8px" id="triadReplyRole">[프로젝트 총괄팀장 보고 대기]</strong>
+                <span id="triadReplyText">업무 지시를 입력하면 총괄팀장이 파트별로 분장하고, 사원 수행 및 파트장 상호검토 완료 후 이곳에 통합보고서와 최종 승인·보완 재지시 결재 창을 표시합니다.</span>
+              </div>
+            </div>
+
+            <!-- Diagram Design 규격 인라인 SVG 파이프라인 도식 (#triadPipelineSteps) -->
+            <div class="pipeline-diagram-wrap" id="triadPipelineSteps">
+              <svg role="img" aria-labelledby="vinco-pipe-title vinco-pipe-desc" viewBox="0 0 1120 228" style="width:100%;min-width:1120px;height:auto;display:block">
+                <title id="vinco-pipe-title">멀티 에이전트 파이프라인 실행 및 결재 흐름도</title>
+                <desc id="vinco-pipe-desc">총괄팀장 분장 이후 각 실무 파트에서 사원 병렬 수행과 파트장 취합을 거쳐 상호검토, 통합보고, 최종 결재 및 보완 재지시 루프로 이어지는 7단계 흐름도입니다.</desc>
+                <defs>
+                  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+                  </marker>
+                  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#0f6848"/>
+                  </marker>
+                  <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+                  </marker>
+                </defs>
+                <rect width="100%" height="100%" fill="#f8fafc"/>
+                <!-- Zone: Parallel Staff Sub-lane -->
+                <rect x="184" y="16" width="448" height="36" rx="6" fill="rgba(15,23,42,0.03)" stroke="rgba(15,23,42,0.18)" stroke-width="1" stroke-dasharray="4,3"/>
+                <text x="408" y="38" fill="#475569" font-size="12" font-weight="500" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">사원 병렬 수행 (STAFF #1 ∥ #2) → 파트장 취합·검증</text>
+
+                <!-- Connectors (drawn before all node boxes) -->
+                <line x1="164" y1="104" x2="184" y2="104" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+                <line x1="320" y1="104" x2="340" y2="104" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+                <line x1="476" y1="104" x2="496" y2="104" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+                <line x1="632" y1="104" x2="652" y2="104" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+                <line x1="788" y1="104" x2="808" y2="104" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+                <line x1="944" y1="104" x2="964" y2="104" stroke="#0f6848" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+
+                <line x1="252" y1="52" x2="252" y2="72" stroke="#475569" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+                <line x1="408" y1="52" x2="408" y2="72" stroke="#475569" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+                <line x1="564" y1="52" x2="564" y2="72" stroke="#475569" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+                <!-- Orthogonal Revision Feedback Loop (r=8 rounded elbows, 8px label gap) -->
+                <path d="M 1032,136 V 164 Q 1032,172 1024,172 H 104 Q 96,172 96,164 V 136" fill="none" stroke="#0f6848" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+                <rect x="492" y="180" width="140" height="16" rx="2" fill="#f8fafc"/>
+                <text x="562" y="192" fill="#0f6848" font-size="12" font-weight="500" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">보완 재지시 루프</text>
+
+                <!-- 7 Stage Nodes (all coords & sizes divisible by 4) -->
+                <g class="triad-step" data-stage="LEAD_PLANNING">
+                  <rect x="28" y="72" width="136" height="64" rx="6" fill="#f8fafc"/>
+                  <rect class="pipe-node-box" x="28" y="72" width="136" height="64" rx="6"/>
+                  <rect class="pipe-node-tag" x="36" y="78" width="44" height="12" rx="2"/>
+                  <text class="pipe-node-tag-txt" x="58" y="87" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP 01</text>
+                  <text class="pipe-node-title" x="96" y="108" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">총괄 업무분장</text>
+                  <text class="pipe-node-sub" x="96" y="124" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">LEAD</text>
+                </g>
+
+                <g class="triad-step" data-stage="PART_RESEARCH">
+                  <rect x="184" y="72" width="136" height="64" rx="6" fill="#f8fafc"/>
+                  <rect class="pipe-node-box" x="184" y="72" width="136" height="64" rx="6"/>
+                  <rect class="pipe-node-tag" x="192" y="78" width="44" height="12" rx="2"/>
+                  <text class="pipe-node-tag-txt" x="214" y="87" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP 02</text>
+                  <text class="pipe-node-title" x="252" y="108" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">자료수집·조사</text>
+                  <text class="pipe-node-sub" x="252" y="124" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">PART_RESEARCH</text>
+                </g>
+
+                <g class="triad-step" data-stage="PART_STRUCTURE">
+                  <rect x="340" y="72" width="136" height="64" rx="6" fill="#f8fafc"/>
+                  <rect class="pipe-node-box" x="340" y="72" width="136" height="64" rx="6"/>
+                  <rect class="pipe-node-tag" x="348" y="78" width="44" height="12" rx="2"/>
+                  <text class="pipe-node-tag-txt" x="370" y="87" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP 03</text>
+                  <text class="pipe-node-title" x="408" y="108" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">기획·구조설계</text>
+                  <text class="pipe-node-sub" x="408" y="124" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">PART_STRUCTURE</text>
+                </g>
+
+                <g class="triad-step" data-stage="PART_BUILD">
+                  <rect x="496" y="72" width="136" height="64" rx="6" fill="#f8fafc"/>
+                  <rect class="pipe-node-box" x="496" y="72" width="136" height="64" rx="6"/>
+                  <rect class="pipe-node-tag" x="504" y="78" width="44" height="12" rx="2"/>
+                  <text class="pipe-node-tag-txt" x="526" y="87" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP 04</text>
+                  <text class="pipe-node-title" x="564" y="108" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">산출물 제작</text>
+                  <text class="pipe-node-sub" x="564" y="124" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">PART_BUILD</text>
+                </g>
+
+                <g class="triad-step" data-stage="PART_REVIEW">
+                  <rect x="652" y="72" width="136" height="64" rx="6" fill="#f8fafc"/>
+                  <rect class="pipe-node-box" x="652" y="72" width="136" height="64" rx="6"/>
+                  <rect class="pipe-node-tag" x="660" y="78" width="44" height="12" rx="2"/>
+                  <text class="pipe-node-tag-txt" x="682" y="87" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP 05</text>
+                  <text class="pipe-node-title" x="720" y="108" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">파트 상호검토</text>
+                  <text class="pipe-node-sub" x="720" y="124" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">PEER_REVIEW</text>
+                </g>
+
+                <g class="triad-step" data-stage="LEAD_REPORT">
+                  <rect x="808" y="72" width="136" height="64" rx="6" fill="#f8fafc"/>
+                  <rect class="pipe-node-box" x="808" y="72" width="136" height="64" rx="6"/>
+                  <rect class="pipe-node-tag" x="816" y="78" width="44" height="12" rx="2"/>
+                  <text class="pipe-node-tag-txt" x="838" y="87" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP 06</text>
+                  <text class="pipe-node-title" x="876" y="108" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">총괄 통합보고</text>
+                  <text class="pipe-node-sub" x="876" y="124" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">LEAD_REPORT</text>
+                </g>
+
+                <g class="triad-step" data-stage="AWAITING_APPROVAL">
+                  <rect x="964" y="72" width="136" height="64" rx="6" fill="#f8fafc"/>
+                  <rect class="pipe-node-box" x="964" y="72" width="136" height="64" rx="6"/>
+                  <rect class="pipe-node-tag" x="972" y="78" width="44" height="12" rx="2"/>
+                  <text class="pipe-node-tag-txt" x="994" y="87" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP 07</text>
+                  <text class="pipe-node-title" x="1032" y="108" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">최종 승인 결재</text>
+                  <text class="pipe-node-sub" x="1032" y="124" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">APPROVAL</text>
+                </g>
+
+                <!-- Bottom Legend Strip -->
+                <line x1="28" y1="204" x2="1092" y2="204" stroke="rgba(15,23,42,0.10)" stroke-width="0.8"/>
+                <text x="28" y="220" fill="#475569" font-size="12" font-weight="500" font-family="'DM Sans', 'Noto Sans KR', sans-serif">실선: 단계 전달 · 점선: 사원 병렬 취합 및 보완 재지시 루프 · 강조 테두리: 현재 진행 단계</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- [3] AI CLI 로그인 상태 확인 & 실행 경로 설정 -->
+        <section class="panel settings-section-panel" id="cliAuthSection">
+          <div class="panel-head settings-panel-head">
+            <div style="flex:1;min-width:260px">
+              <div class="panel-title">03 · AI 엔진 로그인 상태 · 실행 경로 및 멀티 슬롯 관리</div>
+              <div class="panel-sub">각 AI CLI·SDK 슬롯의 타이틀 수정·추가·제거, 요금제 확인, 실행 파일 경로를 통합 관리합니다.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0">
+              <button type="button" class="btn small mint" id="btnInstallAllMissingCli">미설치 CLI 일괄 설치</button>
+              <button type="button" class="btn small" id="btnDeepProbeCli">실시간 로그인 검증</button>
+              <button type="button" class="btn small primary" id="btnSaveCliPaths">실행 경로 저장 · 재검증</button>
+            </div>
+          </div>
+
+          <div class="settings-panel-body" style="display:flex;flex-direction:column;gap:14px">
+            <div class="cli-slot-add-bar" id="cliSlotAddBar">
+              <div class="cli-slot-add-head">
+                <span class="status running">슬롯 추가 · 격리</span>
+                <span>동일한 AI 엔진을 추가 등록하면 기존 계정과 충돌하지 않도록 독립 계정 슬롯(계정 2, 계정 3 등)으로 자동 격리됩니다.</span>
+              </div>
+              <div class="cli-slot-add-controls">
+                <select id="addCliTypeSelect" class="triad-cli-select" style="height:36px;min-width:252px;background:var(--panel)" aria-label="추가할 AI CLI 종류 선택">
+                  <option value="antigravity" selected>Google Antigravity (Gemini CLI)</option>
+                  <option value="antigravity_sdk">Antigravity SDK (구독·로컬 $0 · Subagent)</option>
+                  <option value="claude">Claude Code (Anthropic CLI)</option>
+                  <option value="openai">OpenAI Codex (ChatGPT CLI)</option>
+                  <option value="grok">xAI Grok (SuperGrok CLI)</option>
+                </select>
+                <input type="text" id="addCliLabelInput" class="triad-goal-input" style="height:36px;font-size:12.5px;min-width:200px;flex:1;background:var(--panel)" placeholder="표시 이름 (비워두면 자동 생성)">
+                <button type="button" class="btn small primary" id="btnAddCliSlot" style="height:36px;padding:0 16px">＋ 슬롯 추가</button>
+                <button type="button" class="btn small" id="btnResetCliSlots" style="height:36px;padding:0 12px">기본 목록 복원</button>
+              </div>
+            </div>
+
+            <div class="cli-summary-banner" id="cliSummaryBanner">
+              <div>
+                <strong id="cliSummaryHeadline">진단 정보를 불러오는 중입니다</strong>
+                <div id="cliSummarySub" style="margin-top:4px;font-size:12px;color:var(--muted)">모든 CLI·SDK 호출 시 OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY 등 종량제 키는 자동 차단됩니다</div>
+              </div>
+            </div>
+
+            <form id="cliModalAskForm" class="settings-cli-test-form">
+              <span style="font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap">엔진 직접 응답 테스트</span>
+              <select id="cliModalAskTarget" class="triad-cli-select" style="height:36px;flex-shrink:0" aria-label="응답 테스트 대상 엔진 선택">
+                <option value="antigravity_sdk">Antigravity SDK (구독·로컬 $0)</option>
+                <option value="head">현재 총괄 담당 엔진</option>
+              </select>
+              <input type="text" id="cliModalAskInput" class="triad-goal-input" style="height:36px;font-size:12.5px;flex:1;min-width:200px;background:var(--panel)" value="현재 연결된 AI 엔진 이름과 정상 작동 여부를 한 문장으로 답해줘" placeholder="테스트할 질문 입력">
+              <button type="submit" class="btn small primary" id="btnCliModalAsk" style="height:36px;padding:0 16px">응답 확인 ↗</button>
+            </form>
+
+            <div id="cliInstallLogBox" style="display:none;background:#0f172a;color:#e2e8f0;padding:12px 16px;border-radius:8px;font:11.5px/1.55 var(--font-mono);max-height:180px;overflow-y:auto;white-space:pre-wrap"></div>
+
+            <div class="cli-auth-grid" id="cliAuthGrid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
-</aside>
-
-<main class="main">
-<header class="topbar">
-  <div class="crumbs">Workspace <span style="padding:0 7px;color:#c2cbd4">/</span> <strong>AI 설정 & 직원 선택 질문 · 1사이클 미션 컨트롤</strong></div>
-  <div class="top-actions">
-    <div class="system-pill" id="topSystemPill"><span class="system-dot"></span> <span id="topSystemText">TRIAD STANDBY · 구독 CLI 전용</span></div>
-    <button class="icon-button" aria-label="알림">♧<span class="notify"></span></button>
-    <div class="top-user">팀장</div>
-  </div>
-</header>
-
-<div class="content settings-page-content">
-  <div class="page-heading settings-page-heading">
-    <div style="flex:1;min-width:280px">
-      <div class="eyebrow">AI CLI ROLE & QUOTA SETTINGS · DIRECT QUESTION & 1-CYCLE MISSION</div>
-      <h1>⚙ AI 카드 설정 &amp; 직원 선택 질문 / 미션 컨트롤</h1>
-      <p>5대 AI CLI(Claude Code, Google Antigravity [계정 1], Google Gemini 2 [서브 계정 2], OpenAI Codex, xAI Grok)의 역할 배정·일일/월간 한도 게이지 확인과 AI 직원 선택 질문 및 5단계 1사이클 미션을 이곳에서 통합 관리합니다.</p>
-    </div>
-    <div class="heading-actions" style="flex-shrink:0;flex-wrap:wrap">
-      <button type="button" class="btn" id="btnStopMission" style="color:#c45865;border-color:#f5cfd3;white-space:nowrap">■ 작업 정지</button>
-      <a class="btn" href="#antigravitySdkSection" style="white-space:nowrap;border-color:#93c5fd;color:#1d4ed8;background:#eff6ff">📦 SDK uv 자동설치 ↓</a>
-      <a class="btn" href="#cliAuthSection" style="white-space:nowrap">🔑 CLI 설치 &amp; 로그인 설정 ↓</a>
-      <a class="btn" href="agents.html" style="white-space:nowrap">♙ AI 직원 관리</a>
-      <a class="btn primary" href="office.html" style="white-space:nowrap">⬡ 가상 오피스 입장 <span class="arrow">↗</span></a>
-    </div>
-  </div>
-
-  <!-- [1] 연결된 AI 계정 목록 & 구독 한도 현황 섹션 (역할 배정 제외 · 로그인된 계정만 표시) -->
-  <section class="panel settings-section-panel" id="connectedAccountsSection" aria-label="연결된 AI 계정 목록 및 구독 한도 현황">
-    <div class="panel-head settings-panel-head">
-      <div>
-        <div class="panel-title">01 · 🔗 연결된 AI 계정 목록 &amp; 구독 CLI 한도 현황</div>
-        <div class="panel-sub">현재 실제로 로그인(연결)이 확인된 AI 계정만 표시됩니다. 계정 추가·로그인·타이틀 수정 및 경로 설정은 하단 <b>[03 · AI CLI 로그인 상태 확인]</b>에서 관리할 수 있습니다.</div>
-      </div>
-      <span class="status running" id="connectedAccountsCountBadge">연결 계정 확인 중...</span>
-    </div>
-    <div class="settings-panel-body">
-      <div class="triad-bar settings-triad-grid" id="connectedAccountsGrid">
-        <div style="grid-column:1/-1;padding:18px;text-align:center;color:#64748b;font-size:12px">연결된 AI 계정 목록을 불러오는 중입니다...</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- [신규 카드] Antigravity SDK (uv 자동설치) · 로컬 구독 계정 자동 공유 카드 -->
-  <section class="panel settings-section-panel" id="antigravitySdkSection" aria-label="Antigravity SDK uv 자동설치 및 로컬 구독 계정 자동 공유">
-    <div class="panel-head settings-panel-head" style="background:linear-gradient(135deg,#f0f9ff 0%,#ecfdf5 100%);border-bottom:1px solid #bae6fd">
-      <div style="flex:1;min-width:260px">
-        <div class="eyebrow" style="color:#0369a1">ANTIGRAVITY PYTHON SDK · UV AUTO-INSTALL &amp; UNIFIED SUBSCRIPTION AUTH</div>
-        <div class="panel-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
-          <span>📦 Antigravity SDK (<code>uv</code> 자동설치) — 로컬 구독 계정 자동 공유</span>
-          <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1e40af;border:1px solid #93c5fd">API 키 불필요 · 추가 과금 $0</span>
-        </div>
-        <div class="panel-sub"><code>uv</code> 패키지 매니저와 프로젝트 격리 가상환경(<code>.venv</code>)을 자동으로 구성해 공식 <code>google-antigravity</code> SDK를 설치하며, 로컬 PC에 로그인된 Antigravity 구독 계정(Unified Authentication Layer)을 별도 API 키 없이 즉시 자동 공유합니다.</div>
-      </div>
-      <span class="status running" id="sdkStatusMainBadge" style="flex-shrink:0">SDK 상태 확인 중...</span>
-    </div>
-    <div class="settings-panel-body" style="display:flex;flex-direction:column;gap:12px">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px" id="sdkStatusCardsRow">
-        <div style="padding:11px 13px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;display:flex;flex-direction:column;gap:4px">
-          <span style="font-size:10px;font-weight:800;color:#64748b">① uv 패키지 매니저</span>
-          <strong id="sdkUvStatusVal" style="font-size:12px;color:#0f172a">확인 중...</strong>
-          <span id="sdkUvPathSub" style="font-size:10px;color:#64748b;font-family:var(--font-mono,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">미설치 시 공식 스크립트 자동 설치</span>
-        </div>
-        <div style="padding:11px 13px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;display:flex;flex-direction:column;gap:4px">
-          <span style="font-size:10px;font-weight:800;color:#64748b">② Python SDK (<code>.venv</code> 격리 환경)</span>
-          <strong id="sdkPkgStatusVal" style="font-size:12px;color:#0f172a">확인 중...</strong>
-          <span id="sdkVenvPathSub" style="font-size:10px;color:#64748b;font-family:var(--font-mono,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">.venv/ (google-antigravity)</span>
-        </div>
-        <div style="padding:11px 13px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;display:flex;flex-direction:column;gap:4px">
-          <span style="font-size:10px;font-weight:800;color:#166534">③ 로컬 구독 계정 자동 공유</span>
-          <strong id="sdkSharedAccVal" style="font-size:12px;color:#14532d">확인 중...</strong>
-          <span id="sdkSharedPlanSub" style="font-size:10px;color:#15803d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Antigravity App · CLI · SDK 통합 인증</span>
-        </div>
-        <div style="padding:11px 13px;border-radius:10px;border:1px solid #bae6fd;background:#f0f9ff;display:flex;flex-direction:column;gap:4px">
-          <span style="font-size:10px;font-weight:800;color:#0369a1">④ 종량제 과금 차단 보호</span>
-          <strong style="font-size:12px;color:#0c4a6e">✓ GEMINI_API_KEY 자동 차단됨</strong>
-          <span style="font-size:10px;color:#0284c7">오직 로컬 구독 플랜 쿼터만 사용 ($0)</span>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button type="button" class="btn small primary" id="btnAutoInstallSdkUv" style="height:34px;padding:0 14px;font-size:11.5px;background:#0f6848;border-color:#0f6848;white-space:nowrap">⚡ uv + Antigravity SDK 원클릭 자동설치</button>
-          <button type="button" class="btn small" id="btnTestSdkSharedAuth" style="height:34px;padding:0 13px;font-size:11px;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:700;white-space:nowrap">🧪 로컬 구독 공유 응답 테스트</button>
-          <button type="button" class="btn small mint" id="btnLoginForSdkShare" style="height:34px;padding:0 12px;font-size:11px;white-space:nowrap">🔑 로컬 구독 계정 로그인 / 전환</button>
-          <button type="button" class="btn small" id="btnRefreshSdkStatus" style="height:34px;padding:0 10px;font-size:11px;white-space:nowrap">🔄 상태 새로고침</button>
-          <a href="agents.html" class="btn small" style="height:34px;padding:0 12px;font-size:11px;background:#f0fdf4;color:#0f6848;border-color:#86efac;font-weight:800;white-space:nowrap">♙ 직원 캐릭터에 SDK 배정 ↗</a>
-        </div>
-        <span id="sdkActionFeedbackText" style="font-size:11px;color:#475569;font-weight:600">💡 <b>Antigravity SDK (구독·로컬 $0)</b>를 직원 캐릭터 및 팀 역할에 바로 연결해 <code>SubagentConfig</code> 다중 직원 오케스트레이션과 실시간 말풍선 스트리밍을 사용할 수 있습니다.</span>
-      </div>
-
-      <div id="sdkInstallLogBox" style="display:none;background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font:10.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:210px;overflow-y:auto;white-space:pre-wrap"></div>
-    </div>
-  </section>
-
-  <!-- [2] 직원 선택 질문 & 1사이클(5단계) 미션 실행 섹션 -->
-  <section class="panel settings-section-panel" aria-label="직원 선택 질문 및 파이프라인 단계">
-    <div class="panel-head settings-panel-head">
-      <div>
-        <div class="panel-title">02 · 👑 총괄팀장 지휘 &amp; 파트별 협업 미션 실행 · 통합보고 결재함</div>
-        <div class="panel-sub">총괄팀장이 지시문을 분석해 각 파트 담당(자료수집 → 기획·구조 → 제작·구현 등)에게 배분하고, 파트 상호검토 완료 후 <b>총괄팀장 통합보고서</b>를 올리면 대표님(사용자)께서 최종 승인합니다.</div>
-      </div>
-      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex-shrink:0">
-        <a href="agents.html#partRolesManagerSection" class="btn small" style="background:#ecfdf5;color:#0f6848;border-color:#86efac;font-weight:800">🧩 파트 담당 추가·편집 ↗</a>
-        <span class="cli-pill" id="triadReplyMeta" style="flex-shrink:0">Ready</span>
-      </div>
-    </div>
-    <div class="settings-panel-body" style="display:flex;flex-direction:column;gap:12px">
-      <!-- [신규] 팀별 구분 프로젝트 동시 실행 입력 보드 -->
-      <div id="settingsPerTeamMissionBoard" style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#f0fdf4 0%,#f0f9ff 100%);border:1.5px solid #86efac">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div>
-            <strong style="font-size:13px;color:#0f172a">🏢 팀별 프로젝트 독립 입력창 (여러 팀 프로젝트 동시 가동 지원)</strong>
-            <div style="font-size:10.5px;color:#475569;margin-top:2px">팀마다 분리된 아래 입력창에 각각 프로젝트를 지시하면 대기 없이 동시에 병렬 가동됩니다. 완료된 통합보고 결재는 <a href="index.html#dashboardMyAiOfficeSection" style="color:#0f6848;font-weight:800;text-decoration:underline">대시보드 대표 결재함 ↗</a>에서도 일괄 관리됩니다.</div>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <button type="button" class="btn small primary" id="btnPerTeamBoardAddTeam" style="height:28px;padding:0 11px;font-size:10.5px;background:#0f6848;border-color:#0f6848">➕ 새 팀 &amp; 입력창 추가</button>
-            <a href="index.html#dashboardMyAiOfficeSection" class="btn small" style="height:28px;padding:0 10px;font-size:10.5px;background:#fffbeb;color:#92400e;border-color:#fcd34d;font-weight:800">👑 대시보드 대표 결재함 ↗</a>
-          </div>
-        </div>
-        <div id="settingsPerTeamMissionGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px">
-          <div style="grid-column:1/-1;padding:12px;text-align:center;color:#64748b;font-size:11px">팀별 프로젝트 입력창을 불러오는 중입니다...</div>
-        </div>
-
-        <!-- 팀별 프로젝트 독립 입력창 보드 하단: 연결된 작업 폴더 전체 목록 및 상태 -->
-        <div class="connected-ws-box" id="settingsConnectedWorkspacesBox" style="margin-top:2px;background:#ffffff">
-          <div class="connected-ws-head">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span style="background:#1e3a8a;color:#fff;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:800">📂 연결된 작업 폴더 전체 목록</span>
-              <span id="settingsConnectedWsSummaryLabel" style="font-size:11px;color:#334155;font-weight:700">팀별 지정 폴더 · 기본 폴더 · Google Drive 클라우드 연결 경로 통합 현황</span>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <button type="button" class="btn small" id="btnSettingsBoardOpenGdrive" style="height:26px;padding:0 9px;font-size:10px;background:#f0f9ff;color:#0369a1;border-color:#7dd3fc">🔑 Google Drive 연결 설정</button>
-              <button type="button" class="btn small" id="btnSettingsBoardRefreshWs" style="height:26px;padding:0 9px;font-size:10px">🔄 폴더 새로고침</button>
-            </div>
-          </div>
-          <div class="connected-ws-list" id="settingsConnectedWorkspacesList"></div>
-        </div>
-      </div>
-
-      <form class="settings-question-form" id="triadGoalForm">
-        <!-- [신규] 작업 수행 팀 선택 & 팀 구성 관리 바 -->
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:240px">
-            <span style="background:#0f6848;color:#fff;padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:800;white-space:nowrap">🏢 작업 수행 팀 선택</span>
-            <select id="triadTeamSelect" class="triad-cli-select" style="height:32px;font-size:11.5px;min-width:230px;background:#ffffff;border-color:#86efac" aria-label="미션 수행 팀 선택"></select>
-            <span id="triadTeamMetaText" style="font-size:10.5px;color:#166534">선택한 팀의 소속 AI 역할과 팀 전용 작업 폴더로 미션이 실행됩니다.</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <button type="button" class="btn small" id="btnEditSelectedTeam" style="height:30px;padding:0 10px;font-size:10.5px;background:#fff">✏️ 선택 팀 &amp; 폴더 편집</button>
-            <button type="button" class="btn small primary" id="btnSettingsCreateTeam" style="height:30px;padding:0 11px;font-size:10.5px;background:#0f6848;border-color:#0f6848">➕ 새 팀 만들기</button>
-            <a href="index.html#teamsWorkspaceDashboardSection" class="btn small" style="height:30px;padding:0 10px;font-size:10.5px;background:#fff">📂 전체 작업폴더 현황판 ↗</a>
-          </div>
-        </div>
-
-        <!-- [실제 연동] 로그인된 Antigravity / AI CLI 실제 사용 가능 모델 선택 바 (agy.exe models 실시간 조회) -->
-        <div class="orch-mode-bar" id="orchestratorModeBar" aria-label="로그인된 AI 실제 모델 선택">
-          <div class="orch-mode-head">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span style="background:#0f172a;color:#fff;padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:800;white-space:nowrap">🤖 로그인된 AI 실제 사용 가능 모델</span>
-              <span id="orchestratorTierStatusBadge" class="orch-tier-pill pro">Antigravity CLI 실시간 모델 목록 조회 중...</span>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <button type="button" class="btn small" id="btnRefreshRealModels" style="height:27px;padding:0 10px;font-size:10px;background:#fff;border-color:#94a3b8">🔄 실제 모델 목록 새로고침</button>
-              <a href="#cliAuthSection" class="btn small" id="btnJumpToPlanVerify" style="height:27px;padding:0 10px;font-size:10px;background:#fff;border-color:#94a3b8">💳 계정별 플랜·모델 상세 설정 ↓</a>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:minmax(180px,0.8fr) minmax(260px,1.8fr);gap:8px;align-items:end">
-            <label class="settings-select-field" style="gap:4px">
-              <span style="font-size:10.5px;font-weight:800;color:#334155">🔌 대상 연결 계정 (CLI 슬롯)</span>
-              <select id="realModelSlotSelect" class="triad-cli-select" style="height:35px;background:#ffffff" aria-label="모델을 변경할 연결 계정 선택"></select>
-            </label>
-            <label class="settings-select-field" style="gap:4px">
-              <span style="font-size:10.5px;font-weight:800;color:#0f6848">✨ 실제 실행 모델 선택 (<code>agy.exe models</code> 로그인 계정 실시간 연동)</span>
-              <select id="realAntigravityModelSelect" class="triad-cli-select" style="height:35px;background:#ffffff;font-weight:700" aria-label="실제 사용할 AI 모델 선택"></select>
-            </label>
-          </div>
-          <div id="orchestratorFeedbackText" style="font-size:10.5px;color:#475569;line-height:1.45">
-            ℹ️ 자체 제작 오케스트레이터가 아니라 <b>실제 PC에 로그인된 Antigravity CLI(<code>agy.exe models</code>)가 반환하는 공식 모델 목록</b>(<code>Orchestrator (Argon)</code>, <code>Orchestrator (Carbon)</code>, <code>Gemini 4</code>, <code>Claude 5.5</code> 등)을 그대로 불러와 <code>--model</code> 옵션으로 직접 실행합니다.
-          </div>
-        </div>
-
-        <div class="settings-question-selectors">
-          <label class="settings-select-field">
-            <span>👤 질문 / 지시할 AI 직원 선택</span>
-            <select class="triad-cli-select" id="triadAgentTargetSelect" aria-label="질문할 AI 직원 선택">
-              <option value="head" selected>👑 HEAD Director AI (총괄 지휘 · Claude)</option>
-              <option value="builder">🛠 Builder Dev AI (구현 코딩 · Google 계정 1)</option>
-              <option value="sub_builder">✨ Gemini Sub AI (멀티 제미나이 · Google 계정 2)</option>
-              <option value="reviewer">🔍 Reviewer Audit AI (독립 검수 · Codex)</option>
-              <option value="researcher">⚡ Grok Scout AI (xAI Grok 추론)</option>
-              <option value="director">🛡 Scope Guard AI (안전 검증)</option>
-              <option value="triad">🔬 Triad Research AI (교차 연구)</option>
-            </select>
-          </label>
-          <label class="settings-select-field">
-            <span>⚙️ 실행 모드 (1:1 즉답 / Quick 2단계 / Standard 5단계 / Deep 다중 모듈 빌더)</span>
-            <select class="triad-cli-select" id="triadProfileSelect" aria-label="실행 모드 선택">
-              <option value="ask" selected>💬 간단 질문 (선택 직원 1:1 즉답)</option>
-              <option value="quick">⚡ Quick 미션 (2단계 고속 · 파일 생성 · 자동수정 1회)</option>
-              <option value="standard">🔄 Standard 미션 (5단계 표준 · 프로젝트 파일 생성 · 자동수정 2회)</option>
-              <option value="deep">🔬 Deep 대규모 프로젝트 빌더 (모듈 분할 · BUILDER 1·2 분담 · 자동수정 3회)</option>
-            </select>
-          </label>
-        </div>
-
-        <!-- [신규] 프로젝트 저장 폴더 지정 (로컬 디스크 & Google Drive 직접 연결 연동) -->
-        <div id="projectOutputDirBar" style="display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-radius:11px;background:#f8fafc;border:1px solid #cbd5e1">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-              <span id="outputDirModeBadge" style="background:#e6f9f1;color:#0f6848;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800">📁 기본 저장 폴더 (deliverables/)</span>
-              <span style="font-size:11px;color:#334155">로컬 경로: <strong id="outputDirActiveText" style="font-family:var(--font-mono,monospace);color:#0f172a">deliverables/</strong></span>
-            </div>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#475569;cursor:pointer;user-select:none" title="외부 폴더나 Google Drive에 저장할 때 로컬 deliverables/ 폴더에도 백업 사본을 함께 생성합니다.">
-              <input type="checkbox" id="chkMirrorLocalDeliverables" style="accent-color:#0f6848">
-              <span>로컬 <code>deliverables/</code>에도 사본 함께 보관</span>
-            </label>
-          </div>
-
-          <!-- [직접 연결] Google Drive REST API v3 클라우드 직접 연결 상태 & 폴더 지정 바 -->
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;border-radius:9px;background:#f0f9ff;border:1px solid #bae6fd">
-            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-              <span id="gdriveDirectBadge" style="background:#e2e8f0;color:#475569;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800">☁️ Google Drive 직접 연결 안 됨</span>
-              <span id="gdriveDirectSummaryText" style="font-size:11px;color:#0c4a6e">구글 계정을 직접 연결하면 데스크톱 앱 없이도 클라우드 Google Drive 폴더를 탐색·지정하여 자동 업로드합니다.</span>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <a id="gdriveDirectOpenWebBtn" href="https://drive.google.com/drive/my-drive" target="_blank" class="btn small" style="display:none;height:30px;padding:0 10px;font-size:10.5px;background:#fff;color:#0284c7;border-color:#7dd3fc">☁️ 웹 드라이브 열기 ↗</a>
-              <button type="button" class="btn small primary" id="btnOpenGdriveModal" style="height:30px;padding:0 12px;font-size:11px;background:#0284c7;border-color:#0284c7;white-space:nowrap">🔑 Google Drive 직접 연결 &amp; 클라우드 폴더 지정</button>
-            </div>
-          </div>
-
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <input type="text" id="outputDirInput" class="triad-goal-input" style="height:34px;font-size:11.5px;flex:1;min-width:240px;background:#ffffff" placeholder="로컬 경로(예: D:\MyProjects, F:\내 드라이브\...) 또는 Google Drive 폴더 URL 붙여넣기">
-            <button type="button" class="btn small primary" id="btnApplyOutputDir" style="height:34px;padding:0 12px;white-space:nowrap">💾 저장 폴더 지정</button>
-            <button type="button" class="btn small" id="btnBrowseLocalDir" style="height:34px;padding:0 11px;white-space:nowrap" title="Windows 폴더 선택 창에서 로컬/네트워크 폴더 선택">📂 내 PC 찾아보기</button>
-            <button type="button" class="btn small" id="btnBrowseGoogleDriveDir" style="height:34px;padding:0 11px;white-space:nowrap;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc" title="연결된 Google Drive(내 드라이브) 로컬 마운트에서 폴더 선택">📂 로컬 드라이브(F:) 선택</button>
-            <button type="button" class="btn small" id="btnQuickSetGoogleDrive" style="display:none;height:34px;padding:0 11px;white-space:nowrap;background:#f0f9ff;color:#0284c7;border-color:#bae6fd" title="감지된 Google Drive 안에 전용 프로젝트 폴더를 자동 생성 및 지정합니다">⚡ 로컬 드라이브 자동 지정</button>
-            <button type="button" class="btn small" id="btnOpenOutputExplorer" style="height:34px;padding:0 10px;white-space:nowrap" title="현재 지정된 저장 폴더를 파일 탐색기로 열기">🗂️ 폴더 열기</button>
-            <button type="button" class="btn small" id="btnResetOutputDir" style="height:34px;padding:0 9px;white-space:nowrap" title="기본 deliverables/ 폴더로 복원">↺ 기본값</button>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span id="outputDirFeedbackText" style="font-size:10.5px;color:#64748b">💡 로컬 디스크 폴더, 마운트된 드라이브(F:), 또는 <b>Google Drive 클라우드 직접 연결</b>을 모두 지원합니다.</span>
-            <select id="recentOutputDirsSelect" class="triad-cli-select" style="display:none;height:26px;font-size:10px;max-width:300px" aria-label="최근 사용한 저장 폴더 빠른 선택"></select>
-          </div>
-        </div>
-
-        <div id="settingsGlobalContinueMount"></div>
-
-        <div class="settings-question-input-row">
-          <input type="text" class="triad-goal-input" id="triadGoalInput" placeholder="선택한 AI 직원에게 간단한 질문을 하거나, 실행 모드를 '1사이클 미션'으로 바꿔 목표를 지시하세요!" required>
-          <button type="submit" class="btn primary" id="triadGoalSubmit" style="height:40px;padding:0 18px;white-space:nowrap;flex-shrink:0">질문 / 미션 실행 ↗</button>
-        </div>
-      </form>
-
-      <div id="triadChatReplyBox" class="settings-reply-box">
-        <div>
-          <strong style="color:#0f6848;display:inline-block;margin-right:6px" id="triadReplyRole">[👑 프로젝트 총괄팀장 보고 대기]</strong>
-          <span id="triadReplyText">업무 지시를 입력하면 총괄팀장이 파트 담당들에게 작업을 배분하고, 파트 담당들의 상호 검증·검토가 끝난 뒤 이곳에 <b>「총괄팀장 통합보고서」</b>와 <b>[✅ 최종 승인] / [🔄 보완 재지시]</b> 결재 창을 올립니다.</span>
-        </div>
-      </div>
-
-      <div class="triad-steps settings-triad-steps" id="triadPipelineSteps" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
-        <div class="triad-step" data-stage="LEAD_PLANNING"><b>01 · 총괄팀장 분장</b><span id="pipeLabelHead1">👑 프로젝트 총괄팀장</span></div>
-        <div class="triad-step" data-stage="PART_RESEARCH"><b>02 · 자료수집·팩트조사</b><span>🔎 자료수집 파트 담당</span></div>
-        <div class="triad-step" data-stage="PART_STRUCTURE"><b>03 · 데이터정제·구조설계</b><span>🗂️ 기획·구조설계 파트</span></div>
-        <div class="triad-step" data-stage="PART_BUILD"><b>04 · 산출물 제작·구현</b><span id="pipeLabelBuilder">🛠️ 제작·구현 파트 담당</span></div>
-        <div class="triad-step" data-stage="PART_REVIEW"><b>05 · 파트 상호검증·검토</b><span id="pipeLabelReviewer">🤝 파트 담당 교차검토</span></div>
-        <div class="triad-step" data-stage="LEAD_REPORT"><b>06 · 총괄팀장 통합보고</b><span id="pipeLabelHead2">📋 통합보고 브리핑</span></div>
-        <div class="triad-step" data-stage="AWAITING_APPROVAL"><b>07 · 내 최종 승인</b><span>✅ 대표님 최종 결재</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- [3] 통합된 CLI 로그인 상태 확인 & 실행 경로 설정 섹션 -->
-  <section class="panel settings-section-panel" id="cliAuthSection">
-    <div class="panel-head settings-panel-head">
-      <div style="flex:1;min-width:260px">
-        <div class="eyebrow">SUBSCRIPTION CLI AUTHENTICATION &amp; DIAGNOSTICS</div>
-        <div class="panel-title" style="font-size:15px;margin-top:2px">03 · 🔑 AI CLI 로그인 상태 확인 &amp; 실행 경로 설정 (활성 AI 슬롯 관리 · 멀티 계정 지원)</div>
-        <div class="panel-sub">각 AI CLI/SDK 슬롯의 표시 타이틀 수정·추가·제거, 연결 계정 요금제 자동 로드, 실행 파일 경로를 통합 관리합니다.</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0">
-        <button type="button" class="btn small mint" id="btnInstallAllMissingCli" style="white-space:nowrap">⚡ 미설치 CLI 일괄 원클릭 설치</button>
-        <button type="button" class="btn small" id="btnDeepProbeCli" style="white-space:nowrap">🔍 실시간 로그인 검증 (Deep Probe)</button>
-        <button type="button" class="btn small primary" id="btnSaveCliPaths" style="white-space:nowrap">💾 실행 경로 저장 &amp; 재검증</button>
-      </div>
-    </div>
-
-    <div class="settings-panel-body" style="display:flex;flex-direction:column;gap:14px">
-      <!-- [신규] 드롭다운 목록에서 CLI 로그인 슬롯 추가 / 관리 바 -->
-      <div class="cli-slot-add-bar" id="cliSlotAddBar">
-        <div class="cli-slot-add-head">
-          <span class="triad-role-badge role-builder" style="background:#e0f2fe;color:#0369a1;white-space:nowrap">➕ CLI 로그인 추가 / 제거</span>
-          <span>드롭다운 목록에서 AI CLI를 선택해 추가하세요. <b>동일한 AI를 추가로 등록하면 기존 계정과 충돌하지 않도록 자동으로 독립 계정(계정 2 · 계정 3...)으로 격리</b>됩니다.</span>
-        </div>
-        <div class="cli-slot-add-controls">
-          <select id="addCliTypeSelect" class="triad-cli-select" style="height:36px;min-width:250px;background:#ffffff" aria-label="추가할 AI CLI 종류 선택 드롭다운">
-            <option value="antigravity" selected>🌐 Google Antigravity (Gemini · 구글 AI)</option>
-            <option value="antigravity_sdk">📦 Antigravity SDK (구독·로컬 $0 · Subagent 오케스트레이션)</option>
-            <option value="claude">🟠 Claude Code (claude · Anthropic AI)</option>
-            <option value="openai">🟢 OpenAI Codex (codex · ChatGPT AI)</option>
-            <option value="grok">🟣 xAI Grok (grok · SuperGrok AI)</option>
-          </select>
-          <input type="text" id="addCliLabelInput" class="triad-goal-input" style="height:36px;font-size:11.5px;min-width:200px;flex:1;background:#ffffff" placeholder="표시 이름 (비워두면 '계정 2', '계정 3' 등 자동 생성)">
-          <button type="button" class="btn small primary" id="btnAddCliSlot" style="height:36px;padding:0 15px;white-space:nowrap;background:#0284c7;border-color:#0284c7;flex-shrink:0">➕ 드롭다운에서 CLI 추가</button>
-          <button type="button" class="btn small" id="btnResetCliSlots" style="height:36px;padding:0 12px;white-space:nowrap;flex-shrink:0" title="기본 CLI 로그인 슬롯 구성으로 초기화">↺ 기본 목록 복원</button>
-        </div>
-      </div>
-
-      <div class="cli-summary-banner" id="cliSummaryBanner">
-        <div>
-          <strong id="cliSummaryHeadline">진단 정보를 불러오는 중입니다...</strong>
-          <div id="cliSummarySub" style="margin-top:3px;font-size:10px;color:#64748b">모든 CLI 호출 시 OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY 등 종량제 키는 자동 제거됩니다.</div>
-        </div>
-      </div>
-
-      <form id="cliModalAskForm" class="settings-cli-test-form">
-        <span class="triad-role-badge role-reviewer" style="white-space:nowrap;flex-shrink:0">💬 CLI 직접 응답 테스트</span>
-        <select id="cliModalAskTarget" class="triad-cli-select" style="height:34px;flex-shrink:0">
-          <option value="antigravity_sdk">📦 Antigravity SDK (구독·로컬 $0)</option>
-          <option value="head">현재 HEAD 담당 CLI</option>
-        </select>
-        <input type="text" id="cliModalAskInput" class="triad-goal-input" style="height:34px;font-size:11px;flex:1;min-width:200px" value="안녕? 너는 어떤 AI CLI이고 지금 정상 작동 중이니? 한 문장으로 답해줘." placeholder="CLI에 던질 간단한 질문을 입력하세요">
-        <button type="submit" class="btn small primary" id="btnCliModalAsk" style="height:34px;padding:0 14px;white-space:nowrap;flex-shrink:0">질문 보내기 &amp; 응답 확인 ↗</button>
-      </form>
-
-      <div id="cliInstallLogBox" style="display:none;background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font:10.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:180px;overflow-y:auto;white-space:pre-wrap"></div>
-
-      <div class="cli-auth-grid" id="cliAuthGrid"></div>
-    </div>
-  </section>
-</div>
-</main>
-</div>
-<script src="app.js?v=triad81"></script>
+  <script src="app.js?v=triad83"></script>
 </body>
-</html>
 
+</html>

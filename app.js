@@ -118,10 +118,10 @@
   };
 
   const PERSONA_TEMPLATES = {
-    head: "당신은 NEXUS 오피스의 총괄 디렉터(HEAD)입니다. 사용자의 목표를 분석하여 명확한 작업 범위(ORDER)를 정의하고, 구조적이고 핵심 위주로 결단력 있게 답변하세요.",
-    builder: "당신은 NEXUS 오피스의 수석 개발자(BUILDER)입니다. 클린 코드, 모듈화, 실행 가능한 구현 방법을 최우선으로 제시하며 실용적인 엔지니어 톤으로 답변하세요.",
-    reviewer: "당신은 NEXUS 오피스의 독립 감사관(REVIEWER)입니다. Fail-Closed 원칙에 따라 잠재적 버그(P0/P1), 엣지 케이스, 보안 취약점을 꼼꼼히 짚어내며 객관적으로 답변하세요.",
-    security: "당신은 NEXUS 오피스의 Scope Guard 안전 감독관입니다. 허용 경로 준수, 파일 변경 상한, API 키 노출 차단 등 안전성과 규정 준수 관점에서 엄격하게 답변하세요."
+    head: "당신은 VINCO 오피스의 총괄 디렉터(LEAD)입니다. 사용자의 목표를 분석하여 명확한 작업 범위(ORDER)를 정의하고, 구조적이고 핵심 위주로 결단력 있게 답변하세요.",
+    builder: "당신은 VINCO 오피스의 수석 개발자(BUILDER)입니다. 클린 코드, 모듈화, 실행 가능한 구현 방법을 최우선으로 제시하며 실용적인 엔지니어 톤으로 답변하세요.",
+    reviewer: "당신은 VINCO 오피스의 독립 감사관(REVIEWER)입니다. Fail-Closed 원칙에 따라 잠재적 버그(P0/P1), 엣지 케이스, 보안 취약점을 꼼꼼히 짚어내며 객관적으로 답변하세요.",
+    security: "당신은 VINCO 오피스의 Scope Guard 안전 감독관입니다. 허용 경로 준수, 파일 변경 상한, API 키 노출 차단 등 안전성과 규정 준수 관점에서 엄격하게 답변하세요."
   };
 
   const DEFAULT_MAPLE_EQUIPPED_BY_ID = {
@@ -1198,17 +1198,33 @@
       const skillListEl = document.getElementById('studioSkillChipList');
       const skillCountLbl = document.getElementById('studioSkillCountLabel');
       const skills = Array.isArray(agent.skills) ? agent.skills : [];
+      const normGhSkillId = (raw) => {
+        const k = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        if (k === 'unslop' || k === 'heydamir/unslop') return 'unslop';
+        if (k === 'ui ux pro max' || k === 'ui-ux-pro-max' || k === 'ui_ux_pro_max' || k === 'ui/ux pro max') return 'ui-ux-pro-max';
+        if (k === 'diagram design' || k === 'diagram-design' || k === 'diagram_design') return 'diagram-design';
+        return '';
+      };
+      const equippedGhSet = new Set(skills.map(normGhSkillId).filter(Boolean));
+      document.querySelectorAll('#studioGithubSkillBar .github-skill-btn').forEach(btn => {
+        const ghId = btn.dataset.ghId || normGhSkillId(btn.dataset.skill);
+        const isEq = !!(ghId && equippedGhSet.has(ghId));
+        btn.classList.toggle('is-equipped', isEq);
+      });
       if (skillCountLbl) skillCountLbl.textContent = `${skills.length} Skills`;
       if (skillListEl) {
         if (!skills.length) {
           skillListEl.innerHTML = `<span style="font-size:9px;color:#94a3b8">장착된 스킬이 없습니다. 아래 입력창이나 추천 버튼을 눌러 스킬을 추가하세요.</span>`;
         } else {
-          skillListEl.innerHTML = skills.map((sk, idx) => `
-            <span class="skill-chip">
-              <span>⚡ ${sk}</span>
+          skillListEl.innerHTML = skills.map((sk, idx) => {
+            const ghSlug = normGhSkillId(sk);
+            return `
+            <span class="skill-chip${ghSlug ? ' github-linked' : ''}" title="${ghSlug ? `전역 SKILL.md 연동됨 (${ghSlug})` : ''}">
+              <span>${ghSlug ? '📦' : '⚡'} ${escHtml(sk)}</span>
               <button type="button" data-remove-skill="${idx}" title="스킬 제거">✕</button>
             </span>
-          `).join('');
+          `;
+          }).join('');
           skillListEl.querySelectorAll('[data-remove-skill]').forEach(btn => {
             btn.addEventListener('click', () => {
               const rIdx = Number(btn.dataset.removeSkill);
@@ -1216,6 +1232,7 @@
                 if (!Array.isArray(a.skills)) a.skills = [];
                 a.skills.splice(rIdx, 1);
               });
+              saveCharacterConfigsToServer(modularAgents.find(x => x.id === selectedId)).catch(() => { });
             });
           });
         }
@@ -1406,32 +1423,89 @@
       });
     });
 
-    // 스킬 추가 함수 및 이벤트 바인딩
-    function addSkillToSelectedAgent(rawSkill) {
+    // 스킬 추가 함수 및 이벤트 바인딩 (GitHub 스킬 토글·일괄 장착 및 즉시 서버 저장 지원)
+    function toggleOrAddSkillToSelectedAgent(rawSkill, allowToggleOff = false) {
       const sk = (rawSkill || '').trim();
       if (!sk) return;
       updateSelectedAgentAiField(a => {
         if (!Array.isArray(a.skills)) a.skills = [];
-        if (!a.skills.includes(sk)) a.skills.push(sk);
+        const existingIdx = a.skills.findIndex(x => String(x || '').trim().toLowerCase() === sk.toLowerCase());
+        if (existingIdx >= 0) {
+          if (allowToggleOff) a.skills.splice(existingIdx, 1);
+        } else {
+          a.skills.push(sk);
+        }
       });
+      saveCharacterConfigsToServer(modularAgents.find(x => x.id === selectedId)).catch(() => { });
     }
 
     const studioSkillInput = document.getElementById('studioSkillInput');
     document.getElementById('btnAddStudioSkill')?.addEventListener('click', () => {
       if (!studioSkillInput) return;
-      addSkillToSelectedAgent(studioSkillInput.value);
+      toggleOrAddSkillToSelectedAgent(studioSkillInput.value, false);
       studioSkillInput.value = '';
     });
     studioSkillInput?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        addSkillToSelectedAgent(studioSkillInput.value);
+        toggleOrAddSkillToSelectedAgent(studioSkillInput.value, false);
         studioSkillInput.value = '';
       }
     });
-    document.querySelectorAll('#studioSkillPresetBar .skill-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => addSkillToSelectedAgent(btn.dataset.skill));
+    document.querySelectorAll('#studioGithubSkillBar .github-skill-btn').forEach(btn => {
+      btn.addEventListener('click', () => toggleOrAddSkillToSelectedAgent(btn.dataset.skill, true));
     });
+    document.querySelectorAll('#studioSkillPresetBar .skill-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => toggleOrAddSkillToSelectedAgent(btn.dataset.skill, false));
+    });
+
+    const btnEquipGhBuilders = document.getElementById('btnEquipGithubSkillsToBuilders');
+    btnEquipGhBuilders?.addEventListener('click', async () => {
+      const ghLabels = ['unslop', 'UI UX Pro Max', 'Diagram Design'];
+      let updatedCnt = 0;
+      modularAgents.forEach(ag => {
+        const rUp = String(ag.triadRole || '').toUpperCase();
+        if (rUp.includes('STRUCTURE') || rUp.includes('PROTOTYPE') || rUp.includes('BUILD') || rUp.includes('DESIGN') || rUp.includes('UI')) {
+          if (!Array.isArray(ag.skills)) ag.skills = [];
+          let changed = false;
+          ghLabels.forEach(lbl => {
+            if (!ag.skills.some(s => String(s || '').trim().toLowerCase() === lbl.toLowerCase())) {
+              ag.skills.push(lbl);
+              changed = true;
+            }
+          });
+          if (changed) {
+            persistCharacterAiConfig(ag);
+            updatedCnt += 1;
+          }
+        }
+      });
+      renderSelectedStudioAgent();
+      try {
+        await apiFetch('/ops/character-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ configs: savedCharAiConfigs })
+        });
+      } catch (_) { }
+      const badge = document.getElementById('studioGithubSkillStatusBadge');
+      if (badge) {
+        badge.textContent = updatedCnt > 0 ? `(✓ 기획·제작 직원 ${updatedCnt}명 장착 저장됨)` : `(✓ 이미 기획·제작 직원에 장착됨)`;
+      }
+    });
+
+    apiFetch('/ops/github-skills').then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !Array.isArray(d.skills)) return;
+      const instCnt = d.skills.filter(s => s.installed).length;
+      const badge = document.getElementById('studioGithubSkillStatusBadge');
+      if (badge) badge.textContent = `(✓ 전역 SKILL.md ${instCnt}/${d.skills.length} 설치·연동됨)`;
+      d.skills.forEach(skObj => {
+        const btn = document.querySelector(`#studioGithubSkillBar .github-skill-btn[data-gh-id="${skObj.id}"]`);
+        if (btn) {
+          btn.title = `${skObj.repo} (${skObj.installed ? '전역 설치됨' : '미설치'}) — ${skObj.summary}`;
+        }
+      });
+    }).catch(() => { });
 
     btnSaveCharAiConfig?.addEventListener('click', async () => {
       const agent = modularAgents.find(a => a.id === selectedId);
@@ -3051,9 +3125,9 @@
         }).join('');
         const bulkBtnsHtml = effectiveTeamsList.length >= 2
           ? `
-            <div style="margin-left:auto;display:inline-flex;gap:5px;align-items:center">
-              <button type="button" class="btn small btn-expand-all-part-boards" style="height:26px;padding:0 9px;font-size:10px;font-weight:800;background:#ffffff;color:#0f6848;border-color:#86efac">▾ 모두 펼치기</button>
-              <button type="button" class="btn small btn-collapse-all-part-boards" style="height:26px;padding:0 9px;font-size:10px;font-weight:800;background:#ffffff;color:#475569;border-color:#cbd5e1">▸ 모두 접기</button>
+            <div style="margin-left:auto;display:inline-flex;gap:6px;align-items:center">
+              <button type="button" class="btn small btn-expand-all-part-boards" style="min-height:28px;padding:0 10px;font-size:11.5px">▾ 모두 펼치기</button>
+              <button type="button" class="btn small btn-collapse-all-part-boards" style="min-height:28px;padding:0 10px;font-size:11.5px">▸ 모두 접기</button>
             </div>
           `
           : '';
@@ -3130,28 +3204,28 @@
           const leadAgents = teamScopedAgents.filter(a => normalizeAgentPartRoleId(a.triadRole, tid) === 'LEAD');
           const leadRosterHtml = leadAgents.length
             ? leadAgents.map(la => `
-              <div style="font-size:10px;padding:5px 7px;border-radius:7px;background:#fff7ed;border:1px solid #fed7aa;display:flex;flex-direction:column;gap:4px">
+              <div style="font-size:11.5px;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;flex-direction:column;gap:6px">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span class="part-member-chip" data-focus-aid="${escHtml(la.id)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap" title="클릭하여 캐릭터 스튜디오에서 상세 편집">👑 <b>#${escHtml(la.id)} ${escHtml(la.name)}</b></span>
-                  <small style="color:#0f6848;font-weight:800">SDK</small>
+                  <span class="part-member-chip" data-focus-aid="${escHtml(la.id)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:#0f172a" title="클릭하여 캐릭터 스튜디오에서 상세 편집"><b>#${escHtml(la.id)} ${escHtml(la.name)}</b></span>
+                  <small style="color:#0f6848;font-weight:600;font-family:var(--font-mono)">SDK</small>
                 </div>
-                <select class="triad-cli-select sel-inline-agent-model" data-aid="${escHtml(la.id)}" style="height:25px;font-size:9.5px;font-weight:700;background:#fff;width:100%" aria-label="${escHtml(la.name)} 세부 모델 선택">
+                <select class="triad-cli-select sel-inline-agent-model" data-aid="${escHtml(la.id)}" style="height:30px;font-size:11.5px;font-weight:500;background:#fff;width:100%" aria-label="${escHtml(la.name)} 세부 모델 선택">
                   ${buildSdkModelOptionsHtml(la.cliModel, la.cliProvider)}
                 </select>
               </div>
             `).join('')
-            : `<div style="font-size:9.5px;color:#94a3b8">[${escHtml(tName)}] 내 총괄팀장 미지정 (실행 시 자동 위임)</div>`;
+            : `<div style="font-size:11.5px;color:#64748b">[${escHtml(tName)}] 내 총괄팀장 미지정 (실행 시 자동 위임)</div>`;
 
           const leadCardHtml = `
-            <div style="padding:12px 14px;border-radius:11px;border:1.5px solid #f59e0b;background:linear-gradient(180deg,#fffbeb,#ffffff);display:flex;flex-direction:column;gap:7px">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                <span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;background:#fef3c7;color:#92400e">총괄 지휘 · 통합보고</span>
-                <button type="button" class="btn small btn-edit-part-role" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" data-role-id="LEAD" style="height:24px;padding:0 8px;font-size:9.5px">✏️ 이름·지침 수정</button>
+            <div style="padding:14px 16px;border-radius:10px;border:1px solid #cbd5e1;border-top:3px solid #0f172a;background:#ffffff;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;background:#f1f5f9;color:#334155">총괄 지휘 · 통합보고</span>
+                <button type="button" class="btn small btn-edit-part-role" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" data-role-id="LEAD" style="min-height:28px;padding:0 10px;font-size:11.5px">이름·지침 수정</button>
               </div>
-              <strong style="font-size:13px;color:#0f172a">${escHtml(tLead.icon || '👑')} ${escHtml(tLead.name)} <code style="font-size:9.5px;color:#64748b">(LEAD)</code></strong>
-              <div style="font-size:10.5px;color:#475569;line-height:1.45">${escHtml(tLead.instruction || '')}</div>
-              <div style="margin-top:auto;padding-top:6px;border-top:1px dashed #fde68a;display:flex;flex-direction:column;gap:4px">
-                <span style="font-size:9.5px;font-weight:800;color:#92400e">소속 총괄팀장 (${leadAgents.length}명)</span>
+              <strong style="font-size:13.5px;font-weight:600;color:#0f172a">${escHtml(tLead.name)} <code style="font-size:11px;color:#64748b;font-family:var(--font-mono)">(LEAD)</code></strong>
+              <div style="font-size:12px;color:#475569;line-height:1.5">${escHtml(tLead.instruction || '')}</div>
+              <div style="margin-top:auto;padding-top:8px;border-top:1px dashed #e2e8f0;display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11.5px;font-weight:600;color:#334155">소속 총괄팀장 (${leadAgents.length}명)</span>
                 ${leadRosterHtml}
               </div>
             </div>
@@ -3168,71 +3242,71 @@
 
             const leadRowHtml = effLeadsList.length
               ? effLeadsList.map(plObj => `
-                <div style="font-size:10px;padding:5px 7px;border-radius:7px;background:#ecfdf5;border:1px solid #86efac;display:flex;flex-direction:column;gap:3.5px">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap">
-                    <span class="part-member-chip" data-focus-aid="${escHtml(plObj.id)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap" title="클릭하여 파트장 상세 페르소나 편집">⭐ 파트장 · <b>#${escHtml(plObj.id)} ${escHtml(plObj.name)}</b></span>
-                    <span style="font-size:8.5px;color:#0f6848;font-weight:800">SDK</span>
+                <div style="font-size:11.5px;padding:8px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span class="part-member-chip" data-focus-aid="${escHtml(plObj.id)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:#0f172a" title="클릭하여 파트장 상세 페르소나 편집">파트장 · <b>#${escHtml(plObj.id)} ${escHtml(plObj.name)}</b></span>
+                    <span style="font-size:11px;color:#0f6848;font-weight:600;font-family:var(--font-mono)">SDK</span>
                   </div>
-                  <select class="triad-cli-select sel-inline-agent-model" data-aid="${escHtml(plObj.id)}" style="height:24px;font-size:9.5px;font-weight:700;background:#fff;width:100%" aria-label="${escHtml(plObj.name)} 파트장 세부 모델 선택">
+                  <select class="triad-cli-select sel-inline-agent-model" data-aid="${escHtml(plObj.id)}" style="height:30px;font-size:11.5px;font-weight:500;background:#fff;width:100%" aria-label="${escHtml(plObj.name)} 파트장 세부 모델 선택">
                     ${buildSdkModelOptionsHtml(plObj.cliModel, plObj.cliProvider)}
                   </select>
                 </div>
               `).join('')
-              : `<div style="font-size:9.5px;color:#94a3b8;padding:3px 0">소속 파트장 미지정 (아래에서 팀원 배정 또는 실행 시 자동 배정)</div>`;
+              : `<div style="font-size:11.5px;color:#64748b;padding:4px 0">소속 파트장 미지정 (팀원 배정 또는 실행 시 자동 배정)</div>`;
 
             const isPartParallel = effStaffList.length >= 2 && tStaffMode !== 'sequential';
             const staffRowsHtml = effStaffList.length
               ? effStaffList.map((st, sIdx) => `
-                <div style="font-size:9.5px;padding:5px 7px 5px 12px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;flex-direction:column;gap:3.5px">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap">
-                    <span class="part-member-chip" data-focus-aid="${escHtml(st.id)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap" title="클릭하여 일반 사원 상세 페르소나·스킬 편집">↳ 👤 사원 · <b>#${escHtml(st.id)} ${escHtml(st.name)}</b></span>
-                    <span style="font-size:8px;color:${isPartParallel ? '#0f6848' : '#0369a1'};font-weight:800;background:${isPartParallel ? '#dcfce7' : '#e0f2fe'};padding:1px 5px;border-radius:4px">${isPartParallel ? `⚡ 병렬 #${(st.staffOrder || (sIdx % 2) + 1)}` : `순차 #${sIdx + 1}`}</span>
+                <div style="font-size:11.5px;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span class="part-member-chip" data-focus-aid="${escHtml(st.id)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:#0f172a" title="클릭하여 일반 사원 상세 페르소나·스킬 편집">사원 · <b>#${escHtml(st.id)} ${escHtml(st.name)}</b></span>
+                    <span style="font-size:11px;color:${isPartParallel ? '#0f6848' : '#334155'};font-weight:500;background:${isPartParallel ? '#ecfdf5' : '#e2e8f0'};padding:2px 6px;border-radius:4px">${isPartParallel ? `병렬 #${(st.staffOrder || (sIdx % 2) + 1)}` : `순차 #${sIdx + 1}`}</span>
                   </div>
-                  <select class="triad-cli-select sel-inline-agent-model" data-aid="${escHtml(st.id)}" style="height:24px;font-size:9.5px;font-weight:700;background:#fff;color:#0f172a;width:100%" aria-label="${escHtml(st.name)} 사원 세부 모델 선택">
+                  <select class="triad-cli-select sel-inline-agent-model" data-aid="${escHtml(st.id)}" style="height:30px;font-size:11.5px;font-weight:500;background:#fff;color:#0f172a;width:100%" aria-label="${escHtml(st.name)} 사원 세부 모델 선택">
                     ${buildSdkModelOptionsHtml(st.cliModel, st.cliProvider)}
                   </select>
                 </div>
               `).join('')
-              : `<div style="font-size:9.5px;color:#94a3b8;padding-left:8px">↳ 소속 부하직원 없음 (아래에서 팀원 전환 또는 [＋ 사원 충원] 클릭)</div>`;
+              : `<div style="font-size:11.5px;color:#64748b;padding-left:4px">소속 사원 없음 (팀원 배정 또는 사원 충원 이용)</div>`;
 
             const reassignHtml = otherTeamAgents.length
               ? `
-                <div style="display:flex;gap:4px;align-items:center;margin-top:2px">
-                  <select class="triad-cli-select sel-assign-existing-member" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" style="height:23px;font-size:9px;background:#fff;flex:1;min-width:0" aria-label="기존 팀원을 이 파트로 전환">
-                    <option value="">👤 기존 팀원 이 파트로 배정...</option>
+                <div style="display:flex;gap:6px;align-items:center;margin-top:2px">
+                  <select class="triad-cli-select sel-assign-existing-member" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" style="height:30px;font-size:11.5px;background:#fff;flex:1;min-width:0" aria-label="기존 팀원을 이 파트로 전환">
+                    <option value="">기존 팀원을 이 파트로 배정...</option>
                     ${otherTeamAgents.map(oa => `<option value="${escHtml(oa.id)}">#${escHtml(oa.id)} ${escHtml(oa.name)} (${escHtml(oa.orgRank || 'STAFF')})</option>`).join('')}
                   </select>
-                  <button type="button" class="btn small btn-assign-existing-part" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" data-has-lead="${effLeadsList.length > 0 ? '1' : '0'}" style="height:23px;padding:0 7px;font-size:8.5px;white-space:nowrap">배정</button>
+                  <button type="button" class="btn small btn-assign-existing-part" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" data-has-lead="${effLeadsList.length > 0 ? '1' : '0'}" style="min-height:30px;padding:0 10px;font-size:11.5px;white-space:nowrap">배정</button>
                 </div>
               `
               : '';
 
             return `
-              <div style="padding:12px 14px;border-radius:11px;border:1.5px solid ${isOn ? '#86efac' : '#cbd5e1'};border-top:3px solid ${isOn ? escHtml(tColor) : '#cbd5e1'};background:${isOn ? '#f8fefb' : '#f8fafc'};opacity:${isOn ? '1' : '0.68'};display:flex;flex-direction:column;gap:7px">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap">
-                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:${isOn ? '#0f6848' : '#64748b'};cursor:pointer">
+              <div style="padding:14px 16px;border-radius:10px;border:1px solid ${isOn ? '#cbd5e1' : '#e2e8f0'};border-top:3px solid ${isOn ? escHtml(tColor) : '#cbd5e1'};background:#ffffff;opacity:${isOn ? '1' : '0.65'};display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:${isOn ? '#0f6848' : '#64748b'};cursor:pointer">
                     <input type="checkbox" class="chk-toggle-part-role" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" ${isOn ? 'checked' : ''} style="accent-color:#0f6848">
                     <span>실무 파트 #${idx + 1} (${isOn ? '활성' : '비활성'})</span>
                   </label>
                   <div style="display:flex;gap:4px;align-items:center">
-                    <button type="button" class="btn small btn-move-part-role" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" data-dir="up" ${idx === 0 ? 'disabled' : ''} style="height:22px;padding:0 6px;font-size:9px" title="순서 앞으로">▲</button>
-                    <button type="button" class="btn small btn-move-part-role" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" data-dir="down" ${idx === tParts.length - 1 ? 'disabled' : ''} style="height:22px;padding:0 6px;font-size:9px" title="순서 뒤로">▼</button>
-                    <button type="button" class="btn small btn-edit-part-role" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" data-role-id="${escHtml(p.id)}" style="height:22px;padding:0 7px;font-size:9px">✏️ 수정</button>
-                    ${tParts.length > 1 ? `<button type="button" class="btn-remove-cli-slot btn-delete-part-role" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" data-role-id="${escHtml(p.id)}" style="height:22px;padding:0 6px;font-size:9px">🗑️</button>` : ''}
+                    <button type="button" class="btn small btn-move-part-role" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" data-dir="up" ${idx === 0 ? 'disabled' : ''} style="min-height:28px;padding:0 8px;font-size:11px" aria-label="순서 앞으로" title="순서 앞으로">▲</button>
+                    <button type="button" class="btn small btn-move-part-role" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" data-dir="down" ${idx === tParts.length - 1 ? 'disabled' : ''} style="min-height:28px;padding:0 8px;font-size:11px" aria-label="순서 뒤로" title="순서 뒤로">▼</button>
+                    <button type="button" class="btn small btn-edit-part-role" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" data-role-id="${escHtml(p.id)}" style="min-height:28px;padding:0 8px;font-size:11.5px">수정</button>
+                    ${tParts.length > 1 ? `<button type="button" class="btn-remove-cli-slot btn-delete-part-role" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" data-role-id="${escHtml(p.id)}" style="min-height:28px;padding:0 8px;font-size:11.5px">삭제</button>` : ''}
                   </div>
                 </div>
-                <strong style="font-size:12.5px;color:#0f172a">${escHtml(p.icon || '🧩')} ${escHtml(p.name)} <small style="color:#0369a1;font-weight:700">[${escHtml(p.stage_label || p.name)}]</small></strong>
-                <div style="font-size:10.5px;color:#475569;line-height:1.45">${escHtml(p.instruction || '')}</div>
-                <div style="margin-top:auto;padding-top:7px;border-top:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:5px">
-                  <div style="font-size:9.5px;font-weight:800;color:#0f6848">${isPartParallel ? `⚡ 사원 ${effStaffList.length}명 동시 병렬수행` : `일반사원(${effStaffList.length}명) → 파트장 취합`}</div>
+                <strong style="font-size:13.5px;font-weight:600;color:#0f172a">${escHtml(p.name)} <small style="color:#475569;font-weight:500">[${escHtml(p.stage_label || p.name)}]</small></strong>
+                <div style="font-size:12px;color:#475569;line-height:1.5">${escHtml(p.instruction || '')}</div>
+                <div style="margin-top:auto;padding-top:8px;border-top:1px dashed #e2e8f0;display:flex;flex-direction:column;gap:6px">
+                  <div style="font-size:11.5px;font-weight:600;color:#0f6848">${isPartParallel ? `사원 ${effStaffList.length}명 동시 병렬수행` : `사원(${effStaffList.length}명) → 파트장 취합`}</div>
                   ${leadRowHtml}
                   ${staffRowsHtml}
                   ${reassignHtml}
-                  <div style="display:flex;gap:4px;align-items:center;margin-top:2px;padding-top:4px;border-top:1px dotted #e2e8f0">
-                    <select class="triad-cli-select sel-recruit-staff-model" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" style="height:24px;font-size:9px;background:#fff;flex:1;min-width:0" aria-label="신규 충원 사원 세부 모델 선택">
+                  <div style="display:flex;gap:6px;align-items:center;margin-top:2px;padding-top:6px;border-top:1px dotted #e2e8f0">
+                    <select class="triad-cli-select sel-recruit-staff-model" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" style="height:30px;font-size:11.5px;background:#fff;flex:1;min-width:0" aria-label="신규 충원 사원 세부 모델 선택">
                       ${buildSdkModelOptionsHtml('gemini-3.8-flash-high', 'antigravity_sdk')}
                     </select>
-                    <button type="button" class="btn small btn-recruit-part-staff" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" style="height:24px;padding:0 8px;font-size:8.5px;background:#f0fdf4;color:#0f6848;border-color:#86efac;white-space:nowrap;flex-shrink:0" title="선택한 SDK 세부 모델로 새 일반 사원을 이 팀의 이 파트에 충원합니다">＋ 사원 충원</button>
+                    <button type="button" class="btn small mint btn-recruit-part-staff" data-tid="${escHtml(tid)}" data-role-id="${escHtml(p.id)}" style="min-height:30px;padding:0 10px;font-size:11.5px;white-space:nowrap;flex-shrink:0" title="선택한 SDK 세부 모델로 새 일반 사원을 이 팀의 이 파트에 충원합니다">＋ 사원 충원</button>
                   </div>
                 </div>
               </div>
@@ -3245,40 +3319,47 @@
           return `
             <div class="team-part-board-card${isCollapsed ? ' is-collapsed' : ''}" id="teamPartBoard_${escHtml(tid)}" data-board-tid="${escHtml(tid)}" style="border-left-color:${escHtml(tColor)}">
               <div class="team-part-board-head">
-                <div class="team-part-board-title-toggle" data-tid="${escHtml(tid)}" title="클릭하여 [${escHtml(tName)}] 파트 구성 보드 접기/펼치기" style="display:flex;flex-direction:column;gap:3px">
-                  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-                    <span class="team-part-board-chevron" style="font-size:12px;font-weight:900;color:${escHtml(tColor)};width:12px;display:inline-block;text-align:center">${isCollapsed ? '▸' : '▾'}</span>
-                    <span style="background:${escHtml(tColor)}18;color:${escHtml(tColor)};border:1px solid ${escHtml(tColor)}44;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800">🏢 ${escHtml(tFloor)}</span>
-                    <strong style="font-size:14px;color:#0f172a">${escHtml(tName)} — 총괄팀장 &amp; 파트 구성</strong>
-                    <span style="background:${escHtml(tColor)}14;color:${escHtml(tColor)};padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800">총괄 1 · 활성 파트 ${tEnabledCnt}/${tParts.length}개 · 소속 ${teamScopedAgents.length}명</span>
+                <div class="team-part-board-title-toggle" data-tid="${escHtml(tid)}" title="클릭하여 [${escHtml(tName)}] 파트 구성 보드 접기/펼치기" style="display:flex;flex-direction:column;gap:4px">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span class="team-part-board-chevron" style="font-size:13px;font-weight:600;color:${escHtml(tColor)};width:12px;display:inline-block;text-align:center">${isCollapsed ? '▸' : '▾'}</span>
+                    <span class="team-floor-pill">${escHtml(tFloor)}</span>
+                    <strong style="font-size:14.5px;font-weight:600;color:#0f172a">${escHtml(tName)} — 총괄팀장 · 파트 구성</strong>
+                    <span style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:500">총괄 1 · 활성 파트 ${tEnabledCnt}/${tParts.length}개 · 소속 ${teamScopedAgents.length}명</span>
                   </div>
-                  <div style="font-size:10px;color:#475569;font-weight:600;padding-left:19px">파이프라인 진행 순서: <span style="color:#0f172a;font-weight:700">${escHtml(stageFlowSummary)}</span></div>
+                  <div style="font-size:12px;color:#475569;padding-left:20px">파이프라인 순서: <span style="color:#0f172a;font-weight:500">${escHtml(stageFlowSummary)}</span></div>
                 </div>
 
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                  <select class="triad-cli-select sel-team-staff-exec-mode" data-tid="${escHtml(tid)}" style="height:27px;font-size:10px;font-weight:800;background:#ecfdf5;color:#0f6848;border-color:#6ee7b7" title="[${escHtml(tName)}] 파트 사원 실행 방식">
-                    <option value="parallel" ${tStaffMode !== 'sequential' ? 'selected' : ''}>⚡ 사원 동시 병렬수행</option>
-                    <option value="sequential" ${tStaffMode === 'sequential' ? 'selected' : ''}>🔄 사원 순차 이어받기</option>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <select class="triad-cli-select sel-team-staff-exec-mode" data-tid="${escHtml(tid)}" style="height:30px;font-size:11.5px;font-weight:500;background:#ffffff" title="[${escHtml(tName)}] 파트 사원 실행 방식">
+                    <option value="parallel" ${tStaffMode !== 'sequential' ? 'selected' : ''}>사원 동시 병렬수행</option>
+                    <option value="sequential" ${tStaffMode === 'sequential' ? 'selected' : ''}>사원 순차 이어받기</option>
                   </select>
                   ${otherTeamsOpts ? `
-                    <select class="triad-cli-select sel-team-copy-parts-from" data-tid="${escHtml(tid)}" style="height:27px;font-size:10px;background:#fff;max-width:165px" aria-label="타 팀 파트 구성 가져오기">
-                      <option value="">📋 타 팀 구성 복제...</option>
+                    <select class="triad-cli-select sel-team-copy-parts-from" data-tid="${escHtml(tid)}" style="height:30px;font-size:11.5px;background:#fff;max-width:172px" aria-label="타 팀 파트 구성 가져오기">
+                      <option value="">타 팀 구성 복제...</option>
                       ${otherTeamsOpts}
                     </select>
-                    <button type="button" class="btn small btn-team-copy-parts" data-tid="${escHtml(tid)}" style="height:27px;padding:0 8px;font-size:9.5px;color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;font-weight:800">적용</button>
+                    <button type="button" class="btn small btn-team-copy-parts" data-tid="${escHtml(tid)}" style="min-height:30px;padding:0 10px;font-size:11.5px">적용</button>
                   ` : ''}
-                  <button type="button" class="btn small btn-team-apply-sdk-squad" data-tid="${escHtml(tid)}" style="height:27px;padding:0 9px;font-size:9.5px;background:#ecfdf5;color:#0f6848;border-color:#6ee7b7;font-weight:800" title="[${escHtml(tName)}]의 활성 파트 수에 맞춰 소속 팀원을 총괄 1 + 파트별 [파트장 1 + 사원 2]로 자동 배정합니다">🤖 SDK 표준 편제</button>
-                  <button type="button" class="btn small btn-team-reset-parts" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" style="height:27px;padding:0 8px;font-size:9.5px" title="[${escHtml(tName)}]의 기본 파트 구성으로 초기화">↺ 기본 복원</button>
-                  <button type="button" class="btn small btn-toggle-team-part-board" data-tid="${escHtml(tid)}" aria-expanded="${isCollapsed ? 'false' : 'true'}" aria-controls="teamPartBoardBody_${escHtml(tid)}" style="height:27px;padding:0 10px;font-size:10px;font-weight:800;background:#ffffff;color:#0f172a;border-color:#94a3b8" title="${isCollapsed ? '클릭하여 이 팀의 총괄팀장·파트 구성 편집 보드 펼치기' : '클릭하여 이 팀의 파트 구성 편집 보드 접기'}">${isCollapsed ? '▸ 펼치기' : '▾ 접기'}</button>
+                  <button type="button" class="btn small mint btn-team-apply-sdk-squad" data-tid="${escHtml(tid)}" style="min-height:30px;padding:0 10px;font-size:11.5px" title="[${escHtml(tName)}]의 활성 파트 수에 맞춰 소속 팀원을 총괄 1 + 파트별 [파트장 1 + 사원 2]로 자동 배정합니다">SDK 표준 편제</button>
+                  <button type="button" class="btn small btn-team-reset-parts" data-tid="${escHtml(tid)}" data-tname="${escHtml(tName)}" style="min-height:30px;padding:0 10px;font-size:11.5px" title="[${escHtml(tName)}]의 기본 파트 구성으로 초기화">기본 복원</button>
+                  <button type="button" class="btn small btn-toggle-team-part-board" data-tid="${escHtml(tid)}" aria-expanded="${isCollapsed ? 'false' : 'true'}" aria-controls="teamPartBoardBody_${escHtml(tid)}" style="min-height:30px;padding:0 10px;font-size:11.5px" title="${isCollapsed ? '클릭하여 이 팀의 총괄팀장·파트 구성 편집 보드 펼치기' : '클릭하여 이 팀의 파트 구성 편집 보드 접기'}">${isCollapsed ? '▸ 펼치기' : '▾ 접기'}</button>
                 </div>
               </div>
 
               <div class="team-part-board-body" id="teamPartBoardBody_${escHtml(tid)}">
-                <form class="team-part-add-form" data-tid="${escHtml(tid)}" style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0">
-                  <span style="background:${escHtml(tColor)}18;color:${escHtml(tColor)};padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800;white-space:nowrap">➕ [${escHtml(tName.replace(' 개발팀', '팀').replace('신규 서비스 ', ''))}] 새 파트 추가</span>
-                  <select class="triad-cli-select team-part-icon-sel" style="height:31px;width:62px;background:#fff" aria-label="파트 아이콘">
-                    <option value="🧩" selected>🧩</option>
-                    <option value="🧪">🧪</option>
+                <form class="team-part-add-form" data-tid="${escHtml(tid)}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0">
+                  <span style="font-size:12px;font-weight:600;color:#334155;white-space:nowrap">새 파트 추가</span>
+                  <select class="triad-cli-select team-part-icon-sel" style="height:32px;width:64px;background:#fff" aria-label="파트 구분 기호">
+                    <option value="🧩" selected>기본</option>
+                    <option value="🧪">실험</option>
+                    <option value="🔎">조사</option>
+                    <option value="📊">분석</option>
+                    <option value="🎨">디자인</option>
+                    <option value="✍️">문서</option>
+                    <option value="🛡️">보안</option>
+                    <option value="🌐">웹</option>
+                  </select>
                     <option value="🔎">🔎</option>
                     <option value="📊">📊</option>
                     <option value="🎨">🎨</option>
@@ -3593,17 +3674,157 @@
       }).join('') + `<option value="__add_new_part__">➕ 새 실무 파트 직접 추가...</option>`;
     }
 
-    // 4. Sync #triadPipelineSteps dynamically on settings.html (matching #triadTeamSelect!)
+    // 4. Sync #triadPipelineSteps dynamically on settings.html using Diagram Design editorial inline SVG!
     const stepsWrap = document.getElementById('triadPipelineSteps');
     const settingsTid = document.getElementById('triadTeamSelect')?.value || selectedPartRolesTeamId;
     const settingsStages = getPartRolesForTeam(settingsTid)?.pipeline_stages || activeTeamPartCfg.pipeline_stages || [];
     if (stepsWrap && settingsStages.length) {
-      stepsWrap.innerHTML = settingsStages.map(st => {
-        const idxStr = String(st.index).padStart(2, '0');
-        return `<div class="triad-step" data-stage="${escHtml(st.stage)}"><b>${idxStr} · ${escHtml(st.title)}</b><span>${escHtml(st.icon || '')} ${escHtml(st.role_name || '')}</span></div>`;
-      }).join('');
+      const prevOnSet = new Set();
+      const prevDoneSet = new Set();
+      stepsWrap.querySelectorAll('.triad-step').forEach(el => {
+        if (el.classList.contains('on')) prevOnSet.add(el.dataset.stage);
+        if (el.classList.contains('done')) prevDoneSet.add(el.dataset.stage);
+      });
+
+      const n = settingsStages.length;
+      const padX = 24;
+      const nodeW = 136;
+      const nodeH = 64;
+      const gapX = 20;
+      const viewW = padX * 2 + n * nodeW + (n - 1) * gapX;
+      const viewH = 228;
+      const nodeY = 72;
+      const midY = 104;
+
+      const partIndices = [];
+      settingsStages.forEach((st, i) => {
+        const sc = String(st.stage || '');
+        if (!['LEAD_PLANNING', 'PART_REVIEW', 'LEAD_REPORT', 'AWAITING_APPROVAL'].includes(sc)) {
+          partIndices.push(i);
+        }
+      });
+
+      const xOf = (i) => padX + i * (nodeW + gapX);
+      const cxOf = (i) => xOf(i) + nodeW / 2;
+
+      let zoneSvg = '';
+      let staffLinesSvg = '';
+      if (partIndices.length > 0) {
+        const firstP = partIndices[0];
+        const lastP = partIndices[partIndices.length - 1];
+        const zx = xOf(firstP);
+        const zw = (xOf(lastP) + nodeW) - zx;
+        const zcx = zx + zw / 2;
+        zoneSvg = `
+          <rect x="${zx}" y="16" width="${zw}" height="36" rx="6" fill="rgba(15,23,42,0.03)" stroke="rgba(15,23,42,0.18)" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="${zcx}" y="38" fill="#475569" font-size="12" font-weight="500" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">사원 병렬 수행 (STAFF #1 ∥ #2) → 파트장 취합·검증</text>
+        `;
+        staffLinesSvg = partIndices.map(pi => {
+          const pcx = cxOf(pi);
+          return `<line x1="${pcx}" y1="52" x2="${pcx}" y2="${nodeY}" stroke="#475569" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>`;
+        }).join('\n');
+      }
+
+      const stepLinesSvg = settingsStages.slice(0, -1).map((_, i) => {
+        const x1 = xOf(i) + nodeW;
+        const x2 = xOf(i + 1);
+        const isFinalEdge = (i === n - 2);
+        return `<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="${isFinalEdge ? '#0f6848' : '#475569'}" stroke-width="${isFinalEdge ? '1.2' : '1'}" marker-end="url(#${isFinalEdge ? 'arrow-accent' : 'arrow'})"/>`;
+      }).join('\n');
+
+      const firstCx = cxOf(0);
+      const lastCx = cxOf(n - 1);
+      const loopMidX = Math.round(((firstCx + lastCx) / 2) / 4) * 4;
+      const maskX = loopMidX - 72;
+      const loopSvg = n >= 2 ? `
+        <path d="M ${lastCx},136 V 164 Q ${lastCx},172 ${lastCx - 8},172 H ${firstCx + 8} Q ${firstCx},172 ${firstCx},164 V 136" fill="none" stroke="#0f6848" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+        <rect x="${maskX}" y="180" width="144" height="16" rx="2" fill="#f8fafc"/>
+        <text x="${loopMidX}" y="192" fill="#0f6848" font-size="12" font-weight="500" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">보완 재지시 루프</text>
+      ` : '';
+
+      const nodesSvg = settingsStages.map((st, i) => {
+        const bx = xOf(i);
+        const bcx = cxOf(i);
+        const stCode = String(st.stage || '');
+        const idxStr = String(st.index || (i + 1)).padStart(2, '0');
+        const rawTitle = String(st.title || st.role_name || stCode).trim();
+        const cleanTitle = rawTitle.length > 8 ? rawTitle.slice(0, 8) : rawTitle;
+        const subCode = stCode.length > 16 ? stCode.slice(0, 16) : stCode;
+        const clsList = ['triad-step'];
+        if (prevOnSet.has(stCode)) clsList.push('on');
+        if (prevDoneSet.has(stCode)) clsList.push('done');
+        return `
+          <g class="${clsList.join(' ')}" data-stage="${escHtml(stCode)}">
+            <rect x="${bx}" y="${nodeY}" width="${nodeW}" height="${nodeH}" rx="6" fill="#f8fafc"/>
+            <rect class="pipe-node-box" x="${bx}" y="${nodeY}" width="${nodeW}" height="${nodeH}" rx="6"/>
+            <rect class="pipe-node-tag" x="${bx + 8}" y="${nodeY + 6}" width="44" height="12" rx="2"/>
+            <text class="pipe-node-tag-txt" x="${bx + 30}" y="${nodeY + 15}" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle">STEP ${escHtml(idxStr)}</text>
+            <text class="pipe-node-title" x="${bcx}" y="${nodeY + 36}" font-size="12" font-weight="600" font-family="'DM Sans', 'Noto Sans KR', sans-serif" text-anchor="middle">${escHtml(cleanTitle)}</text>
+            <text class="pipe-node-sub" x="${bcx}" y="${nodeY + 52}" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">${escHtml(subCode)}</text>
+          </g>
+        `;
+      }).join('\n');
+
+      stepsWrap.classList.add('pipeline-diagram-wrap');
+      stepsWrap.innerHTML = `
+        <svg role="img" aria-labelledby="vinco-pipe-title vinco-pipe-desc" viewBox="0 0 ${viewW} ${viewH}" style="width:100%;min-width:${viewW}px;height:auto;display:block">
+          <title id="vinco-pipe-title">멀티 에이전트 파이프라인 실행 및 결재 흐름도</title>
+          <desc id="vinco-pipe-desc">총괄팀장 분장 이후 각 실무 파트 사원 병렬 수행과 파트장 취합을 거쳐 상호검토, 통합보고, 최종 결재 및 보완 재지시 루프로 이어지는 ${n}단계 흐름도입니다.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+            </marker>
+            <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#0f6848"/>
+            </marker>
+            <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+            </marker>
+          </defs>
+          <rect width="100%" height="100%" fill="#f8fafc"/>
+          ${zoneSvg}
+          ${stepLinesSvg}
+          ${staffLinesSvg}
+          ${loopSvg}
+          ${nodesSvg}
+          <line x1="${padX}" y1="204" x2="${viewW - padX}" y2="204" stroke="rgba(15,23,42,0.10)" stroke-width="0.8"/>
+          <text x="${padX}" y="220" fill="#475569" font-size="12" font-weight="500" font-family="'DM Sans', 'Noto Sans KR', sans-serif">실선: 단계 전달 · 점선: 사원 병렬 취합 및 보완 재지시 루프 · 강조 테두리: 현재 진행 단계</text>
+        </svg>
+      `;
     }
   }
+
+  // 직원 관리 탭 통합 팀 뷰 스위처 (썸네일 디렉토리 / 드래그 팀 배치)
+  (function initUnifiedTeamViewTabs() {
+    const tabBtns = document.querySelectorAll('.seg-tab-btn[data-team-view]');
+    if (!tabBtns.length) return;
+    const setTeamView = (mode) => {
+      const target = mode === 'placement' ? 'placement' : 'directory';
+      tabBtns.forEach(b => {
+        const on = b.dataset.teamView === target;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-team-pane]').forEach(pane => {
+        pane.classList.toggle('is-hidden', pane.dataset.teamPane !== target);
+      });
+      try { sessionStorage.setItem('vinco-team-view-mode', target); } catch (_) { }
+    };
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => setTeamView(btn.dataset.teamView));
+    });
+    const syncFromHash = () => {
+      if (window.location.hash === '#agentsTeamPlacementSection') {
+        setTeamView('placement');
+      }
+    };
+    try {
+      const savedMode = sessionStorage.getItem('vinco-team-view-mode');
+      if (window.location.hash === '#agentsTeamPlacementSection') setTeamView('placement');
+      else if (savedMode === 'placement') setTeamView('placement');
+    } catch (_) { }
+    window.addEventListener('hashchange', syncFromHash);
+  })();
 
   // 각 AI CLI의 로그인 계정 요금제(Plan) 자동 감지 및 일일 제한(Daily) / 월간 제한(Monthly) 구분 계산
   // 주의: 구글 개인 계정(@gmail.com) OAuth 토큰은 Google One 개인 구독 등급을 노출하지 않으므로 임의로 Pro로 단정하지 않고 기본 Free로 표시 후 직접 선택 지원

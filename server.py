@@ -4147,6 +4147,144 @@ class _AllQuotaExhaustedError(Exception):
         self.reason = reason
 
 
+GLOBAL_SKILLS_DIR = Path.home() / ".gemini" / "config" / "skills"
+WORKSPACE_SKILLS_DIR = ROOT / ".agents" / "skills"
+
+GITHUB_SKILL_CATALOG: List[Dict[str, str]] = [
+    {
+        "id": "unslop",
+        "label": "unslop",
+        "icon": "✨",
+        "repo": "heydamir/unslop",
+        "url": "https://github.com/heydamir/unslop",
+        "summary": "AI가 생성한 천편일률적 UI(과도한 그라디언트·글로우·장식 이모지·불균일 여백)를 제거하고 제품 고유의 인터페이스로 정교화",
+    },
+    {
+        "id": "ui-ux-pro-max",
+        "label": "UI UX Pro Max",
+        "icon": "🎨",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+        "summary": "80개 UI 스타일·194개 팔레트·74개 타이포 페어링·141개 UX 가이드 기반 플랫폼별 디자인 인텔리전스 적용",
+    },
+    {
+        "id": "diagram-design",
+        "label": "Diagram Design",
+        "icon": "📐",
+        "repo": "cathrynlavery/diagram-design",
+        "url": "https://github.com/cathrynlavery/diagram-design",
+        "summary": "단조로운 기본 차트 대신 편집 디자인 시스템 기반의 독립형 HTML + 인라인 SVG 다이어그램(52종) 작성",
+    },
+]
+
+_GITHUB_SKILL_ALIASES: Dict[str, str] = {
+    "unslop": "unslop",
+    "heydamir/unslop": "unslop",
+    "ui-ux-pro-max": "ui-ux-pro-max",
+    "ui ux pro max": "ui-ux-pro-max",
+    "ui_ux_pro_max": "ui-ux-pro-max",
+    "ui/ux pro max": "ui-ux-pro-max",
+    "uiuxpromax": "ui-ux-pro-max",
+    "diagram-design": "diagram-design",
+    "diagram design": "diagram-design",
+    "diagram_design": "diagram-design",
+}
+
+_SKILL_MD_CACHE: Dict[str, Tuple[float, str]] = {}
+
+
+def _locate_skill_md(skill_slug: str) -> Optional[Path]:
+    slug = re.sub(r"[^a-z0-9_-]", "-", str(skill_slug or "").lower().strip()).strip("-")
+    if not slug:
+        return None
+    for base_dir in (WORKSPACE_SKILLS_DIR, GLOBAL_SKILLS_DIR):
+        candidate = base_dir / slug / "SKILL.md"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def get_installed_github_skills_catalog() -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    for entry in GITHUB_SKILL_CATALOG:
+        md_path = _locate_skill_md(entry["id"])
+        items.append(
+            {
+                **entry,
+                "installed": md_path is not None,
+                "skill_md_path": str(md_path) if md_path else "",
+            }
+        )
+    return items
+
+
+def _read_skill_md_body_cached(md_path: Path) -> str:
+    key = str(md_path)
+    try:
+        st = md_path.stat()
+        cached = _SKILL_MD_CACHE.get(key)
+        if cached and cached[0] == st.st_mtime:
+            return cached[1]
+        raw = md_path.read_text(encoding="utf-8", errors="replace")
+        body = re.sub(r"\A---\r?\n.*?\r?\n---\r?\n*", "", raw, count=1, flags=re.DOTALL).strip()
+        body = re.sub(r"\n{3,}", "\n\n", body)
+        _SKILL_MD_CACHE[key] = (st.st_mtime, body)
+        return body
+    except Exception:
+        return ""
+
+
+def resolve_equipped_skill_instructions(
+    skills: Optional[List[str]],
+    max_chars_per_skill: int = 1500,
+) -> str:
+    """Resolves installed global/workspace SKILL.md excerpts for any equipped employee skills."""
+    if not skills:
+        return ""
+    cat_by_id = {c["id"]: c for c in GITHUB_SKILL_CATALOG}
+    matched_slugs: List[str] = []
+    for raw_sk in skills:
+        norm = re.sub(r"\s+", " ", str(raw_sk or "").strip().lower())
+        if not norm:
+            continue
+        slug = _GITHUB_SKILL_ALIASES.get(norm)
+        if not slug:
+            cand_slug = re.sub(r"[^a-z0-9_-]", "-", norm).strip("-")
+            if cand_slug and _locate_skill_md(cand_slug):
+                slug = cand_slug
+        if slug and slug not in matched_slugs:
+            matched_slugs.append(slug)
+
+    if not matched_slugs:
+        return ""
+
+    blocks: List[str] = []
+    for slug in matched_slugs[:4]:
+        md_path = _locate_skill_md(slug)
+        if not md_path:
+            continue
+        body = _read_skill_md_body_cached(md_path)
+        if not body:
+            continue
+        excerpt = body[:max_chars_per_skill]
+        if len(body) > max_chars_per_skill:
+            nl_pos = excerpt.rfind("\n")
+            if nl_pos > max_chars_per_skill // 2:
+                excerpt = excerpt[:nl_pos]
+            excerpt = excerpt.rstrip() + "\n...(핵심 지침 요약됨)"
+        meta = cat_by_id.get(slug)
+        hdr = f"{meta['icon']} {meta['label']} ({meta['repo']})" if meta else slug
+        summary_line = f"- 핵심 목적: {meta['summary']}\n" if meta else ""
+        blocks.append(f"#### [{hdr}]\n{summary_line}{excerpt}")
+
+    if not blocks:
+        return ""
+    return (
+        "\n\n[📦 장착된 GitHub/전역 전문 스킬 지침 (SKILL.md 연동 — 산출물 설계·작성 시 반영 필수)]:\n"
+        + "\n\n".join(blocks)
+    )
+
+
 def build_team_subagent_roster(
     team_obj: Optional[Dict[str, Any]] = None,
     char_cfgs: Optional[Dict[str, Any]] = None,
@@ -4184,11 +4322,13 @@ def build_team_subagent_roster(
         sandbox_m = str(mc.get("sandboxMode") or "proposal").strip()
         mod_tag = f" ({cli_mod})" if cli_mod else ""
         desc = f"[{c_role} · {org_rank}] {c_name}{mod_tag}" + (f" — 전문 스킬: {', '.join(skills[:4])}" if skills else "")
+        skill_guide_ext = resolve_equipped_skill_instructions(skills, max_chars_per_skill=1200)
         full_sys = (
             f"{sys_p}\n"
             f"- 배정 역할: {c_role} ({org_rank}) | 실행 모델: {cli_mod or '기본'} | 샌드박스 모드: {sandbox_m}\n"
             + (f"- 전문 스킬: {', '.join(skills)}\n" if skills else "")
             + "- 유료 종량제 API 키 사용 금지($0 원칙) 및 사실 검증 기준([확실]/[추정]/[불확실]/[모름]) 준수"
+            + skill_guide_ext
         )
         roster.append(
             {
@@ -5107,6 +5247,7 @@ def answer_simple_question(
     target_clean = (target or "head").lower().strip()
     skills_list = [str(s).strip() for s in (skills or []) if str(s).strip()]
     skills_clause = f"\n보유 전문 스킬: {', '.join(skills_list)}" if skills_list else ""
+    skills_md_ext = resolve_equipped_skill_instructions(skills_list, max_chars_per_skill=900)
 
     persona = AGENT_PERSONAS.get(target_clean)
     default_meta = next(iter(PROVIDER_META.values()), {"label": "AI CLI", "cli": "agy", "domain": "GOOGLE"})
@@ -5119,7 +5260,7 @@ def answer_simple_question(
         display_name = agent_name or persona["name"]
         base_desc = system_prompt.strip() if (system_prompt and system_prompt.strip()) else persona["desc"]
         persona_prompt = (
-            f"당신은 NEXUS 가상 오피스의 '{display_name}' ({base_desc}) 입니다.{skills_clause}\n"
+            f"당신은 NEXUS 가상 오피스의 '{display_name}' ({base_desc}) 입니다.{skills_clause}{skills_md_ext}\n"
             f"도구를 호출하지 말고 사용자의 질문에 한국어로 친절하고 간결하게(1~3문장) 답변하세요.\n"
             f"사용자 질문: {question}"
         )
@@ -5131,7 +5272,7 @@ def answer_simple_question(
         display_name = agent_name or f"{PROVIDER_META.get(prov_key, default_meta)['label']}"
         extra_sys = f" ({system_prompt.strip()})" if (system_prompt and system_prompt.strip()) else ""
         persona_prompt = (
-            f"당신은 NEXUS 가상 오피스의 AI 직원 '{display_name}' (역할: {role_label}{extra_sys}) 입니다.{skills_clause}\n"
+            f"당신은 NEXUS 가상 오피스의 AI 직원 '{display_name}' (역할: {role_label}{extra_sys}) 입니다.{skills_clause}{skills_md_ext}\n"
             f"도구를 호출하지 말고 사용자의 질문에 한국어로 친절하고 간결하게(1~3문장) 답변하세요.\n"
             f"사용자 질문: {question}"
         )
@@ -7009,6 +7150,7 @@ def _run_mission_pipeline(
                     f"[총괄팀장 분장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}\n"
                     + (f"\n[선행 파트 전달 자료]:\n{prev_parts_ctx}" if prev_parts_ctx else "")
                     + earlier_staff_ctx
+                    + resolve_equipped_skill_instructions(stf.get("skills"), max_chars_per_skill=1100)
                 )
 
             staff_reports = _execute_part_staff_members(
@@ -7079,6 +7221,7 @@ def _run_mission_pipeline(
                     f"{prev_parts_ctx}{staff_bundle_txt}"
                 )
 
+            part_prompt += resolve_equipped_skill_instructions(p_ass.get("skills"), max_chars_per_skill=1300)
             p_timeout = 85.0 if profile_clean == "quick" else 160.0
             res_p = _call_cli_with_fallback(
                 p_ass["prov_k"],
@@ -7217,6 +7360,7 @@ def _run_mission_pipeline(
                             f"- 주의: 실제 파일 생성(`write_file` / `### FILE:`)은 파트장이 최종 통합 시 수행하므로, 도구 호출 없이 파트장에게 전달할 핵심 구현 로직·본문 모듈·보강 포인트만 {bstf_len_rule} 즉시 작성하세요.\n"
                             + (f"\n[사용자 보완 재지시]: {user_revision_feedback}\n" if user_revision_feedback else "")
                             + f"\n[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{prev_bstf_ctx}"
+                            + resolve_equipped_skill_instructions(bstf.get("skills"), max_chars_per_skill=1200)
                         )
 
                     build_staff_reports = _execute_part_staff_members(
@@ -7300,6 +7444,7 @@ def _run_mission_pipeline(
                         f"[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{build_staff_section}"
                     )
 
+                b_prompt += resolve_equipped_skill_instructions(b_ass.get("skills"), max_chars_per_skill=1600)
                 res_build = _call_cli_with_fallback(
                     b_ass["prov_k"],
                     b_prompt,
@@ -8409,7 +8554,14 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             return
         if path == "/ops/character-config":
-            return self._send_json({"configs": load_character_configs()})
+            return self._send_json(
+                {
+                    "configs": load_character_configs(),
+                    "github_skills_catalog": get_installed_github_skills_catalog(),
+                }
+            )
+        if path == "/ops/github-skills":
+            return self._send_json({"ok": True, "skills": get_installed_github_skills_catalog()})
         if path == "/ops/roles":
             return self._send_json({"roles": load_roles(), "part_roles": load_part_roles_config(), "csrf": _BRIDGE_TOKEN, "providers": PROVIDER_META})
         if path == "/ops/part-roles":

@@ -40,14 +40,14 @@
         }
       });
     }
-  } catch (_) {}
+  } catch (_) { }
 
   const ROLE_STORAGE_KEY = 'nexus-triad-roles-v1';
   function loadLocalRoles() {
     try {
       const parsed = JSON.parse(localStorage.getItem(ROLE_STORAGE_KEY) || 'null');
       if (parsed && parsed.head && parsed.builder && parsed.reviewer) return parsed;
-    } catch (_) {}
+    } catch (_) { }
     return { head: 'claude', builder: 'antigravity', sub_builder: 'gemini', reviewer: 'openai', researcher: 'grok' };
   }
   let currentRoles = loadLocalRoles();
@@ -58,21 +58,21 @@
   const MASTER_SEAT_CATALOG = [
     // --- 아일랜드 테이블 #1 (좌측 마주보는 2자리) ---
     { xPct: 31.5, yPct: 79.0, facing: 'front', flip: false, podGroup: 1, label: '1번석 · 좌측 뒷줄 (앞면)' },
-    { xPct: 31.5, yPct: 86.2, facing: 'back',  flip: false, podGroup: 1, label: '2번석 · 좌측 앞줄 (뒷면·마주보기)' },
+    { xPct: 31.5, yPct: 86.2, facing: 'back', flip: false, podGroup: 1, label: '2번석 · 좌측 앞줄 (뒷면·마주보기)' },
 
     // --- 아일랜드 테이블 #2 (중앙 마주보는 2자리) ---
     { xPct: 55.0, yPct: 79.0, facing: 'front', flip: false, podGroup: 2, label: '3번석 · 중앙 뒷줄 (앞면)' },
-    { xPct: 55.0, yPct: 86.2, facing: 'back',  flip: true,  podGroup: 2, label: '4번석 · 중앙 앞줄 (뒷면·마주보기)' },
+    { xPct: 55.0, yPct: 86.2, facing: 'back', flip: true, podGroup: 2, label: '4번석 · 중앙 앞줄 (뒷면·마주보기)' },
 
     // --- 아일랜드 테이블 #3 (우측 마주보는 2자리) => 여기까지 기본 6자리! ---
-    { xPct: 78.5, yPct: 79.0, facing: 'front', flip: true,  podGroup: 3, label: '5번석 · 우측 뒷줄 (앞면)' },
-    { xPct: 78.5, yPct: 86.2, facing: 'back',  flip: true,  podGroup: 3, label: '6번석 · 우측 앞줄 (뒷면·마주보기)' },
+    { xPct: 78.5, yPct: 79.0, facing: 'front', flip: true, podGroup: 3, label: '5번석 · 우측 뒷줄 (앞면)' },
+    { xPct: 78.5, yPct: 86.2, facing: 'back', flip: true, podGroup: 3, label: '6번석 · 우측 앞줄 (뒷면·마주보기)' },
 
     // --- 좌석 추가(＋) 시 확장 가능한 서브 마주보기 좌석 (7~10번석) ---
     { xPct: 43.2, yPct: 79.0, facing: 'front', flip: false, podGroup: 4, label: '7번석 · 서브A 뒷줄 (앞면)' },
-    { xPct: 43.2, yPct: 86.2, facing: 'back',  flip: false, podGroup: 4, label: '8번석 · 서브A 앞줄 (뒷면·마주보기)' },
-    { xPct: 66.8, yPct: 79.0, facing: 'front', flip: true,  podGroup: 5, label: '9번석 · 서브B 뒷줄 (앞면)' },
-    { xPct: 66.8, yPct: 86.2, facing: 'back',  flip: true,  podGroup: 5, label: '10번석 · 서브B 앞줄 (뒷면·마주보기)' }
+    { xPct: 43.2, yPct: 86.2, facing: 'back', flip: false, podGroup: 4, label: '8번석 · 서브A 앞줄 (뒷면·마주보기)' },
+    { xPct: 66.8, yPct: 79.0, facing: 'front', flip: true, podGroup: 5, label: '9번석 · 서브B 뒷줄 (앞면)' },
+    { xPct: 66.8, yPct: 86.2, facing: 'back', flip: true, podGroup: 5, label: '10번석 · 서브B 앞줄 (뒷면·마주보기)' }
   ];
 
   const DEFAULT_SEATS_PER_FLOOR = 6;
@@ -111,7 +111,7 @@
           seatCount: Math.max(MIN_SEATS_PER_FLOOR, Math.min(MAX_SEATS_PER_FLOOR, Number(f.seatCount) || DEFAULT_SEATS_PER_FLOOR))
         }));
       }
-    } catch (_) {}
+    } catch (_) { }
     // 초기 캐릭터가 5명이므로 1층(6석) + 2층(6석, 확장 대비) 기본 제공
     return [
       { id: 1, name: '1층', description: 'GM 본관 · 마주보는 6석', seatCount: 6 },
@@ -122,7 +122,7 @@
   let activeFloorId = 1;
 
   function saveFloors() {
-    try { localStorage.setItem(FLOORS_STORAGE_KEY, JSON.stringify(floors)); } catch (_) {}
+    try { localStorage.setItem(FLOORS_STORAGE_KEY, JSON.stringify(floors)); } catch (_) { }
   }
 
   function getFloorSeats(floorId) {
@@ -143,7 +143,7 @@
     try {
       const parsed = JSON.parse(localStorage.getItem(PLACEMENT_STORAGE_KEY) || 'null');
       if (parsed && typeof parsed === 'object' && Object.keys(parsed).length >= 1) return parsed;
-    } catch (_) {}
+    } catch (_) { }
     const def = {};
     const cids = getActiveCharIds();
     cids.forEach((idStr, idx) => {
@@ -156,7 +156,7 @@
   let charPlacements = loadSavedPlacements();
 
   function savePlacements() {
-    try { localStorage.setItem(PLACEMENT_STORAGE_KEY, JSON.stringify(charPlacements)); } catch (_) {}
+    try { localStorage.setItem(PLACEMENT_STORAGE_KEY, JSON.stringify(charPlacements)); } catch (_) { }
   }
 
   function rebalanceOverflowCharacters(preferredCharId = null) {
@@ -286,7 +286,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ configs: saved })
       });
-    } catch (_) {}
+    } catch (_) { }
   }
 
   function buildAgentSpecsFromStudio() {
@@ -433,8 +433,8 @@
 
     const roofHtml = `
       <div class="maple-building-roof">
-        <span>🏢 NEXUS GM TOWER · CONTINUOUS BUILDING (NO STAIRS)</span>
-        <span>ROOFTOP · 총 ${floors.length}개 층 (맨 아래 1F → 위로 순차 상승)</span>
+        <span>VINCO OFFICE TOWER · MULTI-FLOOR WORKSPACE</span>
+        <span>ROOFTOP · 총 ${floors.length}개 층 (1F → 상층 순차 배치)</span>
       </div>
     `;
 
@@ -626,7 +626,7 @@
       actorEl.removeEventListener('pointermove', onPointerMove);
       actorEl.removeEventListener('pointerup', onPointerUp);
       actorEl.removeEventListener('pointercancel', onPointerUp);
-      try { actorEl.releasePointerCapture(upEv.pointerId); } catch (_) {}
+      try { actorEl.releasePointerCapture(upEv.pointerId); } catch (_) { }
 
       towerStackEl.classList.remove('is-dragging');
       towerStackEl.querySelectorAll('.maple-floor-section').forEach(s => s.classList.remove('is-drop-target'));
@@ -734,7 +734,7 @@
       try {
         const res = await fetch(path, options);
         if (res.status !== 404 && res.status !== 405 && res.status !== 501) return res;
-      } catch (_) {}
+      } catch (_) { }
     }
     return fetch(`http://127.0.0.1:8080${path}`, options);
   }
@@ -959,7 +959,7 @@
         try {
           const parsed = JSON.parse(localStorage.getItem('nexus-cli-slots-v1') || 'null');
           if (Array.isArray(parsed) && parsed.length) return parsed;
-        } catch (_) {}
+        } catch (_) { }
         return Object.entries(CLI_LABELS).map(([k, lbl]) => ({ key: k, label: lbl }));
       })();
       const cliOptionsHtml = storedCliSlots.map(s =>
@@ -1045,7 +1045,7 @@
             const saved = JSON.parse(localStorage.getItem('nexus-character-ai-configs-v1') || '{}') || {};
             saved[spec.charId] = { ...(saved[spec.charId] || {}), cliProvider: newCli };
             localStorage.setItem('nexus-character-ai-configs-v1', JSON.stringify(saved));
-          } catch (_) {}
+          } catch (_) { }
         }
         agentSpecs = buildAgentSpecsFromStudio();
         buildOffice();
@@ -1254,7 +1254,7 @@
           badge.textContent = `⌖ 파이프라인: ${phase === 'IDLE' ? 'STANDBY' : phase} · 총괄팀장 지휘 & 파트별 협업 · 마주보는 6석`;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   window.addEventListener('nexus:character-configs-updated', () => {
@@ -1285,7 +1285,7 @@
         agentSpecs = buildAgentSpecsFromStudio();
         buildOffice();
         renderFloorAgents();
-      } catch (_) {}
+      } catch (_) { }
     }
   });
 
