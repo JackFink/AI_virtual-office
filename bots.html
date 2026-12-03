@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VINCO · 자율 AI 봇 & 가상 워크스테이션</title>
+  <link rel="stylesheet" href="styles.css?v=triad94">
+  <style>
+    .bots-shell {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) 360px;
+      gap: 14px;
+      align-items: start;
+      width: 100%;
+      max-width: 100%;
+    }
+    .bots-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .bots-panel {
+      background: var(--surface, #fff);
+      border: 1px solid var(--line, #e2e8f0);
+      border-radius: 12px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .bots-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .bots-panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink, #1e293b);
+      margin: 0;
+    }
+    .bot-card {
+      border: 1px solid var(--line, #e2e8f0);
+      border-radius: 10px;
+      padding: 10px 11px;
+      cursor: pointer;
+      background: var(--surface-2, #f8fafc);
+      transition: border-color .15s, background .15s;
+    }
+    .bot-card.active {
+      border-color: var(--accent, #0f6848);
+      background: #f0fdf4;
+    }
+    .bot-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink, #1e293b);
+    }
+    .bot-card-meta {
+      font-size: 11.5px;
+      color: var(--muted, #475569);
+      margin-top: 4px;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .bot-chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .bchip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line, #cbd5e1);
+      background: #fff;
+      color: #334155;
+    }
+    .bchip.ok { border-color: #bbf7d0; background: #ecfdf5; color: #047857; }
+    .bchip.warn { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+    .bchip.danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+    .bchip.docker { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+    .ws-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ws-stage iframe,
+    .ws-stage img {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      display: block;
+    }
+    .ws-empty {
+      text-align: center;
+      color: #cbd5e1;
+      padding: 24px;
+      max-width: 440px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .ws-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .ws-url-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+    .ws-url-bar input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line, #cbd5e1);
+      border-radius: 7px;
+      font-size: 12px;
+      background: #fff;
+    }
+    .gate-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+    }
+    .gate-banner.show { display: block; }
+    .bots-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+    .bots-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 0;
+      background: transparent;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .bchip .ui-ico,
+    .btn .ui-ico,
+    .bots-tab-btn .ui-ico {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+    .bots-tab-btn.active {
+      background: #fff;
+      color: var(--accent, #0f6848);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    }
+    .bots-tab-pane { display: none; }
+    .bots-tab-pane.active { display: block; }
+    .field-stack { display: flex; flex-direction: column; gap: 6px; }
+    .field-stack label { font-size: 11px; font-weight: 600; color: var(--muted, #475569); }
+    .field-stack input,
+    .field-stack select,
+    .field-stack textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--line, #cbd5e1);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .step-item {
+      border: 1px solid var(--line, #e2e8f0);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .run-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line, #e2e8f0);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    @media (max-width: 1280px) {
+      .bots-shell {
+        grid-template-columns: 280px minmax(0, 1fr);
+      }
+      .bots-col-right {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 900px) {
+      .topbar {
+        height: auto !important;
+        min-height: 52px;
+        padding: 10px 14px !important;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .top-actions {
+        width: 100%;
+        gap: 6px !important;
+      }
+      .content {
+        padding: 16px 14px 84px !important;
+      }
+      .page-heading {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px !important;
+      }
+      .page-heading h1 {
+        font-size: 20px !important;
+      }
+      .bots-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .ws-stage {
+        min-height: 230px;
+      }
+      .btn.small,
+      .bots-tab-btn,
+      .ws-url-bar input,
+      .ws-url-bar select,
+      .field-stack input,
+      .field-stack select,
+      select,
+      input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+        min-height: 44px;
+      }
+      .bots-edit-btn {
+        min-height: 44px;
+      }
+    }
+    @media (max-width: 600px) {
+      .crumbs {
+        flex: 1 1 calc(100% - 54px) !important;
+      }
+    }
+  </style>
+</head>
+
+<body data-page="bots">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">V</div>
+        <div class="brand-copy">
+          <div class="brand-name">VINCO OFFICE</div>
+          <div class="brand-sub">AI 오케스트레이션 콘솔</div>
+        </div>
+      </a>
+      <div class="nav-label">작업공간</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="index.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-text">현황판</span></a>
+        <a class="nav-link" href="office.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/></svg></span><span class="nav-text">가상 사무실</span><span class="nav-pill">LIVE</span></a>
+        <a class="nav-link" href="agents.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-text">직원 관리</span></a>
+        <a class="nav-link" href="design-catalog.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="nav-text">디자인 카탈로그</span><span class="nav-pill">30</span></a>
+        <a class="nav-link" href="knowledge-base.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.1 7.2 15.8 7"/><path d="M7.3 8.1 10.7 15.8"/><path d="M16.7 9.1 13.3 15.8"/></svg></span><span class="nav-text">지식베이스 · 그래프</span></a>
+        <a class="nav-link active" href="bots.html" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg></span><span class="nav-text">자율 AI 봇</span><span class="nav-pill">BOT</span></a>
+        <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
+        <a class="nav-link" href="qa-hub.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-text">개발·검증 허브</span><span class="nav-pill">QA</span></a>
+      </nav>
+      <div class="nav-label">운영 기록</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span><span class="nav-text">실행 기록</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-card">
+          <div class="workspace-top"><span class="pulse"></span>워크스테이션 런타임</div>
+          <div class="workspace-caption" id="sidebarWsStatusCaption">런타임 상태 확인 중...</div>
+        </div>
+        <div class="profile">
+          <div class="avatar-sm">팀장</div>
+          <div class="profile-copy">
+            <div class="profile-name">프로젝트 관리자</div>
+            <div class="profile-role">로컬 구독 SDK · CLI</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs">작업공간 <span style="padding:0 8px;color:#64748b" aria-hidden="true">/</span> <strong>자율 AI 봇 · 가상 워크스테이션</strong></div>
+        <div class="top-actions" style="flex-wrap:wrap">
+          <span class="bchip docker" id="hdrDockerBadge">Docker 점검 중</span>
+          <span class="bchip ok" id="hdrSchedBadge">스케줄러 확인 중</span>
+          <a class="btn small" href="settings.html#botChannelsSection"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg><span>채널 설정</span></a>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">24h 스케줄 · 장기 기억 · 작업 시연(Show-and-Replay) · 격리 가상 PC</div>
+            <h1>자율 AI 봇 · 가상 워크스테이션 콘솔</h1>
+            <p>브라우저 시연 녹화(비밀번호 자동 마스킹), Docker + noVNC 가상 리눅스 화면 또는 호스트 격리 Chrome CDP 실행, 로그인·2FA·CAPTCHA 인간 승인 게이트와 Telegram·Slack 연동을 통합 관리합니다.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="bchip" id="hdrLocalLlmBadge">로컬 LLM 점검 중</span>
+            <span class="bchip" id="hdrChannelBadge">메신저 미연결</span>
+            <a class="btn small" style="white-space:nowrap" href="knowledge-base.html">지식 메모리 ↗</a>
+            <a class="btn small" style="white-space:nowrap" href="settings.html#localLlmSection">로컬 LLM · 채널 설정</a>
+          </div>
+        </div>
+        <div class="bots-shell">
+          <!-- LEFT COLUMN: 봇 로스터 + 프로필 편집 + 스케줄 -->
+          <div class="bots-col">
+            <section class="bots-panel">
+              <div class="bots-panel-head">
+                <h2 class="bots-panel-title">1. 자율 봇 로스터</h2>
+                <button type="button" class="btn small primary" id="btnToggleNewBot">+ 새 봇</button>
+              </div>
+              <div id="botRosterList" class="field-stack"></div>
+
+              <div id="botFormWrap" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:none">
+                <div class="field-stack">
+                  <input type="hidden" id="botEditId">
+                  <label for="botEditName">봇 이름</label>
+                  <input type="text" id="botEditName" placeholder="예: 경쟁사 모니터링 봇">
+                  <label for="botEditRole">역할</label>
+                  <input type="text" id="botEditRole" placeholder="예: 일간 웹 리포트 수집 및 요약">
+                  <label for="botEditMode">워크스테이션 모드</label>
+                  <select id="botEditMode">
+                    <option value="auto">자동 선택 (Docker 가동 시 noVNC, 미기동 시 로컬 Chrome)</option>
+                    <option value="docker_novnc">Docker + noVNC 격리 가상 PC</option>
+                    <option value="local_chrome_cdp">호스트 격리 Chrome CDP</option>
+                  </select>
+                  <label for="botEditLlmProvider">AI 추론 엔진 (24시간 무과금 소형 모델 우선)</label>
+                  <select id="botEditLlmProvider">
+                    <option value="inherit">설정 기본값 따르기 (설정 08번 로컬 LLM 따름)</option>
+                    <option value="auto_local_first">로컬 LLM 우선 (LM Studio · Ollama → 미가동 시 CLI)</option>
+                    <option value="lmstudio">LM Studio 전용 (http://127.0.0.1:1234/v1 · 토큰 무제한)</option>
+                    <option value="ollama">Ollama 전용 (http://127.0.0.1:11434/v1 · 토큰 무제한)</option>
+                    <option value="office_cli">기존 가상 오피스 구독 CLI 사용</option>
+                  </select>
+                  <label for="botEditLlmModelSelect">로컬 소형 모델 선택 (비우면 자동 추천)</label>
+                  <div style="display:flex;gap:6px">
+                    <select id="botEditLlmModelSelect" style="flex:1">
+                      <option value="">자동 선택 (가용 로컬 채팅 모델 우선)</option>
+                    </select>
+                    <button type="button" class="btn small" id="btnRefreshBotModels" title="로컬 모델 목록 새로고침" aria-label="로컬 모델 목록 새로고침"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                  </div>
+                  <input type="text" id="botEditLlmModelCustom" placeholder="또는 모델명 직접 입력 (예: google/gemma-4-e4b, qwen2.5:3b)">
+                  <input type="text" id="botEditLlmUrl" placeholder="선택: 커스텀 서버 URL (예: http://127.0.0.1:1234/v1)">
+                  <label for="botEditUrl">기본 시작 URL</label>
+                  <input type="text" id="botEditUrl" value="http://127.0.0.1:8080/design-catalog.html">
+                  <label for="botEditPrompt">시스템 지시사항</label>
+                  <textarea id="botEditPrompt" rows="3" placeholder="로그인/CAPTCHA/외부발송 시 사람에게 인계하세요."></textarea>
+                  <div style="display:flex;gap:6px;margin-top:4px">
+                    <button type="button" class="btn small primary" id="btnSaveBot" style="flex:1">저장</button>
+                    <button type="button" class="btn small" id="btnCancelBotEdit">닫기</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="bots-panel">
+              <div class="bots-panel-head">
+                <h2 class="bots-panel-title">2. 정기 스케줄 (24h/Cron)</h2>
+                <button type="button" class="btn small" id="btnToggleNewSched">+ 추가</button>
+              </div>
+              <div id="botSchedulesList" class="field-stack"></div>
+
+              <div id="schedFormWrap" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:none">
+                <div class="field-stack">
+                  <label for="schedName">스케줄 이름</label>
+                  <input type="text" id="schedName" placeholder="예: 매일 아침 브리핑 점검">
+                  <label for="schedKind">주기 유형</label>
+                  <select id="schedKind">
+                    <option value="interval">N분 간격 (interval)</option>
+                    <option value="daily">매일 지정 시각 (daily)</option>
+                    <option value="weekly">매주 지정 요일 (weekly)</option>
+                    <option value="cron">Cron 5필드 표현식</option>
+                    <option value="once">1회 예약 (once)</option>
+                  </select>
+                  <div id="schedParamRow" style="display:flex;gap:6px">
+                    <input type="number" id="schedIntervalMin" value="60" min="1" placeholder="분">
+                    <input type="time" id="schedTimeHhmm" value="09:00" style="display:none">
+                    <input type="text" id="schedCronExpr" value="0 9 * * 1-5" style="display:none" placeholder="0 9 * * 1-5">
+                  </div>
+                  <label for="schedActionType">실행 방식</label>
+                  <select id="schedActionType">
+                    <option value="bot_routine">봇 웹 브라우징 + 요약 + 메모리 저장</option>
+                    <option value="team_mission">가상 오피스 팀 정식 미션 발송</option>
+                  </select>
+                  <label for="schedPrompt">작업 프롬프트</label>
+                  <textarea id="schedPrompt" rows="2" placeholder="대상 사이트 핵심 변경점을 요약해 Telegram으로 보고하세요."></textarea>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="btn small primary" id="btnSaveSched" style="flex:1">스케줄 등록</button>
+                    <button type="button" class="btn small" id="btnCancelSched">닫기</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- CENTER COLUMN: 실시간 워크스테이션 모니터 & 승인 게이트 -->
+          <div class="bots-col">
+            <section class="bots-panel">
+              <div class="bots-panel-head">
+                <div>
+                  <h2 class="bots-panel-title" id="activeBotTitle">선택된 봇: -</h2>
+                  <div style="font-size:11.5px;color:var(--muted)" id="activeBotMeta">봇을 선택하면 격리 워크스테이션을 바로 제어할 수 있습니다.</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn small" id="btnViewToggle" style="display:none"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>화면 모드 전환</span></button>
+                  <button type="button" class="btn small" id="btnSnapshotDom"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>요소 스캔</span></button>
+                </div>
+              </div>
+
+              <div class="ws-toolbar">
+                <select id="wsModeSelect" style="height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:12px">
+                  <option value="auto">자동 (Docker 우선)</option>
+                  <option value="docker_novnc">Docker + noVNC</option>
+                  <option value="local_chrome_cdp">로컬 Chrome CDP</option>
+                </select>
+                <div class="ws-url-bar">
+                  <input type="text" id="wsUrlInput" placeholder="https://... 또는 http://127.0.0.1:8080/design-catalog.html">
+                  <button type="button" class="btn small" id="btnWsNavigate">이동</button>
+                </div>
+                <button type="button" class="btn small primary" id="btnWsStart"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>워크스테이션 켜기</span></button>
+                <button type="button" class="btn small" id="btnWsStop"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg><span>끄기</span></button>
+              </div>
+
+              <div id="humanGateBanner" class="gate-banner">
+                <div style="font-weight:700;font-size:13px;margin-bottom:4px;display:flex;align-items:center;gap:6px" id="gateBannerTitle"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>사람 승인 게이트 대기 중</span></div>
+                <div style="font-size:12px;margin-bottom:8px" id="gateBannerReason">로그인/2FA/CAPTCHA가 감지되어 자동화를 중지했습니다. 화면에서 직접 인증을 마친 뒤 승인 재개를 누르세요.</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                  <input type="text" id="gateSecretOverride" placeholder="선택: 비밀 변수/메모 입력" style="flex:1 1 180px;height:30px;padding:0 8px;border:1px solid #d97706;border-radius:6px;font-size:12px">
+                  <button type="button" class="btn small primary" id="btnGateApprove"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>직접 제어 완료 · 승인 재개</span></button>
+                  <button type="button" class="btn small" id="btnGateReject"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>작업 거절</span></button>
+                </div>
+              </div>
+
+              <div class="ws-stage" id="wsStageBox">
+                <div class="ws-empty" id="wsEmptyState">
+                  <div style="margin-bottom:8px;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8"><svg style="width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                  <div style="font-weight:700;color:#f8fafc;margin-bottom:4px">격리 가상 워크스테이션 대기 중</div>
+                  <div>상단의 <strong>[워크스테이션 켜기]</strong>를 누르면 Docker Desktop(noVNC 가상 리눅스 PC) 또는 호스트 격리 Chrome 창이 실시간으로 연결됩니다.</div>
+                </div>
+                <iframe id="wsNovncFrame" title="Docker noVNC Live Workstation" style="display:none"></iframe>
+                <img id="wsSnapshotImg" alt="로컬 Chrome CDP 실시간 뷰포트" style="display:none">
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted);flex-wrap:wrap">
+                <span id="wsLiveStatusLine">세션 상태: 대기 중</span>
+                <button type="button" class="btn small" id="btnRefreshPreview"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>화면 새로고침</span></button>
+              </div>
+
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input type="text" id="botAdhocPrompt" placeholder="이 봇에게 지금 시킬 작업 지시 (현재 페이지 요약 · 점검 · 메모리 저장)..." style="flex:1 1 260px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px">
+                  <button type="button" class="btn small primary" id="btnRunBotNow" style="height:34px;padding:0 14px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>지금 1회 실행</span></button>
+                </div>
+                <div class="run-box" id="botRunOutputBox">실행 결과와 페이지 요약이 여기에 표시됩니다.</div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: 시연 녹화 · 장기 기억 · 승인 큐 -->
+          <div class="bots-col bots-col-right">
+            <section class="bots-panel">
+              <div class="bots-tabs" role="tablist">
+                <button type="button" class="bots-tab-btn active" data-tab="recorder"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><span>시연·루틴</span></button>
+                <button type="button" class="bots-tab-btn" data-tab="memory"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>장기 기억</span></button>
+                <button type="button" class="bots-tab-btn" data-tab="approvals"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg><span>승인·이력</span></button>
+              </div>
+
+              <!-- TAB 1: RECORDER & ROUTINES -->
+              <div class="bots-tab-pane active" data-pane="recorder">
+                <div style="font-size:11.5px;padding:8px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;margin-bottom:10px;display:flex;align-items:flex-start;gap:7px">
+                  <svg class="ui-ico" style="width:14px;height:14px;margin-top:2px;flex-shrink:0" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>보안 원칙: 녹화 중 비밀번호·OTP·API 키 입력칸은 원문을 저장하지 않고 자동으로 <code>{{SECRET:...}}</code> 변수로 마스킹됩니다.</span>
+                </div>
+                <div class="field-stack" style="margin-bottom:10px">
+                  <input type="text" id="routineNameInput" placeholder="저장할 시연 루틴 이름 (예: 사내 포털 조회)">
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="btn small primary" id="btnRecStart" style="flex:1"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><span>시연 녹화 시작</span></button>
+                    <button type="button" class="btn small" id="btnRecSave" style="flex:1" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg><span>루틴 저장</span></button>
+                  </div>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px" id="recStatusLabel">녹화 대기 중</div>
+                <div class="step-list" id="recLiveStepsList"></div>
+
+                <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+                  <div class="bots-panel-head">
+                    <h3 class="bots-panel-title">저장된 시연 루틴</h3>
+                  </div>
+                  <div class="step-list" id="savedRoutinesList"></div>
+                </div>
+              </div>
+
+              <!-- TAB 2: MEMORY -->
+              <div class="bots-tab-pane" data-pane="memory">
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">
+                  봇의 기억은 <code>knowledge/notes/</code> 마크다운으로도 자동 동기화되어 지식 그래프에 연결됩니다.
+                </div>
+                <div class="field-stack" style="margin-bottom:10px">
+                  <textarea id="memSummaryInput" rows="2" placeholder="장기 누적 요약..."></textarea>
+                  <input type="text" id="memFactInput" placeholder="새로 기억할 사실/선호 규칙 추가...">
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="btn small primary" id="btnSaveMemory" style="flex:1">메모리 저장</button>
+                    <button type="button" class="btn small" id="btnClearMemory">초기화</button>
+                  </div>
+                </div>
+                <div class="step-list" id="botMemoryFactsList"></div>
+              </div>
+
+              <!-- TAB 3: APPROVALS & RUNS -->
+              <div class="bots-tab-pane" data-pane="approvals">
+                <div class="bots-panel-head">
+                  <h3 class="bots-panel-title">승인 대기 / 게이트 기록</h3>
+                </div>
+                <div class="step-list" id="approvalsQueueList" style="margin-bottom:12px"></div>
+                <div class="bots-panel-head">
+                  <h3 class="bots-panel-title">최근 실행 이력</h3>
+                </div>
+                <div class="step-list" id="botRunsHistoryList"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="bots.js?v=triad5"></script>
+</body>
+
+</html>

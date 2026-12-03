@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EditDePt | 매거진 아티클 전문 — THE HYUNDAI SEOUL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF; --bg-cream: #FAF8F3; --bg-subtle: #F5F5F5;
+      --text-main: #000000; --text-muted: #4D4D4D; --border: #E0E0E0;
+      --cta-bg: #000000; --cta-text: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D0D0D; --bg-cream: #141414; --bg-subtle: #1C1C1C;
+      --text-main: #F5F5F5; --text-muted: #BDBDBD; --border: #2D2D2D;
+      --cta-bg: #C4A962; --cta-text: #0F172A;
+    }
+    :root { --font-serif: "Playfair Display", Georgia, serif; --font-en: "Montserrat", "Pretendard", sans-serif; --font-body: "Pretendard", -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 15px; line-height: 1.72; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+
+    .thd-gnb { position: relative; z-index: 50; background-color: #000000; color: #FFFFFF; border-bottom: 1px solid #262626; }
+    .gnb-inner { max-width: 1440px; margin: 0 auto; padding: 8px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .thd-logo { font-family: var(--font-en); color: #FFFFFF; min-height: 44px; display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+    .thd-logo-sm { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
+    .thd-logo-lg { font-size: 18px; font-weight: 800; letter-spacing: 0.06em; }
+
+    .gnb-pills { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 3px; background-color: #171717; border: 1px solid #333333; border-radius: 6px; }
+    .gnb-pill { min-height: 44px; padding: 0 11px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: #CCCCCC; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .gnb-pill[aria-current="page"], .gnb-pill[aria-pressed="true"] { background-color: #FFFFFF; color: #000000; font-weight: 700; }
+    .gnb-mode-btn { min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid #404040; background-color: #171717; color: #FFFFFF; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-shell { max-width: 430px; margin: 0 auto; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-shell { max-width: 1440px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .web-col { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    html[data-view="split"] .article-layout { grid-template-columns: 1fr; }
+
+    .edit-head { background-color: var(--bg-cream); padding: 48px 24px 36px; border-bottom: 1px solid var(--border); text-align: center; }
+    .edit-wordmark { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; }
+    .edit-wordmark .serif-part { font-family: var(--font-serif); font-weight: 600; }
+    .edit-wordmark .sans-part { font-family: var(--font-en); font-weight: 800; letter-spacing: -0.04em; }
+
+    .series-tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+    .s-tab { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-base); color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .s-tab[aria-pressed="true"] { background-color: var(--cta-bg); color: var(--cta-text); border-color: var(--cta-bg); }
+
+    .body-wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr); gap: 36px; align-items: start; }
+    .pull-quote { padding: 20px 24px; border-left: 3px solid var(--text-main); background-color: var(--bg-subtle); font-family: var(--font-serif); font-size: 19px; line-height: 1.55; margin: 24px 0; }
+    .side-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+    .thd-btn { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--cta-bg); background-color: var(--cta-bg); color: var(--cta-text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+
+    @media (max-width: 960px) {
+      .article-layout, html[data-view="split"] .stage-shell { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="thd-gnb">
+    <div class="gnb-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="./thehyundaiseoul.html" class="thd-logo">
+          <span class="thd-logo-sm">THE</span><span class="thd-logo-lg">HYUNDAI</span><span class="thd-logo-sm">SEOUL</span>
+        </a>
+        <nav class="gnb-pills" aria-label="더현대 서울 테마 페이지 전환">
+          <a href="./thehyundaiseoul.html" class="gnb-pill">플래그십 홈</a>
+          <a href="./thehyundaiseoul-category.html" class="gnb-pill">층별·브랜드</a>
+          <a href="./thehyundaiseoul-detail.html?id=sounds-forest" class="gnb-pill">아이코닉·팝업</a>
+          <a href="./thehyundaiseoul-culture.html" class="gnb-pill">문화·예약(Culture)</a>
+          <a href="./thehyundaiseoul-editorial.html?id=store-audio" class="gnb-pill" aria-current="page">매거진(Edit DePt)</a>
+          <a href="./thehyundaiseoul-company.html" class="gnb-pill">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="gnb-pills" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="gnb-pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="gnb-pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="gnb-pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="gnb-mode-btn" id="modeToggleBtn">다크 전환</button>
+        <a href="../../../index.html" id="dashBackBtn" class="gnb-mode-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-shell">
+    <div class="web-col">
+      <section class="edit-head" aria-label="에딧 디파트먼트 매거진 헤더">
+        <div class="edit-wordmark"><span class="serif-part">Edit</span><span class="sans-part">DePt</span></div>
+        <p style="color:var(--text-muted);margin-top:8px;font-size:14px;">더현대 서울의 사람(Maker), 감각적 매장(Store), 층별 산책 코스(Walk)를 기록하는 디지털 매거진</p>
+        <div class="series-tabs" role="group" aria-label="칼럼 시리즈 선택">
+          <button type="button" class="s-tab" data-id="store-audio" aria-pressed="true">Store · 하이엔드 리스닝룸</button>
+          <button type="button" class="s-tab" data-id="maker-botanical" aria-pressed="false">Maker · 사운즈 포레스트 조경</button>
+          <button type="button" class="s-tab" data-id="walk-b2" aria-pressed="false">Walk · 지하 2층~5층 오후 산책</button>
+        </div>
+      </section>
+
+      <div class="body-wrap">
+        <article class="article-layout" id="articleMount" aria-live="polite"></article>
+      </div>
+    </div>
+
+    <aside class="mobile-shell" id="mobileArticleMount" aria-label="모바일 매거진 리더"></aside>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 전환" : "다크 전환";
+      });
+
+      const ARTICLES = {
+        "store-audio": {
+          series: "STORE · CURATED LISTENING LOUNGE",
+          title: "듣는 경험을 바꾸는 곳, 우드 혼 스피커와 진공관의 울림",
+          lead: "복잡한 도심 속 백화점 한가운데에서 문을 닫는 순간 고요한 음악 감상실이 펼쳐집니다. 따뜻한 원목 어쿠스틱 월과 아날로그 바이닐이 전하는 청음의 미학을 소개합니다.",
+          img: "./img/ths-listening-room.jpg",
+          cap: "하이엔드 오디오 리스닝 라운지 에디토리얼 화보 (AI 생성)",
+          quote: "“좋은 오디오 공간은 기계 스펙을 자랑하는 곳이 아니라, 음악이 흐르는 공기의 밀도를 체감하게 하는 방이어야 합니다.”",
+          p1: "벽면을 감싼 수직 원목 루버는 불필요한 반사음을 부드럽게 흡수하고, 진공관 앰프 특유의 배음은 현악기와 보컬의 숨결을 자연스럽게 살려냅니다. 방문객은 구매 부담 없이 가죽 라운지 체어에 기대어 매주 큐레이션되는 LP 트랙을 감상할 수 있습니다.",
+          p2: "청음 세션 후에는 6층 CH 1985 살롱에서 진행되는 주말 바이닐 토크 프로그램과 연계해 아티스트와 사운드 엔지니어의 해설도 함께 만날 수 있습니다.",
+          spot: "연관 층 안내: 4F~6F 리빙·오디오 & CH 1985 살롱",
+          ctaHref: "./thehyundaiseoul-culture.html",
+          ctaText: "CH 1985 바이닐 청음 클래스 보기 ›"
+        },
+        "maker-botanical": {
+          series: "MAKER · PEOPLE OF THE HYUNDAI SEOUL",
+          title: "20m 유리 천장 아래 사계절 숲과 빛을 돌보는 사람들",
+          lead: "실내에서 나무와 천연 잔디가 사계절 건강하게 뿌리내리기 위해서는 자연 채광량, 토양 습도, 공기 순환을 세밀하게 조율하는 보이지 않는 손길이 필요합니다.",
+          img: "./img/ths-sounds-forest.jpg",
+          cap: "5F 사운즈 포레스트 자연 채광 수목원 화보 (AI 생성)",
+          quote: "“개점 전 아침 햇살이 스카이라이트를 통과해 나뭇잎 위로 내려앉을 때, 이곳이 단순한 상업 시설이 아니라 서울 시민의 공원임을 실감합니다.”",
+          p1: "5층 사운즈 포레스트는 기둥 없는 대공간 설계를 통해 백화점 내부에서도 야외 공원과 다름없는 일조 환경을 구현했습니다. 계절마다 수종 컨디션을 점검하고 산책로 동선을 정비해 쾌적한 리테일 테라피 환경을 유지합니다.",
+          p2: "유모차를 동반한 가족부터 점심시간 산책을 나온 여의도 직장인까지, 누구나 머물며 숨을 고를 수 있는 열린 숲을 지향합니다.",
+          spot: "연관 층 안내: 5F 사운즈 포레스트 중앙 정원",
+          ctaHref: "./thehyundaiseoul-detail.html?id=sounds-forest",
+          ctaText: "사운즈 포레스트 공간 도슨트 보기 ›"
+        },
+        "walk-b2": {
+          series: "WALK · HALF-DAY INDOOR COURSE",
+          title: "내가 좋아하는 건 모두 지하부터 숲길까지 이어져 있어",
+          lead: "여의도역 지하 무빙워크를 지나 B2 크리에이티브 그라운드의 위클리 팝업으로 시작해, B1 테이스티 서울 디저트와 3F 워터폴 가든으로 이어지는 반나절 추천 산책 코스입니다.",
+          img: "./img/ths-tasty-dessert.jpg",
+          cap: "B1 테이스티 서울 파티세리 & 산도 큐레이션 화보 (AI 생성)",
+          quote: "“날씨에 구애받지 않고 전시·팝업·미식·수목원 산책을 한 건물 안에서 물 흐르듯 이어갈 수 있다는 점이 가장 큰 매력입니다.”",
+          p1: "Step 1 (13:00 B2): 이번 주 새로 문을 연 니치 퍼퓸 & 스트리트 패션 팝업 부스를 둘러봅니다. Step 2 (14:30 B1): 테이스티 서울에서 제철 과일 산도와 피스타치오 밀푀유, 스페셜티 에스프레소로 달콤한 휴식을 채웁니다.",
+          p2: "Step 3 (16:00 3F~5F): 워터폴 가든의 12m 폭포 물소리를 감상한 뒤, 에스컬레이터를 타고 5층 사운즈 포레스트 스카이워크를 걸으며 하루를 마무리합니다.",
+          spot: "추천 코스: B2 팝업 → B1 테이스티 서울 → 3F 워터폴 → 5F 숲",
+          ctaHref: "./thehyundaiseoul-category.html",
+          ctaText: "층별 스토어 가이드 전체 보기 ›"
+        }
+      };
+
+      let curId = ARTICLES[params.get("id")] ? params.get("id") : "store-audio";
+      const mount = document.getElementById("articleMount");
+      const mMount = document.getElementById("mobileArticleMount");
+
+      function render() {
+        const a = ARTICLES[curId];
+        document.querySelectorAll(".s-tab").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === curId)));
+        mount.innerHTML = `
+          <div>
+            <span style="font-family:var(--font-en);font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--text-muted);">${a.series}</span>
+            <h1 style="font-family:var(--font-serif);font-size:clamp(26px,3.2vw,38px);line-height:1.25;margin-top:8px;">${a.title}</h1>
+            <p style="font-size:16px;color:var(--text-muted);margin-top:14px;">${a.lead}</p>
+            <figure style="margin:24px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-subtle);">
+              <img src="${a.img}" alt="AI 생성 — ${a.title} 아티클 메인 화보" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+              <figcaption style="padding:10px 16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);">${a.cap}</figcaption>
+            </figure>
+            <p style="margin-bottom:16px;">${a.p1}</p>
+            <blockquote class="pull-quote">${a.quote}</blockquote>
+            <p>${a.p2}</p>
+          </div>
+          <aside class="side-card">
+            <span style="font-family:var(--font-en);font-size:11px;font-weight:700;color:var(--text-muted);">EDITOR'S NOTE</span>
+            <strong style="font-size:17px;">아티클 연계 공간 가이드</strong>
+            <p style="font-size:13px;color:var(--text-muted);">${a.spot}</p>
+            <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+              <a href="${a.ctaHref}" class="thd-btn" style="width:100%;">${a.ctaText}</a>
+              <a href="./thehyundaiseoul.html#editSec" class="s-tab" style="text-align:center;display:inline-flex;justify-content:center;align-items:center;">메인 EditDePt 복귀</a>
+            </div>
+          </aside>
+        `;
+
+        mMount.innerHTML = `
+          <div style="padding:12px 16px;background-color:#000000;color:#FFFFFF;display:flex;justify-content:space-between;">
+            <span style="font-family:var(--font-serif);font-weight:700;">EditDePt</span>
+            <span style="font-size:11px;color:#C4A962;">ARTICLE</span>
+          </div>
+          <img src="${a.img}" alt="AI 생성 — ${a.title} 모바일 아티클 이미지" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px;">
+            <span style="font-size:11px;color:var(--text-muted);">${a.cap}</span>
+            <strong style="font-family:var(--font-serif);font-size:20px;line-height:1.25;">${a.title}</strong>
+            <p style="font-size:13px;color:var(--text-muted);">${a.lead}</p>
+            <a href="${a.ctaHref}?view=mobile" class="thd-btn" style="width:100%;">${a.ctaText}</a>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll(".s-tab").forEach((b) => {
+        if (b.dataset.id) b.addEventListener("click", () => { curId = b.dataset.id; render(); });
+      });
+      render();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

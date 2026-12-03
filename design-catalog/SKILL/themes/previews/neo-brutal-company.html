@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회사소개 — 주식회사 베이스라인프레스 (neo-brutal)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFDF5; --bg-subtle: #FEF3C7; --bg-panel: #FFFFFF;
+      --text-main: #0F172A; --text-muted: #334155; --border: #0F172A;
+      --primary: #1D4ED8; --primary-text: #FFFFFF;
+      --shadow-hard: 4px 4px 0px #0F172A; --shadow-press: 1px 1px 0px #0F172A;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #121212; --bg-subtle: #1E1E1E; --bg-panel: #18181B;
+      --text-main: #FAFAFA; --text-muted: #D4D4D8; --border: #FAFAFA;
+      --primary: #FACC15; --primary-text: #0F172A;
+      --shadow-hard: 4px 4px 0px #FAFAFA; --shadow-press: 1px 1px 0px #FAFAFA;
+    }
+    :root { --font-display: "Archivo Black", "Pretendard", sans-serif; --font-body: "Pretendard", -apple-system, sans-serif; --radius: 4px; --bw: 2.5px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 15px; line-height: 1.5; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; }
+    a { text-decoration: none; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background-color: var(--bg-base); border-bottom: var(--bw) solid var(--border); }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-mark { font-family: var(--font-display); font-size: 22px; min-height: 44px; display: inline-flex; align-items: center; }
+    .nb-group { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; background-color: var(--bg-subtle); border: var(--bw) solid var(--border); border-radius: var(--radius); }
+    .nb-pill { min-height: 44px; padding: 0 12px; border-radius: var(--radius); border: 2px solid transparent; background: transparent; color: var(--text-main); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .nb-pill[aria-current="page"], .nb-pill[aria-pressed="true"] { background-color: var(--primary); color: var(--primary-text); border-color: var(--border); }
+
+    .nb-btn { min-height: 44px; padding: 0 16px; border-radius: var(--radius); border: var(--bw) solid var(--border); background-color: var(--bg-panel); color: var(--text-main); font-size: 14px; font-weight: 800; box-shadow: var(--shadow-hard); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 80ms linear, box-shadow 80ms linear; white-space: nowrap; }
+    .nb-btn:active { transform: translate(3px, 3px); box-shadow: var(--shadow-press); }
+    .nb-btn-primary { background-color: var(--primary); color: var(--primary-text); }
+
+    .stage-wrap { max-width: 1440px; margin: 0 auto; padding: 24px 24px 64px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+
+    .web-col { display: flex; flex-direction: column; gap: 28px; }
+    .nb-card { background-color: var(--bg-panel); border: var(--bw) solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-hard); padding: 24px; }
+    .hero-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; background-color: var(--bg-subtle); }
+
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .corp-table th, .corp-table td { border: 2px solid var(--border); padding: 12px 16px; text-align: left; font-size: 14px; }
+    .corp-table th { width: 180px; background-color: var(--bg-subtle); font-weight: 800; }
+    .corp-table td { background-color: var(--bg-panel); font-weight: 600; }
+
+    .div-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .loc-2grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: stretch; }
+    .mobile-shell { background-color: var(--bg-panel); border: var(--bw) solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-hard); overflow: hidden; display: flex; flex-direction: column; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #0F172A; color: #FEF08A; border: var(--bw) solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-hard); padding: 12px 18px; font-weight: 800; display: none; }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .topbar { position: relative; }
+      .hero-2col, .div-3grid, .loc-2grid, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .corp-table th { width: 120px; }
+      .stage-wrap { padding: 16px 16px 48px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="./neo-brutal.html" class="brand-mark">BASSLINE PRESS</a>
+        <nav class="nb-group" aria-label="네오 브루탈리즘 화면 이동">
+          <a href="./neo-brutal.html" class="nb-pill">페스티벌·진 홈</a>
+          <a href="./neo-brutal-category.html" class="nb-pill">라인업·아카이브</a>
+          <a href="./neo-brutal-detail.html?id=seoul-synth" class="nb-pill">에디션 상세</a>
+          <a href="./neo-brutal-company.html" class="nb-pill" aria-current="page">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="nb-group" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="nb-pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="nb-pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="nb-pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="nb-btn" id="modeToggleBtn">다크 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="nb-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="web-col">
+      <!-- 기업 비전 히어로 -->
+      <section class="nb-card hero-2col" aria-label="기업 비전 및 스튜디오 소개">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <span style="display:inline-flex;padding:4px 10px;border:2px solid var(--border);background-color:var(--bg-panel);font-size:12px;font-weight:800;width:fit-content;">ABOUT US · COMPANY PROFILE</span>
+          <h1 style="font-family:var(--font-display);font-size:34px;line-height:1.12;">PRINT LOUD, SOUND TACTILE.</h1>
+          <p style="color:var(--text-muted);font-weight:600;">
+            주식회사 베이스라인프레스(시안용 가상 법인)는 독립 리소그래피 출판, 바이닐 음반 제작, 서브컬처 사운드 페스티벌을 기획·운영하는 서울 성수 기반 크리에이티브 레이블입니다.
+          </p>
+        </div>
+        <figure style="border:2.5px solid var(--border);background-color:var(--bg-panel);overflow:hidden;">
+          <img src="./img/neo-creative-loft.jpg" alt="AI 생성 — 베이스라인프레스 성수 크리에이티브 로프트 오피스 및 리스닝 라운지" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+          <figcaption style="padding:8px 12px;border-top:2px solid var(--border);font-size:12px;font-weight:700;color:var(--text-muted);">성수 스튜디오 &amp; 리스닝 라운지 전경 (AI 생성)</figcaption>
+        </figure>
+      </section>
+
+      <!-- 기본 회사정보 테이블 -->
+      <section class="nb-card" aria-label="기업 기본 정보">
+        <h2 style="font-family:var(--font-display);font-size:22px;">CORPORATE OVERVIEW · 기본 회사정보</h2>
+        <p style="font-size:13px;color:var(--text-muted);font-weight:600;margin-top:4px;">디자인 테마 시연을 위해 구성된 표준 법인 개요 양식입니다 (가상 시안 예시 데이터).</p>
+        <table class="corp-table">
+          <tbody>
+            <tr><th scope="row">상호 (법인명)</th><td>주식회사 베이스라인프레스 (BASSLINE PRESS Inc.)</td></tr>
+            <tr><th scope="row">대표이사</th><td>강태윤 (시안 예시)</td></tr>
+            <tr><th scope="row">설립일</th><td>2019년 4월 12일</td></tr>
+            <tr><th scope="row">주요 사업</th><td>독립 출판(리소그래피 무크지), 음반·바이닐 기획 제작, 음악 페스티벌·전시 운영</td></tr>
+            <tr><th scope="row">본사 소재지</th><td>서울특별시 성동구 연무장길 00, 베이스라인 로프트 3F (시안 예시 주소)</td></tr>
+            <tr><th scope="row">대표 연락처 · 이메일</th><td>02-0000-0909 · press@bassline-demo.kr</td></tr>
+            <tr><th scope="row">운영 시간</th><td>평일 10:00 – 19:00 (쇼룸·라운지 화–일 13:00 – 21:00)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3대 사업 부문 & 연혁 -->
+      <section class="div-3grid" aria-label="주요 사업 부문">
+        <article class="nb-card">
+          <span style="font-size:12px;font-weight:800;">01 · RISO PRINT LAB</span>
+          <h3 style="font-family:var(--font-display);font-size:19px;margin-top:6px;">독립 출판 · 인쇄 스튜디오</h3>
+          <p style="font-size:14px;color:var(--text-muted);font-weight:600;margin-top:8px;">콩기름 별색 리소그래피 인쇄기와 제본 공방을 직접 운영하며 계간 아트 진과 포스터를 발행합니다.</p>
+        </article>
+        <article class="nb-card">
+          <span style="font-size:12px;font-weight:800;">02 · VINYL &amp; SOUND</span>
+          <h3 style="font-family:var(--font-display);font-size:19px;margin-top:6px;">바이닐 레이블 · 마스터링</h3>
+          <p style="font-size:14px;color:var(--text-muted);font-weight:600;margin-top:8px;">국내외 일렉트로닉·인디 아티스트의 한정반 LP와 카세트 에디션을 기획·유통합니다.</p>
+        </article>
+        <article class="nb-card">
+          <span style="font-size:12px;font-weight:800;">03 · LIVE FESTIVAL</span>
+          <h3 style="font-family:var(--font-display);font-size:19px;margin-top:6px;">사운드 &amp; 진 페스티벌</h3>
+          <p style="font-size:14px;color:var(--text-muted);font-weight:600;margin-top:8px;">매년 봄·가을 창작자와 관객 3,000여 명이 교류하는 복합 사운드·북페어를 개최합니다.</p>
+        </article>
+      </section>
+
+      <!-- 오시는 길 & 제휴 문의 -->
+      <section class="loc-2grid" aria-label="오시는 길 및 제휴 문의">
+        <div class="nb-card" style="display:flex;flex-direction:column;gap:12px;">
+          <h2 style="font-family:var(--font-display);font-size:20px;">LOCATION · 오시는 길</h2>
+          <svg viewBox="0 0 520 220" role="img" aria-label="성수 스튜디오 약도" style="width:100%;border:2.5px solid var(--border);background-color:var(--bg-subtle);">
+            <line x1="0" y1="110" x2="520" y2="110" stroke="#0F172A" stroke-width="6" />
+            <line x1="220" y1="0" x2="220" y2="220" stroke="#0F172A" stroke-width="4" />
+            <rect x="244" y="38" width="150" height="52" fill="#1D4ED8" stroke="#0F172A" stroke-width="3" />
+            <text x="319" y="69" fill="#FFFFFF" font-size="13" font-weight="800" text-anchor="middle">BASSLINE LOFT 3F</text>
+            <rect x="70" y="132" width="120" height="36" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" />
+            <text x="130" y="155" fill="#0F172A" font-size="12" font-weight="800" text-anchor="middle">2호선 성수역 4번출구</text>
+          </svg>
+          <p style="font-size:14px;color:var(--text-muted);font-weight:600;">지하철 2호선 성수역 4번 출구 도보 6분 · 건물 내 방문객 주차 1시간 지원</p>
+        </div>
+
+        <div class="nb-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <h2 style="font-family:var(--font-display);font-size:20px;">HISTORY &amp; CONTACT</h2>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:14px;font-weight:700;">
+              <li>· 2026 — 서울 사운드 &amp; 진 위켄드 Vol.09 개최</li>
+              <li>· 2024 — 성수 프린트 랩 &amp; 리스닝 라운지 확장 이전</li>
+              <li>· 2021 — 첫 180g 컴필레이션 바이닐 시리즈 론칭</li>
+              <li>· 2019 — 주식회사 베이스라인프레스 법인 설립</li>
+            </ul>
+          </div>
+          <button type="button" class="nb-btn nb-btn-primary" id="contactBtn" style="width:100%;">공연 · 출판 제휴 제안서 접수 안내</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 회사소개 요약">
+      <div style="padding:12px 16px;background-color:var(--bg-subtle);border-bottom:2.5px solid var(--border);font-weight:800;">COMPANY INFO</div>
+      <img src="./img/neo-creative-loft.jpg" alt="AI 생성 — 성수 오피스 모바일 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:2.5px solid var(--border);" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <span style="font-size:11px;font-weight:700;color:var(--text-muted);">성수 본사 라운지 (AI 생성)</span>
+        <strong style="font-family:var(--font-display);font-size:19px;">BASSLINE PRESS Inc.</strong>
+        <p style="color:var(--text-muted);font-weight:600;">설립 2019.04 · 대표 강태윤 (시안 예시)</p>
+        <div style="padding:10px;border:2px solid var(--border);background-color:var(--bg-subtle);font-weight:700;">서울 성동구 연무장길 00, 3F<br/>press@bassline-demo.kr</div>
+        <a href="./neo-brutal.html?view=mobile" class="nb-btn nb-btn-primary" style="width:100%;">메인 쇼룸으로 이동</a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="nbToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+
+      const toast = document.getElementById("nbToast");
+      document.getElementById("contactBtn").addEventListener("click", () => {
+        toast.textContent = "제휴 접수 안내: press@bassline-demo.kr (시안 예시)";
+        toast.classList.add("is-show");
+        setTimeout(() => toast.classList.remove("is-show"), 2400);
+      });
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

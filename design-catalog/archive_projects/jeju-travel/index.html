@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORUM (오름) — 제주 동선 여행 모바일 앱</title>
+  <meta name="description" content="제주의 유네스코 세계자연유산 관광지와 권역별 예시 숙소를 탐색하고, 인터랙티브 제주 동선 지도 위에서 직접 여행 코스를 짜는 모바일 앱 UI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    /* =========================================================
+       DESIGN.md 고정 디자인 토큰 (Light Mode 기본 / Dark Mode 전환)
+       임의 HEX 금지, 4px 그리드 고정, 그라데이션·네온·무거운 그림자 금지
+       ========================================================= */
+    :root {
+      --color-primary: #2563EB;
+      --color-primary-hover: #1D4ED8;
+      --color-primary-btn: #2563EB;
+      --color-bg-base: #FFFFFF;
+      --color-bg-subtle: #F8FAFC;
+      --color-text-main: #0F172A;
+      --color-text-muted: #64748B;
+      --color-border: #E2E8F0;
+      --color-success: #10B981;
+      --color-danger: #EF4444;
+      --color-white: #FFFFFF;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      --radius-btn: 10px;
+      --radius-card: 16px;
+      --radius-sheet: 20px;
+      --radius-pill: 9999px;
+
+      --font-display: "Archivo Black", "Pretendard", sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --shadow-floating: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --color-primary: #3B82F6;
+      --color-primary-hover: #2563EB;
+      --color-primary-btn: #2563EB;
+      --color-bg-base: #0F172A;
+      --color-bg-subtle: #1E293B;
+      --color-text-main: #F8FAFC;
+      --color-text-muted: #94A3B8;
+      --color-border: #334155;
+      --color-success: #34D399;
+      --color-danger: #F87171;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--color-bg-base);
+      color: var(--color-text-main);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      letter-spacing: -0.02em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--color-bg-base);
+      color: var(--color-text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+      padding-bottom: 84px; /* Fixed Bottom Tab Bar 공간 확보 */
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+    }
+
+    /* =========================================================
+       Buttons (DESIGN.md & 44px Touch Target)
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-btn);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-lg {
+      height: 48px;
+      padding: 0 var(--space-5);
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary-btn);
+      color: var(--color-white);
+      border-color: var(--color-primary-btn);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--color-bg-subtle);
+      color: var(--color-text-main);
+      border-color: var(--color-border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--color-primary);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--color-text-muted);
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--color-bg-subtle);
+      color: var(--color-text-main);
+    }
+
+    /* =========================================================
+       Top App Bar
+       ========================================================= */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--color-bg-base);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .app-bar-inner {
+      max-width: 1376px;
+      margin: 0 auto;
+      height: 60px;
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .brand-logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.02em;
+      color: var(--color-text-main);
+      line-height: 1;
+    }
+
+    .brand-pill {
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+      font-size: 13px;
+      color: var(--color-text-main);
+      line-height: 1.2;
+    }
+
+    /* =========================================================
+       Main Layout: Mobile Single Column / Desktop 2-Column Workspace
+       ========================================================= */
+    .app-shell {
+      max-width: 1376px;
+      margin: 0 auto;
+      padding: var(--space-5) var(--space-5) var(--space-8);
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+
+    /* Left Sticky Column on Desktop: Hero + Jeju Interactive Route Map + My Course */
+    .route-pane {
+      position: sticky;
+      top: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .hero-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.03em;
+      color: var(--color-text-main);
+      word-break: keep-all;
+    }
+
+    .page-sub {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       Signature Device: Jeju Interactive Route Map Card
+       ========================================================= */
+    .map-card {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .map-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .section-h2 {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.03em;
+      color: var(--color-text-main);
+    }
+
+    .day-switcher {
+      display: inline-flex;
+      gap: var(--space-1);
+      padding: var(--space-1);
+      border-radius: var(--radius-btn);
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+    }
+
+    .day-btn {
+      min-height: 44px;
+      padding: 0 var(--space-3);
+      border-radius: 8px;
+      border: none;
+      background-color: transparent;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .day-btn[aria-pressed="true"] {
+      background-color: var(--color-primary-btn);
+      color: var(--color-white);
+    }
+
+    .jeju-map-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-btn);
+      overflow: hidden;
+    }
+
+    .jeju-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .island-shape {
+      fill: var(--color-bg-subtle);
+      stroke: var(--color-border);
+      stroke-width: 2;
+    }
+
+    .hallasan-ring {
+      fill: none;
+      stroke: var(--color-border);
+      stroke-width: 1.2;
+      stroke-dasharray: 4 4;
+    }
+
+    .region-text {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    .route-polyline {
+      fill: none;
+      stroke: var(--color-primary);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .map-pin {
+      cursor: pointer;
+    }
+
+    .map-pin-circle {
+      fill: var(--color-bg-base);
+      stroke: var(--color-text-muted);
+      stroke-width: 2;
+      transition: fill 120ms ease-out, stroke 120ms ease-out;
+    }
+
+    .map-pin.is-in-course .map-pin-circle {
+      fill: var(--color-primary-btn);
+      stroke: var(--color-primary-btn);
+    }
+
+    .map-pin-num {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--color-white);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .route-flow-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-btn);
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+    }
+
+    .flow-label {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .flow-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-main);
+    }
+
+    /* Course List inside Route Pane */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-btn);
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+    }
+
+    .course-item-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .course-step {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-primary-btn);
+      color: var(--color-white);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .course-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .course-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .course-meta {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* =========================================================
+       Right Column: Search, Filters, Attractions & Stays Feed
+       ========================================================= */
+    .feed-pane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .controls-card {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .search-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-main);
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-base);
+      color: var(--color-text-main);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--color-primary);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-base);
+      color: var(--color-text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip[aria-pressed="true"] {
+      background-color: var(--color-primary-btn);
+      border-color: var(--color-primary-btn);
+      color: var(--color-white);
+    }
+
+    .state-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .state-bar-label {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* Place Cards Grid */
+    .feed-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .feed-count {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .place-card {
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .place-media {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .place-img-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+      overflow: hidden;
+    }
+
+    .place-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .place-img-cap {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .place-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .place-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+      font-size: 13px;
+      color: var(--color-text-main);
+      line-height: 1.2;
+    }
+
+    .tag-unesco {
+      border-color: var(--color-success);
+      color: var(--color-text-main);
+    }
+
+    .place-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.03em;
+      color: var(--color-text-main);
+    }
+
+    .place-loc {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .place-desc {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .place-actions {
+      display: flex;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .place-actions .btn {
+      flex: 1 1 0;
+    }
+
+    .btn-added {
+      border-color: var(--color-success);
+      color: var(--color-text-main);
+    }
+
+    /* Skeleton / Empty / Error States */
+    .skeleton-box {
+      background-color: var(--color-border);
+      border-radius: var(--radius-btn);
+    }
+
+    .sk-line {
+      height: 16px;
+      width: 100%;
+    }
+
+    .sk-short {
+      width: 45%;
+    }
+
+    .sk-title {
+      height: 24px;
+      width: 70%;
+    }
+
+    .state-panel {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .state-panel.is-error {
+      border-color: var(--color-danger);
+    }
+
+    .state-panel.is-error .section-h2 {
+      color: var(--color-danger);
+    }
+
+    .notice-box {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-4);
+      font-size: 13px;
+      color: var(--color-text-muted);
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       Mobile Bottom Tab Bar (code_artifact.md: 최대 5개 이하, 활성 탭 채움)
+       ========================================================= */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background-color: var(--color-bg-base);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      height: 68px;
+      padding: var(--space-1) var(--space-2);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-1);
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-btn);
+      background-color: transparent;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-current="page"] {
+      color: var(--color-primary);
+      background-color: var(--color-bg-subtle);
+    }
+
+    .tab-icon-row {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .tab-badge {
+      padding: 0 var(--space-1);
+      min-width: 20px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-primary-btn);
+      color: var(--color-white);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================
+       Bottom Sheet (Detail View — 250ms cubic-bezier(0.32, 0.72, 0, 1))
+       ========================================================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.is-open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 560px;
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      padding: var(--space-6);
+      box-shadow: var(--shadow-floating);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      animation: sheetUp 250ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.9; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-border);
+      align-self: center;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .sheet-facts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      border-radius: var(--radius-btn);
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+    }
+
+    .sheet-fact-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      font-size: 13px;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .sheet-actions .btn {
+      flex: 1 1 0;
+    }
+
+    /* Toast (2.5s Non-blocking Feedback) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      z-index: 70;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-text-main);
+      color: var(--color-bg-base);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      white-space: nowrap;
+      box-shadow: var(--shadow-floating);
+    }
+
+    .toast.is-show {
+      display: inline-flex;
+    }
+
+    /* =========================================================
+       Responsive (Desktop >= 1024px vs Mobile 390px)
+       ========================================================= */
+    @media (min-width: 1024px) {
+      .app-bar-inner {
+        padding: 0 var(--space-8);
+      }
+      .app-shell {
+        padding: var(--space-8);
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+        padding-top: var(--space-4);
+      }
+      .route-pane {
+        position: static;
+        gap: var(--space-4);
+      }
+      .map-card {
+        padding: var(--space-4);
+        gap: var(--space-3);
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .is-hidden-mobile {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <div class="brand-group">
+        <span class="brand-logo">ORUM</span>
+        <span class="brand-pill">제주 동선 여행</span>
+      </div>
+      <button type="button" id="themeToggle" class="btn btn-secondary" aria-label="화면 테마 전환">
+        다크 모드
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- LEFT / ROUTE & MAP PANE (SIGNATURE DEVICE) -->
+    <section class="route-pane" id="routePane" aria-label="제주 동선 지도 및 내 코스">
+      <div class="hero-head">
+        <h1 class="page-title">제주 관광지와 숙소, 권역 동선으로 한눈에</h1>
+        <p class="page-sub">
+          유네스코 세계자연유산 명소와 권역별 예시 숙소를 지도에 담아 Day 1·Day 2 일정을 구성하세요.
+        </p>
+      </div>
+
+      <div class="map-card">
+        <div class="map-card-head">
+          <h2 class="section-h2">제주 권역 동선 지도</h2>
+          <div class="day-switcher" role="group" aria-label="일차 선택">
+            <button type="button" class="day-btn" data-day="1" aria-pressed="true">Day 1</button>
+            <button type="button" class="day-btn" data-day="2" aria-pressed="false">Day 2</button>
+          </div>
+        </div>
+
+        <div class="jeju-map-wrap">
+          <svg id="jejuSvg" class="jeju-svg" viewBox="0 0 640 400" role="img" aria-label="제주 5대 권역과 선택한 여행 코스 동선 지도">
+            <!-- Stylized Jeju Island Silhouette -->
+            <path class="island-shape" d="M88,242 C72,196 112,134 196,98 C288,60 408,58 504,96 C568,122 592,168 566,222 C536,284 446,326 332,334 C216,342 114,306 88,242 Z" />
+            <!-- Hallasan Center Contour -->
+            <ellipse class="hallasan-ring" cx="326" cy="198" rx="92" ry="52" />
+            <ellipse class="hallasan-ring" cx="326" cy="198" rx="44" ry="24" />
+
+            <!-- Region Labels (Positioned clear of all pins) -->
+            <text class="region-text" x="108" y="156">서부 · 한림</text>
+            <text class="region-text" x="242" y="98">북부 · 조천</text>
+            <text class="region-text" x="288" y="232">중산간 · 한라산</text>
+            <text class="region-text" x="488" y="118">동부 · 성산</text>
+            <text class="region-text" x="288" y="320">남부 · 서귀포</text>
+
+            <!-- Dynamic Route Line -->
+            <polyline id="routePolyline" class="route-polyline" points="" />
+
+            <!-- Interactive Pins Layer -->
+            <g id="mapPins"></g>
+          </svg>
+        </div>
+
+        <div class="route-flow-bar" aria-live="polite">
+          <span class="flow-label" id="courseDayLabel">Day 1 권역 이동 흐름</span>
+          <span class="flow-value" id="courseFlowText">장소를 담아 동선을 만드세요</span>
+        </div>
+
+        <div id="courseListContainer" aria-live="polite"></div>
+
+        <button type="button" id="primaryCourseBtn" class="btn btn-primary btn-lg">
+          내 코스 일정 요약 보기
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT / EXPLORE FEED PANE -->
+    <section class="feed-pane" id="feedPane" aria-label="제주 관광지 및 숙소 추천 목록">
+      <div class="controls-card">
+        <div class="search-group">
+          <label for="placeSearch" class="input-label">관광지·숙소·권역 검색</label>
+          <input
+            type="search"
+            id="placeSearch"
+            class="search-input"
+            placeholder="예: 성산일출봉, 한라산, 동부, 독채"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="chip-row" role="group" aria-label="제주 권역 필터">
+          <button type="button" class="chip region-chip" data-region="all" aria-pressed="true">전체 권역</button>
+          <button type="button" class="chip region-chip" data-region="동부" aria-pressed="false">동부</button>
+          <button type="button" class="chip region-chip" data-region="북부" aria-pressed="false">북부</button>
+          <button type="button" class="chip region-chip" data-region="중산간" aria-pressed="false">중산간</button>
+          <button type="button" class="chip region-chip" data-region="서부" aria-pressed="false">서부</button>
+          <button type="button" class="chip region-chip" data-region="남부" aria-pressed="false">남부</button>
+        </div>
+
+        <div class="state-bar" role="group" aria-label="화면 상태 점검">
+          <span class="state-bar-label">UI 상태 확인:</span>
+          <button type="button" class="btn btn-secondary state-btn" data-state="ready">정상</button>
+          <button type="button" class="btn btn-secondary state-btn" data-state="loading">스켈레톤</button>
+          <button type="button" class="btn btn-secondary state-btn" data-state="error">오류</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="feed-section-head">
+          <h2 class="section-h2" id="feedHeading">추천 관광지 · 숙소</h2>
+          <span class="feed-count" id="feedCount"></span>
+        </div>
+        <div id="feedContainer" aria-live="polite"></div>
+      </div>
+
+      <p class="notice-box">
+        안내: 관광지 정보는 유네스코 세계자연유산 및 국내 공식 관광 자료를 기준으로 작성되었습니다.
+        숙소 목록은 가상 브랜드(ORUM) 시안용 예시 숙소이며 실제 업체·가격·후기 수치를 포함하지 않습니다.
+      </p>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM TAB BAR (4 Tabs <= 5) -->
+  <nav class="bottom-nav" aria-label="앱 하단 내비게이션">
+    <div class="bottom-nav-inner">
+      <button type="button" class="tab-btn" data-tab="explore" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <polygon points="15 9 13 13 9 15 11 11 15 9" />
+        </svg>
+        <span>탐색</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="spot">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z" />
+          <circle cx="12" cy="11" r="2" />
+        </svg>
+        <span>관광지</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="stay">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 20h18M4 20V10l8-6 8 6v10" />
+        </svg>
+        <span>숙소</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="course">
+        <span class="tab-icon-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="tab-badge" id="navCourseBadge">2</span>
+        </span>
+        <span>내 코스</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- BOTTOM SHEET (PLACE DETAIL / COURSE SUMMARY) -->
+  <div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <h2 id="sheetTitle" class="section-h2">상세 정보</h2>
+          <p id="sheetSub" class="place-loc"></p>
+        </div>
+        <button type="button" id="closeSheetBtn" class="btn btn-ghost" aria-label="시트 닫기">닫기</button>
+      </div>
+      <p id="sheetDesc" class="place-desc"></p>
+      <div id="sheetMedia"></div>
+      <div id="sheetFacts" class="sheet-facts"></div>
+      <div class="sheet-actions" id="sheetActions"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Verified Jeju Attractions + Example Stays (No Fake Ratings/Reviews) */
+      const PLACES = [
+        {
+          id: "seongsan",
+          type: "spot",
+          typeLabel: "관광지",
+          region: "동부",
+          name: "성산일출봉 응회구",
+          location: "서귀포시 성산읍",
+          badge: "유네스코 세계자연유산",
+          img: "./img/seongsan.jpg",
+          imgAlt: "AI 생성 — 제주 동부 성산일출봉 응회구와 현무암 해안 전경",
+          imgCap: "성산일출봉 콘셉트 이미지 (AI 생성)",
+          x: 528,
+          y: 152,
+          desc: "얕은 바다의 수중 화산 폭발로 형성된 수성화산 응회구입니다. 바다 위 성곽처럼 솟은 절벽과 정상 분화구, 일출 경관으로 알려져 있습니다.",
+          facts: [
+            ["지정 현황", "2007년 유네스코 세계자연유산 등재"],
+            ["권역", "제주 동부 (서귀포시 성산읍)"],
+            ["특징", "수성화산 지형 · 정상 분화구 탐방"]
+          ]
+        },
+        {
+          id: "geomun",
+          type: "spot",
+          typeLabel: "관광지",
+          region: "북부",
+          name: "거문오름",
+          location: "제주시 조천읍 선흘리",
+          badge: "유네스코 세계자연유산",
+          img: "./img/forest.jpg",
+          imgAlt: "AI 생성 — 제주 거문오름 화산 숲길과 이끼 낀 현무암 탐방로",
+          imgCap: "제주 화산 숲길 콘셉트 이미지 (AI 생성)",
+          x: 378,
+          y: 122,
+          desc: "거문오름 용암동굴계의 모체가 된 화산체입니다. 원형 보존을 위해 사전 예약 탐방제로 운영됩니다.",
+          facts: [
+            ["지정 현황", "거문오름 용암동굴계 핵심 구역"],
+            ["권역", "제주 북부 (제주시 조천읍)"],
+            ["이용 참고", "사전 예약 탐방제 운영"]
+          ]
+        },
+        {
+          id: "hallasan",
+          type: "spot",
+          typeLabel: "관광지",
+          region: "중산간",
+          name: "한라산 천연보호구역",
+          location: "제주 중앙부 (해발 1,950m)",
+          badge: "유네스코 3관왕",
+          img: "./img/forest.jpg",
+          imgAlt: "AI 생성 — 한라산 천연보호구역 중산간 원시림과 화산암 숲길",
+          imgCap: "한라산 중산간 숲길 콘셉트 이미지 (AI 생성)",
+          x: 326,
+          y: 198,
+          desc: "남한 최고봉이자 제주 중심을 이루는 순상화산입니다. 정상 백록담과 수직 분포 식생의 생태적 가치를 인정받았습니다.",
+          facts: [
+            ["높이", "해발 1,950m (정상 백록담)"],
+            ["유네스코", "생물권보전지역 · 세계자연유산 · 세계지질공원"],
+            ["권역", "제주 중산간"]
+          ]
+        },
+        {
+          id: "hyeopjae",
+          type: "spot",
+          typeLabel: "관광지",
+          region: "서부",
+          name: "협재해수욕장",
+          location: "제주시 한림읍",
+          badge: "서부 대표 해안",
+          img: "./img/beach.jpg",
+          imgAlt: "AI 생성 — 제주 서부 협재해수욕장 에메랄드빛 바다와 비양도 조망",
+          imgCap: "협재 해안 콘셉트 이미지 (AI 생성)",
+          x: 146,
+          y: 186,
+          desc: "패각이 섞인 백사장과 얕은 수심, 바다 건너 비양도 조망으로 제주 서부 해안 동선에서 널리 찾는 명소입니다.",
+          facts: [
+            ["위치", "제주시 한림읍 서부 해안"],
+            ["특징", "비양도 조망 · 얕은 수심 해변"],
+            ["권역", "제주 서부"]
+          ]
+        },
+        {
+          id: "cheonjiyeon",
+          type: "spot",
+          typeLabel: "관광지",
+          region: "남부",
+          name: "천지연폭포",
+          location: "서귀포시 천지동",
+          badge: "남부 계곡 폭포",
+          img: "./img/seongsan.jpg",
+          imgAlt: "AI 생성 — 제주 남부 해안과 화산 지형 풍경 콘셉트",
+          imgCap: "제주 화산 해안 콘셉트 이미지 (AI 생성)",
+          x: 326,
+          y: 286,
+          desc: "난대림 산책로를 따라 이어지는 서귀포 대표 폭포입니다. 서귀포 시내권 동선과 묶어 둘러보기 좋습니다.",
+          facts: [
+            ["위치", "서귀포시 남부 해안권"],
+            ["특징", "난대림 산책로 · 계곡 폭포"],
+            ["권역", "제주 남부"]
+          ]
+        },
+        {
+          id: "bijarim",
+          type: "spot",
+          typeLabel: "관광지",
+          region: "동부",
+          name: "비자림",
+          location: "제주시 구좌읍",
+          badge: "동부 숲길",
+          img: "./img/forest.jpg",
+          imgAlt: "AI 생성 — 제주 구좌읍 비자림 울창한 숲길과 나무 데크 산책로",
+          imgCap: "비자림 숲길 콘셉트 이미지 (AI 생성)",
+          x: 454,
+          y: 126,
+          desc: "수백 년 된 비자나무가 군락을 이루는 평탄한 숲길입니다. 성산일출봉이나 구좌 해안 동선과 함께 묶기 좋습니다.",
+          facts: [
+            ["위치", "제주시 구좌읍"],
+            ["특징", "완만한 숲길 산책 코스"],
+            ["권역", "제주 동부"]
+          ]
+        },
+        {
+          id: "stay-seongsan",
+          type: "stay",
+          typeLabel: "예시 숙소",
+          region: "동부",
+          name: "성산 현무암 스테이",
+          location: "서귀포시 성산읍 · 동부권",
+          badge: "독채 스테이 (예시)",
+          img: "./img/stay.jpg",
+          imgAlt: "AI 생성 — 제주 현무암 돌담과 감귤 정원이 있는 미니멀 독채 스테이 예시",
+          imgCap: "제주 현무암 스테이 예시 이미지 (AI 생성)",
+          x: 500,
+          y: 186,
+          desc: "성산일출봉 일출 일정에 맞춰 동부권에서 머물기 좋은 가상 시안용 독채 숙소 예시입니다.",
+          facts: [
+            ["숙소 유형", "독채 스테이 (가상 시안 예시)"],
+            ["추천 연계", "성산일출봉 · 비자림 동부 동선"],
+            ["안내", "실제 예약 상품이 아닌 화면 구성 예시"]
+          ]
+        },
+        {
+          id: "stay-jocheon",
+          type: "stay",
+          typeLabel: "예시 숙소",
+          region: "북부",
+          name: "조천 곶자왈 하우스",
+          location: "제주시 조천읍 · 북부권",
+          badge: "숲 전망 (예시)",
+          img: "./img/stay.jpg",
+          imgAlt: "AI 생성 — 제주 조천읍 중산간 콘셉트 현무암 하우스 예시",
+          imgCap: "조천 중산간 스테이 예시 이미지 (AI 생성)",
+          x: 342,
+          y: 112,
+          desc: "거문오름 탐방 전후로 머무르기 좋은 조천 중산간 콘셉트의 가상 숙소 예시입니다.",
+          facts: [
+            ["숙소 유형", "중산간 하우스 (가상 시안 예시)"],
+            ["추천 연계", "거문오름 · 한라산 북부 접근"],
+            ["안내", "실제 예약 상품이 아닌 화면 구성 예시"]
+          ]
+        },
+        {
+          id: "stay-hyeopjae",
+          type: "stay",
+          typeLabel: "예시 숙소",
+          region: "서부",
+          name: "협재 오션 테라스",
+          location: "제주시 한림읍 · 서부권",
+          badge: "해안 도보권 (예시)",
+          img: "./img/beach.jpg",
+          imgAlt: "AI 생성 — 제주 서부 협재 해안 도보권 오션 뷰 콘셉트 예시",
+          imgCap: "서부 해안 스테이 예시 이미지 (AI 생성)",
+          x: 168,
+          y: 224,
+          desc: "협재해수욕장 일몰을 감상한 뒤 도보로 이동하는 서부 해안 콘셉트의 가상 숙소 예시입니다.",
+          facts: [
+            ["숙소 유형", "오션 테라스 (가상 시안 예시)"],
+            ["추천 연계", "협재해수욕장 · 서부 해안도로"],
+            ["안내", "실제 예약 상품이 아닌 화면 구성 예시"]
+          ]
+        },
+        {
+          id: "stay-seogwipo",
+          type: "stay",
+          typeLabel: "예시 숙소",
+          region: "남부",
+          name: "서귀포 감귤 정원",
+          location: "서귀포시 · 남부권",
+          badge: "가족형 (예시)",
+          img: "./img/stay.jpg",
+          imgAlt: "AI 생성 — 서귀포 감귤 나무 정원과 현무암 돌담 숙소 예시",
+          imgCap: "서귀포 정원 스테이 예시 이미지 (AI 생성)",
+          x: 374,
+          y: 282,
+          desc: "천지연폭포와 서귀포 시내권을 중심으로 여행할 때 묶기 좋은 남부 정원형 가상 숙소 예시입니다.",
+          facts: [
+            ["숙소 유형", "정원형 스테이 (가상 시안 예시)"],
+            ["추천 연계", "천지연폭포 · 서귀포 남부 동선"],
+            ["안내", "실제 예약 상품이 아닌 화면 구성 예시"]
+          ]
+        }
+      ];
+
+      /* State */
+      let activeTab = "explore"; // explore | spot | stay | course
+      let activeRegion = "all";
+      let searchQuery = "";
+      let activeDay = 1;
+      let uiState = "ready"; // ready | loading | error
+      const courses = {
+        1: ["geomun", "seongsan"],
+        2: ["hyeopjae", "cheonjiyeon"]
+      };
+
+      /* Elements */
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const mapPins = document.getElementById("mapPins");
+      const routePolyline = document.getElementById("routePolyline");
+      const courseDayLabel = document.getElementById("courseDayLabel");
+      const courseFlowText = document.getElementById("courseFlowText");
+      const courseListContainer = document.getElementById("courseListContainer");
+      const feedContainer = document.getElementById("feedContainer");
+      const feedHeading = document.getElementById("feedHeading");
+      const feedCount = document.getElementById("feedCount");
+      const navCourseBadge = document.getElementById("navCourseBadge");
+      const routePane = document.getElementById("routePane");
+      const feedPane = document.getElementById("feedPane");
+      const placeSearch = document.getElementById("placeSearch");
+      const sheetBackdrop = document.getElementById("sheetBackdrop");
+      const sheetTitle = document.getElementById("sheetTitle");
+      const sheetSub = document.getElementById("sheetSub");
+      const sheetDesc = document.getElementById("sheetDesc");
+      const sheetMedia = document.getElementById("sheetMedia");
+      const sheetFacts = document.getElementById("sheetFacts");
+      const sheetActions = document.getElementById("sheetActions");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2400);
+      }
+
+      /* Theme Toggle */
+      themeToggle.addEventListener("click", () => {
+        const isLight = htmlEl.getAttribute("data-theme") === "light";
+        htmlEl.setAttribute("data-theme", isLight ? "dark" : "light");
+        themeToggle.textContent = isLight ? "라이트 모드" : "다크 모드";
+      });
+
+      /* Course Helper */
+      function toggleInCourse(placeId) {
+        const list = courses[activeDay];
+        const idx = list.indexOf(placeId);
+        const place = PLACES.find((p) => p.id === placeId);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          showToast(`Day ${activeDay} 코스에서 '${place.name}' 제외됨`);
+        } else {
+          list.push(placeId);
+          showToast(`Day ${activeDay} 코스에 '${place.name}' 추가됨`);
+        }
+        renderAll();
+      }
+
+      /* Render Interactive Jeju Route Map & Course List */
+      function renderRouteMap() {
+        const list = courses[activeDay];
+        const selectedPlaces = list.map((id) => PLACES.find((p) => p.id === id)).filter(Boolean);
+
+        // Update Polyline
+        const points = selectedPlaces.map((p) => `${p.x},${p.y}`).join(" ");
+        routePolyline.setAttribute("points", points);
+
+        // Update Pins
+        const svgNS = "http://www.w3.org/2000/svg";
+        mapPins.innerHTML = "";
+        PLACES.forEach((p) => {
+          const orderIdx = list.indexOf(p.id);
+          const inCourse = orderIdx >= 0;
+
+          const g = document.createElementNS(svgNS, "g");
+          g.setAttribute("class", `map-pin ${inCourse ? "is-in-course" : ""}`);
+          g.setAttribute("tabindex", "0");
+          g.setAttribute("role", "button");
+          g.setAttribute("aria-label", `${p.name} (${p.region}) ${inCourse ? "코스에서 제거" : "코스에 담기"}`);
+
+          const circle = document.createElementNS(svgNS, "circle");
+          circle.setAttribute("cx", String(p.x));
+          circle.setAttribute("cy", String(p.y));
+          circle.setAttribute("r", inCourse ? "13" : "8");
+          circle.setAttribute("class", "map-pin-circle");
+          g.appendChild(circle);
+
+          if (inCourse) {
+            const txt = document.createElementNS(svgNS, "text");
+            txt.setAttribute("x", String(p.x));
+            txt.setAttribute("y", String(p.y));
+            txt.setAttribute("class", "map-pin-num");
+            txt.textContent = String(orderIdx + 1);
+            g.appendChild(txt);
+          }
+
+          g.addEventListener("click", () => toggleInCourse(p.id));
+          g.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleInCourse(p.id);
+            }
+          });
+          mapPins.appendChild(g);
+        });
+
+        // Update Regional Flow Text
+        courseDayLabel.textContent = `Day ${activeDay} 권역 이동 흐름 (${selectedPlaces.length}곳)`;
+        if (selectedPlaces.length === 0) {
+          courseFlowText.textContent = "선택된 장소 없음";
+        } else {
+          const regions = [];
+          selectedPlaces.forEach((p) => {
+            if (regions[regions.length - 1] !== p.region) regions.push(p.region);
+          });
+          courseFlowText.textContent = regions.join(" → ");
+        }
+
+        // Badge Count (Total stops across Day 1 + Day 2)
+        navCourseBadge.textContent = String(courses[1].length + courses[2].length);
+
+        // Render Course List or Empty State
+        if (selectedPlaces.length === 0) {
+          courseListContainer.innerHTML = `
+            <div class="state-panel">
+              <h3 class="section-h2">Day ${activeDay} 코스가 비어 있습니다</h3>
+              <p class="place-desc">지도 위의 핀을 누르거나 아래 추천 목록에서 장소를 담아 동선을 완성하세요.</p>
+              <button type="button" id="fillSampleBtn" class="btn btn-secondary">추천 기본 동선 채우기</button>
+            </div>
+          `;
+          document.getElementById("fillSampleBtn").addEventListener("click", () => {
+            courses[activeDay] = activeDay === 1 ? ["geomun", "seongsan"] : ["hyeopjae", "cheonjiyeon"];
+            showToast(`Day ${activeDay} 기본 추천 동선을 채웠습니다`);
+            renderAll();
+          });
+          return;
+        }
+
+        courseListContainer.innerHTML = `
+          <div class="course-list">
+            ${selectedPlaces.map((p, idx) => `
+              <div class="course-item">
+                <div class="course-item-left">
+                  <span class="course-step">${idx + 1}</span>
+                  <div class="course-info">
+                    <span class="course-name">${p.name}</span>
+                    <span class="course-meta">${p.region} · ${p.typeLabel}</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-ghost remove-stop-btn" data-id="${p.id}" aria-label="${p.name} 코스에서 제거">
+                  제거
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        courseListContainer.querySelectorAll(".remove-stop-btn").forEach((btn) => {
+          btn.addEventListener("click", () => toggleInCourse(btn.dataset.id));
+        });
+      }
+
+      /* Render Feed Cards (Explore / Spots / Stays) */
+      function renderFeed() {
+        const titleMap = {
+          explore: "추천 관광지 · 숙소",
+          spot: "제주 추천 관광지",
+          stay: "권역별 예시 숙소",
+          course: "코스 추가용 전체 목록"
+        };
+        feedHeading.textContent = titleMap[activeTab] || "추천 관광지 · 숙소";
+
+        if (uiState === "loading") {
+          feedCount.textContent = "불러오는 중";
+          feedContainer.innerHTML = `
+            <div class="cards-grid" aria-label="목록 불러오는 중">
+              ${[1, 2, 3, 4].map(() => `
+                <div class="place-card" aria-hidden="true">
+                  <div class="skeleton-box sk-line sk-short"></div>
+                  <div class="skeleton-box sk-title"></div>
+                  <div class="skeleton-box sk-line"></div>
+                  <div class="skeleton-box sk-line"></div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        if (uiState === "error") {
+          feedCount.textContent = "오류";
+          feedContainer.innerHTML = `
+            <div class="state-panel is-error" role="alert">
+              <h3 class="section-h2">추천 목록을 불러오지 못했습니다</h3>
+              <p class="place-desc">일시적인 연결 오류로 관광지·숙소 정보를 표시할 수 없습니다. 다시 시도해 주세요.</p>
+              <button type="button" id="retryFeedBtn" class="btn btn-secondary">다시 시도</button>
+            </div>
+          `;
+          document.getElementById("retryFeedBtn").addEventListener("click", () => {
+            uiState = "ready";
+            renderFeed();
+          });
+          return;
+        }
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = PLACES.filter((p) => {
+          const matchTab = activeTab === "explore" || activeTab === "course" || p.type === activeTab;
+          const matchRegion = activeRegion === "all" || p.region === activeRegion;
+          const matchQ = !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.region.toLowerCase().includes(q) ||
+            p.location.toLowerCase().includes(q) ||
+            p.desc.toLowerCase().includes(q) ||
+            p.badge.toLowerCase().includes(q);
+          return matchTab && matchRegion && matchQ;
+        });
+
+        feedCount.textContent = `${filtered.length}곳`;
+
+        if (filtered.length === 0) {
+          feedContainer.innerHTML = `
+            <div class="state-panel">
+              <h3 class="section-h2">조건에 맞는 장소가 없습니다</h3>
+              <p class="place-desc">검색어 또는 권역 필터를 초기화하면 제주의 모든 추천 관광지와 예시 숙소를 볼 수 있습니다.</p>
+              <button type="button" id="resetFeedBtn" class="btn btn-secondary">필터 초기화</button>
+            </div>
+          `;
+          document.getElementById("resetFeedBtn").addEventListener("click", () => {
+            activeRegion = "all";
+            searchQuery = "";
+            placeSearch.value = "";
+            document.querySelectorAll(".region-chip").forEach((c) => {
+              c.setAttribute("aria-pressed", c.dataset.region === "all" ? "true" : "false");
+            });
+            renderFeed();
+          });
+          return;
+        }
+
+        const currentList = courses[activeDay];
+        feedContainer.innerHTML = `
+          <div class="cards-grid">
+            ${filtered.map((p) => {
+              const inCourse = currentList.includes(p.id);
+              return `
+                <article class="place-card">
+                  <div class="place-top">
+                    <figure class="place-media">
+                      <div class="place-img-frame">
+                        <img src="${p.img}" alt="${p.imgAlt}" class="place-img" loading="lazy" decoding="async" />
+                      </div>
+                      <figcaption class="place-img-cap">${p.imgCap}</figcaption>
+                    </figure>
+                    <div class="place-badges">
+                      <span class="tag">${p.region} · ${p.typeLabel}</span>
+                      <span class="tag ${p.type === "spot" ? "tag-unesco" : ""}">${p.badge}</span>
+                    </div>
+                    <h3 class="place-title">${p.name}</h3>
+                    <p class="place-loc">${p.location}</p>
+                    <p class="place-desc">${p.desc}</p>
+                  </div>
+                  <div class="place-actions">
+                    <button type="button" class="btn btn-secondary detail-btn" data-id="${p.id}">상세 보기</button>
+                    <button type="button" class="btn btn-secondary toggle-course-btn ${inCourse ? "btn-added" : ""}" data-id="${p.id}">
+                      ${inCourse ? `Day ${activeDay} 담김` : `+ Day ${activeDay} 담기`}
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        feedContainer.querySelectorAll(".detail-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openPlaceSheet(btn.dataset.id));
+        });
+        feedContainer.querySelectorAll(".toggle-course-btn").forEach((btn) => {
+          btn.addEventListener("click", () => toggleInCourse(btn.dataset.id));
+        });
+      }
+
+      /* Mobile View Visibility Sync */
+      function syncTabVisibility() {
+        if (activeTab === "course") {
+          routePane.classList.remove("is-hidden-mobile");
+          feedPane.classList.add("is-hidden-mobile");
+        } else if (activeTab === "spot" || activeTab === "stay") {
+          routePane.classList.add("is-hidden-mobile");
+          feedPane.classList.remove("is-hidden-mobile");
+        } else {
+          routePane.classList.remove("is-hidden-mobile");
+          feedPane.classList.remove("is-hidden-mobile");
+        }
+      }
+
+      /* Bottom Sheet Helpers */
+      function openPlaceSheet(placeId) {
+        const p = PLACES.find((item) => item.id === placeId);
+        if (!p) return;
+        const inCourse = courses[activeDay].includes(p.id);
+        sheetTitle.textContent = p.name;
+        sheetSub.textContent = `${p.location} · ${p.badge}`;
+        sheetDesc.textContent = p.desc;
+        sheetMedia.innerHTML = `
+          <figure class="place-media">
+            <div class="place-img-frame">
+              <img src="${p.img}" alt="${p.imgAlt}" class="place-img" decoding="async" />
+            </div>
+            <figcaption class="place-img-cap">${p.imgCap}</figcaption>
+          </figure>
+        `;
+        sheetFacts.innerHTML = p.facts.map(([k, v]) => `
+          <div class="sheet-fact-row">
+            <span class="flow-label">${k}</span>
+            <span class="flow-value">${v}</span>
+          </div>
+        `).join("");
+        sheetActions.innerHTML = `
+          <button type="button" id="sheetToggleBtn" class="btn btn-secondary btn-lg">
+            ${inCourse ? `Day ${activeDay} 코스에서 제거` : `Day ${activeDay} 코스에 담기`}
+          </button>
+        `;
+        document.getElementById("sheetToggleBtn").addEventListener("click", () => {
+          toggleInCourse(p.id);
+          closeSheet();
+        });
+        sheetBackdrop.classList.add("is-open");
+        document.getElementById("closeSheetBtn").focus();
+      }
+
+      function openCourseSummarySheet() {
+        const d1 = courses[1].map((id) => PLACES.find((p) => p.id === id)?.name).filter(Boolean);
+        const d2 = courses[2].map((id) => PLACES.find((p) => p.id === id)?.name).filter(Boolean);
+        sheetTitle.textContent = "내 제주 여행 코스 요약";
+        sheetSub.textContent = `총 ${d1.length + d2.length}곳 선택됨`;
+        sheetDesc.textContent = "선택하신 Day 1 · Day 2 권역별 동선 요약입니다. 지도의 핀을 눌러 언제든 순서를 바꿀 수 있습니다.";
+        sheetMedia.innerHTML = "";
+        sheetFacts.innerHTML = `
+          <div class="sheet-fact-row">
+            <span class="flow-label">Day 1 (${d1.length}곳)</span>
+            <span class="flow-value">${d1.length ? d1.join(" → ") : "미선택"}</span>
+          </div>
+          <div class="sheet-fact-row">
+            <span class="flow-label">Day 2 (${d2.length}곳)</span>
+            <span class="flow-value">${d2.length ? d2.join(" → ") : "미선택"}</span>
+          </div>
+        `;
+        sheetActions.innerHTML = `
+          <button type="button" id="sheetResetAllBtn" class="btn btn-secondary btn-lg">전체 코스 비우기</button>
+        `;
+        document.getElementById("sheetResetAllBtn").addEventListener("click", () => {
+          courses[1] = [];
+          courses[2] = [];
+          showToast("전체 코스를 비웠습니다");
+          renderAll();
+          closeSheet();
+        });
+        sheetBackdrop.classList.add("is-open");
+        document.getElementById("closeSheetBtn").focus();
+      }
+
+      function closeSheet() {
+        sheetBackdrop.classList.remove("is-open");
+      }
+
+      document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+      sheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === sheetBackdrop) closeSheet();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && sheetBackdrop.classList.contains("is-open")) closeSheet();
+      });
+
+      document.getElementById("primaryCourseBtn").addEventListener("click", openCourseSummarySheet);
+
+      /* Event Bindings */
+      document.querySelectorAll(".day-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeDay = Number(btn.dataset.day);
+          document.querySelectorAll(".day-btn").forEach((b) => {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".region-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeRegion = chip.dataset.region;
+          uiState = "ready";
+          document.querySelectorAll(".region-chip").forEach((c) => {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          renderFeed();
+        });
+      });
+
+      placeSearch.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        uiState = "ready";
+        renderFeed();
+      });
+
+      document.querySelectorAll(".state-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          uiState = btn.dataset.state;
+          renderFeed();
+        });
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeTab = tab.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((t) => {
+            if (t === tab) t.setAttribute("aria-current", "page");
+            else t.removeAttribute("aria-current");
+          });
+          syncTabVisibility();
+          renderFeed();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      function renderAll() {
+        renderRouteMap();
+        renderFeed();
+        syncTabVisibility();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

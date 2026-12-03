@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "repo_url": "https://github.com/morluto/rea",
+  "auto_inject_teams": [
+    "team-core"
+  ],
+  "auto_inject_parts": [
+    "PART_REVERSE_ENGINEER"
+  ],
+  "preferred_detail": "summary",
+  "last_target_path": "C:\\Program Files\\Aside\\Application",
+  "last_analyzed_at": "2026-12-03T00:25:02Z"
+}

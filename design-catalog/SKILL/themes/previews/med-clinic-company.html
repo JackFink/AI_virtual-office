@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>병원소개 · 오시는 길 — SERENE MEDICAL (med-clinic)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-subtle: #F0FDFA;
+      --bg-panel: #F8FAFC;
+      --text-main: #0F172A;
+      --text-muted: #334155;
+      --border: #CBD5E1;
+      --primary: #0F766E;
+      --primary-text: #FFFFFF;
+      --danger: #B91C1C;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #07191A;
+      --bg-subtle: #0F292B;
+      --bg-panel: #123133;
+      --text-main: #F0FDFA;
+      --text-muted: #A7D0CD;
+      --border: #1E4245;
+      --primary: #2DD4BF;
+      --primary-text: #042F2E;
+      --danger: #F87171;
+    }
+    :root {
+      --font-num: "Plus Jakarta Sans", "Pretendard", sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-card: 14px;
+      --radius-btn: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 15px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p { word-break: keep-all; }
+    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+    .helpline-bar { background-color: #0F766E; color: #FFFFFF; padding: 8px 24px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .topbar { position: relative; z-index: 40; background-color: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .med-logo { font-family: var(--font-num); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .med-cross { width: 22px; height: 22px; border-radius: 6px; background-color: var(--primary); color: var(--primary-text); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+
+    .pill-bar { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; background-color: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-btn); }
+    .pill-btn { min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .pill-btn[aria-current="page"], .pill-btn[aria-pressed="true"] { background-color: var(--bg-base); color: var(--text-main); border-color: var(--border); }
+
+    .med-btn { min-height: 44px; padding: 0 18px; border-radius: var(--radius-btn); border: 1px solid var(--border); background-color: var(--bg-base); color: var(--text-main); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 120ms ease-out; white-space: nowrap; }
+    .med-btn-primary { background-color: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 24px 24px 64px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col, html[data-view="split"] .kpi-4col { grid-template-columns: 1fr; }
+
+    .web-col { display: flex; flex-direction: column; gap: 24px; }
+    .med-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 24px; }
+    .med-panel { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 22px; }
+    .hero-2col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; }
+    .kpi-4col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .loc-2col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .corp-table th, .corp-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; background-color: var(--bg-base); }
+    .corp-table th { width: 175px; background-color: var(--bg-panel); font-weight: 700; color: var(--text-muted); }
+
+    .med-input { width: 100%; height: 46px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-btn); background-color: var(--bg-base); color: var(--text-main); }
+    .sk { height: 18px; background-color: var(--bg-panel); border-radius: 6px; width: 100%; }
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #0F172A; color: #FFFFFF; border-radius: 8px; padding: 12px 18px; font-size: 13px; font-weight: 600; display: none; }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .hero-2col, .kpi-4col, .grid-3col, .loc-2col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .corp-table th { width: 120px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <div class="helpline-bar">
+    <span>외래 진료·검진 예약 상담 1588-0000 (평일 08:30 – 17:30)</span>
+    <span>시안용 가상 의료기관 예시 · 실제 의료 진단 페이지가 아닙니다</span>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="./med-clinic.html" class="med-logo"><span class="med-cross" aria-hidden="true">+</span>SERENE MEDICAL</a>
+        <nav class="pill-bar" aria-label="세린 메디컬 화면 이동">
+          <a href="./med-clinic.html" class="pill-btn">진료·예약 홈</a>
+          <a href="./med-clinic-category.html" class="pill-btn">진료과·의료진</a>
+          <a href="./med-clinic-detail.html?id=checkup-premium" class="pill-btn">검진·클리닉 상세</a>
+          <a href="./med-clinic-company.html" class="pill-btn" aria-current="page">병원소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="pill-bar" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="pill-btn" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="pill-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="pill-btn" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="med-btn" id="modeToggleBtn">다크 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="med-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+  <main class="stage-wrap">
+    <div class="web-col">
+      <section class="med-card hero-2col" aria-label="병원 철학 및 소개">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <span style="font-size:12px;font-weight:800;color:var(--primary);">ABOUT SERENE MEDICAL</span>
+          <h1 style="font-size:28px;font-weight:800;line-height:1.3;">예방부터 정밀 진단·회복까지, 환자의 일상을 지키는 평생 주치의 센터</h1>
+          <p style="color:var(--text-muted);">세린메디컬센터(시안용 가상 의료기관)는 대학병원급 영상 진단 설비와 분야별 전문의 협진 시스템을 갖춘 스마트 예방·외래 전문 의료기관입니다.</p>
+        </div>
+        <figure style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-base);">
+          <img src="./img/med-clinic-lobby.jpg" alt="AI 생성 — 세린메디컬센터 본원 외래 라운지 전경" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+          <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);">본원 3층 통합 라운지 전경 (AI 생성)</figcaption>
+        </figure>
+      </section>
+
+      <section class="med-panel" aria-label="의료기관 기본 정보">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h2 style="font-size:20px;font-weight:800;">기본 병원 · 법인 정보</h2>
+          <span style="font-size:12px;color:var(--text-muted);">디자인 테마 시연용 가상 의료기관 예시 데이터</span>
+        </div>
+        <table class="corp-table">
+          <tbody>
+            <tr><th scope="row">기관명 (법인명)</th><td>의료법인 세린의료재단 세린메디컬센터 (SERENE Medical Center)</td></tr>
+            <tr><th scope="row">대표원장</th><td>김도현 (시안 예시)</td></tr>
+            <tr><th scope="row">개원일</th><td>2020년 9월 14일</td></tr>
+            <tr><th scope="row">진료 과목</th><td>내과(소화기·순환기·내분비), 영상의학과, 재활의학과, 종합건강검진센터</td></tr>
+            <tr><th scope="row">소재지</th><td>서울특별시 서초구 반포대로 000, 세린메디컬타워 2~6층 (시안 예시 주소)</td></tr>
+            <tr><th scope="row">대표전화 · 이메일</th><td>1588-0000 · care@serene-med-demo.kr</td></tr>
+            <tr><th scope="row">외래 진료시간</th><td>평일 08:30 – 17:30 · 토요일 08:30 – 13:00 (일요일·공휴일 휴진)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="loc-2col" aria-label="오시는 길 및 연혁">
+        <div class="med-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 style="font-size:18px;font-weight:800;">오시는 길 · 무장애 교통 안내</h2>
+          <svg viewBox="0 0 520 180" role="img" aria-label="서초 세린메디컬센터 약도" style="width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg-subtle);">
+            <line x1="0" y1="90" x2="520" y2="90" stroke="#94A3B8" stroke-width="6" />
+            <rect x="210" y="28" width="190" height="48" rx="8" fill="#0F766E" />
+            <text x="305" y="57" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">SERENE 메디컬타워 2~6F</text>
+            <rect x="44" y="112" width="160" height="38" rx="8" fill="#FFFFFF" stroke="#475569" />
+            <text x="124" y="136" fill="#0F172A" font-size="12" font-weight="700" text-anchor="middle">3·7·9호선 고속터미널역</text>
+          </svg>
+          <p style="font-size:13px;color:var(--text-muted);">지하철 출구 엘리베이터 직결 · 휠체어 전용 승하차 구역 및 검진 환자 4시간 무료 주차 지원</p>
+        </div>
+        <div class="med-panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <h2 style="font-size:18px;font-weight:800;">주요 연혁</h2>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:14px;color:var(--text-muted);">
+              <li><strong style="color:var(--text-main);">2026</strong> — 모바일 사전 문진 &amp; 당일 판독 스마트 검진 2.0 도입</li>
+              <li><strong style="color:var(--text-main);">2024</strong> — 심뇌혈관·재활 특화 클리닉 확장 오픈</li>
+              <li><strong style="color:var(--text-main);">2022</strong> — 저선량 정밀 영상 진단 장비 증설</li>
+              <li><strong style="color:var(--text-main);">2020</strong> — 세린메디컬센터 개원</li>
+            </ul>
+          </div>
+          <a href="./med-clinic.html" class="med-btn med-btn-primary" style="width:100%;">진료·예약 홈으로 돌아가기</a>
+        </div>
+      </section>
+    </div>
+    <aside class="mobile-shell" aria-label="모바일 병원소개">
+      <div style="padding:12px 16px;background:#0F766E;color:#FFFFFF;font-weight:700;">병원소개 · 위치</div>
+      <img src="./img/med-clinic-lobby.jpg" alt="AI 생성 — 모바일 병원 라운지 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <span style="font-size:11px;color:var(--text-muted);">본원 라운지 (AI 생성)</span>
+        <strong style="font-size:17px;">세린메디컬센터</strong>
+        <p style="color:var(--text-muted);">서초구 반포대로 000 (시안 예시)<br/>대표전화 1588-0000</p>
+        <a href="./med-clinic.html?view=mobile" class="med-btn med-btn-primary" style="width:100%;">모바일 예약 홈 이동</a>
+      </div>
+    </aside>
+  </main>
+  <script>(function(){      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });})();</script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

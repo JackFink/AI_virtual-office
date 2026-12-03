@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WARDOGS (워독스) — 100인 3파전 대규모 전술 FPS</title>
+  <meta name="description" content="BULKHEAD 개발, Team17 배급. 256km² 콜키아 전장에서 100명, 3개 진영이 2×2km 통제 구역을 두고 격돌하는 대규모 전술 FPS 워독스(WARDOGS) 공식 소개 페이지." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    /* =========================================================
+       DESIGN.md 고정 디자인 토큰 (Single Source of Truth)
+       임의의 HEX 색상, 4px 단위 외 여백, 그라데이션·네온 금지
+       ========================================================= */
+    :root {
+      /* Light Mode Tokens (DESIGN.md) */
+      --color-primary: #2563EB;
+      --color-primary-hover: #1D4ED8;
+      --color-primary-btn: #2563EB;
+      --color-bg-base: #FFFFFF;
+      --color-bg-subtle: #F8FAFC;
+      --color-text-main: #0F172A;
+      --color-text-muted: #64748B;
+      --color-border: #E2E8F0;
+      --color-success: #10B981;
+      --color-danger: #EF4444;
+      --color-white: #FFFFFF;
+
+      /* Spacing (4px Grid) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      /* Border Radius (DESIGN.md) */
+      --radius-btn: 10px;
+      --radius-card: 16px;
+      --radius-modal: 20px;
+      --radius-pill: 9999px;
+
+      /* Typography */
+      --font-display: "Archivo Black", "Pretendard", sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Elevation (Floating only) */
+      --shadow-floating: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      /* Dark Mode Tokens (DESIGN.md) */
+      --color-primary: #3B82F6;
+      --color-primary-hover: #2563EB;
+      --color-primary-btn: #2563EB; /* #FFFFFF 텍스트 대비 5.17:1 확보 */
+      --color-bg-base: #0F172A;
+      --color-bg-subtle: #1E293B;
+      --color-text-main: #F8FAFC;
+      --color-text-muted: #94A3B8;
+      --color-border: #334155;
+      --color-success: #34D399;
+      --color-danger: #F87171;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--color-bg-base);
+      color: var(--color-text-main);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      letter-spacing: -0.02em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--color-bg-base);
+      color: var(--color-text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1376px;
+      margin: 0 auto;
+      padding-left: var(--space-8);
+      padding-right: var(--space-8);
+    }
+
+    /* =========================================================
+       Buttons (DESIGN.md Specs & 44px Touch Target)
+       화면당 Primary Button 1개 원칙 준수
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      height: 48px;
+      min-width: 44px;
+      padding: 0 var(--space-5);
+      border-radius: var(--radius-btn);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary-btn);
+      color: var(--color-white);
+      border-color: var(--color-primary-btn);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--color-bg-subtle);
+      color: var(--color-text-main);
+      border-color: var(--color-border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--color-primary);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--color-text-muted);
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--color-bg-subtle);
+      color: var(--color-text-main);
+    }
+
+    .btn-md {
+      height: 44px;
+      padding: 0 var(--space-4);
+    }
+
+    /* =========================================================
+       Header
+       ========================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--color-bg-base);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: var(--space-4);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 44px;
+      padding-right: var(--space-2);
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--color-text-main);
+      line-height: 1;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+      color: var(--color-text-muted);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-btn);
+      color: var(--color-text-muted);
+      font-size: 15px;
+      font-weight: 600;
+      transition: background-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .nav-link:hover {
+      background-color: var(--color-bg-subtle);
+      color: var(--color-text-main);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* =========================================================
+       Hero (1440x900 & 390x844 첫 화면 내 핵심 요소 + 단일 CTA + 전술 지도)
+       ========================================================= */
+    .hero {
+      padding-top: var(--space-8);
+      padding-bottom: var(--space-12);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-8);
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-6);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+      font-size: 13px;
+      color: var(--color-text-main);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-success);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 6.2vw, 88px);
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: var(--color-text-main);
+      word-break: keep-all;
+    }
+
+    .hero-lead {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: -0.03em;
+      color: var(--color-text-main);
+      word-break: keep-all;
+      max-width: 480px;
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      max-width: 480px;
+      word-break: keep-all;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding-top: var(--space-2);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1.2;
+      color: var(--color-text-main);
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      line-height: 1.4;
+    }
+
+    /* =========================================================
+       Signature Device: Kolchia 256km² Tactical Map & Control Zone
+       ========================================================= */
+    .tac-panel {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .tac-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .tac-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .tac-heading {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .tac-caption {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .tac-map-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-btn);
+      overflow: hidden;
+    }
+
+    .tac-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sector-cell {
+      fill: transparent;
+      stroke: var(--color-border);
+      stroke-width: 1;
+      cursor: pointer;
+      transition: fill 120ms ease-out;
+    }
+
+    .sector-cell:hover {
+      fill: rgba(59, 130, 246, 0.14);
+    }
+
+    .sector-cell[aria-pressed="true"] {
+      fill: rgba(59, 130, 246, 0.18);
+    }
+
+    .sector-code {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    .contour-path {
+      fill: none;
+      stroke: var(--color-border);
+      stroke-width: 1.25;
+      pointer-events: none;
+    }
+
+    .control-zone-box {
+      fill: rgba(37, 99, 235, 0.16);
+      stroke: var(--color-primary);
+      stroke-width: 2.5;
+      pointer-events: none;
+      transition: x 240ms cubic-bezier(0.2, 0.8, 0.2, 1), y 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .control-zone-crosshair {
+      stroke: var(--color-primary);
+      stroke-width: 1.5;
+      pointer-events: none;
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .tac-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .tac-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .tele-item {
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-btn);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .tele-label {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .tele-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-main);
+      word-break: keep-all;
+    }
+
+    .faction-bars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .fbar-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .fbar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--color-text-main);
+    }
+
+    .fbar-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+    }
+
+    .fbar-fill {
+      height: 100%;
+      background-color: var(--color-primary);
+      transition: width 240ms ease-out;
+    }
+
+    .fbar-fill.is-lead {
+      background-color: var(--color-success);
+    }
+
+    .sim-disclaimer {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* =========================================================
+       Key Visual Banner (DESIGN.md Section 4 Image Policy)
+       ========================================================= */
+    .keyvisual-figure {
+      margin-top: var(--space-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .keyvisual-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+      overflow: hidden;
+    }
+
+    .keyvisual-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .keyvisual-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* =========================================================
+       Sections Common
+       ========================================================= */
+    .section {
+      padding-top: var(--space-12);
+      padding-bottom: var(--space-12);
+      border-bottom: 1px solid var(--color-border);
+      scroll-margin-top: 80px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+      max-width: 680px;
+    }
+
+    .section-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.03em;
+      color: var(--color-text-main);
+      word-break: keep-all;
+    }
+
+    .section-desc {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       Core Mechanics Grid
+       ========================================================= */
+    .mechanics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+
+    .card {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .card-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-btn);
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-main);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.03em;
+      color: var(--color-text-main);
+    }
+
+    .card-body {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       Factions Section (Interactive Tabs)
+       ========================================================= */
+    .faction-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .faction-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .faction-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+      width: 100%;
+      min-height: 64px;
+      padding: var(--space-4);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-base);
+      color: var(--color-text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+    }
+
+    .faction-tab:active {
+      transform: scale(0.98);
+    }
+
+    .faction-tab[aria-selected="true"] {
+      background-color: var(--color-bg-subtle);
+      border-color: var(--color-primary);
+    }
+
+    .faction-tab[aria-selected="true"] .faction-tab-sub {
+      color: var(--color-text-main);
+    }
+
+    .faction-tab-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1.2;
+      color: var(--color-text-main);
+    }
+
+    .faction-tab-sub {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .faction-detail {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .faction-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .faction-detail-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 1.1;
+      color: var(--color-text-main);
+    }
+
+    .faction-visual {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .faction-visual-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-base);
+      overflow: hidden;
+    }
+
+    .faction-visual-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .faction-visual-cap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .faction-note {
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-btn);
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* =========================================================
+       Vehicles & Combined Arms Catalog
+       (Includes Skeleton Loading, Empty State, Error State)
+       ========================================================= */
+    .catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-base);
+      color: var(--color-text-muted);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background-color: var(--color-bg-subtle);
+      border-color: var(--color-primary);
+      color: var(--color-text-main);
+    }
+
+    .search-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 240px;
+      flex: 1 1 260px;
+      max-width: 340px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .text-input {
+      height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+      color: var(--color-text-main);
+      outline: none;
+      transition: border-color 120ms ease-out;
+    }
+
+    .text-input::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    .text-input:focus {
+      border-color: var(--color-primary);
+    }
+
+    .state-sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-5);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-subtle);
+    }
+
+    .state-sim-label {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      margin-right: var(--space-2);
+    }
+
+    .vehicle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+
+    .vehicle-card {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .vehicle-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-base);
+      font-size: 13px;
+      color: var(--color-text-main);
+    }
+
+    .vehicle-role {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* Skeleton State (DESIGN.md & code_artifact.md) */
+    .skeleton-box {
+      background-color: var(--color-border);
+      border-radius: var(--radius-btn);
+    }
+
+    .sk-line {
+      height: 16px;
+      width: 100%;
+    }
+
+    .sk-line.short {
+      width: 48%;
+    }
+
+    .sk-title {
+      height: 24px;
+      width: 72%;
+    }
+
+    /* Empty & Error States */
+    .state-box {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-8);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .state-box.is-error {
+      border-color: var(--color-danger);
+    }
+
+    .state-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-text-main);
+    }
+
+    .state-box.is-error .state-title {
+      color: var(--color-danger);
+    }
+
+    .state-desc {
+      font-size: 15px;
+      color: var(--color-text-muted);
+    }
+
+    /* =========================================================
+       Release Facts Table
+       ========================================================= */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+
+    .fact-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .fact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .fact-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .fact-key {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+    }
+
+    .fact-val {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-main);
+      text-align: right;
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       Footer
+       ========================================================= */
+    .site-footer {
+      padding-top: var(--space-8);
+      padding-bottom: var(--space-8);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      max-width: 720px;
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       Modal (Steam Info)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-5);
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-modal);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-floating);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+    }
+
+    /* =========================================================
+       Responsive (Mobile 390px 기준, 좌우 패딩 20px, overflow 0)
+       ========================================================= */
+    @media (max-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faction-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .vehicle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding-left: var(--space-5);
+        padding-right: var(--space-5);
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: var(--space-6);
+        padding-bottom: var(--space-8);
+      }
+
+      .hero-title {
+        font-size: 48px;
+      }
+
+      .hero-lead {
+        font-size: 18px;
+      }
+
+      .hero-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .tac-telemetry,
+      .faction-bars,
+      .mechanics-grid,
+      .vehicle-grid,
+      .facts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .fact-row {
+        flex-direction: column;
+        gap: var(--space-1);
+      }
+
+      .fact-val {
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark" aria-label="WARDOGS 홈으로 이동">
+        <span class="brand-wordmark">WARDOGS</span>
+        <span class="brand-tag">워독스</span>
+      </a>
+
+      <nav class="nav-links" aria-label="주요 섹션 이동">
+        <a href="#tactical-map" class="nav-link">전술 지도</a>
+        <a href="#mechanics" class="nav-link">핵심 시스템</a>
+        <a href="#factions" class="nav-link">3대 진영</a>
+        <a href="#vehicles" class="nav-link">장비·차량</a>
+        <a href="#release" class="nav-link">출시 정보</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="btn btn-secondary btn-md" aria-label="화면 테마 전환">
+          라이트 모드
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero" id="tactical-map">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-top">
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Steam 앞서 해보기 · 2026년 9월 출시</span>
+            </div>
+
+            <h1 class="hero-title">WARDOGS</h1>
+
+            <p class="hero-lead">
+              100명, 3개 진영, 256km² 콜키아 전장에서 2×2km 통제 구역을 장악하라.
+            </p>
+
+            <p class="hero-sub">
+              영국 BULKHEAD 개발, Team17 배급. Arma 3 King of the Hill 원작진이 참여해
+              대규모 연합 병종 전투와 지속형 현금 경제를 결합한 전술 1인칭 슈팅 게임입니다.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" id="openSteamModal" class="btn btn-primary">
+                Steam에서 확인하기
+              </button>
+              <a href="#mechanics" class="btn btn-secondary">
+                핵심 규칙 보기
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-metrics" aria-label="게임 핵심 규모">
+            <div class="metric-cell">
+              <span class="metric-value">100</span>
+              <span class="metric-label">최대 동시 참여 인원</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-value">3</span>
+              <span class="metric-label">동시 격돌 진영 수</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-value">256km²</span>
+              <span class="metric-label">콜키아 전장 규모</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIGNATURE DEVICE: INTERACTIVE 256km² KOLCHIA TACTICAL MAP -->
+        <div class="tac-panel" aria-label="콜키아 256km² 통제 구역 전술 지도 시뮬레이터">
+          <div class="tac-header">
+            <div class="tac-title-group">
+              <h2 class="tac-heading">KOLCHIA 256km² 전술 지도 · 2×2km 통제 구역</h2>
+              <p class="tac-caption">격자를 클릭해 무작위 통제 구역(Control Zone) 재배치를 체험하세요.</p>
+            </div>
+            <button type="button" id="randomizeZone" class="btn btn-secondary btn-md">
+              통제 구역 재배치
+            </button>
+          </div>
+
+          <div class="tac-map-frame">
+            <svg id="tacticalSvg" class="tac-svg" viewBox="0 0 640 400" role="img" aria-label="콜키아 전장 16개 섹터 등고선 지도">
+              <!-- Topographic Contour Lines (Kolchia Mountainous Industrial Terrain) -->
+              <g aria-hidden="true">
+                <path class="contour-path" d="M-20,310 C80,260 150,290 240,230 C340,165 430,210 530,130 C580,90 620,100 660,70" />
+                <path class="contour-path" d="M-20,250 C90,200 180,220 270,160 C360,100 450,140 550,70 C590,40 620,45 660,20" />
+                <path class="contour-path" d="M-20,365 C100,320 190,340 310,280 C410,230 500,260 660,180" />
+                <path class="contour-path" d="M120,420 C190,360 280,350 380,320 C480,290 560,310 660,260" />
+                <path class="contour-path" d="M40,-10 C90,60 160,75 230,40 C300,5 370,30 430,-10" />
+                <circle class="contour-path" cx="170" cy="145" r="46" />
+                <circle class="contour-path" cx="170" cy="145" r="24" />
+                <circle class="contour-path" cx="470" cy="245" r="54" />
+                <circle class="contour-path" cx="470" cy="245" r="28" />
+              </g>
+
+              <!-- 4x4 Sector Grid (Generated by JS) -->
+              <g id="sectorGrid"></g>
+
+              <!-- Active 2x2km Control Zone Marker -->
+              <rect id="controlZoneBox" class="control-zone-box" x="160" y="100" width="160" height="100" rx="6" />
+              <g id="controlZoneCrosshair" class="control-zone-crosshair" transform="translate(240, 150)" aria-hidden="true">
+                <line x1="-14" y1="0" x2="14" y2="0" />
+                <line x1="0" y1="-14" x2="0" y2="14" />
+                <circle cx="0" cy="0" r="6" fill="none" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="tac-controls" role="group" aria-label="주요 섹터 빠른 선택">
+            <button type="button" class="btn btn-secondary btn-md preset-btn" data-sector="B2">B2 산업 정제구역</button>
+            <button type="button" class="btn btn-secondary btn-md preset-btn" data-sector="C3">C3 산악 교차로</button>
+            <button type="button" class="btn btn-secondary btn-md preset-btn" data-sector="A1">A1 북서 고지대</button>
+          </div>
+
+          <div class="tac-telemetry" aria-live="polite">
+            <div class="tele-item">
+              <span class="tele-label">활성 통제 구역</span>
+              <span class="tele-value" id="teleSector">SECTOR B2 (2×2km)</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">지형 특성</span>
+              <span class="tele-value" id="teleTerrain">PV-1 산업 폐허 지구</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">승리 조건</span>
+              <span class="tele-value">최다 점령 진영 · 선착순 100점</span>
+            </div>
+          </div>
+
+          <div class="faction-bars" aria-label="통제 구역 점령 병력 시뮬레이션 예시">
+            <div class="fbar-item">
+              <div class="fbar-head">
+                <span>Lonestar</span>
+                <span id="valLonestar">42%</span>
+              </div>
+              <div class="fbar-track">
+                <div class="fbar-fill is-lead" id="barLonestar" style="width: 42%;"></div>
+              </div>
+            </div>
+            <div class="fbar-item">
+              <div class="fbar-head">
+                <span>Valkyra</span>
+                <span id="valValkyra">31%</span>
+              </div>
+              <div class="fbar-track">
+                <div class="fbar-fill" id="barValkyra" style="width: 31%;"></div>
+              </div>
+            </div>
+            <div class="fbar-item">
+              <div class="fbar-head">
+                <span>Manticore</span>
+                <span id="valManticore">27%</span>
+              </div>
+              <div class="fbar-track">
+                <div class="fbar-fill" id="barManticore" style="width: 27%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="sim-disclaimer">
+            ※ 위 점령 비율은 통제 구역 점령 규칙을 이해하기 위한 인터랙티브 시뮬레이션 예시입니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- KOLCHIA KEY VISUAL (DESIGN.md Section 4: Local img/ + AI 생성 표기) -->
+      <div class="container">
+        <figure class="keyvisual-figure">
+          <div class="keyvisual-frame">
+            <img
+              src="./img/kolchia-keyvisual.jpg"
+              alt="AI 생성 — 동유럽 산악 산업지대 콜키아(Kolchia) 전장 콘셉트 키 비주얼: 폐쇄 정유 시설 위로 비행하는 수송 헬기와 능선 위 주력 전차"
+              class="keyvisual-img"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="keyvisual-caption">
+            <span>콜키아(Kolchia) 산악 산업지대 연합 병종 전장 콘셉트 키 비주얼</span>
+            <span class="badge">AI 생성 이미지</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CORE MECHANICS -->
+    <section class="section" id="mechanics">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Core Gameplay</span>
+          <h2 class="section-title">전술 시뮬레이션과 대규모 전면전의 접점</h2>
+          <p class="section-desc">
+            워독스는 Arma·Squad 계열의 전술적 협동과 대규모 아케이드 슈터의 속도감 사이를 겨냥해 설계되었습니다.
+          </p>
+        </div>
+
+        <div class="mechanics-grid">
+          <article class="card">
+            <div class="card-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 3 21 19 3 19" />
+              </svg>
+            </div>
+            <h3 class="card-title">100인 3파전 통제 구역(Control Zone)</h3>
+            <p class="card-body">
+              최대 100명의 플레이어가 3개 진영으로 나뉘어 매치마다 무작위로 지정되는 2×2km 통제 구역을 두고 격돌합니다.
+              구역 내 가장 많은 인원을 유지하는 팀이 점수를 획득하며, 먼저 100점에 도달하는 진영이 승리합니다.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="6" width="18" height="12" rx="2" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+            </div>
+            <h3 class="card-title">지속형 현금 경제 (Persistent Cash)</h3>
+            <p class="card-body">
+              분대원 부활, 물자 수송, 거점 방어와 교전 성과로 게임 내 현금을 벌고 다음 출격이나 다음 매치의 무기·장비·차량 구매에 투자합니다.
+              소액 결제나 배틀 패스 없이 순수 플레이로 경제가 순환합니다.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 20h18M5 20V10l7-5 7 5v10" />
+              </svg>
+            </div>
+            <h3 class="card-title">전장 건설 및 파괴 샌드박스</h3>
+            <p class="card-body">
+              전선에 참호와 전방 작전 기지(FOB), 방어 구조물을 직접 구축할 수 있으며,
+              중화기와 화력 지원을 동원해 적의 엄폐물과 구조물을 파괴하며 전황을 바꿀 수 있습니다.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
+                <path d="M19 11a7 7 0 0 1-14 0M12 18v3" />
+              </svg>
+            </div>
+            <h3 class="card-title">근접 음성 채팅과 보급 협동</h3>
+            <p class="card-body">
+              광활한 256km² 콜키아 전장을 효율적으로 이동하려면 수송 헬기와 지상 보급 차량,
+              그리고 근접 음성 채팅을 활용한 분대 간 실시간 협동이 핵심입니다.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FACTIONS SECTION -->
+    <section class="section" id="factions">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Three Factions</span>
+          <h2 class="section-title">PV-1 자원을 둘러싼 3개 진영의 격돌</h2>
+          <p class="section-desc">
+            조지아 산악 지형에서 영감을 받은 가상의 동유럽 분쟁 지역 '콜키아(Kolchia)'에서 세 세력이 맞붙습니다.
+          </p>
+        </div>
+
+        <div class="faction-layout">
+          <div class="faction-tabs" role="tablist" aria-label="워독스 3개 진영 선택">
+            <button type="button" class="faction-tab" role="tab" aria-selected="true" data-faction="lonestar">
+              <span class="faction-tab-name">LONESTAR</span>
+              <span class="faction-tab-sub">텍사스 기반 서방 민간군사기업</span>
+            </button>
+            <button type="button" class="faction-tab" role="tab" aria-selected="false" data-faction="valkyra">
+              <span class="faction-tab-name">VALKYRA</span>
+              <span class="faction-tab-sub">러시아 지원 세력</span>
+            </button>
+            <button type="button" class="faction-tab" role="tab" aria-selected="false" data-faction="manticore">
+              <span class="faction-tab-name">MANTICORE</span>
+              <span class="faction-tab-sub">테헤란의 그림자 군대</span>
+            </button>
+          </div>
+
+          <div class="faction-detail" role="tabpanel" aria-live="polite">
+            <div class="faction-detail-head">
+              <h3 class="faction-detail-title" id="factionTitle">LONESTAR</h3>
+              <span class="badge" id="factionOrigin">서방 민간군사기업 (PMC)</span>
+            </div>
+            <figure class="faction-visual">
+              <div class="faction-visual-frame">
+                <img
+                  id="factionImg"
+                  src="./img/faction-lonestar.jpg"
+                  alt="AI 생성 — LONESTAR 진영 산악 전초 기지 및 전술 장갑차량 콘셉트"
+                  class="faction-visual-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption class="faction-visual-cap">
+                <span id="factionImgCaption">LONESTAR 산악 전초 기지 콘셉트</span>
+                <span class="badge">AI 생성</span>
+              </figcaption>
+            </figure>
+            <p class="card-body" id="factionDesc">
+              텍사스에서 기원한 중무장 서방 민간군사기업 세력입니다.
+              콜키아 산업 지대의 희소 분쟁 자원 PV-1 확보를 목표로 대규모 병력과 기갑 장비를 투입합니다.
+            </p>
+            <div class="faction-note">
+              장비 밸런스 원칙: 세 진영은 동일한 무기·장비·차량 로드아웃 접근 권한을 공유하며, 세계관과 외형적 정체성으로 구분됩니다.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VEHICLES & COMBINED ARMS CATALOG -->
+    <section class="section" id="vehicles">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Combined Arms</span>
+          <h2 class="section-title">확인된 연합 병종 차량 및 항공 전력</h2>
+          <p class="section-desc">
+            보병전과 기갑·포병·항공 전력이 유기적으로 결합됩니다. 분류 필터나 검색어로 장비를 찾아보세요.
+          </p>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="filter-group" role="group" aria-label="차량 병종 분류 필터">
+            <button type="button" class="filter-chip" aria-pressed="true" data-cat="all">전체</button>
+            <button type="button" class="filter-chip" aria-pressed="false" data-cat="armor">기갑·포병</button>
+            <button type="button" class="filter-chip" aria-pressed="false" data-cat="air">항공 전력</button>
+            <button type="button" class="filter-chip" aria-pressed="false" data-cat="logistics">수송·보급</button>
+          </div>
+
+          <div class="search-field">
+            <label for="vehicleSearch" class="field-label">장비·역할 검색</label>
+            <input
+              type="search"
+              id="vehicleSearch"
+              class="text-input"
+              placeholder="예: 전차, 헬기, 대공, 포병"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <!-- Edge-Case State Inspection Controls (DESIGN.md & code_artifact.md) -->
+        <div class="state-sim-bar" role="group" aria-label="화면 상태 점검 모드">
+          <span class="state-sim-label">UI 상태 확인:</span>
+          <button type="button" class="btn btn-secondary btn-md state-btn" data-state="ready">정상 목록</button>
+          <button type="button" class="btn btn-secondary btn-md state-btn" data-state="loading">로딩 스켈레톤</button>
+          <button type="button" class="btn btn-secondary btn-md state-btn" data-state="error">오류 상태</button>
+        </div>
+
+        <div id="catalogContainer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- RELEASE & OFFICIAL FACTS -->
+    <section class="section" id="release">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Release Information</span>
+          <h2 class="section-title">출시 일정 및 확인된 공식 정보</h2>
+          <p class="section-desc">
+            추측이나 미확인 수치를 배제하고 Steam 상점 및 배급사 공개 자료로 확인된 정보만 정리했습니다.
+          </p>
+        </div>
+
+        <div class="facts-grid">
+          <div class="card">
+            <h3 class="card-title">개발 및 출시 정보</h3>
+            <div class="fact-list">
+              <div class="fact-row">
+                <span class="fact-key">개발사</span>
+                <span class="fact-val">BULKHEAD (영국)</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">배급사</span>
+                <span class="fact-val">Team17</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">PC (Steam 앞서 해보기)</span>
+                <span class="fact-val">2026년 9월 10일 출시 (국내 9월 11일)</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">스탠다드 에디션 가격</span>
+                <span class="fact-val">$39.99 USD (서포터 에디션 별도)</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">콘솔 (PS5 · Xbox Series X|S)</span>
+                <span class="fact-val">2028년 출시 예정</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">전장 및 수익화 정책</h3>
+            <div class="fact-list">
+              <div class="fact-row">
+                <span class="fact-key">배경 지역</span>
+                <span class="fact-val">콜키아(Kolchia) · 가상 동유럽 산악 산업지대</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">핵심 모드</span>
+                <span class="fact-val">Control Zone (Arma 3 KotH 영감)</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">최대 매치 규모</span>
+                <span class="fact-val">100명 (3개 진영 대결)</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">소액 결제 / 배틀 패스</span>
+                <span class="fact-val">미도입 (인게임 지속형 현금 경제)</span>
+              </div>
+              <div class="fact-row">
+                <span class="fact-key">원작 크리에이터</span>
+                <span class="fact-val">Arma 3 KotH 원작자 개발 참여</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        본 페이지는 WARDOGS(BULKHEAD / Team17)의 공개된 공식 정보를 바탕으로 제작된 게임 소개 페이지입니다.
+        전술 지도 점령 비율은 게임 규칙 이해를 위한 시뮬레이션이며 실제 라이브 서버 데이터가 아닙니다.
+      </p>
+      <a href="#top" class="btn btn-secondary btn-md">맨 위로 이동</a>
+    </div>
+  </footer>
+
+  <!-- STEAM INFO MODAL -->
+  <div id="steamModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="steamModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="steamModalTitle" class="modal-title">Steam 앞서 해보기 안내</h2>
+        <button type="button" id="closeSteamModal" class="btn btn-ghost btn-md" aria-label="창 닫기">닫기</button>
+      </div>
+      <p class="card-body">
+        WARDOGS(워독스)는 2026년 9월 Steam 앞서 해보기(Early Access)로 출시되었습니다.
+        스탠다드 에디션 기준 가격은 $39.99 USD이며, 소액 결제나 배틀 패스 없이 인게임 지속형 현금 경제 시스템으로 운영됩니다.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancelSteamModal" class="btn btn-secondary btn-md">돌아가기</button>
+        <a
+          href="https://store.steampowered.com/search/?term=WARDOGS+BULKHEAD"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary btn-md"
+        >
+          Steam 검색 열기
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme Toggle (DESIGN.md Light/Dark Tokens) */
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      themeToggle.addEventListener("click", () => {
+        const isDark = htmlEl.getAttribute("data-theme") === "dark";
+        htmlEl.setAttribute("data-theme", isDark ? "light" : "dark");
+        themeToggle.textContent = isDark ? "다크 모드" : "라이트 모드";
+      });
+
+      /* 2. Signature Device: Interactive 256km² Kolchia Tactical Map */
+      const SECTORS = [
+        { code: "A1", col: 0, row: 0, terrain: "북서 산악 고지대", shares: [38, 35, 27] },
+        { code: "B1", col: 1, row: 0, terrain: "폐쇄 광산 갱도", shares: [29, 44, 27] },
+        { code: "C1", col: 2, row: 0, terrain: "북부 송전 변전소", shares: [33, 28, 39] },
+        { code: "D1", col: 3, row: 0, terrain: "동북 관측 능선", shares: [41, 31, 28] },
+        { code: "A2", col: 0, row: 1, terrain: "서부 계곡 보급로", shares: [26, 46, 28] },
+        { code: "B2", col: 1, row: 1, terrain: "PV-1 산업 정제구역", shares: [42, 31, 27] },
+        { code: "C2", col: 2, row: 1, terrain: "중앙 시멘트 공장", shares: [31, 29, 40] },
+        { code: "D2", col: 3, row: 1, terrain: "동부 조차장 철로", shares: [35, 38, 27] },
+        { code: "A3", col: 0, row: 2, terrain: "구시가지 외곽 도로", shares: [44, 26, 30] },
+        { code: "B3", col: 1, row: 2, terrain: "하천 도하 교량", shares: [30, 34, 36] },
+        { code: "C3", col: 2, row: 2, terrain: "산악 교차로 요충지", shares: [28, 43, 29] },
+        { code: "D3", col: 3, row: 2, terrain: "폐기 군수 창고", shares: [37, 25, 38] },
+        { code: "A4", col: 0, row: 3, terrain: "남서 헬기 착륙지", shares: [45, 29, 26] },
+        { code: "B4", col: 1, row: 3, terrain: "남부 발전소 터빈동", shares: [27, 41, 32] },
+        { code: "C4", col: 2, row: 3, terrain: "남부 철도 화물기지", shares: [32, 27, 41] },
+        { code: "D4", col: 3, row: 3, terrain: "동남 외곽 감시초소", shares: [36, 36, 28] }
+      ];
+
+      const sectorGrid = document.getElementById("sectorGrid");
+      const controlZoneBox = document.getElementById("controlZoneBox");
+      const controlZoneCrosshair = document.getElementById("controlZoneCrosshair");
+      const teleSector = document.getElementById("teleSector");
+      const teleTerrain = document.getElementById("teleTerrain");
+      const valLonestar = document.getElementById("valLonestar");
+      const valValkyra = document.getElementById("valValkyra");
+      const valManticore = document.getElementById("valManticore");
+      const barLonestar = document.getElementById("barLonestar");
+      const barValkyra = document.getElementById("barValkyra");
+      const barManticore = document.getElementById("barManticore");
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      let activeCode = "B2";
+
+      function selectSector(code) {
+        const s = SECTORS.find((item) => item.code === code) || SECTORS[5];
+        activeCode = s.code;
+        const x = s.col * 160;
+        const y = s.row * 100;
+        controlZoneBox.setAttribute("x", String(x));
+        controlZoneBox.setAttribute("y", String(y));
+        controlZoneCrosshair.setAttribute("transform", `translate(${x + 80}, ${y + 50})`);
+
+        sectorGrid.querySelectorAll(".sector-cell").forEach((rect) => {
+          rect.setAttribute("aria-pressed", rect.dataset.code === s.code ? "true" : "false");
+        });
+
+        teleSector.textContent = `SECTOR ${s.code} (2×2km)`;
+        teleTerrain.textContent = s.terrain;
+
+        const [ls, vk, mc] = s.shares;
+        const maxVal = Math.max(ls, vk, mc);
+        valLonestar.textContent = `${ls}%`;
+        valValkyra.textContent = `${vk}%`;
+        valManticore.textContent = `${mc}%`;
+        barLonestar.style.width = `${ls}%`;
+        barValkyra.style.width = `${vk}%`;
+        barManticore.style.width = `${mc}%`;
+        barLonestar.classList.toggle("is-lead", ls === maxVal);
+        barValkyra.classList.toggle("is-lead", vk === maxVal);
+        barManticore.classList.toggle("is-lead", mc === maxVal);
+      }
+
+      SECTORS.forEach((s) => {
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", String(s.col * 160));
+        rect.setAttribute("y", String(s.row * 100));
+        rect.setAttribute("width", "160");
+        rect.setAttribute("height", "100");
+        rect.setAttribute("class", "sector-cell");
+        rect.setAttribute("tabindex", "0");
+        rect.setAttribute("role", "button");
+        rect.setAttribute("aria-label", `섹터 ${s.code} ${s.terrain} 통제 구역으로 지정`);
+        rect.dataset.code = s.code;
+        rect.addEventListener("click", () => selectSector(s.code));
+        rect.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectSector(s.code);
+          }
+        });
+        sectorGrid.appendChild(rect);
+
+        const label = document.createElementNS(svgNS, "text");
+        label.setAttribute("x", String(s.col * 160 + 12));
+        label.setAttribute("y", String(s.row * 100 + 22));
+        label.setAttribute("class", "sector-code");
+        label.setAttribute("aria-hidden", "true");
+        label.textContent = s.code;
+        sectorGrid.appendChild(label);
+      });
+
+      selectSector("B2");
+
+      document.getElementById("randomizeZone").addEventListener("click", () => {
+        const candidates = SECTORS.filter((s) => s.code !== activeCode);
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        selectSector(pick.code);
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectSector(btn.dataset.sector));
+      });
+
+      /* 3. Factions Tab Switch */
+      const FACTIONS = {
+        lonestar: {
+          title: "LONESTAR",
+          origin: "서방 민간군사기업 (PMC)",
+          img: "./img/faction-lonestar.jpg",
+          alt: "AI 생성 — LONESTAR 진영 산악 전초 기지 및 전술 장갑차량 콘셉트",
+          caption: "LONESTAR 산악 전초 기지 콘셉트",
+          desc: "텍사스에서 기원한 중무장 서방 민간군사기업 세력입니다. 콜키아 산업 지대의 희소 분쟁 자원 PV-1 확보를 목표로 대규모 병력과 기갑 장비를 투입합니다."
+        },
+        valkyra: {
+          title: "VALKYRA",
+          origin: "러시아 지원 세력",
+          img: "./img/faction-valkyra.jpg",
+          alt: "AI 생성 — VALKYRA 진영 동유럽 산업 철도 기지 기갑·자주포 종대 콘셉트",
+          caption: "VALKYRA 산업 철도 기지 기갑 종대 콘셉트",
+          desc: "러시아의 지원을 받으며 소비에트 인민 공화국의 재건을 내세우는 군사 세력입니다. 동유럽 산악과 산업 시설을 기반으로 전선 장악에 나섭니다."
+        },
+        manticore: {
+          title: "MANTICORE",
+          origin: "테헤란 그림자 군대",
+          img: "./img/faction-manticore.jpg",
+          alt: "AI 생성 — MANTICORE 진영 안개 낀 산악 협곡 헬기·정찰 차량 은밀 전개 콘셉트",
+          caption: "MANTICORE 산악 협곡 은밀 전개 콘셉트",
+          desc: "페르시아 왕국을 대표하는 테헤란의 그림자 군대입니다. 세 진영이 맞물리는 3파전 구도 속에서 기동전과 통제 구역 점령전을 전개합니다."
+        }
+      };
+
+      const factionTitle = document.getElementById("factionTitle");
+      const factionOrigin = document.getElementById("factionOrigin");
+      const factionDesc = document.getElementById("factionDesc");
+      const factionImg = document.getElementById("factionImg");
+      const factionImgCaption = document.getElementById("factionImgCaption");
+
+      document.querySelectorAll(".faction-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const key = tab.dataset.faction;
+          const info = FACTIONS[key];
+          if (!info) return;
+          document.querySelectorAll(".faction-tab").forEach((t) => {
+            t.setAttribute("aria-selected", t === tab ? "true" : "false");
+          });
+          factionTitle.textContent = info.title;
+          factionOrigin.textContent = info.origin;
+          factionDesc.textContent = info.desc;
+          factionImg.src = info.img;
+          factionImg.alt = info.alt;
+          factionImgCaption.textContent = info.caption;
+        });
+      });
+
+      /* 4. Combined Arms Vehicles Catalog + Edge-Case States */
+      const VEHICLES = [
+        {
+          name: "주력 전차 (L2A6 계열 MBT)",
+          cat: "armor",
+          catLabel: "기갑·포병",
+          desc: "중장갑과 주포 화력으로 통제 구역 외곽과 주요 도로 축선을 제압하는 핵심 기갑 전력입니다.",
+          role: "역할: 전선 돌파 · 적 기갑 격파"
+        },
+        {
+          name: "SPH-2 자주포 트럭",
+          cat: "armor",
+          catLabel: "기갑·포병",
+          desc: "원거리 곡사 포격으로 적 방어선과 구축된 전방 작전 기지(FOB)를 타격합니다.",
+          role: "역할: 장거리 화력 지원 · 구조물 파괴"
+        },
+        {
+          name: "Flakpanzer Gepard 계열 대공 차량",
+          cat: "armor",
+          catLabel: "기갑·포병",
+          desc: "통제 구역 상공에 접근하는 공격·수송 헬리콥터를 견제하고 아군 기갑 부대를 엄호합니다.",
+          role: "역할: 방공 엄호 · 저고도 항공기 저지"
+        },
+        {
+          name: "Little Bird 계열 공격 헬기",
+          cat: "air",
+          catLabel: "항공 전력",
+          desc: "로켓 포드 무장을 탑재해 빠른 기동력으로 지상 교전을 근접 지원합니다.",
+          role: "역할: 근접 항공 지원 · 고속 기동 타격"
+        },
+        {
+          name: "UH-1Y 계열 수송 헬기",
+          cat: "air",
+          catLabel: "항공 전력",
+          desc: "미니건 무장과 병력 수송 능력을 갖춰 분대를 2×2km 통제 구역 인근으로 신속 전개합니다.",
+          role: "역할: 분대 공중 전개 · 측면 화력 지원"
+        },
+        {
+          name: "지상 수송 및 보급 차량",
+          cat: "logistics",
+          catLabel: "수송·보급",
+          desc: "거대한 256km² 전장에서 본진과 전선을 연결해 보병 이동과 보급 물자 운반을 담당합니다.",
+          role: "역할: 병력 기동 · 전방 보급선 유지"
+        }
+      ];
+
+      let currentCat = "all";
+      let currentQuery = "";
+      let viewState = "ready"; // ready | loading | error
+
+      const catalogContainer = document.getElementById("catalogContainer");
+      const searchInput = document.getElementById("vehicleSearch");
+
+      function renderCatalog() {
+        if (viewState === "loading") {
+          catalogContainer.innerHTML = `
+            <div class="vehicle-grid" aria-label="차량 정보 불러오는 중">
+              ${[1, 2, 3].map(() => `
+                <div class="vehicle-card" aria-hidden="true">
+                  <div class="skeleton-box sk-line short"></div>
+                  <div class="skeleton-box sk-title"></div>
+                  <div class="skeleton-box sk-line"></div>
+                  <div class="skeleton-box sk-line"></div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        if (viewState === "error") {
+          catalogContainer.innerHTML = `
+            <div class="state-box is-error" role="alert">
+              <h3 class="state-title">장비 목록을 불러오지 못했습니다</h3>
+              <p class="state-desc">일시적인 연결 문제로 연합 병종 차량 데이터를 표시할 수 없습니다. 아래 버튼으로 다시 불러와 주세요.</p>
+              <button type="button" id="retryCatalogBtn" class="btn btn-secondary btn-md">다시 시도</button>
+            </div>
+          `;
+          document.getElementById("retryCatalogBtn").addEventListener("click", () => {
+            viewState = "ready";
+            renderCatalog();
+          });
+          return;
+        }
+
+        const q = currentQuery.trim().toLowerCase();
+        const filtered = VEHICLES.filter((v) => {
+          const matchCat = currentCat === "all" || v.cat === currentCat;
+          const matchQ = !q ||
+            v.name.toLowerCase().includes(q) ||
+            v.desc.toLowerCase().includes(q) ||
+            v.role.toLowerCase().includes(q) ||
+            v.catLabel.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          catalogContainer.innerHTML = `
+            <div class="state-box">
+              <div class="card-icon-wrap" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="20" y1="20" x2="16.5" y2="16.5" />
+                </svg>
+              </div>
+              <h3 class="state-title">일치하는 차량·장비가 없습니다</h3>
+              <p class="state-desc">입력하신 검색어에 해당하는 장비가 확인된 목록에 없습니다. 필터를 초기화해 전체 병종을 확인하세요.</p>
+              <button type="button" id="resetFilterBtn" class="btn btn-secondary btn-md">필터 초기화</button>
+            </div>
+          `;
+          document.getElementById("resetFilterBtn").addEventListener("click", () => {
+            currentCat = "all";
+            currentQuery = "";
+            searchInput.value = "";
+            document.querySelectorAll(".filter-chip").forEach((c) => {
+              c.setAttribute("aria-pressed", c.dataset.cat === "all" ? "true" : "false");
+            });
+            renderCatalog();
+          });
+          return;
+        }
+
+        catalogContainer.innerHTML = `
+          <div class="vehicle-grid">
+            ${filtered.map((v) => `
+              <article class="vehicle-card">
+                <div class="hero-top">
+                  <div class="vehicle-meta">
+                    <span class="badge">${v.catLabel}</span>
+                  </div>
+                  <h3 class="card-title">${v.name}</h3>
+                  <p class="card-body">${v.desc}</p>
+                </div>
+                <div class="vehicle-role">${v.role}</div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      document.querySelectorAll(".filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          currentCat = chip.dataset.cat;
+          viewState = "ready";
+          document.querySelectorAll(".filter-chip").forEach((c) => {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          renderCatalog();
+        });
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        currentQuery = e.target.value;
+        viewState = "ready";
+        renderCatalog();
+      });
+
+      document.querySelectorAll(".state-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          viewState = btn.dataset.state;
+          renderCatalog();
+        });
+      });
+
+      renderCatalog();
+
+      /* 5. Steam Info Modal */
+      const steamModal = document.getElementById("steamModal");
+      const openSteamModal = document.getElementById("openSteamModal");
+      const closeSteamModal = document.getElementById("closeSteamModal");
+      const cancelSteamModal = document.getElementById("cancelSteamModal");
+
+      function closeModal() {
+        steamModal.classList.remove("is-open");
+        openSteamModal.focus();
+      }
+
+      openSteamModal.addEventListener("click", () => {
+        steamModal.classList.add("is-open");
+        closeSteamModal.focus();
+      });
+      closeSteamModal.addEventListener("click", closeModal);
+      cancelSteamModal.addEventListener("click", closeModal);
+      steamModal.addEventListener("click", (e) => {
+        if (e.target === steamModal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && steamModal.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

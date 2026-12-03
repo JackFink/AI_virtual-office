@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYS + X — 모듈러 BX 그리드 (Plus X 벤치마크)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-subtle: #F7F7F7;
+      --bg-card: #EDEDED;
+      --text-main: #0A0A0A;
+      --text-muted: #525252;
+      --border: #D4D4D4;
+      --primary: #0A0A0A;
+      --primary-text: #FFFFFF;
+      --danger: #B91C1C;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0A0A0A;
+      --bg-subtle: #161616;
+      --bg-card: #222222;
+      --text-main: #FAFAFA;
+      --text-muted: #A3A3A3;
+      --border: #2E2E2E;
+      --primary: #FAFAFA;
+      --primary-text: #0A0A0A;
+      --danger: #F87171;
+    }
+    :root { --font-display: "Inter", "Pretendard", sans-serif; --font-mono: "JetBrains Mono", monospace; --font-body: "Pretendard", sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p { word-break: keep-all; }
+    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+    .mono { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; }
+
+    .topbar { position: relative; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .logo { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+    .grp { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 0; border: 1px solid var(--border); background: var(--bg-subtle); }
+    .pill { min-height: 44px; padding: 0 12px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .pill:last-child { border-right: none; }
+    .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-text); }
+    .btn { min-height: 44px; padding: 0 18px; border-radius: 0; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 28px 24px 68px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col { grid-template-columns: 1fr; }
+
+    .web-col { display: flex; flex-direction: column; gap: 24px; }
+    .bx-frame { border: 1px solid var(--border); background: var(--bg-base); }
+    .hero-2col { display: grid; grid-template-columns: 1fr 1.1fr; }
+    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cell { padding: 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .axis-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-muted); }
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    .corp-table th { width: 170px; background: var(--bg-subtle); color: var(--text-muted); }
+    .inp { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--border); background: var(--bg-base); color: var(--text-main); }
+    .sk { height: 18px; background: var(--bg-card); width: 100%; }
+    .mobile-shell { background: var(--bg-base); border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; }
+
+    @media (max-width: 960px) {
+      .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .grid-cell { border-right: none; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="./plusx-bxgrid.html" class="logo">SYS + X</a>
+        <nav class="grp" aria-label="모듈러 BX 그리드 화면 이동">
+          <a href="./plusx-bxgrid.html" class="pill" aria-current="page">BX 아카이브</a>
+          <a href="./plusx-bxgrid-category.html" class="pill">챕터·케이스 목록</a>
+          <a href="./plusx-bxgrid-detail.html?id=ch01" class="pill">방법론 상세</a>
+          <a href="./plusx-bxgrid-company.html" class="pill">에이전시 소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="grp" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="btn" id="modeToggleBtn">다크 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="btn" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+  <main class="stage-wrap">
+    <div class="web-col">
+      <section class="bx-frame" aria-label="직교좌표 모듈러 그리드 히어로">
+        <div class="axis-bar mono">
+          <span>+ X-AXIS: STRATEGY &amp; IDENTITY</span>
+          <span>AWWWARDS SOTD &amp; DEV · GDWEB #1 BENCHMARK</span>
+          <span>+ Y-AXIS: EXPERIENCE SYSTEM</span>
+        </div>
+        <div class="hero-2col">
+          <div style="padding:28px;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+            <div>
+              <span class="mono" style="color:var(--text-muted);">CH.01 // BEYOND STATIC DESIGN</span>
+              <h1 style="font-family:var(--font-display);font-size:clamp(30px,3.6vw,46px);line-height:1.12;margin-top:8px;">직교 좌표와 0px 모듈이 만드는<br/>체계적 브랜드 경험 아카이브</h1>
+              <p style="color:var(--text-muted);margin-top:10px;">플러스엑스(Plus X)의 수학적 그리드(+)·(-)·(×) 축을 모티브로, 순백과 먹색 1px 선만으로 압도적 구조감을 표현합니다.</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="grp" style="width:fit-content;">
+                <button type="button" class="pill ch-btn" data-ch="c1" aria-pressed="true">CH.01 BX 원칙</button>
+                <button type="button" class="pill ch-btn" data-ch="c2" aria-pressed="false">CH.02 그리드 시스템</button>
+                <button type="button" class="pill ch-btn" data-ch="c3" aria-pressed="false">CH.03 공간 통합</button>
+              </div>
+              <p id="chCopy" style="font-size:13px;color:var(--text-muted);"></p>
+            </div>
+            <a href="./plusx-bxgrid-detail.html?id=ch01" class="btn btn-primary" style="width:fit-content;">BX 케이스 방법론 열기 ›</a>
+          </div>
+          <figure style="display:flex;flex-direction:column;justify-content:space-between;">
+            <img src="./img/bench-plusx-hall.jpg" alt="AI 생성 — 흑백 대비의 모던 건축 전시 홀과 기하학 조형" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+            <figcaption class="mono" style="padding:10px 16px;border-top:1px solid var(--border);color:var(--text-muted);background:var(--bg-subtle);">MONOCHROME EXHIBITION ARCHIVE (AI 생성)</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="bx-frame grid-3col" aria-label="좌표 기반 BX 3원칙">
+        <article class="grid-cell"><span class="mono" style="color:var(--text-muted);">+ NODE 01</span><h2 style="font-size:18px;margin-top:6px;">0px 완전 직각 블루프린트</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">둥근 장식을 제거한 1px 헤어라인 선으로 시각적 노이즈를 0으로 줄입니다.</p></article>
+        <article class="grid-cell"><span class="mono" style="color:var(--text-muted);">+ NODE 02</span><h2 style="font-size:18px;margin-top:6px;">무채색 타이포 위계</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">오직 크기 비례와 고정폭 인덱스(CH.01)만으로 정보를 명확히 구분합니다.</p></article>
+        <article class="grid-cell"><span class="mono" style="color:var(--text-muted);">+ NODE 03</span><h2 style="font-size:18px;margin-top:6px;">단일 규칙의 확장성</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">웹 쇼룸부터 모바일 앱, 오프라인 사이니지까지 동일한 격자 체계로 확장합니다.</p></article>
+      </section>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 BX 인덱스">
+      <div class="mono" style="padding:12px 16px;background:var(--primary);color:var(--primary-text);display:flex;justify-content:space-between;font-weight:700;">
+        <span>SYS + X INDEX</span>
+        <span>0PX GRID</span>
+      </div>
+      <img src="./img/bench-plusx-hall.jpg" alt="AI 생성 — 모바일 흑백 전시관 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <span class="mono" style="color:var(--text-muted);">EXHIBITION // AI 생성</span>
+        <strong style="font-size:17px;">BX 15주년 아카이브 그리드</strong>
+        <a href="./plusx-bxgrid-detail.html?id=ch01" class="btn btn-primary" style="width:100%;">방법론 상세 확인</a>
+        <a href="./plusx-bxgrid-category.html" class="btn" style="width:100%;">챕터 목록 이동</a>
+      </div>
+    </aside>
+  </main>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+      const CH = {
+        c1: "CH.01 — 브랜드 철학을 그래픽·디지털·공간 단일 접점으로 연결하는 BX 설계 원칙입니다.",
+        c2: "CH.02 — X·Y 직교 축과 0px 모듈 경계선으로 복잡한 케이스 스터디를 일목요연하게 배치합니다.",
+        c3: "CH.03 — 물리적 전시 공간과 웹 인터페이스가 동일한 비율 규칙을 공유하도록 설계합니다."
+      };
+      const el = document.getElementById("chCopy");
+      function setCh(k) {
+        el.textContent = CH[k];
+        document.querySelectorAll(".ch-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ch === k)));
+      }
+      document.querySelectorAll(".ch-btn").forEach((b) => b.addEventListener("click", () => setCh(b.dataset.ch)));
+      setCh("c1");
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = "data-mode";
+      const modeBtn = document.getElementById("modeToggleBtn");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === "attributes" && (m.attributeName === "data-view" || m.attributeName === "data-mode")) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

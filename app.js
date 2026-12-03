@@ -33,7 +33,7 @@
       const flipStyle = isFlip ? 'transform:scaleX(-1);' : '';
       return `
         <div class="kms389-avatar-wrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative">
-          <img src="${localCharSrc}" alt="${(agent && agent.name) || 'Avatar'}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${serverSyncSrc}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='character-images/0.png';}" style="max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 6px rgba(15,23,42,0.18));${flipStyle}" />
+          <img src="${localCharSrc}" alt="${(agent && agent.name) || 'Avatar'}" decoding="sync" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${serverSyncSrc}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='character-images/0.png';}" style="max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;${flipStyle}" />
         </div>
       `.trim();
     }
@@ -62,7 +62,12 @@
     { id: '17', name: 'Triad Research AI', triadRole: 'REVIEWER', floor: '4F', dept: 'TRIAD · 3-CLI 독립 연구/비판', gender: '픽셀 치비', skin: '#f8cfbe', hairColor: '#4a3525', eyeColor: '#2563eb', parts: { base: 'BASE_PIXEL', hair: 'H01', face: 'F02', outfit: 'O04', bottom: 'B01', acc: 'A03' } },
     { id: '18', name: 'Hypothesis Synth AI', triadRole: 'HEAD', floor: '4F', dept: 'TRIAD · 종합 가설 설계', gender: '픽셀 치비', skin: '#ebb99a', hairColor: '#94a3b8', eyeColor: '#1e293b', parts: { base: 'BASE_PIXEL', hair: 'H08', face: 'F04', outfit: 'O04', bottom: 'B01', acc: 'A04' } },
     { id: '19', name: 'Delivery Merger AI', triadRole: 'BUILDER', floor: '4F', dept: 'BUILDER · 무충돌 자동 반영', gender: '픽셀 치비', skin: '#cf9571', hairColor: '#1e1e24', eyeColor: '#d97706', parts: { base: 'BASE_PIXEL', hair: 'H04', face: 'F03', outfit: 'O06', bottom: 'B04', acc: 'A05' } },
-    { id: '20', name: 'Sanitized Env Guard', triadRole: 'REVIEWER', floor: '4F', dept: 'DIRECTOR · API 키 차단 감시', gender: '픽셀 치비', skin: '#cf9571', hairColor: '#3b82f6', eyeColor: '#1e293b', parts: { base: 'BASE_PIXEL', hair: 'H03', face: 'F01', outfit: 'O06', bottom: 'B02', acc: 'A04' } }
+    { id: '20', name: 'Sanitized Env Guard', triadRole: 'REVIEWER', floor: '4F', dept: 'DIRECTOR · API 키 차단 감시', gender: '픽셀 치비', skin: '#cf9571', hairColor: '#3b82f6', eyeColor: '#1e293b', parts: { base: 'BASE_PIXEL', hair: 'H03', face: 'F01', outfit: 'O06', bottom: 'B02', acc: 'A04' } },
+    { id: '21', name: '전담비서 서연', triadRole: 'PART_STRUCTURE', orgRank: 'SECRETARY', floor: '1F', dept: 'SECRETARY · 대표 직속 전담비서', gender: '여성 치비', skin: '#fde2d2', hairColor: '#1e1e24', eyeColor: '#1e293b', mapleEquipped: { skin: 2000, hair: 37680, face: 21078, overall: 1051159, shoes: 1071087 }, parts: { base: 'BASE_PIXEL', hair: 'H01', face: 'F01', outfit: 'O05', bottom: 'B03', acc: 'A01' } },
+    { id: '22', name: '전담비서 하린', triadRole: 'PART_RESEARCH', orgRank: 'SECRETARY', floor: '1F', dept: 'SECRETARY · 리서치·콘텐츠 비서', gender: '여성 치비', skin: '#fde2d2', hairColor: '#4a3525', eyeColor: '#1e293b', mapleEquipped: { skin: 2000, hair: 31027, face: 21078, overall: 1051144, shoes: 1071087 }, parts: { base: 'BASE_PIXEL', hair: 'H05', face: 'F02', outfit: 'O03', bottom: 'B03', acc: 'A01' } },
+    { id: '23', name: '전담비서 유나', triadRole: 'PART_BUILD', orgRank: 'SECRETARY', floor: '1F', dept: 'SECRETARY · 기술·R&D 비서', gender: '여성 치비', skin: '#fde2d2', hairColor: '#1e1e24', eyeColor: '#2563eb', mapleEquipped: { skin: 2000, hair: 31650, face: 21078, overall: 1051132, shoes: 1071087 }, parts: { base: 'BASE_PIXEL', hair: 'H07', face: 'F03', outfit: 'O05', bottom: 'B02', acc: 'A01' } },
+    { id: '24', name: '기획 보좌 AI', triadRole: 'PART_STRUCTURE', orgRank: 'STAFF', floor: '4F', dept: 'PART_STRUCTURE · 기획 지원', gender: '픽셀 치비', skin: '#f8cfbe', hairColor: '#1e1e24', eyeColor: '#1e293b', parts: { base: 'BASE_PIXEL', hair: 'H02', face: 'F04', outfit: 'O01', bottom: 'B01', acc: 'A01' } },
+    { id: '25', name: '품질 감사 AI', triadRole: 'PART_BUILD', orgRank: 'STAFF', floor: '4F', dept: 'PART_BUILD · 품질 점검', gender: '픽셀 치비', skin: '#fde2d2', hairColor: '#4a3525', eyeColor: '#1e293b', parts: { base: 'BASE_PIXEL', hair: 'H04', face: 'F02', outfit: 'O02', bottom: 'B02', acc: 'A01' } }
   ];
 
   const ACTIVE_AGENT_COUNT_KEY = 'nexus-active-agent-count-v1';
@@ -95,6 +100,11 @@
   let latestTeamsSummary = null;
   let initialQueryTeamApplied = false;
   let lastTeamsGridHash = '';
+  let lastTeamsEventSig = '';
+  let lastAppliedRolesSig = '';
+  let lastCliDiagSig = '';
+  let isPollingOrchestrator = false;
+  window.__NEXUS_ACTIVITY_POLLER_ACTIVE = true;
   let lastConnWsHash = '';
   let lastAgentsBoardHash = '';
   let localFsModalState = {
@@ -132,17 +142,27 @@
     '05': { skin: 2000, hair: 30004, face: 20001, overall: 1050005, shoes: 1070003, hat: 1000005 }
   };
 
+  function resolveCanonicalOrgRank(orgRank, triadRole = '') {
+    const rawR = String(orgRank || '').toUpperCase().trim();
+    if (rawR === 'SECRETARY') return 'SECRETARY';
+    const rawT = String(triadRole || '').toUpperCase().trim();
+    if (rawR === 'LEAD' || rawT === 'LEAD' || rawT === 'HEAD') return 'LEAD';
+    if (rawR === 'STAFF') return 'STAFF';
+    return 'PART_LEAD';
+  }
+
   function formatOrgRankBadge(orgRank, triadRole = '') {
-    const r = String(orgRank || (triadRole === 'LEAD' || triadRole === 'HEAD' ? 'LEAD' : 'PART_LEAD')).toUpperCase();
-    if (r === 'LEAD') return '👑 총괄팀장';
-    if (r === 'STAFF') return '👤 일반사원';
-    return '⭐ 파트장';
+    const r = resolveCanonicalOrgRank(orgRank, triadRole);
+    if (r === 'SECRETARY') return '전담비서';
+    if (r === 'LEAD') return '총괄팀장';
+    if (r === 'STAFF') return '일반사원';
+    return '파트장';
   }
 
   function formatAgentTimeoutBadge(timeoutSec) {
     const t = String(timeoutSec || 'auto').trim().toLowerCase();
-    if (!t || t === 'auto') return '🔄 AUTO (자동연장)';
-    return `⏱️ ${t}초`;
+    if (!t || t === 'auto') return 'AUTO (자동연장)';
+    return `${t}초`;
   }
 
   var currentPartRoles = null;
@@ -341,6 +361,22 @@
     a.skills = Array.isArray(saved.skills) && saved.skills.length
       ? [...saved.skills]
       : [...(DEFAULT_SKILLS_BY_ROLE[a.triadRole] || DEFAULT_SKILLS_BY_ROLE.HEAD)];
+    a.voiceProfile = saved.voiceProfile || '';
+    a.voiceRate = (saved.voiceRate !== undefined && saved.voiceRate !== null && saved.voiceRate !== '')
+      ? Number(saved.voiceRate)
+      : 1.0;
+    a.voicePitch = (saved.voicePitch !== undefined && saved.voicePitch !== null && saved.voicePitch !== '')
+      ? Number(saved.voicePitch)
+      : 0;
+    a.bossId = saved.bossId || '';
+    const isDefaultCmdr = (a.orgRank === 'SECRETARY' || a.orgRank === 'LEAD' || a.orgRank === 'PART_LEAD' || a.triadRole === 'LEAD' || a.triadRole === 'HEAD');
+    a.allowDelegation = (saved.allowDelegation !== undefined && saved.allowDelegation !== null)
+      ? Boolean(saved.allowDelegation)
+      : isDefaultCmdr;
+    a.presenceState = saved.presenceState || 'active';
+    a.effortLevel = saved.effortLevel || 'normal';
+    a.handRaised = Boolean(saved.handRaised);
+    a.handRaisedNote = saved.handRaisedNote || '';
     a.systemPrompt = saved.systemPrompt || `당신은 ${a.floor} 소속 '${a.name}' (${a.triadRole} · ${a.orgRank}) 에이전트입니다. 맡은 전문 분야에 맞게 명확하고 정확하게 답변하세요.`;
   }
 
@@ -348,7 +384,9 @@
 
   function persistCharacterAiConfig(agent) {
     if (!agent) return;
+    const prevSaved = savedCharAiConfigs[agent.id] || {};
     savedCharAiConfigs[agent.id] = {
+      ...prevSaved,
       id: agent.id,
       name: agent.name,
       floor: agent.floor,
@@ -365,6 +403,15 @@
       mapleAnimated: Boolean(agent.mapleAnimated),
       mapleFlipped: Boolean(agent.mapleFlipped),
       skills: Array.isArray(agent.skills) ? agent.skills : [],
+      voiceProfile: agent.voiceProfile || '',
+      voiceRate: Number(agent.voiceRate || 1.0),
+      voicePitch: Number(agent.voicePitch || 0),
+      bossId: agent.bossId || '',
+      allowDelegation: Boolean(agent.allowDelegation),
+      presenceState: agent.presenceState || 'active',
+      effortLevel: agent.effortLevel || 'normal',
+      handRaised: Boolean(agent.handRaised),
+      handRaisedNote: agent.handRaisedNote || '',
       systemPrompt: agent.systemPrompt,
       updatedAt: new Date().toISOString()
     };
@@ -397,6 +444,12 @@
       srvConfigs[k].cliModel,
       srvConfigs[k].timeoutSec,
       srvConfigs[k].floor,
+      srvConfigs[k].seatIndex,
+      srvConfigs[k].bossId,
+      srvConfigs[k].allowDelegation,
+      srvConfigs[k].presenceState,
+      srvConfigs[k].effortLevel,
+      srvConfigs[k].handRaised,
       srvConfigs[k].updatedAt
     ]));
     if (!forceServerWin && incomingSig === lastServerCharConfigSig) {
@@ -415,15 +468,42 @@
     srvKeys.forEach(cid => {
       const srv = srvConfigs[cid];
       const numId = parseInt(cid, 10);
+      while (!isNaN(numId) && numId > ALL_AGENT_PRESETS.length) {
+        const nextNum = String(ALL_AGENT_PRESETS.length + 1).padStart(2, '0');
+        const nextCfg = srvConfigs[nextNum] || srv || {};
+        ALL_AGENT_PRESETS.push({
+          id: nextNum,
+          name: nextCfg.name || `직원 #${nextNum}`,
+          triadRole: nextCfg.triadRole || 'PART_STRUCTURE',
+          orgRank: nextCfg.orgRank || 'STAFF',
+          floor: nextCfg.floor || '1F',
+          dept: nextCfg.dept || 'AI 직원',
+          gender: '픽셀 치비',
+          skin: '#fde2d2',
+          hairColor: '#1e1e24',
+          eyeColor: '#1e293b',
+          mapleEquipped: nextCfg.mapleEquipped || { skin: 2000, hair: 37680, face: 21078, overall: 1051159, shoes: 1071087 },
+          parts: { base: 'BASE_PIXEL', hair: 'H01', face: 'F01', outfit: 'O01', bottom: 'B01', acc: 'A01' }
+        });
+      }
       if (!isNaN(numId) && numId > maxConfiguredIdx && numId <= ALL_AGENT_PRESETS.length) {
         maxConfiguredIdx = numId;
       }
       savedCharAiConfigs[cid] = { ...srv };
     });
 
+    const srvKeySet = new Set(srvKeys);
     modularAgents.length = 0;
-    for (let i = 0; i < maxConfiguredIdx && i < ALL_AGENT_PRESETS.length; i++) {
-      modularAgents.push(ALL_AGENT_PRESETS[i]);
+    if (srvKeySet.size > 0) {
+      ALL_AGENT_PRESETS.forEach(preset => {
+        if (srvKeySet.has(preset.id)) {
+          modularAgents.push(preset);
+        }
+      });
+    } else {
+      for (let i = 0; i < maxConfiguredIdx && i < ALL_AGENT_PRESETS.length; i++) {
+        modularAgents.push(ALL_AGENT_PRESETS[i]);
+      }
     }
     activeAgentCount = modularAgents.length;
     try {
@@ -433,26 +513,36 @@
 
     ALL_AGENT_PRESETS.forEach((a, idx) => applySavedConfigToAgent(a, idx));
 
-    // Sync server character floor & seatIndex into virtual office floor/seat map so new R&D staff (#11~#20) appear cleanly
+    // Sync server character floor & seatIndex into virtual office floor/seat map (drop deleted keys, align floor seatCount)
     try {
       const floors = loadOfficeFloorsMap();
-      const placements = loadOfficePlacementsMap();
+      const placements = {};
+      const maxSeatByFloor = {};
       srvKeys.sort().forEach((cid, idx) => {
         const srv = srvConfigs[cid] || {};
         const fNum = Math.max(1, Math.min(10, parseInt(String(srv.floor || '1F'), 10) || 1));
         for (let f = 1; f <= fNum; f++) {
           if (!floors.some(fl => fl.id === f)) {
-            floors.push({ id: f, name: `${f}층`, description: `${f}F 팀 오피스`, seatCount: 6 });
+            floors.push({
+              id: f,
+              name: f === 6 ? '경영지원팀' : `${f}층`,
+              description: f === 6 ? '최상위 경영지원팀' : `${f}F 팀 오피스`,
+              seatCount: f === 6 ? 3 : 5
+            });
           }
         }
-        const targetFl = floors.find(fl => fl.id === fNum);
-        let sIdx = typeof srv.seatIndex === 'number'
-          ? Math.max(0, Math.min(9, srv.seatIndex))
-          : (placements[cid] && placements[cid].floorId === fNum ? placements[cid].seatIndex : (idx % 10));
-        if (targetFl && sIdx >= (targetFl.seatCount || 6)) {
-          targetFl.seatCount = Math.min(10, sIdx + 1);
-        }
+        const sIdx = typeof srv.seatIndex === 'number'
+          ? Math.max(0, Math.min(7, srv.seatIndex))
+          : (idx % 8);
         placements[cid] = { floorId: fNum, seatIndex: sIdx };
+        maxSeatByFloor[fNum] = Math.max(maxSeatByFloor[fNum] ?? -1, sIdx);
+      });
+      floors.forEach(fl => {
+        if (Object.prototype.hasOwnProperty.call(maxSeatByFloor, fl.id)) {
+          const minSeats = fl.id === 6 ? 3 : 5;
+          const needed = maxSeatByFloor[fl.id] + 1;
+          fl.seatCount = Math.max(minSeats, Math.min(8, Math.max(fl.seatCount || minSeats, needed)));
+        }
       });
       floors.sort((a, b) => a.id - b.id);
       localStorage.setItem(OFFICE_FLOORS_KEY, JSON.stringify(floors));
@@ -506,10 +596,50 @@
     if (renderDashboardAgentsAndStatsFn) renderDashboardAgentsAndStatsFn(false);
   }
 
+  window.VINCO_RELATIONSHIPS = { roster: {}, by_team: {}, recent_talks: [] };
+
+  async function mutateRelationship(payload) {
+    try {
+      const res = await fetch('/ops/relationships', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d && d.ok) {
+        window.VINCO_RELATIONSHIPS = {
+          roster: d.roster || {},
+          by_team: d.by_team || {},
+          effort_catalog: d.effort_catalog || [],
+          recent_talks: d.recent_talks || []
+        };
+        if (d.configs) {
+          lastServerCharConfigSig = '';
+          syncServerCharConfigsIntoRuntime(d.configs, true);
+        }
+        if (renderConfiguredTeamsSectionFn && window.NEXUS_TEAMS_SUMMARY) {
+          renderConfiguredTeamsSectionFn(window.NEXUS_TEAMS_SUMMARY, true);
+        }
+        window.dispatchEvent(new CustomEvent('nexus:relationships-updated', { detail: window.VINCO_RELATIONSHIPS }));
+      }
+      return { httpOk: res.ok, ...d };
+    } catch (err) {
+      return { httpOk: false, ok: false, error: String(err) };
+    }
+  }
+  window.mutateRelationship = mutateRelationship;
+
   // 페이지 로드 시 서버(config/characters/character_configs.json)에 저장된 실제 직원 설정을 기준(forceServerWin=true)으로 동기화
   fetch('/ops/character-config')
     .then(r => r.ok ? r.json() : null)
     .then(data => {
+      if (data && data.relationships && data.relationships.roster) {
+        window.VINCO_RELATIONSHIPS = data.relationships;
+        if (renderConfiguredTeamsSectionFn && window.NEXUS_TEAMS_SUMMARY) {
+          renderConfiguredTeamsSectionFn(window.NEXUS_TEAMS_SUMMARY, true);
+        }
+        window.dispatchEvent(new CustomEvent('nexus:relationships-updated', { detail: window.VINCO_RELATIONSHIPS }));
+      }
       if (data && data.configs && typeof data.configs === 'object' && Object.keys(data.configs).length > 0) {
         syncServerCharConfigsIntoRuntime(data.configs, true);
         if (currentPartRoles) syncPartRolesToDOM(currentPartRoles, true);
@@ -533,16 +663,13 @@
   const OFFICE_FLOORS_KEY = 'nexus-office-floors-v6';
   const OFFICE_PLACEMENTS_KEY = 'nexus-gm-office-svg-placements-v6';
   const OFFICE_SEAT_LABELS = [
-    '#1번석 · 좌측 뒷줄 (앞면)',
-    '#2번석 · 좌측 앞줄 (마주보기)',
-    '#3번석 · 중앙 뒷줄 (앞면)',
-    '#4번석 · 중앙 앞줄 (마주보기)',
-    '#5번석 · 우측 뒷줄 (앞면)',
-    '#6번석 · 우측 앞줄 (마주보기)',
-    '#7번석 · 서브A 뒷줄 (확장석)',
-    '#8번석 · 서브A 앞줄 (확장석)',
-    '#9번석 · 서브B 뒷줄 (확장석)',
-    '#10번석 · 서브B 앞줄 (확장석)'
+    '#1번석 · 파란 의자 (좌측 1열)',
+    '#2번석 · 주황 의자 (2열)',
+    '#3번석 · 초록 의자 (3열)',
+    '#4번석 · 보라 의자 (중앙 4열)',
+    '#5번석 · 빨간 의자 (5열 · 기본 상한)',
+    '#6번석 · 파란 의자 (6열 확장석)',
+    '#7번석 · 주황 의자 (7열 최대 확장석)'
   ];
 
   let studioSelectAgentFn = null;
@@ -577,13 +704,13 @@
     const map = loadOfficePlacementsMap();
     const p = map[agentId];
     if (p && Number.isInteger(p.floorId) && typeof p.seatIndex === 'number') {
-      return { floorId: p.floorId, floorStr: `${p.floorId}F`, seatIndex: Math.max(0, Math.min(9, p.seatIndex)) };
+      return { floorId: p.floorId, floorStr: `${p.floorId}F`, seatIndex: Math.max(0, Math.min(7, p.seatIndex)) };
     }
     const effFlStr = savedCfg?.floor || fallbackFloorStr || '1F';
     const fNum = Math.max(1, Math.min(10, parseInt(String(effFlStr), 10) || 1));
     const sIdx = typeof savedCfg?.seatIndex === 'number'
-      ? Math.max(0, Math.min(9, savedCfg.seatIndex))
-      : ((Math.max(1, parseInt(agentId, 10) || 1) - 1) % 10);
+      ? Math.max(0, Math.min(7, savedCfg.seatIndex))
+      : ((Math.max(1, parseInt(agentId, 10) || 1) - 1) % 8);
     return { floorId: fNum, floorStr: `${fNum}F`, seatIndex: sIdx };
   }
 
@@ -591,25 +718,25 @@
     const fNum = Math.max(1, Math.min(10, parseInt(String(floorStr || '1F'), 10) || 1));
     const normFloorStr = `${fNum}F`;
 
-    // 1. Ensure target floor exists in nexus-office-floors-v6 (and expand seatCount if seat >= 6)
+    // 1. Ensure target floor exists in nexus-office-floors-v6 (and expand seatCount up to max 8 seats)
     const floors = loadOfficeFloorsMap();
     for (let i = 1; i <= fNum; i++) {
       if (!floors.some(f => f.id === i)) {
-        floors.push({ id: i, name: `${i}층`, description: `${i}F 팀 오피스 · 마주보는 6석`, seatCount: 6 });
+        floors.push({ id: i, name: `${i}층`, description: `${i}F 팀 오피스 · 일렬 착석 5석`, seatCount: 5 });
       }
     }
     floors.sort((a, b) => a.id - b.id);
     const targetFl = floors.find(f => f.id === fNum);
 
-    // 2. Assign or swap seat cleanly without overlapping two agents
+    // 2. Assign or swap seat cleanly without overlapping two agents (max 8 seats: index 0..7)
     const placements = loadOfficePlacementsMap();
     const prev = placements[agentId] || null;
     let finalSeat = 0;
 
     if (preferredSeatIdx !== null && preferredSeatIdx !== undefined && !isNaN(Number(preferredSeatIdx))) {
-      finalSeat = Math.max(0, Math.min(9, Number(preferredSeatIdx)));
-      if (targetFl && finalSeat >= (targetFl.seatCount || 6)) {
-        targetFl.seatCount = Math.min(10, finalSeat + 1);
+      finalSeat = Math.max(0, Math.min(7, Number(preferredSeatIdx)));
+      if (targetFl && finalSeat >= (targetFl.seatCount || 5)) {
+        targetFl.seatCount = Math.min(8, finalSeat + 1);
       }
       // If another agent was sitting at (fNum, finalSeat), swap or move them to an open seat
       const occupantId = Object.keys(placements).find(
@@ -617,7 +744,7 @@
       );
       if (occupantId) {
         if (prev && prev.floorId === fNum && typeof prev.seatIndex === 'number') {
-          placements[occupantId] = { floorId: fNum, seatIndex: prev.seatIndex };
+          placements[occupantId] = { floorId: fNum, seatIndex: Math.min(7, prev.seatIndex) };
         } else {
           const used = new Set(
             Object.entries(placements)
@@ -626,13 +753,13 @@
           );
           used.add(finalSeat);
           let openS = 0;
-          while (used.has(openS) && openS < 9) openS++;
-          if (targetFl && openS >= (targetFl.seatCount || 6)) targetFl.seatCount = Math.min(10, openS + 1);
+          while (used.has(openS) && openS < 7) openS++;
+          if (targetFl && openS >= (targetFl.seatCount || 5)) targetFl.seatCount = Math.min(8, openS + 1);
           placements[occupantId] = { floorId: fNum, seatIndex: openS };
         }
       }
     } else {
-      if (prev && prev.floorId === fNum && typeof prev.seatIndex === 'number') {
+      if (prev && prev.floorId === fNum && typeof prev.seatIndex === 'number' && prev.seatIndex <= 7) {
         finalSeat = prev.seatIndex;
       } else {
         const used = new Set(
@@ -641,10 +768,10 @@
             .map(([, pl]) => pl.seatIndex)
         );
         let openS = 0;
-        while (used.has(openS) && openS < 9) openS++;
+        while (used.has(openS) && openS < 7) openS++;
         finalSeat = openS;
-        if (targetFl && finalSeat >= (targetFl.seatCount || 6)) {
-          targetFl.seatCount = Math.min(10, finalSeat + 1);
+        if (targetFl && finalSeat >= (targetFl.seatCount || 5)) {
+          targetFl.seatCount = Math.min(8, finalSeat + 1);
         }
       }
     }
@@ -935,7 +1062,7 @@
           const opt = document.createElement('option');
           opt.value = `team:${t.id}`;
           opt.dataset.teamOpt = '1';
-          opt.textContent = `🏢 팀: ${t.name} (${t.floor})`;
+          opt.textContent = `팀: ${t.name} (${t.floor})`;
           floorFilter.insertBefore(opt, floorFilter.children[1] || null);
         });
         if (Array.from(floorFilter.options).some(o => o.value === prevFilter)) {
@@ -953,7 +1080,7 @@
             return Boolean(tObj && Array.isArray(tObj.member_ids) && tObj.member_ids.includes(a.id));
           }
           const normAgRole = typeof normalizeAgentPartRoleId === 'function' ? normalizeAgentPartRoleId(a.triadRole) : a.triadRole;
-          const effRankAg = normAgRole === 'LEAD' ? 'LEAD' : (a.orgRank === 'STAFF' ? 'STAFF' : 'PART_LEAD');
+          const effRankAg = resolveCanonicalOrgRank(a.orgRank, normAgRole);
           return a.floor === effFilterVal || a.triadRole === effFilterVal || normAgRole === effFilterVal || effRankAg === effFilterVal;
         })
         .forEach(agent => {
@@ -965,9 +1092,12 @@
           const skillCount = Array.isArray(agent.skills) ? agent.skills.length : 0;
           const plc = getAgentOfficePlacement(agent.id, agent.floor || '1F');
           const agentTeams = teamsArr.filter(t => Array.isArray(t.member_ids) && t.member_ids.includes(agent.id));
+          const isSecRank = String(agent.orgRank || '').toUpperCase() === 'SECRETARY';
           const teamTagHtml = agentTeams.length > 0
-            ? `<div style="font-size:8px;font-weight:800;color:${agentTeams[0].color || '#0f6848'};background:${(agentTeams[0].color || '#0f6848')}14;border:1px solid ${(agentTeams[0].color || '#0f6848')}36;padding:1.5px 5px;border-radius:4px;margin-bottom:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🏢 ${agentTeams[0].name}${agentTeams.length > 1 ? ` +${agentTeams.length - 1}` : ''}</div>`
-            : `<div style="font-size:8px;color:#94a3b8;margin-bottom:3px">미배정 팀</div>`;
+            ? `<div style="font-size:10px;font-weight:800;color:${escHtml(wcagSafeAccent(agentTeams[0].color || '#0f6848'))};background:${(agentTeams[0].color || '#0f6848')}14;border:1px solid ${(agentTeams[0].color || '#0f6848')}36;padding:1.5px 6px;border-radius:4px;margin-bottom:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${uiSvg('building', 10)} ${escHtml(agentTeams[0].name)}${agentTeams.length > 1 ? ` +${agentTeams.length - 1}` : ''}</div>`
+            : isSecRank
+              ? `<div style="font-size:10px;font-weight:800;color:#6d28d9;background:#f3e8ff;border:1px solid #ddd6fe;padding:1.5px 6px;border-radius:4px;margin-bottom:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${uiSvg('clipboard', 10)} 대표 직속 · 전사 지휘</div>`
+              : `<div style="font-size:10px;color:#475569;margin-bottom:3px">미배정 팀</div>`;
           const rankLbl = formatOrgRankBadge(agent.orgRank, agent.triadRole);
           card.innerHTML = `
             <div class="char-card-top">
@@ -976,10 +1106,10 @@
             </div>
             <div class="char-svg-wrap">${CharacterEngine.render(agent, { stance: agent.mapleAnim || 'stand1', animated: false })}</div>
             <div class="char-card-name">${agent.name}</div>
-            <div style="font-size:8px;font-weight:800;color:#0369a1;margin-bottom:2px">${escHtml(agent.triadRole || 'PART_BUILD')}</div>
+            <div style="font-size:10px;font-weight:800;color:#0369a1;margin-bottom:2px">${escHtml(agent.triadRole || 'PART_BUILD')}</div>
             ${teamTagHtml}
-            <span class="char-cli-badge ${cliKey}">${cliLabel} · ⚡${skillCount}</span>
-            ${agent.cliModel ? `<div style="font-size:7.5px;font-weight:800;color:#0f6848;margin-bottom:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="실제 실행 모델: ${escHtml(agent.cliModel)}">✨ ${escHtml(agent.cliModel)}</div>` : ''}
+            <span class="char-cli-badge ${cliKey}">${cliLabel} · ${uiSvg('zap', 10)} ${skillCount}</span>
+            ${agent.cliModel ? `<div style="font-size:10px;font-weight:800;color:#0f6848;margin-bottom:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="실제 실행 모델: ${escHtml(agent.cliModel)}">${uiSvg('sparkles', 10)} ${escHtml(agent.cliModel)}</div>` : ''}
             <div class="char-card-code">${formatPartCode(agent.parts, agent)}</div>
           `;
           card.addEventListener('click', () => {
@@ -1111,8 +1241,8 @@
         if (agTeamRoles.length > 0 && document.activeElement !== studioQuickRole) {
           studioQuickRole.innerHTML = agTeamRoles.map(r => {
             const offTag = r.enabled === false ? ' [비활성]' : '';
-            return `<option value="${escHtml(r.id)}" ${r.id === mappedRole ? 'selected' : ''}>${escHtml(r.icon || '🧩')} ${escHtml(r.name)} (${escHtml(r.id)})${offTag}</option>`;
-          }).join('') + `<option value="__add_new_part__">➕ 새 실무 파트 직접 추가...</option>`;
+            return `<option value="${escHtml(r.id)}" ${r.id === mappedRole ? 'selected' : ''}>${escHtml(r.name)} (${escHtml(r.id)})${offTag}</option>`;
+          }).join('') + `<option value="__add_new_part__">+ 새 실무 파트 직접 추가...</option>`;
         }
         if (Array.from(studioQuickRole.options).some(o => o.value === mappedRole)) {
           studioQuickRole.value = mappedRole;
@@ -1122,7 +1252,7 @@
       }
       if (studioQuickRank && document.activeElement !== studioQuickRank) {
         const normRole = normalizeAgentPartRoleId(agent.triadRole || 'LEAD');
-        const effRank = normRole === 'LEAD' ? 'LEAD' : (agent.orgRank === 'STAFF' ? 'STAFF' : 'PART_LEAD');
+        const effRank = resolveCanonicalOrgRank(agent.orgRank, normRole);
         studioQuickRank.value = effRank;
       }
       const provMapNow = (typeof lastDiagnostics !== 'undefined' && lastDiagnostics?.providers) ? lastDiagnostics.providers : null;
@@ -1135,7 +1265,7 @@
         const avail = Array.isArray(provDiag?.available_models) ? provDiag.available_models : [];
         const slotDefDisp = provDiag?.selected_model_display || 'CLI 기본값';
         const curAgModel = (agent.cliModel || '').trim();
-        const defOpt = `<option value="" ${!curAgModel ? 'selected' : ''}>🔄 계정 기본 실행 모델 따름 (${escHtml(slotDefDisp)})</option>`;
+        const defOpt = `<option value="" ${!curAgModel ? 'selected' : ''}>계정 기본 실행 모델 따름 (${escHtml(slotDefDisp)})</option>`;
         if (avail.length > 0) {
           const grpMap = new Map();
           avail.forEach(m => {
@@ -1146,7 +1276,7 @@
           const grpHtml = Array.from(grpMap.entries()).map(([gName, items]) => {
             const opts = items.map(m => {
               const isSel = m.id === curAgModel && !m.locked;
-              const lk = m.locked ? '🔒 ' : '';
+              const lk = m.locked ? '[잠금] ' : '';
               const lkNote = m.locked && m.lock_reason ? ` — [${m.lock_reason}]` : '';
               return `<option value="${escHtml(m.id)}" ${isSel ? 'selected' : ''} ${m.locked ? 'disabled' : ''}>${lk}${escHtml(m.name)} (${escHtml(m.id)})${escHtml(lkNote)}</option>`;
             }).join('');
@@ -1174,10 +1304,13 @@
           ? window.NEXUS_TEAMS_SUMMARY.teams
           : [];
         const belongTeam = tsTeams.find(t => Array.isArray(t.member_ids) && t.member_ids.includes(agent.id));
+        const noTeamLbl = String(agent.orgRank || '').toUpperCase() === 'SECRETARY'
+          ? '— 대표 직속 · 전사 최상위 지휘 (팀 미배치 유지) —'
+          : '— 미배정 (독립 직원) —';
         studioAiTeamSelect.innerHTML = [
-          `<option value="" ${!belongTeam ? 'selected' : ''}>— 미배정 (독립 직원) —</option>`,
-          ...tsTeams.map(t => `<option value="${t.id}" ${belongTeam && belongTeam.id === t.id ? 'selected' : ''}>🏢 [${t.floor}] ${t.name}</option>`),
-          `<option value="__create_new_team__">➕ 새 팀 추가 후 배정...</option>`
+          `<option value="" ${!belongTeam ? 'selected' : ''}>${noTeamLbl}</option>`,
+          ...tsTeams.map(t => `<option value="${t.id}" ${belongTeam && belongTeam.id === t.id ? 'selected' : ''}>[${t.floor}] ${t.name}</option>`),
+          `<option value="__create_new_team__">+ 새 팀 추가 후 배정...</option>`
         ].join('');
       }
       if (studioAiSandboxSelect) studioAiSandboxSelect.value = agent.sandboxMode || 'read-only';
@@ -1194,15 +1327,86 @@
       if (studioAiPromptInput && document.activeElement !== studioAiPromptInput) studioAiPromptInput.value = agent.systemPrompt || '';
       if (studioCharAskInput) studioCharAskInput.placeholder = `${agent.name} (${cliLabel})에게 시험 질문하기...`;
 
+      const studioBossSel = document.getElementById('studioBossSelect');
+      const studioEffortSel = document.getElementById('studioEffortSelect');
+      const studioPresenceSel = document.getElementById('studioPresenceSelect');
+      const studioAllowDelChk = document.getElementById('studioAllowDelegationChk');
+      const studioSubCntLbl = document.getElementById('studioSubordinateCountLabel');
+      const relMapAll = window.VINCO_RELATIONSHIPS?.roster || {};
+      const relInfo = relMapAll[agent.id] || null;
+      if (studioSubCntLbl) {
+        const subCnt = relInfo?.subordinateIds?.length || 0;
+        const multiTeams = Array.isArray(relInfo?.teamRelations) ? relInfo.teamRelations : [];
+        if (multiTeams.length > 1) {
+          const tipLines = multiTeams.map(tr =>
+            `[${tr.teamName}] ${tr.effectiveBossId ? `상관 #${tr.effectiveBossId} ${tr.effectiveBossName}` : '총괄 지휘'}${tr.subordinateIds?.length ? ` · 부하 ${tr.subordinateIds.length}명` : ''}`
+          ).join(' / ');
+          studioSubCntLbl.textContent = `직속 부하 ${subCnt}명 · 겸직 ${multiTeams.length}개 팀`;
+          studioSubCntLbl.title = tipLines;
+        } else {
+          studioSubCntLbl.textContent = `직속 부하 ${subCnt}명`;
+          studioSubCntLbl.title = '';
+        }
+      }
+      if (studioBossSel) {
+        const curBossVal = agent.bossId || '';
+        const effBossTxt = relInfo?.effectiveBossName ? ` (${relInfo.effectiveBossName})` : ' (최상위/없음)';
+        const myTeamSet = new Set(Array.isArray(relInfo?.teamIds) ? relInfo.teamIds : []);
+        const otherMods = modularAgents.filter(other => other.id !== agent.id);
+        const sameTeamMods = otherMods.filter(other => {
+          const oTeams = Array.isArray(relMapAll[other.id]?.teamIds) ? relMapAll[other.id].teamIds : [];
+          return oTeams.some(tid => myTeamSet.has(tid));
+        });
+        const diffTeamMods = otherMods.filter(other => !sameTeamMods.includes(other));
+        const primTeamLbl = relInfo?.primaryTeamName || '소속 팀';
+        studioBossSel.innerHTML = [
+          `<option value="" ${!curBossVal ? 'selected' : ''}>소속 팀 기본 계층 자동${escHtml(effBossTxt)}</option>`,
+          `<option value="__none__" ${curBossVal === '__none__' ? 'selected' : ''}>직속 상관 없음 (독립)</option>`,
+          ...(sameTeamMods.length ? [
+            `<optgroup label="같은 팀 동료 (${escHtml(primTeamLbl)})">`,
+            ...sameTeamMods.map(other => `<option value="${other.id}" ${curBossVal === other.id ? 'selected' : ''}>#${other.id} ${escHtml(other.name)} (${escHtml(other.orgRank || other.triadRole)})</option>`),
+            `</optgroup>`
+          ] : []),
+          ...(diffTeamMods.length ? [
+            `<optgroup label="타 팀 직원">`,
+            ...diffTeamMods.map(other => `<option value="${other.id}" ${curBossVal === other.id ? 'selected' : ''}>#${other.id} ${escHtml(other.name)} (${escHtml(relMapAll[other.id]?.primaryTeamName || other.orgRank || other.triadRole)})</option>`),
+            `</optgroup>`
+          ] : [])
+        ].join('');
+      }
+      if (studioEffortSel) studioEffortSel.value = agent.effortLevel || 'normal';
+      if (studioPresenceSel) studioPresenceSel.value = agent.presenceState || 'active';
+      if (studioAllowDelChk) studioAllowDelChk.checked = relInfo ? Boolean(relInfo.allowDelegation) : Boolean(agent.allowDelegation);
+
+      const studioVoicePresetSel = document.getElementById('studioVoicePresetSelect');
+      const studioVoiceRateInp = document.getElementById('studioVoiceRateInput');
+      const studioVoiceRateVal = document.getElementById('studioVoiceRateLabel');
+      const studioVoicePitchInp = document.getElementById('studioVoicePitchInput');
+      const studioVoicePitchVal = document.getElementById('studioVoicePitchLabel');
+      if (studioVoicePresetSel) studioVoicePresetSel.value = agent.voiceProfile || '';
+      if (studioVoiceRateInp) {
+        const rv = Number(agent.voiceRate || 1.0);
+        studioVoiceRateInp.value = String(rv);
+        if (studioVoiceRateVal) studioVoiceRateVal.textContent = `${rv.toFixed(2)}x`;
+      }
+      if (studioVoicePitchInp) {
+        const pv = Number(agent.voicePitch || 0);
+        studioVoicePitchInp.value = String(pv);
+        if (studioVoicePitchVal) studioVoicePitchVal.textContent = `${pv >= 0 ? '+' : ''}${pv}Hz`;
+      }
+
       // 1-3. 캐릭터 장착 스킬 칩 렌더링
       const skillListEl = document.getElementById('studioSkillChipList');
       const skillCountLbl = document.getElementById('studioSkillCountLabel');
       const skills = Array.isArray(agent.skills) ? agent.skills : [];
+      const catMap = window.__NEXUS_SKILLS_CATALOG_MAP || {};
       const normGhSkillId = (raw) => {
         const k = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
         if (k === 'unslop' || k === 'heydamir/unslop') return 'unslop';
         if (k === 'ui ux pro max' || k === 'ui-ux-pro-max' || k === 'ui_ux_pro_max' || k === 'ui/ux pro max') return 'ui-ux-pro-max';
         if (k === 'diagram design' || k === 'diagram-design' || k === 'diagram_design') return 'diagram-design';
+        const slug = k.replace(/[^a-z0-9_-]/g, '-').replace(/^-+|-+$/g, '');
+        if (slug && catMap[slug]?.installed) return slug;
         return '';
       };
       const equippedGhSet = new Set(skills.map(normGhSkillId).filter(Boolean));
@@ -1214,13 +1418,28 @@
       if (skillCountLbl) skillCountLbl.textContent = `${skills.length} Skills`;
       if (skillListEl) {
         if (!skills.length) {
-          skillListEl.innerHTML = `<span style="font-size:9px;color:#94a3b8">장착된 스킬이 없습니다. 아래 입력창이나 추천 버튼을 눌러 스킬을 추가하세요.</span>`;
+          skillListEl.innerHTML = `<span style="font-size:11px;color:#475569">장착된 스킬이 없습니다. 아래 입력창이나 추천 버튼을 눌러 스킬을 추가하세요.</span>`;
         } else {
           skillListEl.innerHTML = skills.map((sk, idx) => {
             const ghSlug = normGhSkillId(sk);
+            const skMeta = ghSlug ? catMap[ghSlug] : null;
+            const hasLen = Boolean(skMeta && skMeta.installed && typeof skMeta.char_count === 'number');
+            const charCnt = hasLen ? Number(skMeta.char_count) : 0;
+            const isOver = Boolean(hasLen && (skMeta.exceeds_limit || charCnt > 1500));
+            const lenBadgeHtml = hasLen
+              ? `<span class="skill-len-tag${isOver ? ' is-over' : ''}">${isOver ? `⚠️ 1,500↑ (${charCnt.toLocaleString()}자)` : `✓ ${charCnt.toLocaleString()}자`}</span>`
+              : '';
+            const perMax = Number(skMeta?.per_skill_max_chars || 5000);
+            const totBud = Number(skMeta?.total_budget_chars || 15000);
+            const tip = ghSlug
+              ? (hasLen
+                ? `SKILL.md 연동됨 (${ghSlug}) · ${charCnt.toLocaleString()}자${isOver ? ` [1,500자 초과 — 스킬당 최대 ${perMax.toLocaleString()}자 / 총합 예산 ${totBud.toLocaleString()}자 내 주입]` : ' [적정 범위]'}`
+                : `SKILL.md 연동됨 (${ghSlug})`)
+              : '';
             return `
-            <span class="skill-chip${ghSlug ? ' github-linked' : ''}" title="${ghSlug ? `전역 SKILL.md 연동됨 (${ghSlug})` : ''}">
+            <span class="skill-chip${ghSlug ? ' github-linked' : ''}${isOver ? ' skill-over-limit' : ''}" title="${escHtml(tip)}">
               <span>${ghSlug ? '📦' : '⚡'} ${escHtml(sk)}</span>
+              ${lenBadgeHtml}
               <button type="button" data-remove-skill="${idx}" title="스킬 제거">✕</button>
             </span>
           `;
@@ -1313,8 +1532,10 @@
       }
       updateSelectedAgentAiField(a => {
         a.triadRole = e.target.value;
-        if (e.target.value === 'LEAD') a.orgRank = 'LEAD';
-        else if (a.orgRank === 'LEAD') a.orgRank = 'PART_LEAD';
+        if (a.orgRank !== 'SECRETARY') {
+          if (e.target.value === 'LEAD') a.orgRank = 'LEAD';
+          else if (a.orgRank === 'LEAD') a.orgRank = 'PART_LEAD';
+        }
       });
       saveCharacterConfigsToServer(modularAgents.find(x => x.id === selectedId)).catch(() => { });
       if (currentPartRoles) syncPartRolesToDOM(currentPartRoles, true);
@@ -1324,7 +1545,7 @@
       updateSelectedAgentAiField(a => {
         a.orgRank = nextRank;
         if (nextRank === 'LEAD') a.triadRole = 'LEAD';
-        else if (a.triadRole === 'LEAD' || a.triadRole === 'HEAD') a.triadRole = 'PART_RESEARCH';
+        else if (nextRank !== 'SECRETARY' && (a.triadRole === 'LEAD' || a.triadRole === 'HEAD')) a.triadRole = 'PART_RESEARCH';
       });
       saveCharacterConfigsToServer(modularAgents.find(x => x.id === selectedId)).catch(() => { });
       if (currentPartRoles) syncPartRolesToDOM(currentPartRoles, true);
@@ -1496,15 +1717,31 @@
 
     apiFetch('/ops/github-skills').then(r => r.ok ? r.json() : null).then(d => {
       if (!d || !Array.isArray(d.skills)) return;
-      const instCnt = d.skills.filter(s => s.installed).length;
+      const catMap = {};
+      d.skills.forEach(s => { if (s && s.id) catMap[s.id] = s; });
+      window.__NEXUS_SKILLS_CATALOG_MAP = catMap;
+      const installedList = d.skills.filter(s => s.installed);
+      const overList = installedList.filter(s => s.exceeds_limit || Number(s.char_count || 0) > 1500);
+      const perMax = Number(d.policy?.max_chars_per_skill || 5000);
+      const totBud = Number(d.policy?.total_char_budget || 15000);
       const badge = document.getElementById('studioGithubSkillStatusBadge');
-      if (badge) badge.textContent = `(✓ 전역 SKILL.md ${instCnt}/${d.skills.length} 설치·연동됨)`;
+      if (badge) {
+        badge.textContent = `(✓ SKILL.md ${installedList.length}종 연동 · 개수 무제한 · 스킬당 최대 ${perMax.toLocaleString()}자 / 총합 ${totBud.toLocaleString()}자 · 1,500자↑ ${overList.length}종)`;
+      }
       d.skills.forEach(skObj => {
         const btn = document.querySelector(`#studioGithubSkillBar .github-skill-btn[data-gh-id="${skObj.id}"]`);
         if (btn) {
-          btn.title = `${skObj.repo} (${skObj.installed ? '전역 설치됨' : '미설치'}) — ${skObj.summary}`;
+          const ch = Number(skObj.char_count || 0);
+          const isOver = Boolean(skObj.exceeds_limit || ch > 1500);
+          const baseLbl = skObj.label || skObj.id;
+          btn.textContent = skObj.installed
+            ? `${baseLbl} (${isOver ? `⚠️1,500↑·${ch.toLocaleString()}자` : `✓${ch.toLocaleString()}자`})`
+            : baseLbl;
+          btn.classList.toggle('is-over-limit', isOver);
+          btn.title = `${skObj.repo} (${skObj.installed ? `설치됨 · ${ch.toLocaleString()}자` : '미설치'}${isOver ? ' · 1,500자 초과' : ''}) — ${skObj.summary}`;
         }
       });
+      if (typeof updateCustomizer === 'function') updateCustomizer();
     }).catch(() => { });
 
     btnSaveCharAiConfig?.addEventListener('click', async () => {
@@ -1521,6 +1758,81 @@
         });
       } catch (_) { }
       setTimeout(() => { btnSaveCharAiConfig.textContent = orig; }, 1500);
+    });
+
+    const studioVoicePresetSel = document.getElementById('studioVoicePresetSelect');
+    const studioVoiceRateInp = document.getElementById('studioVoiceRateInput');
+    const studioVoiceRateVal = document.getElementById('studioVoiceRateLabel');
+    const studioVoicePitchInp = document.getElementById('studioVoicePitchInput');
+    const studioVoicePitchVal = document.getElementById('studioVoicePitchLabel');
+    const btnStudioPreviewVoice = document.getElementById('btnStudioPreviewVoice');
+    const btnStudioCharMic = document.getElementById('btnStudioCharMic');
+
+    studioVoicePresetSel?.addEventListener('change', (e) => {
+      updateSelectedAgentAiField(a => { a.voiceProfile = e.target.value || ''; });
+      saveCharacterConfigsToServer(modularAgents.find(x => x.id === selectedId)).catch(() => { });
+    });
+    studioVoiceRateInp?.addEventListener('input', (e) => {
+      const v = Number(e.target.value || 1.0);
+      if (studioVoiceRateVal) studioVoiceRateVal.textContent = `${v.toFixed(2)}x`;
+      updateSelectedAgentAiField(a => { a.voiceRate = v; });
+    });
+    studioVoiceRateInp?.addEventListener('change', () => {
+      saveCharacterConfigsToServer(modularAgents.find(x => x.id === selectedId)).catch(() => { });
+    });
+    studioVoicePitchInp?.addEventListener('input', (e) => {
+      const v = Number(e.target.value || 0);
+      if (studioVoicePitchVal) studioVoicePitchVal.textContent = `${v >= 0 ? '+' : ''}${v}Hz`;
+      updateSelectedAgentAiField(a => { a.voicePitch = v; });
+    });
+    studioVoicePitchInp?.addEventListener('change', () => {
+      saveCharacterConfigsToServer(modularAgents.find(x => x.id === selectedId)).catch(() => { });
+    });
+    btnStudioPreviewVoice?.addEventListener('click', () => {
+      const agent = modularAgents.find(a => a.id === selectedId);
+      if (!agent || !window.VincoVoice) return;
+      const sampleTxt = `안녕하세요, ${agent.floor || '1층'} 소속 ${agent.name}입니다. 맡겨주신 업무를 정확하게 수행하고 보고하겠습니다.`;
+      window.VincoVoice.speak(sampleTxt, {
+        agentId: agent.id,
+        voicePreset: agent.voiceProfile || undefined,
+        rate: Number(agent.voiceRate || 1.0),
+        pitchHz: Number(agent.voicePitch || 0),
+        btnEl: btnStudioPreviewVoice,
+        forcePlay: true
+      });
+    });
+    btnStudioCharMic?.addEventListener('click', () => {
+      if (window.VincoVoice && studioCharAskInput) {
+        window.VincoVoice.toggleMic(studioCharAskInput, btnStudioCharMic);
+      }
+    });
+
+    const studioBossSel = document.getElementById('studioBossSelect');
+    const studioEffortSel = document.getElementById('studioEffortSelect');
+    const studioPresenceSel = document.getElementById('studioPresenceSelect');
+    const studioAllowDelChk = document.getElementById('studioAllowDelegationChk');
+
+    studioBossSel?.addEventListener('change', async (e) => {
+      const res = await window.mutateRelationship?.({ action: 'set_boss', agent_id: selectedId, boss_id: e.target.value });
+      if (res && !res.ok && res.error) {
+        window.VincoVoice?.showToast?.(res.error, 3200);
+        updateCustomizer();
+      } else if (res?.message) {
+        window.VincoVoice?.showToast?.(res.message, 2500);
+        updateCustomizer();
+      }
+    });
+    studioEffortSel?.addEventListener('change', async (e) => {
+      updateSelectedAgentAiField(a => { a.effortLevel = e.target.value || 'normal'; });
+      await window.mutateRelationship?.({ action: 'set_effort', agent_id: selectedId, effort_level: e.target.value || 'normal' });
+    });
+    studioPresenceSel?.addEventListener('change', async (e) => {
+      updateSelectedAgentAiField(a => { a.presenceState = e.target.value || 'active'; });
+      await window.mutateRelationship?.({ action: 'set_presence', agent_id: selectedId, presence_state: e.target.value || 'active' });
+    });
+    studioAllowDelChk?.addEventListener('change', async (e) => {
+      updateSelectedAgentAiField(a => { a.allowDelegation = Boolean(e.target.checked); });
+      await window.mutateRelationship?.({ action: 'set_delegation', agent_id: selectedId, allow_delegation: Boolean(e.target.checked) });
     });
 
     btnApplyCharToGlobalRole?.addEventListener('click', () => {
@@ -1558,6 +1870,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             cli: (agent.triadRole || 'head').toLowerCase(),
+            agent_id: agent.id,
             agent_name: agent.name,
             custom_cli: agent.cliProvider,
             custom_model: agent.cliModel || '',
@@ -1569,7 +1882,15 @@
         if (res.ok) {
           const data = await res.json();
           if (studioCharAskReply) {
-            studioCharAskReply.textContent = `💬 [${data.label || agent.name}] ${data.answer || ''} (${data.seconds || 1}초)`;
+            const exchs = Array.isArray(data.exchanges) ? data.exchanges : [];
+            const exchSummary = exchs.length
+              ? exchs.map(ex => `[#${ex.to_id} ${ex.to_name}]: ${ex.reply}`).join('\n') + '\n\n'
+              : '';
+            studioCharAskReply.style.whiteSpace = 'pre-wrap';
+            studioCharAskReply.textContent = `${exchSummary}[${data.label || agent.name}] ${data.answer || ''} (${data.seconds || 1}초)`;
+          }
+          if (Array.isArray(data.voice_turns) && data.voice_turns.length > 1 && window.VincoVoice?.isBubbleAutoSpeakEnabled?.()) {
+            window.VincoVoice.speakDialogue(data.voice_turns);
           }
         }
       } catch (_) {
@@ -1621,7 +1942,7 @@
           <div class="layer-info" style="display:flex;align-items:center;gap:7px">
             ${thumbHtml}
             <span class="layer-tag">${slotDef.label}</span>
-            <span class="layer-name" title="${nameText} (#${itemId})">${nameText} <small style="color:#94a3b8">#${itemId}</small></span>
+            <span class="layer-name" title="${nameText} (#${itemId})">${nameText} <small style="color:#475569;font-size:10px">#${itemId}</small></span>
           </div>
           <div class="layer-actions">
             ${slotKey !== 'skin' ? `<button type="button" class="layer-btn btn-remove-layer" title="${nameText} 해제">✕</button>` : ''}
@@ -1723,10 +2044,10 @@
       }
       mapleSimSubFilters.style.display = 'flex';
 
-      let html = `<button type="button" class="persona-preset-chip ${mapleBrowserState.subCategory === 'all' ? 'active' : ''}" data-sub="all" style="${mapleBrowserState.subCategory === 'all' ? 'background:#ea580c;color:#fff;border-color:#ea580c' : ''}">전체</button>`;
+      let html = `<button type="button" class="persona-preset-chip ${mapleBrowserState.subCategory === 'all' ? 'active' : ''}" data-sub="all" style="${mapleBrowserState.subCategory === 'all' ? 'background:#c2410c;color:#fff;border-color:#c2410c' : ''}">전체</button>`;
       Array.from(subCats).slice(0, 25).forEach(sub => {
         const isOn = mapleBrowserState.subCategory === sub;
-        html += `<button type="button" class="persona-preset-chip" data-sub="${sub}" style="${isOn ? 'background:#ea580c;color:#fff;border-color:#ea580c' : ''}">${sub}</button>`;
+        html += `<button type="button" class="persona-preset-chip" data-sub="${sub}" style="${isOn ? 'background:#c2410c;color:#fff;border-color:#c2410c' : ''}">${sub}</button>`;
       });
       mapleSimSubFilters.innerHTML = html;
       mapleSimSubFilters.querySelectorAll('[data-sub]').forEach(btn => {
@@ -2150,15 +2471,16 @@
     const statToVal = document.getElementById('statTimeoutModeValue');
     const statToSub = document.getElementById('statTimeoutModeSub');
 
-    const leadCnt = modularAgents.filter(a => normalizeAgentPartRoleId(a.triadRole) === 'LEAD' || a.orgRank === 'LEAD').length;
-    const pLeadCnt = modularAgents.filter(a => normalizeAgentPartRoleId(a.triadRole) !== 'LEAD' && a.orgRank !== 'LEAD' && a.orgRank !== 'STAFF').length;
+    const secCnt = modularAgents.filter(a => String(a.orgRank || '').toUpperCase() === 'SECRETARY').length;
+    const leadCnt = modularAgents.filter(a => String(a.orgRank || '').toUpperCase() !== 'SECRETARY' && (normalizeAgentPartRoleId(a.triadRole) === 'LEAD' || a.orgRank === 'LEAD')).length;
+    const pLeadCnt = modularAgents.filter(a => String(a.orgRank || '').toUpperCase() !== 'SECRETARY' && normalizeAgentPartRoleId(a.triadRole) !== 'LEAD' && a.orgRank !== 'LEAD' && a.orgRank !== 'STAFF').length;
     const staffCnt = modularAgents.filter(a => a.orgRank === 'STAFF').length;
     if (statReg) statReg.textContent = String(modularAgents.length).padStart(2, '0');
-    if (statRegSub) statRegSub.textContent = `총괄 ${leadCnt} · 파트장 ${pLeadCnt} · 일반사원 ${staffCnt}명`;
+    if (statRegSub) statRegSub.textContent = `${secCnt ? `비서 ${secCnt} · ` : ''}총괄 ${leadCnt} · 파트장 ${pLeadCnt} · 일반사원 ${staffCnt}명`;
 
     const teamsArr = Array.isArray(window.NEXUS_TEAMS_SUMMARY?.teams) ? window.NEXUS_TEAMS_SUMMARY.teams : [];
     if (statTeams && teamsArr.length > 0) {
-      statTeams.innerHTML = `${String(teamsArr.length).padStart(2, '0')} <span style="font-size:12px;color:#98a5b2;font-weight:600">TEAMS</span>`;
+      statTeams.innerHTML = `${String(teamsArr.length).padStart(2, '0')} <span style="font-size:12px;color:#475569;font-weight:600">TEAMS</span>`;
     }
     if (statTeamsSub && teamsArr.length > 0) {
       statTeamsSub.textContent = teamsArr.map(t => `${t.name}(${(t.member_ids || []).length}명)`).join(' · ').slice(0, 48);
@@ -2209,11 +2531,11 @@
       if (filtersEl) {
         const chipDefs = [
           { key: 'all', label: `전체 (${modularAgents.length})` },
-          { key: 'RANK_LEAD', label: '👑 총괄팀장' },
-          { key: 'RANK_PART_LEAD', label: '⭐ 파트장' },
-          { key: 'RANK_STAFF', label: '👤 일반사원' },
-          ...partsList.map(p => ({ key: p.id, label: `${p.icon || '🧩'} ${p.name.replace(' 담당', '')}` })),
-          ...teamsArr.map(t => ({ key: `TEAM_${t.id}`, label: `🏢 ${t.name}` }))
+          { key: 'RANK_LEAD', label: '총괄팀장' },
+          { key: 'RANK_PART_LEAD', label: '파트장' },
+          { key: 'RANK_STAFF', label: '일반사원' },
+          ...partsList.map(p => ({ key: p.id, label: p.name.replace(' 담당', '') })),
+          ...teamsArr.map(t => ({ key: `TEAM_${t.id}`, label: t.name }))
         ];
         if (!chipDefs.some(c => c.key === activeAgentsRosterFilter)) {
           activeAgentsRosterFilter = 'all';
@@ -2240,7 +2562,7 @@
 
       listEl.innerHTML = sortedAgents.map(ag => {
         const canonRole = normalizeAgentPartRoleId(ag.triadRole);
-        const effRank = canonRole === 'LEAD' ? 'LEAD' : (ag.orgRank === 'STAFF' ? 'STAFF' : 'PART_LEAD');
+        const effRank = resolveCanonicalOrgRank(ag.orgRank, canonRole);
         const rankLabel = formatOrgRankBadge(effRank, canonRole);
         const partLabel = getPartRoleDisplayLabel(canonRole);
         const cliKey = ag.cliProvider || 'antigravity_sdk';
@@ -2249,10 +2571,12 @@
         const timeoutBadge = formatAgentTimeoutBadge(ag.timeoutSec);
         const belongTeams = teamsArr.filter(t => Array.isArray(t.member_ids) && t.member_ids.includes(ag.id));
         const teamBadgesHtml = belongTeams.length
-          ? belongTeams.map(t => `<span style="display:inline-flex;align-items:center;padding:1.5px 7px;border-radius:999px;background:${escHtml(t.color || '#0f6848')}15;color:${escHtml(t.color || '#0f6848')};border:1px solid ${escHtml(t.color || '#0f6848')}40;font-size:9.5px;font-weight:800">🏢 ${escHtml(t.floor)} · ${escHtml(t.name)}</span>`).join(' ')
-          : `<span style="display:inline-flex;padding:1.5px 7px;border-radius:999px;background:#f1f5f9;color:#64748b;font-size:9.5px;font-weight:700">팀 미배정</span>`;
+          ? belongTeams.map(t => `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:${escHtml(t.color || '#0f6848')}15;color:${escHtml(wcagSafeAccent(t.color || '#0f6848'))};border:1px solid ${escHtml(t.color || '#0f6848')}40;font-size:10.5px;font-weight:700">${uiSvg('building', 10)} ${escHtml(t.floor)} · ${escHtml(t.name)}</span>`).join(' ')
+          : effRank === 'SECRETARY'
+            ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:10.5px;font-weight:700">${uiSvg('clipboard', 10)} 대표 직속 · 전사 지휘</span>`
+            : `<span style="display:inline-flex;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:10.5px;font-weight:700">팀 미배정</span>`;
         const skillsArr = Array.isArray(ag.skills) ? ag.skills : [];
-        const skillsTxt = skillsArr.length ? `⚡ ${skillsArr.join(' · ')}` : (ag.systemPrompt || '').slice(0, 70);
+        const skillsTxt = skillsArr.length ? `${skillsArr.join(' · ')}` : (ag.systemPrompt || '').slice(0, 70);
         const isWorkingNow = workingIds.has(String(ag.id).padStart(2, '0'));
         const plc = getAgentOfficePlacement(ag.id, ag.floor || '1F');
         const searchBlob = [
@@ -2267,7 +2591,7 @@
               <div>
                 <div class="agent-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   <span>#${escHtml(ag.id)} ${escHtml(ag.name)}</span>
-                  <span style="font-size:9.5px;padding:1.5px 6px;border-radius:5px;background:${effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9')};color:${effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155')};font-weight:800">${escHtml(rankLabel)}</span>
+                  <span style="font-size:10.5px;padding:1.5px 6px;border-radius:5px;background:${effRank === 'SECRETARY' ? '#f3e8ff' : effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9')};color:${effRank === 'SECRETARY' ? '#6d28d9' : effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155')};font-weight:800">${escHtml(rankLabel)}</span>
                 </div>
                 <div class="agent-type" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px">
                   <span style="font-weight:700;color:#0f6848">${escHtml(partLabel)}</span>
@@ -2279,16 +2603,16 @@
               </div>
             </div>
             <div class="agent-task" style="font-size:11.5px;color:#334155">
-              <div style="font-weight:800;color:#0f172a">🤖 ${escHtml(cliLabel)} · <code style="color:#0f6848;font-weight:800">${escHtml(modelStr)}</code></div>
-              <div style="font-size:10.5px;color:#64748b;margin-top:2px">${escHtml(skillsTxt)}</div>
+              <div style="font-weight:800;color:#0f172a">${uiSvg('cpu', 12)} ${escHtml(cliLabel)} · <code style="color:#0f6848;font-weight:800">${escHtml(modelStr)}</code></div>
+              <div style="font-size:10.5px;color:#64748b;margin-top:2px">${skillsArr.length ? `${uiSvg('zap', 10)} ` : ''}${escHtml(skillsTxt)}</div>
             </div>
             <div>
-              <div style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:10px;font-weight:800">${escHtml(timeoutBadge)}</div>
+              <div style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:10.5px;font-weight:700">${escHtml(timeoutBadge)}</div>
               <div class="agent-type" style="margin-top:4px">${ag.sandboxMode === 'proposal' ? '격리 제안(proposal)' : '읽기 안전(read-only)'}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap">
-              <span class="status ${isWorkingNow ? 'running' : 'review'}" style="${isWorkingNow ? '' : 'background:#ecfdf5;color:#0f6848'}">${isWorkingNow ? '⚡ 수행 중' : '✓ 준비됨'}</span>
-              <button type="button" class="btn small btn-roster-edit-agent" data-aid="${escHtml(ag.id)}" style="height:26px;padding:0 9px;font-size:10px">⚙ 편집 ↑</button>
+              <span class="status ${isWorkingNow ? 'running' : 'review'}" style="${isWorkingNow ? '' : 'background:#ecfdf5;color:#0f6848'}">${isWorkingNow ? `수행 중 · ${escHtml((ag.stage || '').slice(0, 14) || 'ACTIVE')}` : '준비됨'}</span>
+              <button type="button" class="btn small btn-roster-edit-agent" data-aid="${escHtml(ag.id)}" style="min-height:30px;padding:0 10px;font-size:11px">${uiSvg('sliders', 11)} 편집 ↑</button>
             </div>
           </div>
         `;
@@ -2301,36 +2625,64 @@
       });
     }
 
+    let showAllRosterRows = false;
+
     function applyAgentsRosterFilter() {
       const q = (searchEl?.value || '').trim().toLowerCase();
-      let visible = 0;
+      const isFiltered = Boolean(q || activeAgentsRosterFilter !== 'all');
+      const ROSTER_PREVIEW_LIMIT = 8;
+      let totalMatched = 0;
+      let shownCount = 0;
       listEl.querySelectorAll('.agent-card-row').forEach(row => {
         const rRole = row.dataset.role || '';
         const rRank = row.dataset.rank || '';
         const rTeams = (row.dataset.teams || '').split(',').filter(Boolean);
         let matchFilter = true;
-        if (activeAgentsRosterFilter === 'RANK_LEAD') matchFilter = rRank === 'LEAD';
+        if (activeAgentsRosterFilter === 'RANK_SECRETARY') matchFilter = rRank === 'SECRETARY';
+        else if (activeAgentsRosterFilter === 'RANK_LEAD') matchFilter = rRank === 'LEAD';
         else if (activeAgentsRosterFilter === 'RANK_PART_LEAD') matchFilter = rRank === 'PART_LEAD';
         else if (activeAgentsRosterFilter === 'RANK_STAFF') matchFilter = rRank === 'STAFF';
         else if (activeAgentsRosterFilter.startsWith('TEAM_')) matchFilter = rTeams.includes(activeAgentsRosterFilter.slice(5));
         else if (activeAgentsRosterFilter !== 'all') matchFilter = rRole === activeAgentsRosterFilter;
 
         const matchSearch = !q || (row.dataset.name || '').includes(q) || (row.textContent || '').toLowerCase().includes(q);
-        const show = matchFilter && matchSearch;
+        const matches = matchFilter && matchSearch;
+        if (matches) totalMatched++;
+        const show = matches && (isFiltered || showAllRosterRows || shownCount < ROSTER_PREVIEW_LIMIT);
         row.style.display = show ? 'grid' : 'none';
-        if (show) visible++;
+        if (show) shownCount++;
       });
+      const existingToggle = document.getElementById('btnToggleFullAgentRoster');
+      if (!isFiltered && totalMatched > ROSTER_PREVIEW_LIMIT) {
+        const btnToggle = existingToggle || document.createElement('button');
+        btnToggle.type = 'button';
+        btnToggle.id = 'btnToggleFullAgentRoster';
+        btnToggle.className = 'btn small';
+        btnToggle.style.cssText = 'width:100%;justify-content:center;margin-top:8px;min-height:38px;color:#0f6848;border-color:#a7f3d0;background:#ecfdf5;font-weight:700';
+        btnToggle.textContent = showAllRosterRows
+          ? `▴ 요약 보기 (${ROSTER_PREVIEW_LIMIT}명만 표시)`
+          : `▾ 전체 등록 AI 직원 ${totalMatched}명 모두 펼치기 (${totalMatched - shownCount}명 더보기)`;
+        if (!existingToggle) {
+          btnToggle.addEventListener('click', () => {
+            showAllRosterRows = !showAllRosterRows;
+            applyAgentsRosterFilter();
+          });
+          listEl.appendChild(btnToggle);
+        }
+      } else if (existingToggle) {
+        existingToggle.remove();
+      }
       if (countEl) {
-        countEl.textContent = `전체 등록 AI 직원 ${modularAgents.length}명 중 ${visible}명 표시 중 (character_configs.json 실시간 일치)`;
+        countEl.textContent = `전체 등록 AI 직원 ${modularAgents.length}명 중 ${shownCount}명 표시 중 (character_configs.json 실시간 일치)`;
       }
       const empty = document.getElementById('noAgents');
-      if (!visible && !empty) {
+      if (!totalMatched && !empty) {
         const node = document.createElement('div');
         node.id = 'noAgents';
         node.className = 'empty-state';
         node.textContent = '선택한 필터/검색어에 해당하는 AI 직원이 없습니다.';
         listEl.appendChild(node);
-      } else if (visible && empty) {
+      } else if (totalMatched && empty) {
         empty.remove();
       }
     }
@@ -2340,6 +2692,23 @@
       searchEl.addEventListener('input', applyAgentsRosterFilter);
     }
     applyAgentsRosterFilter();
+  }
+
+  const ROSTER_COLLAPSED_KEY = 'nexus-collapsed-roster-teams-v1';
+  let hasInitDefaultRosterCollapse = localStorage.getItem(ROSTER_COLLAPSED_KEY) !== null;
+  const collapsedRosterTeamIds = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ROSTER_COLLAPSED_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw.filter(Boolean) : []);
+    } catch (_) {
+      return new Set();
+    }
+  })();
+
+  function persistCollapsedRosterTeams() {
+    try {
+      localStorage.setItem(ROSTER_COLLAPSED_KEY, JSON.stringify(Array.from(collapsedRosterTeamIds)));
+    } catch (_) { }
   }
 
   function renderConfiguredTeamsAndMembersSection(ts, forceRender = false) {
@@ -2383,35 +2752,100 @@
     const teams = Array.isArray(ts?.teams) ? ts.teams : [];
     const assignedSet = new Set();
     teams.forEach(t => (t.member_ids || []).forEach(mid => assignedSet.add(String(mid).padStart(2, '0'))));
-    const unassignedAgents = modularAgents.filter(a => !assignedSet.has(a.id));
+    const secretaryAgents = modularAgents
+      .filter(a => String(a.orgRank || '').toUpperCase() === 'SECRETARY')
+      .map(a => ({ ...a, ...(savedCharAiConfigs[a.id] || {}), id: a.id, orgRank: 'SECRETARY' }));
+    const unassignedAgents = modularAgents.filter(
+      a => !assignedSet.has(a.id) && String(a.orgRank || '').toUpperCase() !== 'SECRETARY'
+    );
 
     if (sumBadge) {
-      sumBadge.textContent = `구성된 팀 ${teams.length}개 · 등록 직원 ${modularAgents.length}명${unassignedAgents.length ? ` (미배정 ${unassignedAgents.length}명)` : ''}`;
+      const secPart = secretaryAgents.length ? `전담비서 ${secretaryAgents.length}명 · ` : '';
+      sumBadge.textContent = `${secPart}구성된 팀 ${teams.length}개 · 등록 직원 ${modularAgents.length}명${unassignedAgents.length ? ` (미배정 ${unassignedAgents.length}명)` : ''}`;
     }
 
+    if (!hasInitDefaultRosterCollapse && teams.length > 1) {
+      hasInitDefaultRosterCollapse = true;
+      const activeTeam = teams.find(t => t.is_active) || teams[0];
+      teams.forEach(t => {
+        if (activeTeam && t.id !== activeTeam.id) collapsedRosterTeamIds.add(t.id);
+      });
+      persistCollapsedRosterTeams();
+    }
+
+    const secCfgSnap = window.VincoSecretary?.getSettings?.() || {};
+    const byTeamRelMap = window.VINCO_RELATIONSHIPS?.by_team || {};
     const sig = JSON.stringify([
       teams.map(t => [t.id, t.name, t.floor, t.color, t.is_active, t.member_ids, t.workspace_status?.display_path]),
-      modularAgents.map(a => [a.id, a.name, a.triadRole, a.orgRank, a.cliProvider, a.cliModel, a.timeoutSec, a.floor])
+      modularAgents.map(a => [a.id, a.name, a.triadRole, a.orgRank, a.cliProvider, a.cliModel, a.timeoutSec, a.floor, a.bossId]),
+      Object.keys(byTeamRelMap).sort().map(tid => [tid, Object.values(byTeamRelMap[tid] || {}).map(r => [r.id, r.effectiveBossId, r.subordinateIds])]),
+      secCfgSnap.primary_secretary_id || '',
+      secCfgSnap.dispatch_mode || '',
+      Array.from(collapsedRosterTeamIds).sort()
     ]);
-    const hasRenderedTeamCards = Boolean(detailBox.querySelector('[id^="confTeamCard_"]'));
+    const hasRenderedTeamCards = Boolean(detailBox.querySelector('[id^="confTeamCard_"]') || detailBox.querySelector('#confExecutiveSecretaryBanner'));
     if (!forceRender && sig === lastConfiguredTeamsSectionSig && (teams.length === 0 || hasRenderedTeamCards)) {
       return;
     }
     lastConfiguredTeamsSectionSig = sig;
 
     if (chipsBox) {
-      chipsBox.innerHTML = teams.map(t => {
+      const secJumpChip = secretaryAgents.length
+        ? `
+          <a href="#confExecutiveSecretaryBanner" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#faf5ff;border:1.5px solid #c4b5fd;color:#5b21b6;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(109,40,217,0.08)">
+            <span style="width:8px;height:8px;border-radius:50%;background:#7c3aed"></span>
+            <span>📋 대표 직속 전담비서</span>
+            <span style="background:#ede9fe;color:#6d28d9;padding:1px 7px;border-radius:999px;font-size:10px">${secretaryAgents.length}명 · 최상위 지휘</span>
+          </a>
+        `
+        : '';
+      const teamJumpHtml = teams.map(t => {
         const c = t.color || '#0f6848';
+        const cTxt = wcagSafeAccent(c);
         const cnt = Array.isArray(t.member_ids) ? t.member_ids.length : 0;
+        const isFolded = collapsedRosterTeamIds.has(t.id);
         return `
-          <a href="#confTeamCard_${escHtml(t.id)}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#ffffff;border:1.5px solid ${escHtml(c)}55;color:#0f172a;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(15,23,42,0.04)">
+          <a href="#confTeamCard_${escHtml(t.id)}" class="conf-team-jump-pill" data-jump-tid="${escHtml(t.id)}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#ffffff;border:1.5px solid ${escHtml(c)}55;color:#0f172a;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(15,23,42,0.04)">
             <span style="width:8px;height:8px;border-radius:50%;background:${escHtml(c)}"></span>
             <span>[${escHtml(t.floor || '1F')}] ${escHtml(t.name)}</span>
-            <span style="background:${escHtml(c)}16;color:${escHtml(c)};padding:1px 7px;border-radius:999px;font-size:10px">팀원 ${cnt}명</span>
-            ${t.is_active ? '<span style="color:#b45309;font-size:10px">★ 기본</span>' : ''}
+            <span style="background:${escHtml(c)}16;color:${escHtml(cTxt)};padding:1px 7px;border-radius:999px;font-size:10.5px">팀원 ${cnt}명</span>
+            <span style="font-size:10.5px;color:#475569;font-weight:700">${isFolded ? '▸접힘' : '▾펼침'}</span>
           </a>
         `;
       }).join('');
+      const bulkBtns = teams.length >= 2
+        ? `<div style="margin-left:auto;display:inline-flex;gap:6px;align-items:center">
+             <button type="button" class="btn small btn-roster-expand-all" style="min-height:30px;padding:0 10px;font-size:11.5px">▾ 모두 펼치기</button>
+             <button type="button" class="btn small btn-roster-collapse-all" style="min-height:30px;padding:0 10px;font-size:11.5px">▸ 모두 접기</button>
+           </div>`
+        : '';
+      chipsBox.innerHTML = secJumpChip + teamJumpHtml + bulkBtns;
+      chipsBox.querySelectorAll('.conf-team-jump-pill').forEach(pill => {
+        pill.addEventListener('click', (ev) => {
+          const tid = pill.dataset.jumpTid;
+          if (!tid) return;
+          if (collapsedRosterTeamIds.has(tid)) {
+            collapsedRosterTeamIds.delete(tid);
+            persistCollapsedRosterTeams();
+            renderConfiguredTeamsAndMembersSection(window.NEXUS_TEAMS_SUMMARY, true);
+          }
+          const cardEl = document.getElementById(`confTeamCard_${tid}`);
+          if (cardEl) {
+            ev.preventDefault();
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+      chipsBox.querySelector('.btn-roster-expand-all')?.addEventListener('click', () => {
+        collapsedRosterTeamIds.clear();
+        persistCollapsedRosterTeams();
+        renderConfiguredTeamsAndMembersSection(window.NEXUS_TEAMS_SUMMARY, true);
+      });
+      chipsBox.querySelector('.btn-roster-collapse-all')?.addEventListener('click', () => {
+        teams.forEach(t => collapsedRosterTeamIds.add(t.id));
+        persistCollapsedRosterTeams();
+        renderConfiguredTeamsAndMembersSection(window.NEXUS_TEAMS_SUMMARY, true);
+      });
     }
 
     const rankOrderVal = (ag) => {
@@ -2439,81 +2873,165 @@
       const staffCount = memberObjs.filter(m => rankOrderVal(m) === 2).length;
 
       const folderDisp = isCloud
-        ? `☁️ Google Drive: <a href="${escHtml(gd.folder_url)}" target="_blank" rel="noopener" style="color:#0284c7;text-decoration:underline">${escHtml(gd.folder_name || gd.folder_url)} ↗</a>`
-        : `📂 작업 폴더: <code style="font-size:10px;color:#1e293b">${escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}</code>`;
+        ? `${uiSvg('cloud', 11)} Google Drive: <a href="${escHtml(gd.folder_url)}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">${escHtml(gd.folder_name || gd.folder_url)} ↗</a>`
+        : `${uiSvg('folder', 11)} 작업 폴더: <code style="font-size:10px;color:#1e293b">${escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}</code>`;
 
       const thumbCardsHtml = memberObjs.map(m => {
         const cr = normalizeAgentPartRoleId(m.triadRole, t.id);
-        const effRank = cr === 'LEAD' ? 'LEAD' : (m.orgRank === 'STAFF' ? 'STAFF' : 'PART_LEAD');
-        const rkBadge = formatOrgRankBadge(effRank, cr);
+        const tRel = (byTeamRelMap[t.id] || {})[m.id] || null;
+        const isActingLead = Boolean(tRel?.isActingPartLead);
+        const effRank = resolveCanonicalOrgRank(m.orgRank, cr);
+        const rkBadge = isActingLead ? '파트장(대행)' : formatOrgRankBadge(effRank, cr);
         const partLbl = getPartRoleDisplayLabel(cr, t.id);
         const cliKey = m.cliProvider || 'antigravity_sdk';
         const cliLbl = CLI_BADGE_LABELS[cliKey] || cliKey;
         const modLbl = m.cliModel || '계정 기본 모델';
         const toLbl = formatAgentTimeoutBadge(m.timeoutSec);
         const plc = getAgentOfficePlacement(m.id, m.floor || t.floor || '1F');
-        const topAccent = effRank === 'LEAD' ? '#f59e0b' : (effRank === 'PART_LEAD' ? '#0284c7' : c);
-        const rkBg = effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9');
-        const rkFg = effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155');
+        const topAccent = effRank === 'SECRETARY' ? '#7c3aed' : effRank === 'LEAD' ? '#f59e0b' : ((effRank === 'PART_LEAD' || isActingLead) ? '#0369a1' : c);
+        const rkBg = effRank === 'SECRETARY' ? '#f3e8ff' : effRank === 'LEAD' ? '#fef3c7' : ((effRank === 'PART_LEAD' || isActingLead) ? '#e0f2fe' : '#f1f5f9');
+        const rkFg = effRank === 'SECRETARY' ? '#6d28d9' : effRank === 'LEAD' ? '#92400e' : ((effRank === 'PART_LEAD' || isActingLead) ? '#0369a1' : '#334155');
         const skillTip = Array.isArray(m.skills) && m.skills.length ? `스킬: ${m.skills.join(' · ')}` : m.name;
+        const relSubIds = Array.isArray(tRel?.subordinateIds) ? tRel.subordinateIds : [];
+        let relLineTxt = '';
+        let relLineTip = '';
+        if (tRel) {
+          if (!tRel.effectiveBossId) {
+            relLineTxt = `지휘 · 직속 부하 ${relSubIds.length}명`;
+            relLineTip = relSubIds.length ? `[${t.name}] 직속 부하: ${tRel.subordinateNames.join(', ')}` : `[${t.name}] 팀 최상위 총괄`;
+          } else if (relSubIds.length > 0) {
+            relLineTxt = `상관 #${tRel.effectiveBossId} · 부하 ${relSubIds.length}명`;
+            relLineTip = `[${t.name}] 직속 상관: #${tRel.effectiveBossId} ${tRel.effectiveBossName} / 직속 부하: ${tRel.subordinateNames.join(', ')}`;
+          } else {
+            const shortBoss = String(tRel.effectiveBossName || '').replace(/\s*\([^)]*\)/g, '').trim();
+            relLineTxt = `상관: #${tRel.effectiveBossId} ${shortBoss}`;
+            relLineTip = `[${t.name}] 직속 상관: #${tRel.effectiveBossId} ${tRel.effectiveBossName}`;
+          }
+        }
         return `
           <div class="conf-member-thumb-card" data-focus-aid="${escHtml(m.id)}" style="border-top:3px solid ${escHtml(topAccent)}" title="${escHtml(skillTip)}">
             <div class="conf-member-thumb-top">
               <span style="padding:1.5px 6px;border-radius:5px;background:${rkBg};color:${rkFg};white-space:nowrap">#${escHtml(m.id)} · ${escHtml(rkBadge)}</span>
-              <span style="color:#64748b;font-size:8.5px;white-space:nowrap">${escHtml(plc.floorStr)}·#${plc.seatIndex + 1}석</span>
+              <span style="color:#475569;font-size:10px;white-space:nowrap">${escHtml(plc.floorStr)}·#${plc.seatIndex + 1}석</span>
             </div>
             <div class="conf-member-thumb-stage">
               ${CharacterEngine.render(m, { stance: m.mapleAnim || 'stand1', animated: false })}
             </div>
             <div class="conf-member-thumb-name" title="#${escHtml(m.id)} ${escHtml(m.name)}">${escHtml(m.name)}</div>
             <div class="conf-member-thumb-part" title="${escHtml(partLbl)}">${escHtml(partLbl)}</div>
+            ${relLineTxt ? `<div style="font-size:10px;font-weight:700;color:#0f6848;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:5px;padding:2px 6px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(relLineTip)}">${escHtml(relLineTxt)}</div>` : ''}
             <div class="conf-member-thumb-meta">
               <div style="display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%">
-                <span class="char-cli-badge ${escHtml(cliKey)}" style="margin:0;font-size:8px;padding:1px 5px">${escHtml(cliLbl)}</span>
-                <span style="font-size:8px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:1px 5px;border-radius:4px;white-space:nowrap">${escHtml(toLbl)}</span>
+                <span class="char-cli-badge ${escHtml(cliKey)}" style="margin:0;font-size:10px;padding:1px 5px">${escHtml(cliLbl)}</span>
+                <span style="font-size:10px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:1px 5px;border-radius:4px;white-space:nowrap">${escHtml(toLbl)}</span>
               </div>
-              <code style="font-size:8.5px;color:#0f172a;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="세부 실행 모델: ${escHtml(modLbl)}">✨ ${escHtml(modLbl)}</code>
+              <code style="font-size:10px;color:#0f172a;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="세부 실행 모델: ${escHtml(modLbl)}">${uiSvg('sparkles', 10)} ${escHtml(modLbl)}</code>
             </div>
             <div class="conf-member-thumb-actions">
-              <button type="button" class="btn small btn-conf-team-edit-member" data-aid="${escHtml(m.id)}" style="height:22px;padding:0 8px;font-size:9px;flex:1;justify-content:center">⚙ 편집 ↓</button>
-              ${memIds.length > 1 ? `<button type="button" class="btn small btn-conf-team-rem-member" data-tid="${escHtml(t.id)}" data-aid="${escHtml(m.id)}" style="height:22px;padding:0 6px;font-size:9px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">제외</button>` : ''}
+              <button type="button" class="btn small btn-conf-team-edit-member" data-aid="${escHtml(m.id)}" style="min-height:26px;padding:0 8px;font-size:10px;flex:1;justify-content:center">${uiSvg('sliders', 10)} 편집 ↓</button>
+              ${memIds.length > 1 ? `<button type="button" class="btn small btn-conf-team-rem-member" data-tid="${escHtml(t.id)}" data-aid="${escHtml(m.id)}" style="min-height:26px;padding:0 6px;font-size:10px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">제외</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
 
+      const isTeamFolded = collapsedRosterTeamIds.has(t.id);
+      const cTxt = wcagSafeAccent(c);
       return `
-        <div id="confTeamCard_${escHtml(t.id)}" style="border-radius:12px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid ${escHtml(c)};overflow:hidden;box-shadow:0 3px 10px rgba(15,23,42,0.03)">
-          <div style="padding:11px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="conf-team-card${isTeamFolded ? ' is-collapsed' : ''}" id="confTeamCard_${escHtml(t.id)}" style="border-radius:12px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid ${escHtml(c)};overflow:hidden;box-shadow:0 3px 10px rgba(15,23,42,0.03)">
+          <div class="conf-team-head-toggle" data-toggle-tid="${escHtml(t.id)}" style="padding:11px 14px;background:#f8fafc;border-bottom:${isTeamFolded ? '0' : '1px solid #e2e8f0'};display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div style="display:flex;flex-direction:column;gap:3px">
               <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-                <span style="background:${escHtml(c)}18;color:${escHtml(c)};border:1px solid ${escHtml(c)}44;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800">🏢 ${escHtml(t.floor || '1F')}</span>
+                <span style="font-size:13px;font-weight:700;color:${escHtml(cTxt)};width:12px;display:inline-block">${isTeamFolded ? '▸' : '▾'}</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;background:${escHtml(c)}18;color:${escHtml(cTxt)};border:1px solid ${escHtml(c)}44;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('building', 10)} ${escHtml(t.floor || '1F')}</span>
                 <strong style="font-size:13.5px;color:#0f172a">${escHtml(t.name)}</strong>
-                ${t.is_active ? '<span class="team-active-pill">★ 현재 기본 작업팀</span>' : ''}
-                <span style="background:#eef2ff;color:#3730a3;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800">소속 팀원 ${memberObjs.length}명 (총괄 ${leadCount} · 파트장 ${pLeadCount} · 사원 ${staffCount})</span>
+                ${t.is_active ? `<span class="team-active-pill">${uiSvg('check', 10)} 현재 기본 작업팀</span>` : ''}
+                <span style="background:#eef2ff;color:#3730a3;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700">소속 팀원 ${memberObjs.length}명 (총괄 ${leadCount} · 파트장 ${pLeadCount} · 사원 ${staffCount})</span>
               </div>
-              <div style="font-size:10.5px;color:#475569;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <div style="font-size:11px;color:#475569;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
                 ${t.description ? `<span>${escHtml(t.description)}</span><span>·</span>` : ''}
                 <span>${folderDisp}</span>
               </div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <button type="button" class="btn small btn-conf-team-open-dir" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloud ? escHtml(gd.folder_url) : ''}" data-tname="${escHtml(t.name)}" data-tid="${escHtml(t.id)}" style="height:26px;padding:0 9px;font-size:10px">${isCloud ? '☁️ 웹 폴더 열기 ↗' : '🗂️ 작업폴더 열기'}</button>
-              <button type="button" class="btn small btn-conf-team-edit" data-tid="${escHtml(t.id)}" style="height:26px;padding:0 9px;font-size:10px;background:#f0fdf4;color:#0f6848;border-color:#86efac">✏️ 팀 설정·팀원 편집</button>
+              <button type="button" class="btn small btn-conf-team-open-dir" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloud ? escHtml(gd.folder_url) : ''}" data-tname="${escHtml(t.name)}" data-tid="${escHtml(t.id)}" style="min-height:28px;padding:0 9px;font-size:11px">${isCloud ? `${uiSvg('cloud', 11)} 웹 폴더 열기 ↗` : `${uiSvg('folder', 11)} 작업폴더 열기`}</button>
+              <button type="button" class="btn small btn-conf-team-edit" data-tid="${escHtml(t.id)}" style="min-height:28px;padding:0 9px;font-size:11px;background:#f0fdf4;color:#0f6848;border-color:#86efac">${uiSvg('edit', 11)} 팀 설정·팀원 편집</button>
+              <button type="button" class="btn small btn-conf-team-toggle" data-tid="${escHtml(t.id)}" aria-expanded="${isTeamFolded ? 'false' : 'true'}" style="min-height:28px;padding:0 9px;font-size:11px">${isTeamFolded ? '▸ 펼치기' : '▾ 접기'}</button>
             </div>
           </div>
           ${thumbCardsHtml
             ? `<div class="conf-team-thumb-grid">${thumbCardsHtml}</div>`
-            : `<div style="padding:16px;text-align:center;color:#94a3b8;font-size:11px">배정된 팀원이 없습니다.</div>`}
+            : `<div class="conf-team-empty-msg" style="padding:16px;text-align:center;color:#475569;font-size:11.5px">배정된 팀원이 없습니다.</div>`}
         </div>
       `;
     }).join('');
+
+    const primSecId = String(secCfgSnap.primary_secretary_id || (secretaryAgents[0]?.id || '')).padStart(2, '0');
+    const secModeText = secCfgSnap.dispatch_mode === 'auto_dispatch' ? '즉시 발주 · 결과보고 모드' : '기획안 선확인 후 발주 모드';
+    const secretaryBannerHtml = secretaryAgents.length
+      ? `
+        <div id="confExecutiveSecretaryBanner" style="border-radius:12px;background:#ffffff;border:1.5px solid #c4b5fd;border-left:5px solid #7c3aed;overflow:hidden;box-shadow:0 4px 14px rgba(109,40,217,0.07)">
+          <div style="padding:12px 15px;background:linear-gradient(90deg,#faf5ff 0%,#f8fafc 100%);border-bottom:1px solid #e9d5ff;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                <span style="display:inline-flex;align-items:center;gap:4px;background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('clipboard', 11)} 대표 직속 · 최상위 지휘</span>
+                <strong style="font-size:13.5px;color:#0f172a">대표 직속 전담비서 (${secretaryAgents.length}명)</strong>
+                <span style="background:#ecfdf5;color:#0f6848;border:1px solid #6ee7b7;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800">${escHtml(secModeText)}</span>
+                <span style="background:#f1f5f9;color:#334155;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700">팀·부서 무관 · 전체 ${teams.length}개 팀 상위 지휘</span>
+              </div>
+              <div style="font-size:10.5px;color:#475569">특정 팀에 배정하지 않아도 전사 모든 팀의 기획안 수립·발주·산출물 종합보고서를 최상위에서 총괄합니다.</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn small btn-conf-open-sec-dock" data-sec-id="${escHtml(primSecId)}" style="height:26px;padding:0 10px;font-size:10px;background:#6d28d9;color:#ffffff;border-color:#6d28d9">${uiSvg('clipboard', 11)} 전담비서 대화창 열기</button>
+              <a href="settings.html" class="btn small" style="height:26px;padding:0 9px;font-size:10px;background:#faf5ff;color:#6d28d9;border-color:#c4b5fd">${uiSvg('sliders', 11)} 비서 운용 설정 ↗</a>
+            </div>
+          </div>
+          <div class="conf-team-thumb-grid">
+            ${secretaryAgents.map(sec => {
+              const isPrim = sec.id === primSecId || secretaryAgents.length === 1;
+              const cliKey = sec.cliProvider || 'antigravity_sdk';
+              const cliLbl = CLI_BADGE_LABELS[cliKey] || cliKey;
+              const modLbl = sec.cliModel || '계정 기본 모델';
+              const toLbl = formatAgentTimeoutBadge(sec.timeoutSec);
+              const plc = getAgentOfficePlacement(sec.id, sec.floor || '1F');
+              const relEntry = (window.VINCO_RELATIONSHIPS?.roster || {})[sec.id] || {};
+              const subCnt = Array.isArray(relEntry.subordinateIds) ? relEntry.subordinateIds.length : 0;
+              const scopeTxt = subCnt > 0 ? `직속 지휘 ${subCnt}명 · 전사 ${teams.length}개 팀 관장` : `대표 직속 · 전사 ${teams.length}개 팀 관장`;
+              return `
+                <div class="conf-member-thumb-card" data-focus-aid="${escHtml(sec.id)}" style="border-top:3px solid #7c3aed;background:#fffcff" title="${escHtml((sec.skills || []).join(' · ') || sec.name)}">
+                  <div class="conf-member-thumb-top">
+                    <span style="display:inline-flex;align-items:center;gap:3px;padding:1.5px 6px;border-radius:5px;background:#f3e8ff;color:#6d28d9;white-space:nowrap">#${escHtml(sec.id)} · ${uiSvg('clipboard', 10)} 전담비서</span>
+                    <span style="color:#475569;font-size:10px;white-space:nowrap">${escHtml(plc.floorStr)}·#${plc.seatIndex + 1}석</span>
+                  </div>
+                  <div class="conf-member-thumb-stage" style="background:#faf5ff;border-color:#e9d5ff">
+                    ${CharacterEngine.render(sec, { stance: sec.mapleAnim || 'stand1', animated: false })}
+                  </div>
+                  <div class="conf-member-thumb-name" title="#${escHtml(sec.id)} ${escHtml(sec.name)}">${escHtml(sec.name)}${isPrim ? ' <span style="color:#0f6848;font-size:10.5px">· 주비서</span>' : ''}</div>
+                  <div class="conf-member-thumb-part" style="color:#6d28d9">${escHtml(scopeTxt)}</div>
+                  <div class="conf-member-thumb-meta">
+                    <div style="display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%">
+                      <span class="char-cli-badge ${escHtml(cliKey)}" style="margin:0;font-size:10px;padding:1px 5px">${escHtml(cliLbl)}</span>
+                      <span style="font-size:10px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:1px 5px;border-radius:4px;white-space:nowrap">${escHtml(toLbl)}</span>
+                    </div>
+                    <code style="font-size:10px;color:#0f172a;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="세부 실행 모델: ${escHtml(modLbl)}">${uiSvg('sparkles', 10)} ${escHtml(modLbl)}</code>
+                  </div>
+                  <div class="conf-member-thumb-actions">
+                    <button type="button" class="btn small btn-conf-open-sec-dock" data-sec-id="${escHtml(sec.id)}" style="min-height:26px;padding:0 7px;font-size:10px;flex:1;justify-content:center;background:#faf5ff;color:#6d28d9;border-color:#c4b5fd">${uiSvg('send', 10)} 대화</button>
+                    <button type="button" class="btn small btn-conf-team-edit-member" data-aid="${escHtml(sec.id)}" style="min-height:26px;padding:0 7px;font-size:10px;flex:1;justify-content:center">${uiSvg('sliders', 10)} 편집 ↓</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `
+      : '';
 
     const unassignedHtml = unassignedAgents.length
       ? `
         <div style="padding:11px 14px;border-radius:11px;background:#fffbeb;border:1px dashed #f59e0b;display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong style="font-size:11px;color:#92400e">📌 아직 팀에 배정되지 않은 등록 AI 직원 (${unassignedAgents.length}명)</strong>
+            <strong style="font-size:11px;color:#92400e">${uiSvg('users', 12)} 아직 팀에 배정되지 않은 등록 AI 직원 (${unassignedAgents.length}명)</strong>
             <a href="#agentsTeamPlacementSection" class="btn small" style="height:25px;padding:0 9px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#f59e0b">팀 배치 보드에서 배정 ↓</a>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2521,7 +3039,7 @@
               <div class="conf-member-thumb-card" data-focus-aid="${escHtml(ua.id)}" style="width:142px;padding:7px 8px;background:#ffffff">
                 <div class="conf-member-thumb-stage" style="height:54px">${CharacterEngine.render(ua, { stance: ua.mapleAnim || 'stand1', animated: false })}</div>
                 <div class="conf-member-thumb-name" style="font-size:10.5px">#${escHtml(ua.id)} ${escHtml(ua.name)}</div>
-                <code style="font-size:8px;color:#64748b;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(ua.cliModel || ua.cliProvider)}</code>
+                <code style="font-size:10px;color:#475569;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(ua.cliModel || ua.cliProvider)}</code>
               </div>
             `).join('')}
           </div>
@@ -2529,7 +3047,32 @@
       `
       : '';
 
-    detailBox.innerHTML = cardsHtml + unassignedHtml;
+    detailBox.innerHTML = secretaryBannerHtml + cardsHtml + unassignedHtml;
+
+    detailBox.querySelectorAll('.conf-team-head-toggle, .btn-conf-team-toggle').forEach(el => {
+      el.addEventListener('click', (ev) => {
+        if (ev.currentTarget.classList.contains('conf-team-head-toggle') && ev.target.closest('button, a')) return;
+        if (ev.currentTarget.classList.contains('btn-conf-team-toggle')) ev.stopPropagation();
+        const tid = el.dataset.tid || el.dataset.toggleTid;
+        if (!tid) return;
+        if (collapsedRosterTeamIds.has(tid)) collapsedRosterTeamIds.delete(tid);
+        else collapsedRosterTeamIds.add(tid);
+        persistCollapsedRosterTeams();
+        renderConfiguredTeamsAndMembersSection(window.NEXUS_TEAMS_SUMMARY, true);
+      });
+    });
+
+    detailBox.querySelectorAll('.btn-conf-open-sec-dock').forEach(btn => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const sid = btn.dataset.secId;
+        if (window.VincoSecretary?.selectAndOpenDock) {
+          window.VincoSecretary.selectAndOpenDock(sid);
+        } else {
+          window.VincoSecretary?.openDock?.(true);
+        }
+      });
+    });
 
     detailBox.querySelectorAll('.conf-member-thumb-card').forEach(card => {
       card.addEventListener('click', (ev) => {
@@ -2570,6 +3113,8 @@
   let lastDeliverablesSummarySig = '';
   let showAllDeliverablesSummary = false;
   const expandedDeliverableIds = new Set();
+  const missionDetailCache = new Map();
+  const missionDetailLoadingIds = new Set();
 
   function renderDashboardAgentsAndStats(forceRender = false) {
     const provMap = getActiveCliProvidersMap();
@@ -2595,7 +3140,7 @@
     const statGuardSub = document.getElementById('statDashGuardSub');
 
     if (statTotal) {
-      statTotal.innerHTML = `${String(modularAgents.length).padStart(2, '0')}<span style="font-size:13px;color:#98a5b2;font-weight:700;margin-left:3px">명</span>`;
+      statTotal.innerHTML = `${String(modularAgents.length).padStart(2, '0')}<span style="font-size:13px;color:#475569;font-weight:700;margin-left:3px">명</span>`;
     }
     const primaryProv = provMap[provKeys[0]] || {};
     const tierUp = String(primaryProv.orchestrator_tier || '').toUpperCase();
@@ -2612,7 +3157,7 @@
     }
     if (statDesc) {
       statDesc.textContent = workingMap.size > 0
-        ? `⚡ 현재 ${workingMap.size}명 실시간 작업 중 · ${engineSummaryTxt}`
+        ? `현재 ${workingMap.size}명 실시간 작업 중 · ${engineSummaryTxt}`
         : (engineSummaryTxt || 'Antigravity SDK ($0)');
     }
     if (heroSub) {
@@ -2636,7 +3181,7 @@
     if (statGuardVal) {
       const autoCnt = modularAgents.filter(a => !a.timeoutSec || String(a.timeoutSec).toLowerCase() === 'auto').length;
       statGuardVal.textContent = autoCnt === modularAgents.length ? 'AUTO' : `AUTO ${autoCnt}/${modularAgents.length}`;
-      if (statGuardBadge) statGuardBadge.textContent = tierUp === 'ULTRA' ? '💎 Ultra · $0' : '$0 구독전용';
+      if (statGuardBadge) statGuardBadge.textContent = tierUp === 'ULTRA' ? 'Ultra · $0' : '$0 구독전용';
       if (statGuardSub) statGuardSub.textContent = `스트림 활동 자동 연장 (${modularAgents.length}명 연동)`;
     }
 
@@ -2647,7 +3192,7 @@
     if (!tbody) return;
 
     if (subCap) {
-      subCap.textContent = `연결 엔진: ${engineSummaryTxt || 'Antigravity SDK'} · 총 ${teamsArr.length}개 팀 · 등록 에이전트 ${modularAgents.length}명${workingMap.size ? ` (⚡ 실시간 작업 ${workingMap.size}명)` : ''}`;
+      subCap.textContent = `연결 엔진: ${engineSummaryTxt || 'Antigravity SDK'} · 총 ${teamsArr.length}개 팀 · 등록 에이전트 ${modularAgents.length}명${workingMap.size ? ` (실시간 작업 ${workingMap.size}명)` : ''}`;
     }
 
     const sig = JSON.stringify([
@@ -2667,8 +3212,8 @@
       if (!validFilters.includes(activeDashboardTeamFilter)) activeDashboardTeamFilter = 'all';
       const chipItems = [
         { key: 'all', label: `전체 (${modularAgents.length})` },
-        ...teamsArr.map(t => ({ key: `team:${t.id}`, label: `🏢 ${t.name} (${(t.member_ids || []).length})` })),
-        ...(workingMap.size > 0 ? [{ key: 'working', label: `⚡ 작업 중 (${workingMap.size})` }] : [])
+        ...teamsArr.map(t => ({ key: `team:${t.id}`, label: `${t.name} (${(t.member_ids || []).length})` })),
+        ...(workingMap.size > 0 ? [{ key: 'working', label: `작업 중 (${workingMap.size})` }] : [])
       ];
       filtersWrap.innerHTML = chipItems.map(c => {
         const isOn = c.key === activeDashboardTeamFilter;
@@ -2708,7 +3253,7 @@
 
     tbody.innerHTML = filteredAgents.map(ag => {
       const canonRole = normalizeAgentPartRoleId(ag.triadRole);
-      const effRank = canonRole === 'LEAD' ? 'LEAD' : (ag.orgRank === 'STAFF' ? 'STAFF' : 'PART_LEAD');
+      const effRank = resolveCanonicalOrgRank(ag.orgRank, canonRole);
       const rankLbl = formatOrgRankBadge(effRank, canonRole);
       const partLbl = getPartRoleDisplayLabel(canonRole);
       const cliKey = (ag.cliProvider && provMap[ag.cliProvider]) ? ag.cliProvider : (provKeys[0] || 'antigravity_sdk');
@@ -2720,12 +3265,14 @@
       const plc = getAgentOfficePlacement(ag.id, ag.floor || '1F');
       const belongTeams = teamsArr.filter(t => Array.isArray(t.member_ids) && t.member_ids.includes(ag.id));
       const teamBadges = belongTeams.length
-        ? belongTeams.map(t => `<span style="display:inline-flex;align-items:center;padding:1.5px 7px;border-radius:999px;background:${escHtml(t.color || '#0f6848')}15;color:${escHtml(t.color || '#0f6848')};border:1px solid ${escHtml(t.color || '#0f6848')}40;font-size:10px;font-weight:800">🏢 ${escHtml(t.name)}</span>`).join(' ')
-        : `<span style="font-size:10px;color:#94a3b8">미배정</span>`;
+        ? belongTeams.map(t => `<span style="display:inline-flex;align-items:center;gap:4px;padding:1.5px 7px;border-radius:999px;background:${escHtml(t.color || '#0f6848')}15;color:${escHtml(wcagSafeAccent(t.color || '#0f6848'))};border:1px solid ${escHtml(t.color || '#0f6848')}40;font-size:10px;font-weight:800">${uiSvg('building', 10)} ${escHtml(t.name)}</span>`).join(' ')
+        : effRank === 'SECRETARY'
+          ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:1.5px 7px;border-radius:999px;background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:10px;font-weight:800">${uiSvg('clipboard', 10)} 대표 직속 · 전사 지휘</span>`
+          : `<span style="font-size:10px;color:#475569">미배정</span>`;
       const workInfo = workingMap.get(ag.id) || null;
       const statusHtml = workInfo
-        ? `<span class="status running" title="${escHtml(workInfo.task || workInfo.stage || '')}">⚡ 수행 중 · ${escHtml((workInfo.stage || 'ACTIVE').slice(0, 18))}</span>`
-        : `<span class="status review" style="background:${isLogged ? '#ecfdf5' : '#fef2f2'};color:${isLogged ? '#0f6848' : '#b91c1c'}">${isLogged ? '✓ 연동 대기' : '미로그인'}</span>`;
+        ? `<span class="status running" title="${escHtml(workInfo.task || workInfo.stage || '')}">수행 중 · ${escHtml((workInfo.stage || 'ACTIVE').slice(0, 18))}</span>`
+        : `<span class="status review" style="background:${isLogged ? '#ecfdf5' : '#fef2f2'};color:${isLogged ? '#0f6848' : '#b91c1c'}">${isLogged ? '연동 대기' : '미로그인'}</span>`;
 
       return `
         <tr data-dash-aid="${escHtml(ag.id)}">
@@ -2734,7 +3281,7 @@
               <div class="agent-avatar" style="overflow:hidden;padding:1px;background:#f8fafc;border:1px solid #e2e8f0">${CharacterEngine.render(ag, { stance: ag.mapleAnim || 'stand1', animated: false })}</div>
               <div>
                 <div class="agent-name">#${escHtml(ag.id)} ${escHtml(ag.name)}</div>
-                <div class="agent-type">${Array.isArray(ag.skills) && ag.skills.length ? `⚡ ${escHtml(ag.skills.slice(0, 2).join(' · '))}` : escHtml(canonRole)}</div>
+                <div class="agent-type">${Array.isArray(ag.skills) && ag.skills.length ? `${uiSvg('zap', 10)} ${escHtml(ag.skills.slice(0, 2).join(' · '))}` : escHtml(canonRole)}</div>
               </div>
             </div>
           </td>
@@ -2746,7 +3293,7 @@
           </td>
           <td>
             <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start">
-              <span style="padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:800;background:${effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9')};color:${effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155')}">${escHtml(rankLbl)}</span>
+              <span style="padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:800;background:${effRank === 'SECRETARY' ? '#f3e8ff' : effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9')};color:${effRank === 'SECRETARY' ? '#6d28d9' : effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155')}">${escHtml(rankLbl)}</span>
               <span style="font-size:10.5px;font-weight:700;color:#0f6848">${escHtml(partLbl)}</span>
             </div>
           </td>
@@ -2758,7 +3305,7 @@
           </td>
           <td>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-size:9.5px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:2px 6px;border-radius:5px">${escHtml(toStr)}</span>
+              <span style="font-size:10.5px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:2px 6px;border-radius:5px">${escHtml(toStr)}</span>
               ${statusHtml}
             </div>
           </td>
@@ -2785,6 +3332,8 @@
     const sig = JSON.stringify([
       showAllDeliverablesSummary,
       Array.from(expandedDeliverableIds).sort(),
+      Array.from(missionDetailCache.keys()).sort(),
+      Array.from(missionDetailLoadingIds).sort(),
       doneMissions.map(m => [m.mission_id, m.updated_at, m.deliverable_file, (m.generated_files || []).length, m.gdrive_project_url])
     ]);
     if (!forceRender && sig === lastDeliverablesSummarySig) {
@@ -2820,22 +3369,35 @@
       const isExpanded = expandedDeliverableIds.has(mid);
 
       const teamTag = mItem.team_name
-        ? `<span style="background:${escHtml(tColor)}15;color:${escHtml(tColor)};border:1px solid ${escHtml(tColor)}38;padding:1px 6px;border-radius:5px;font-size:9.5px;font-weight:800;white-space:nowrap">${escHtml(mItem.team_name.replace(' 개발팀', '팀').replace('신규 서비스 ', ''))}</span>`
+        ? `<span style="background:${escHtml(tColor)}15;color:${escHtml(wcagSafeAccent(tColor))};border:1px solid ${escHtml(tColor)}38;padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:800;white-space:nowrap">${escHtml(mItem.team_name.replace(' 개발팀', '팀').replace('신규 서비스 ', ''))}</span>`
         : '';
-      const fileCountTag = `<span style="background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:5px;font-size:9.5px;font-weight:800;white-space:nowrap">파일 ${genFiles.length}개</span>`;
+      const fileCountTag = `<span style="background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:800;white-space:nowrap">파일 ${genFiles.length}개</span>`;
       const contTag = mItem.continue_existing
-        ? `<span style="background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:1px 6px;border-radius:5px;font-size:9px;font-weight:800;white-space:nowrap">📂 이어하기</span>`
+        ? `<span style="display:inline-flex;align-items:center;gap:4px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:800;white-space:nowrap">${uiSvg('folderOpen', 11)} 이어하기</span>`
         : '';
+
+      const cachedDetail = missionDetailCache.get(mid) || null;
+      const isLoadingDetail = missionDetailLoadingIds.has(mid);
+      const detailReportTxt = String(cachedDetail?.consolidated_report || cachedDetail?.deliverable_preview || mItem.consolidated_report || mItem.deliverable_preview || '').trim();
+      const detailSteps = Array.isArray(cachedDetail?.steps) ? cachedDetail.steps : [];
 
       const expandedDetailHtml = isExpanded
         ? `
-          <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:5px;font-size:10px">
-            <div style="color:#475569;font-family:var(--font-mono,monospace);word-break:break-all">📂 폴더: ${escHtml(folderShort)}${absProjDir ? ` (${escHtml(absProjDir)})` : ''}</div>
+          <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:6px;font-size:10px">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:#475569;font-family:var(--font-mono,monospace);word-break:break-all">${uiSvg('folder', 12)} 폴더: ${escHtml(folderShort)}${absProjDir ? ` (${escHtml(absProjDir)})` : ''}</div>
             ${genFiles.length
           ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${genFiles.map(f => {
             const baseName = String(f).split('/').pop() || f;
-            return `<a href="${escHtml(f)}" target="_blank" style="background:#ffffff;border:1px solid #bbf7d0;color:#166534;padding:1.5px 6px;border-radius:4px;font-size:9.5px;font-weight:700" title="${escHtml(f)}">📄 ${escHtml(baseName)}</a>`;
+            return `<a href="${escHtml(f)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:#ffffff;border:1px solid #bbf7d0;color:#166534;padding:1.5px 6px;border-radius:4px;font-size:10.5px;font-weight:700" title="${escHtml(f)}">${uiSvg('file', 11)} ${escHtml(baseName)}</a>`;
           }).join('')}</div>`
+          : ''}
+            ${isLoadingDetail
+          ? `<div style="padding:6px 8px;border-radius:6px;background:#ffffff;border:1px solid #e2e8f0;color:#64748b">상세 통합보고 요약을 불러오는 중입니다...</div>`
+          : (detailReportTxt
+            ? `<div style="white-space:pre-wrap;padding:7px 9px;border-radius:6px;background:#ffffff;border:1px solid #e2e8f0;color:#1e293b;line-height:1.55;max-height:170px;overflow-y:auto">${escHtml(detailReportTxt.slice(0, 1400))}${detailReportTxt.length > 1400 ? '…' : ''}</div>`
+            : '')}
+            ${detailSteps.length
+          ? `<div style="color:#0f6848;font-weight:700">수행 단계 기록: 총 ${detailSteps.length}단계 완료 (${detailSteps.slice(-3).map(s => escHtml(s.stage || '')).filter(Boolean).join(' → ')})</div>`
           : ''}
           </div>
         `
@@ -2847,14 +3409,15 @@
             <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap">
               ${teamTag}
               ${contTag}
-              <strong style="font-size:11.5px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(goalFull)}">${isGdMission ? '☁️ ' : '📁 '}${escHtml(goalShort)}</strong>
+              <strong style="font-size:11.5px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(goalFull)}">${uiSvg(isGdMission ? 'cloud' : 'folder', 13)} ${escHtml(goalShort)}</strong>
               ${fileCountTag}
             </div>
-            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;flex-wrap:wrap">
-              ${mItem.deliverable_file ? `<a href="${escHtml(mItem.deliverable_file)}" target="_blank" class="btn small" style="height:23px;padding:0 8px;font-size:9.5px;background:#ecfdf5;color:#0f6848;border-color:#86efac;font-weight:800">📄 리포트 ↗</a>` : ''}
-              ${absProjDir ? `<button type="button" class="btn small btn-open-deliv-dir" data-dir="${escHtml(absProjDir)}" style="height:23px;padding:0 7px;font-size:9.5px">🗂️ 폴더</button>` : ''}
-              ${gdCloudUrl ? `<a href="${escHtml(gdCloudUrl)}" target="_blank" class="btn small" style="height:23px;padding:0 7px;font-size:9.5px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">☁️ Drive ↗</a>` : ''}
-              ${genFiles.length > 0 ? `<button type="button" class="btn small btn-toggle-deliv-detail" data-mid="${escHtml(mid)}" style="height:23px;padding:0 7px;font-size:9.5px;color:#475569">${isExpanded ? '접기 ▴' : '상세 ▾'}</button>` : ''}
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:1;min-width:0;max-width:100%;flex-wrap:wrap">
+              <button type="button" class="vinco-tts-btn compact btn-deliv-speak" data-goal="${escHtml(goalFull)}" data-team="${escHtml(mItem.team_name || '수행팀')}" style="min-height:26px;padding:0 8px;font-size:10.5px" title="완료 산출물 요약 음성 브리핑"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>듣기</span></button>
+              ${mItem.deliverable_file ? `<a href="${escHtml(mItem.deliverable_file)}" target="_blank" class="btn small" style="min-height:26px;padding:0 8px;font-size:10.5px;background:#ecfdf5;color:#0f6848;border-color:#86efac;font-weight:800">리포트 ↗</a>` : ''}
+              ${absProjDir ? `<button type="button" class="btn small btn-open-deliv-dir" data-dir="${escHtml(absProjDir)}" style="min-height:26px;padding:0 8px;font-size:10.5px">${uiSvg('folder', 12)} 폴더</button>` : ''}
+              ${gdCloudUrl ? `<a href="${escHtml(gdCloudUrl)}" target="_blank" class="btn small" style="min-height:26px;padding:0 8px;font-size:10.5px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">${uiSvg('cloud', 12)} Drive ↗</a>` : ''}
+              <button type="button" class="btn small btn-toggle-deliv-detail" data-mid="${escHtml(mid)}" style="min-height:26px;padding:0 8px;font-size:10.5px;color:#475569">${isExpanded ? '접기 ▴' : '상세 ▾'}</button>
             </div>
           </div>
           ${expandedDetailHtml}
@@ -2873,13 +3436,42 @@
         openLocalFolderExplorer(b.dataset.dir || '', '프로젝트 산출물 폴더');
       });
     });
-    delivBox.querySelectorAll('.btn-toggle-deliv-detail').forEach(b => {
+
+    delivBox.querySelectorAll('.btn-deliv-speak').forEach(b => {
       b.addEventListener('click', () => {
+        const g = b.dataset.goal || '';
+        const t = b.dataset.team || '수행팀';
+        const msg = `${t}에서 완료한 프로젝트, ${g} 산출물이 최종 승인되어 보관 중입니다.`;
+        if (window.VincoVoice) {
+          window.VincoVoice.speak(msg, { agentId: '01', btnEl: b, forcePlay: true });
+        }
+      });
+    });
+    delivBox.querySelectorAll('.btn-toggle-deliv-detail').forEach(b => {
+      b.addEventListener('click', async () => {
         const mid = b.dataset.mid;
         if (!mid) return;
-        if (expandedDeliverableIds.has(mid)) expandedDeliverableIds.delete(mid);
-        else expandedDeliverableIds.add(mid);
-        renderDashboardDeliverablesSummary(missions, true);
+        if (expandedDeliverableIds.has(mid)) {
+          expandedDeliverableIds.delete(mid);
+          renderDashboardDeliverablesSummary(latestActivitySnapshot?.missions || missions, true);
+          return;
+        }
+        expandedDeliverableIds.add(mid);
+        if (!missionDetailCache.has(mid) && !missionDetailLoadingIds.has(mid)) {
+          missionDetailLoadingIds.add(mid);
+          renderDashboardDeliverablesSummary(latestActivitySnapshot?.missions || missions, true);
+          try {
+            const r = await apiFetch(`/ops/missions/detail?mission_id=${encodeURIComponent(mid)}`, { cache: 'no-store' });
+            if (r.ok) {
+              const d = await r.json();
+              if (d?.mission) missionDetailCache.set(mid, d.mission);
+            }
+          } catch (_) {
+          } finally {
+            missionDetailLoadingIds.delete(mid);
+          }
+        }
+        renderDashboardDeliverablesSummary(latestActivitySnapshot?.missions || missions, true);
       });
     });
     document.getElementById('btnToggleAllDeliverablesSummary')?.addEventListener('click', () => {
@@ -2966,12 +3558,14 @@
     if (patch.orgRank !== undefined) {
       ag.orgRank = patch.orgRank;
       if (ag.orgRank === 'LEAD') ag.triadRole = 'LEAD';
-      else if (ag.triadRole === 'LEAD' || ag.triadRole === 'HEAD') ag.triadRole = 'PART_RESEARCH';
+      else if (ag.orgRank !== 'SECRETARY' && (ag.triadRole === 'LEAD' || ag.triadRole === 'HEAD')) ag.triadRole = 'PART_RESEARCH';
     }
     if (patch.triadRole !== undefined) {
       ag.triadRole = patch.triadRole;
-      if (ag.triadRole === 'LEAD') ag.orgRank = 'LEAD';
-      else if (ag.orgRank === 'LEAD') ag.orgRank = 'PART_LEAD';
+      if (ag.orgRank !== 'SECRETARY') {
+        if (ag.triadRole === 'LEAD') ag.orgRank = 'LEAD';
+        else if (ag.orgRank === 'LEAD') ag.orgRank = 'PART_LEAD';
+      }
     }
     ag.dept = `${ag.triadRole} (${ag.orgRank || 'STAFF'}) · ${CLI_BADGE_LABELS[ag.cliProvider] || ag.cliProvider}${ag.cliModel ? ` (${ag.cliModel})` : ''}`;
     await saveCharacterConfigsToServer(ag);
@@ -2992,6 +3586,7 @@
 
   var lastPartBoardsRenderSig = '';
   var lastPartJumpChipsSig = '';
+  var hasInitDefaultPartBoardsCollapse = localStorage.getItem('nexus-collapsed-part-boards-v1') !== null;
   var collapsedPartBoardTeamIds = (() => {
     try {
       const raw = JSON.parse(localStorage.getItem('nexus-collapsed-part-boards-v1') || '[]');
@@ -3081,9 +3676,18 @@
           id: tid,
           name: tid === 'team-rnd' ? '신규 서비스 R&D팀' : (tid === 'team-core' ? '코어 플랫폼 개발팀' : tid),
           floor: tid === 'team-rnd' ? '3F' : `${idx + 1}F`,
-          color: tid === 'team-rnd' ? '#0284c7' : '#0f6848',
+          color: tid === 'team-rnd' ? '#0369a1' : '#0f6848',
           member_ids: []
         }));
+
+    if (!hasInitDefaultPartBoardsCollapse && effectiveTeamsList.length > 1) {
+      hasInitDefaultPartBoardsCollapse = true;
+      const firstOpenTeam = effectiveTeamsList.find(t => t.is_active) || effectiveTeamsList[0];
+      effectiveTeamsList.forEach(t => {
+        if (firstOpenTeam && t.id !== firstOpenTeam.id) collapsedPartBoardTeamIds.add(t.id);
+      });
+      persistCollapsedPartBoards();
+    }
 
     // 1. Update section summary badge & quick jump chips on agents.html
     const cntBadge = document.getElementById('partRolesCountBadge');
@@ -3118,8 +3722,8 @@
             <a href="#teamPartBoard_${escHtml(t.id)}" class="part-team-jump-chip" data-jump-tid="${escHtml(t.id)}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#ffffff;border:1.5px solid ${escHtml(tCol)}55;color:#0f172a;font-size:11px;font-weight:800;box-shadow:0 2px 5px rgba(15,23,42,0.04)" title="클릭 시 해당 팀 보드를 펼치고 이동합니다">
               <span style="width:8px;height:8px;border-radius:50%;background:${escHtml(tCol)}"></span>
               <span>[${escHtml(t.floor || '1F')}] ${escHtml(t.name)}</span>
-              <span style="background:${escHtml(tCol)}16;color:${escHtml(tCol)};padding:1px 7px;border-radius:999px;font-size:10px">총괄 1 · 파트 ${enCnt}/${tParts.length}개 · ${modeTxt}</span>
-              <span class="jump-chip-fold-ind" style="font-size:9.5px;color:#64748b;font-weight:700">${isFolded ? '▸접힘' : '▾펼침'}</span>
+              <span style="background:${escHtml(tCol)}16;color:${escHtml(wcagSafeAccent(tCol))};padding:1px 7px;border-radius:999px;font-size:10.5px">총괄 1 · 파트 ${enCnt}/${tParts.length}개 · ${modeTxt}</span>
+              <span class="jump-chip-fold-ind" style="font-size:10.5px;color:#475569;font-weight:700">${isFolded ? '▸접힘' : '▾펼침'}</span>
             </a>
           `;
         }).join('');
@@ -3207,7 +3811,7 @@
               <div style="font-size:11.5px;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;flex-direction:column;gap:6px">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
                   <span class="part-member-chip" data-focus-aid="${escHtml(la.id)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:#0f172a" title="클릭하여 캐릭터 스튜디오에서 상세 편집"><b>#${escHtml(la.id)} ${escHtml(la.name)}</b></span>
-                  <small style="color:#0f6848;font-weight:600;font-family:var(--font-mono)">SDK</small>
+                  <small style="font-size:10.5px;color:#0f6848;font-weight:600;font-family:var(--font-mono)">SDK</small>
                 </div>
                 <select class="triad-cli-select sel-inline-agent-model" data-aid="${escHtml(la.id)}" style="height:30px;font-size:11.5px;font-weight:500;background:#fff;width:100%" aria-label="${escHtml(la.name)} 세부 모델 선택">
                   ${buildSdkModelOptionsHtml(la.cliModel, la.cliProvider)}
@@ -3233,7 +3837,7 @@
 
           const partsCardsHtml = tParts.map((p, idx) => {
             const isOn = p.enabled !== false;
-            const pMembers = teamScopedAgents.filter(a => normalizeAgentPartRoleId(a.triadRole, tid) === p.id);
+            const pMembers = teamScopedAgents.filter(a => normalizeAgentPartRoleId(a.triadRole, tid) === p.id && String(a.orgRank || '').toUpperCase() !== 'SECRETARY');
             const pLeads = pMembers.filter(a => String(a.orgRank || '').toUpperCase() !== 'STAFF');
             const pStaff = pMembers.filter(a => String(a.orgRank || '').toUpperCase() === 'STAFF');
             const effLeadsList = pLeads.length ? pLeads : (pStaff[0] ? [pStaff[0]] : []);
@@ -3321,7 +3925,7 @@
               <div class="team-part-board-head">
                 <div class="team-part-board-title-toggle" data-tid="${escHtml(tid)}" title="클릭하여 [${escHtml(tName)}] 파트 구성 보드 접기/펼치기" style="display:flex;flex-direction:column;gap:4px">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                    <span class="team-part-board-chevron" style="font-size:13px;font-weight:600;color:${escHtml(tColor)};width:12px;display:inline-block;text-align:center">${isCollapsed ? '▸' : '▾'}</span>
+                    <span class="team-part-board-chevron" style="font-size:13px;font-weight:600;color:${escHtml(wcagSafeAccent(tColor))};width:12px;display:inline-block;text-align:center">${isCollapsed ? '▸' : '▾'}</span>
                     <span class="team-floor-pill">${escHtml(tFloor)}</span>
                     <strong style="font-size:14.5px;font-weight:600;color:#0f172a">${escHtml(tName)} — 총괄팀장 · 파트 구성</strong>
                     <span style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:500">총괄 1 · 활성 파트 ${tEnabledCnt}/${tParts.length}개 · 소속 ${teamScopedAgents.length}명</span>
@@ -3370,7 +3974,7 @@
                   <input type="text" class="triad-goal-input team-part-name-inp" style="height:31px;font-size:11px;min-width:155px;flex:0.8;background:#fff" placeholder="파트 담당명 (예: 보안·품질 검증 파트)" required>
                   <input type="text" class="triad-goal-input team-part-stage-inp" style="height:31px;font-size:11px;min-width:125px;flex:0.55;background:#fff" placeholder="단계 표시명 (예: 보안 검증)">
                   <input type="text" class="triad-goal-input team-part-inst-inp" style="height:31px;font-size:11px;min-width:210px;flex:1.5;background:#fff" placeholder="이 팀에서 수행할 구체적 업무 지침 (비워두면 자동 생성)">
-                  <button type="submit" class="btn small primary" style="height:31px;padding:0 12px;background:${escHtml(tColor)};border-color:${escHtml(tColor)};white-space:nowrap">➕ 파트 추가</button>
+                  <button type="submit" class="btn small primary" style="height:31px;padding:0 12px;background:${escHtml(wcagSafeAccent(tColor))};border-color:${escHtml(wcagSafeAccent(tColor))};white-space:nowrap">➕ 파트 추가</button>
                 </form>
 
                 <div class="team-part-cards-grid">
@@ -3992,11 +4596,11 @@
         gaugeWrap.style.marginTop = '4px';
         btn.appendChild(gaugeWrap);
       }
-      const badgeCol = !q.isSubscribed ? '#64748b' : q.level === 'danger' ? '#dc2626' : q.level === 'warn' ? '#d97706' : !q.isPaid ? '#0284c7' : '#15803d';
+      const badgeCol = !q.isSubscribed ? '#475569' : q.level === 'danger' ? '#b91c1c' : q.level === 'warn' ? '#92400e' : !q.isPaid ? '#0369a1' : '#15803d';
       gaugeWrap.innerHTML = `
-        <div style="font-size:7.5px;font-weight:800;color:${badgeCol};margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${q.planName}">${q.planLabel}</div>
+        <div style="font-size:10px;font-weight:800;color:${badgeCol};margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${q.planName}">${q.planLabel}</div>
         <div class="cli-quota-track" style="height:5px"><span class="cli-quota-fill ${q.level}" style="width:${q.isSubscribed ? q.dailyRemainPct : 0}%"></span></div>
-        <div style="display:flex;justify-content:space-between;font-size:7px;color:#475569;margin-top:2px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#475569;margin-top:2px">
           <span>${q.isSubscribed ? `일일 잔여 ${q.dailyRemainPct}%` : '미구독/미로그인'}</span>
           <b style="color:${badgeCol}">${q.isSubscribed ? `월간 잔여 ${q.monthlyRemainPct}%` : '한도 0'}</b>
         </div>
@@ -4027,7 +4631,7 @@
       gridEl.innerHTML = `
         <div style="grid-column:1/-1;padding:18px 20px;border-radius:12px;border:1px dashed #cbd5e1;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <div style="font-size:12px;color:#475569">현재 로그인(연결)된 AI 계정이 없습니다. 아래 CLI 설정 섹션에서 계정을 로그인해 주세요.</div>
-          <a href="#cliAuthSection" class="btn small primary">🔑 AI 계정 로그인하러 가기 ↓</a>
+          <a href="#cliAuthSection" class="btn small primary">${uiSvg('link', 12)} AI 계정 로그인하러 가기 ↓</a>
         </div>
       `;
       return;
@@ -4045,8 +4649,8 @@
             <span class="cli-auth-badge LOGGED_IN" style="flex-shrink:0">✓ 연결됨</span>
           </div>
           <div class="triad-role-meta" style="gap:6px;flex-wrap:wrap">
-            <span title="로그인 계정 이메일">👤 ${escHtml(emailTxt)}</span>
-            <strong style="color:#0f6848;font-size:10px" title="현재 선택된 세부 모델">🤖 ${escHtml(curModelTxt)}</strong>
+            <span style="display:inline-flex;align-items:center;gap:4px" title="로그인 계정 이메일">${uiSvg('users', 11)} ${escHtml(emailTxt)}</span>
+            <strong style="display:inline-flex;align-items:center;gap:4px;color:#0f6848;font-size:10px" title="현재 선택된 세부 모델">${uiSvg('bot', 11)} ${escHtml(curModelTxt)}</strong>
           </div>
           <div class="cli-quota-box" style="margin-top:0">
             <div class="cli-quota-top">
@@ -4066,7 +4670,12 @@
 
   function applyRolesToDOM(roles) {
     currentRoles = { ...currentRoles, ...roles };
-    try { localStorage.setItem(ROLE_STORAGE_KEY, JSON.stringify(currentRoles)); } catch (_) { }
+    const rolesSig = JSON.stringify(currentRoles);
+    if (rolesSig === lastAppliedRolesSig) {
+      return;
+    }
+    lastAppliedRolesSig = rolesSig;
+    try { localStorage.setItem(ROLE_STORAGE_KEY, rolesSig); } catch (_) { }
 
     // 1. Update role select dropdowns
     document.querySelectorAll('[data-role-select]').forEach(sel => {
@@ -4196,7 +4805,9 @@
       }
       const agentLog = document.getElementById('activity');
       if (agentLog) {
-        agentLog.innerHTML = events.slice(0, 8).map(ev => {
+        const isLogsPage = document.body?.dataset?.page === 'logs';
+        const logLimit = isLogsPage ? 30 : 8;
+        agentLog.innerHTML = events.slice(0, logLimit).map(ev => {
           const icoClass = ev.role === 'REVIEWER' ? 'ico-amber' : ev.role === 'BUILDER' ? 'ico-blue' : ev.role === 'DIRECTOR' ? 'ico-purple' : 'ico-mint';
           const icoChar = ev.to_state === 'PASS' ? '✓' : ev.role === 'REVIEWER' ? '◷' : ev.role === 'BUILDER' ? '↗' : '⌁';
           const time24 = formatEventTime24h(ev.at);
@@ -5545,15 +6156,29 @@
   function renderCliDiagnosticsModal(diag, forceRender = false) {
     lastDiagnostics = diag || getFallbackDiagnostics();
     const providers = lastDiagnostics.providers || {};
-    syncAllCliDropdowns(providers);
-    renderOrchestratorModeControls(lastDiagnostics);
-    renderConnectedAccountsList(lastDiagnostics);
-    if (renderDashboardAgentsAndStatsFn) renderDashboardAgentsAndStatsFn(forceRender);
-    if (studioRefreshDirectoryFn) {
-      const ae = document.activeElement;
-      const isTypingInStudio = !forceRender && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && document.getElementById('characters')?.contains(ae);
-      if (!isTypingInStudio) {
-        studioRefreshDirectoryFn();
+    const keys = Object.keys(providers);
+    const cliGridSig = JSON.stringify({
+      orch: lastDiagnostics.active_orchestrator_mode || 'standard',
+      triad: lastDiagnostics.triad_state || '',
+      accCnt: Array.isArray(lastDiagnostics.connected_accounts) ? lastDiagnostics.connected_accounts.length : 0,
+      slots: keys.map(k => {
+        const p = providers[k] || {};
+        return [k, p.label, p.auth_state, p.account_email, p.plan_name, p.orchestrator_tier, p.selected_model, p.executable, p.custom_executable, (p.available_models || []).length];
+      })
+    });
+    const diagChanged = forceRender || cliGridSig !== lastCliDiagSig;
+    if (diagChanged) {
+      lastCliDiagSig = cliGridSig;
+      syncAllCliDropdowns(providers);
+      renderOrchestratorModeControls(lastDiagnostics);
+      renderConnectedAccountsList(lastDiagnostics);
+      if (renderDashboardAgentsAndStatsFn) renderDashboardAgentsAndStatsFn(forceRender);
+      if (studioRefreshDirectoryFn) {
+        const ae = document.activeElement;
+        const isTypingInStudio = !forceRender && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && document.getElementById('characters')?.contains(ae);
+        if (!isTypingInStudio) {
+          studioRefreshDirectoryFn();
+        }
       }
     }
     const grid = document.getElementById('cliAuthGrid');
@@ -5561,16 +6186,15 @@
     const sub = document.getElementById('cliSummarySub');
     const dot = document.getElementById('cliSettingsDot');
 
-    const keys = Object.keys(providers);
     const list = keys.map(k => providers[k]).filter(Boolean);
     const loggedInCount = list.filter(p => p.auth_state === 'LOGGED_IN').length;
     const installedCount = list.filter(p => p.installed).length;
 
-    if (dot) {
+    if (dot && diagChanged) {
       dot.className = `cli-settings-dot ${loggedInCount >= 3 ? '' : loggedInCount >= 1 || installedCount >= 1 ? 'warn' : 'off'}`;
     }
 
-    if (headline) {
+    if (headline && diagChanged) {
       if (lastDiagnostics.triad_state === 'STATIC_FALLBACK') {
         headline.textContent = '현재 정적 파일 서버(http.server) 모드 · 404 방지 폴백 활성화됨';
       } else {
@@ -5578,26 +6202,22 @@
         headline.textContent = `활성 CLI 슬롯: ${list.length}개 · 구독 로그인 확인: ${loggedInCount}/${list.length}개 · 오케스트레이터: ${activeOrch} (${lastDiagnostics.triad_state || 'TRIAD'})`;
       }
     }
-    if (sub) {
+    if (sub && diagChanged) {
       const stripped = (lastDiagnostics.forbidden_keys_stripped || ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GOOGLE_API_KEY']).join(', ');
       sub.textContent = `종량제 API 키 차단(Sanitized): ${stripped} 자동 제거 · 마지막 확인: ${new Date().toLocaleTimeString('ko-KR')}`;
     }
 
     if (!grid) {
-      renderCliQuotaGauges();
+      if (diagChanged) renderCliQuotaGauges();
       return;
     }
 
     // 3초 주기 폴링 중 변경이 없거나 사용자가 편집/삭제 확인 중이면 카드 DOM 덮어쓰기 방지
-    const cliGridSig = JSON.stringify(keys.map(k => {
-      const p = providers[k] || {};
-      return [k, p.label, p.auth_state, p.account_email, p.plan_name, p.orchestrator_tier, p.selected_model, p.executable, p.custom_executable, (p.available_models || []).length];
-    }));
     if (!forceRender && grid.children.length === keys.length) {
       const activeInGrid = grid.contains(document.activeElement);
       const hasDirtyTitle = Array.from(grid.querySelectorAll('.cli-title-inline-input')).some(inp => inp.classList.contains('is-dirty'));
       if (activeInGrid || hasDirtyTitle || Boolean(pendingRemoveSlotKey) || cliGridSig === lastCliAuthGridSig) {
-        renderCliQuotaGauges();
+        if (diagChanged) renderCliQuotaGauges();
         return;
       }
     }
@@ -5635,18 +6255,18 @@
             <div class="cli-auth-title" style="flex:1;min-width:0">
               <div class="cli-title-edit-wrap">
                 <input type="text" class="cli-title-inline-input" data-slot-title-input="${key}" data-orig-title="${escHtml(dispTitle)}" value="${escHtml(dispTitle)}" maxlength="80" title="클릭하여 AI 타이틀을 수정하고 Enter 또는 저장 버튼을 누르세요" aria-label="${escHtml(dispTitle)} AI 타이틀 수정">
-                <button type="button" class="btn-save-cli-title" data-slot-key="${key}" title="AI 타이틀 수정 / 저장">✏️ 이름 수정</button>
+                <button type="button" class="btn-save-cli-title" data-slot-key="${key}" title="AI 타이틀 수정 / 저장">${uiSvg('edit', 12)} 이름 수정</button>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
               <span class="cli-auth-badge ${state}">${p.auth_label || state}</span>
-              <button type="button" class="btn-remove-cli-slot" data-slot-key="${key}" title="${escHtml(dispTitle)} 로그인 슬롯 제거">🗑️ 제거</button>
+              <button type="button" class="btn-remove-cli-slot" data-slot-key="${key}" title="${escHtml(dispTitle)} 로그인 슬롯 제거">${uiSvg('trash', 12)} 제거</button>
             </div>
           </div>
           <div class="cli-auth-detail">${p.auth_detail || ''}</div>
           <div class="cli-auth-rows">
             <div class="cli-auth-row"><span>로그인 계정</span><strong>${p.account_email || '미로그인'}</strong></div>
-            <div class="cli-auth-row"><span>적용 중인 플랜</span><strong style="color:${p.is_subscribed ? (p.is_paid ? '#15803d' : '#0284c7') : '#64748b'}">${p.plan_name || p.plan_label || '미구독 / 미로그인'}</strong></div>
+            <div class="cli-auth-row"><span>적용 중인 플랜</span><strong style="color:${p.is_subscribed ? (p.is_paid ? '#15803d' : '#0369a1') : '#475569'}">${p.plan_name || p.plan_label || '미구독 / 미로그인'}</strong></div>
             <div class="cli-auth-row"><span>플랜 판별 근거</span><strong style="color:#334155">${planSrcLabel}</strong></div>
             <div class="cli-auth-row"><span>CLI 명령어 / 슬롯 ID</span><code>${cliName} (${key})</code></div>
             ${p.profile_dir ? `<div class="cli-auth-row"><span>격리 프로필 폴더</span><code>${p.profile_dir}</code></div>` : ''}
@@ -5656,8 +6276,8 @@
           </div>
           <div class="cli-plan-verify-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-              <label style="font-size:10px;font-weight:800;color:#0f6848">🤖 사용할 실제 모델 선택 (${p.models_source === 'agy_live_cli' ? `agy.exe 실시간 ${Array.isArray(p.available_models) ? p.available_models.length : 0}종` : 'CLI 지원 모델'})</label>
-              <span style="font-size:9.5px;font-weight:700;color:#64748b">자동 로드 등급: <b>${(p.orchestrator_tier || 'none').toUpperCase()}</b> · <code style="font-size:9px;color:#475569">${escHtml(p.selected_model || 'CLI 기본값')}</code></span>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#0f6848">${uiSvg('bot', 13)} 사용할 실제 모델 선택 (${p.models_source === 'agy_live_cli' ? `agy.exe 실시간 ${Array.isArray(p.available_models) ? p.available_models.length : 0}종` : 'CLI 지원 모델'})</label>
+              <span style="font-size:10.5px;font-weight:700;color:#475569">자동 로드 등급: <b>${(p.orchestrator_tier || 'none').toUpperCase()}</b> · <code style="font-size:10px;color:#475569">${escHtml(p.selected_model || 'CLI 기본값')}</code></span>
             </div>
             <select class="cli-plan-override-select cli-slot-model-select" data-slot-key="${key}" aria-label="${escHtml(dispTitle)} 사용할 실제 모델 선택">
               ${buildSlotModelOptionsHtml(p.available_models, p.selected_model)}
@@ -5676,16 +6296,16 @@
           }
           return `
               <div class="cli-quota-box" style="margin-top:0">
-                <div class="cli-quota-top"><span>📅 일일 제한 (Daily)</span><strong>${q.calls} / ${q.maxCalls}회 · 잔여 ${q.dailyRemainPct}%</strong></div>
+                <div class="cli-quota-top"><span>${uiSvg('calendar', 12)} 일일 제한 (Daily)</span><strong>${q.calls} / ${q.maxCalls}회 · 잔여 ${q.dailyRemainPct}%</strong></div>
                 <div class="cli-quota-track"><span class="cli-quota-fill ${q.level}" style="width:${q.dailyRemainPct}%"></span></div>
-                <div class="cli-quota-top" style="margin-top:3px"><span>🗓️ 월간 제한 (Monthly)</span><strong>${q.monthlyUsedCalls} / ${q.monthlyMaxCalls}회 · 잔여 ${q.monthlyRemainPct}%</strong></div>
+                <div class="cli-quota-top" style="margin-top:3px"><span>${uiSvg('calendar', 12)} 월간 제한 (Monthly)</span><strong>${q.monthlyUsedCalls} / ${q.monthlyMaxCalls}회 · 잔여 ${q.monthlyRemainPct}%</strong></div>
                 <div class="cli-quota-track"><span class="cli-quota-fill ${q.level}" style="width:${q.monthlyRemainPct}%"></span></div>
                 <div class="cli-quota-meta"><span>플랜: ${q.planName}</span><span class="cli-quota-pct ${q.level}">${q.statusBadgeText}</span></div>
               </div>
             `;
         })()}
           <div>
-            <label style="display:block;font-size:9.5px;font-weight:700;color:#475569;margin-bottom:4px">수동 실행 파일 경로 지정 (${cliName}.exe / .cmd)</label>
+            <label style="display:block;font-size:10.5px;font-weight:700;color:#475569;margin-bottom:4px">수동 실행 파일 경로 지정 (${cliName}.exe / .cmd)</label>
             <input type="text" class="cli-path-input" data-cli-path="${cliName}" value="${p.custom_executable || p.executable || ''}" placeholder="예: C:\\Users\\...\\${cliName}.exe">
           </div>
           <div class="cli-card-actions">
@@ -6212,8 +6832,8 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px">
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px" id="lfsBreadcrumbs"></div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span id="lfsNativeHintBadge" style="display:none;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px"></span>
-              <span id="lfsWritableBadge" style="font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:999px">확인 중...</span>
+              <span id="lfsNativeHintBadge" style="display:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px"></span>
+              <span id="lfsWritableBadge" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px">확인 중...</span>
             </div>
           </div>
 
@@ -6511,7 +7131,7 @@
     const bcEl = document.getElementById('lfsBreadcrumbs');
     if (bcEl) {
       const upBtn = data.parent_dir
-        ? `<button type="button" class="btn small" id="btnLfsParentDir" data-ppath="${escHtml(data.parent_dir)}" style="height:22px;padding:0 7px;font-size:9.5px;margin-right:4px">⬆️ 상위</button>`
+        ? `<button type="button" class="btn small" id="btnLfsParentDir" data-ppath="${escHtml(data.parent_dir)}" style="min-height:26px;padding:0 8px;font-size:10.5px;margin-right:4px">⬆️ 상위</button>`
         : '';
       const crumbs = (data.breadcrumbs || []).map((c, idx, arr) =>
         `<button type="button" class="btn-lfs-crumb" data-cpath="${escHtml(c.path)}" style="border:0;background:transparent;padding:1px 3px;cursor:pointer;font-size:10.5px;font-weight:${idx === arr.length - 1 ? '800' : '600'};color:${idx === arr.length - 1 ? '#0f6848' : '#334155'};text-decoration:${idx === arr.length - 1 ? 'none' : 'underline'}">${escHtml(c.name)}</button>${idx < arr.length - 1 ? '<span style="color:#94a3b8">/</span>' : ''}`
@@ -6559,11 +7179,11 @@
         <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1">
           <span style="font-size:13px">${f.is_project ? '📦' : '📁'}</span>
           <strong style="font-size:11.5px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(f.name)}</strong>
-          ${f.is_project ? '<span style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:4px;font-size:9px;font-weight:800">AI 생성 프로젝트</span>' : ''}
+          ${f.is_project ? '<span style="background:#dcfce7;color:#15803d;padding:1.5px 6px;border-radius:4px;font-size:10px;font-weight:800">AI 생성 프로젝트</span>' : ''}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-          <span style="font-size:9.5px;color:#64748b">${escHtml(f.mtime || '')}</span>
-          <span style="font-size:10px;color:#0f6848;font-weight:800">열기 →</span>
+          <span style="font-size:10.5px;color:#475569">${escHtml(f.mtime || '')}</span>
+          <span style="font-size:10.5px;color:#0f6848;font-weight:800">열기 →</span>
         </div>
       </div>
     `).join('');
@@ -6578,9 +7198,9 @@
             <span style="font-size:11px;color:#1e293b;font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(fl.name)}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-            <span style="font-size:9.5px;color:#94a3b8">${formatByteSize(fl.size)} · ${escHtml(fl.mtime || '')}</span>
-            ${previewable ? `<button type="button" class="btn small btn-lfs-preview" data-file="${escHtml(fl.path)}" style="height:22px;padding:0 7px;font-size:9.5px">👁 내용 보기</button>` : ''}
-            ${fl.web_url ? `<a href="${escHtml(fl.web_url)}" target="_blank" class="btn small" style="height:22px;padding:0 7px;font-size:9.5px;background:#f0f9ff;color:#0369a1;border-color:#7dd3fc">새 탭 ↗</a>` : ''}
+            <span style="font-size:10px;color:#475569">${formatByteSize(fl.size)} · ${escHtml(fl.mtime || '')}</span>
+            ${previewable ? `<button type="button" class="btn small btn-lfs-preview" data-file="${escHtml(fl.path)}" style="min-height:24px;padding:0 8px;font-size:10px">👁 내용 보기</button>` : ''}
+            ${fl.web_url ? `<a href="${escHtml(fl.web_url)}" target="_blank" class="btn small" style="min-height:24px;padding:0 8px;font-size:10px;background:#f0f9ff;color:#0369a1;border-color:#7dd3fc">새 탭 ↗</a>` : ''}
           </div>
         </div>
       `;
@@ -7254,6 +7874,62 @@
       .replace(/"/g, '&quot;');
   }
 
+  function wcagSafeAccent(col) {
+    const raw = String(col || '#0f6848').trim().toLowerCase();
+    const map = {
+      '#0284c7': '#0369a1',
+      '#d97706': '#92400e',
+      '#e11d48': '#be123c',
+      '#ea580c': '#c2410c',
+      '#16a34a': '#15803d',
+      '#10b981': '#047857',
+      '#2563eb': '#1d4ed8',
+      '#8b5cf6': '#6d28d9',
+      '#7c3aed': '#6d28d9',
+    };
+    return map[raw] || col || '#0f6848';
+  }
+
+  function uiSvg(kind, sz = 13) {
+    const map = {
+      folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+      folderOpen: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+      file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+      cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+      edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+      layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>',
+      palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+      git: '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+      bot: '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/>',
+      link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+      check: '<polyline points="20 6 9 17 4 12"/>',
+      checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+      alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+      x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+      sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+      building: '<rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><line x1="8" y1="6" x2="8.01" y2="6"/><line x1="12" y1="6" x2="12.01" y2="6"/><line x1="16" y1="6" x2="16.01" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/>',
+      refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+      send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+      terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+      briefcase: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+      users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
+      lightbulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+      book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      minusCircle: '<circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>'
+    };
+    const inner = map[kind] || map.file;
+    return `<svg class="ui-ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  }
+
   function syncSettingsBarFromTeam(teamId, customFeedback = null) {
     if (!latestTeamsSummary || !Array.isArray(latestTeamsSummary.teams)) return;
     const team = latestTeamsSummary.teams.find(t => t.id === teamId) || latestTeamsSummary.teams[0];
@@ -7277,13 +7953,13 @@
     if (badgeEl) {
       badgeEl.style.background = (isCloudPrimary || ws.is_google_drive_local) ? '#e0f2fe' : '#dcfce7';
       badgeEl.style.color = (isCloudPrimary || ws.is_google_drive_local) ? '#0369a1' : '#15803d';
-      badgeEl.textContent = isCloudPrimary
-        ? `☁️ [${team.name}] Google Drive 웹 폴더`
-        : `${ws.is_google_drive_local ? '☁️' : '🏢'} [${team.name}] 전용 작업 폴더`;
+      badgeEl.innerHTML = isCloudPrimary
+        ? `${uiSvg('cloud', 12)} [${escHtml(team.name)}] Google Drive 웹 폴더`
+        : `${uiSvg(ws.is_google_drive_local ? 'cloud' : 'building', 12)} [${escHtml(team.name)}] 전용 작업 폴더`;
     }
     if (activeTxtEl) {
       if (isCloudPrimary) {
-        activeTxtEl.innerHTML = `<a href="${escHtml(gd.folder_url)}" target="_blank" rel="noopener" style="color:#0284c7;text-decoration:underline">${escHtml(gd.folder_url)}</a>`;
+        activeTxtEl.innerHTML = `<a href="${escHtml(gd.folder_url)}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">${escHtml(gd.folder_url)}</a>`;
       } else {
         activeTxtEl.textContent = ws.effective_dir || 'deliverables/';
       }
@@ -7302,15 +7978,15 @@
       if (gd.connected && gd.configured_enabled) {
         gdBadge.style.background = '#dcfce7';
         gdBadge.style.color = '#15803d';
-        gdBadge.textContent = `☁️ [${team.name}] 클라우드 자동 업로드 ON`;
+        gdBadge.innerHTML = `${uiSvg('cloud', 12)} [${escHtml(team.name)}] 클라우드 자동 업로드 ON`;
       } else if (gd.connected) {
         gdBadge.style.background = '#e0f2fe';
         gdBadge.style.color = '#0369a1';
-        gdBadge.textContent = `☁️ Google Drive 연결됨 (팀 자동업로드 OFF)`;
+        gdBadge.innerHTML = `${uiSvg('cloud', 12)} Google Drive 연결됨 (팀 자동업로드 OFF)`;
       }
     }
     if (gdSum && gd.connected && gd.configured_enabled) {
-      gdSum.innerHTML = `팀 전용 클라우드 폴더: <b>📁 ${escHtml(gd.folder_name)}</b> — 이 팀의 미션 완료 시 자동 업로드됩니다.`;
+      gdSum.innerHTML = `팀 전용 클라우드 폴더: <b>${uiSvg('folder', 12)} ${escHtml(gd.folder_name)}</b> — 이 팀의 미션 완료 시 자동 업로드됩니다.`;
     }
     if (gdWebBtn && gd.folder_url && gd.connected) {
       gdWebBtn.style.display = 'inline-flex';
@@ -7323,23 +7999,30 @@
     } else if (fbEl) {
       fbEl.style.color = '#475569';
       const dispLoc = isCloudPrimary ? gd.folder_url : (ws.effective_dir || 'deliverables/');
-      fbEl.textContent = `💡 현재 선택된 [${team.name}] 팀의 작업 폴더(${dispLoc})에 결과물이 저장됩니다.${(!isCloudPrimary && ws.has_non_ascii_or_space) ? ' (한글/공백 포함: Flutter/RN 앱 빌드시 영문 경로 권장)' : ''}`;
+      fbEl.textContent = `현재 선택된 [${team.name}] 팀의 작업 폴더(${dispLoc})에 결과물이 저장됩니다.${(!isCloudPrimary && ws.has_non_ascii_or_space) ? ' (한글/공백 포함: Flutter/RN 앱 빌드시 영문 경로 권장)' : ''}`;
     }
   }
 
   function renderTeamsAndWorkspacesDashboard(ts, forceRender = false) {
     if (!ts || !Array.isArray(ts.teams)) return;
-    latestTeamsSummary = ts;
-    window.NEXUS_TEAMS_SUMMARY = ts;
-    const pBoardsCheck = document.getElementById('partRolesByTeamBoardsList');
-    if (pBoardsCheck && currentPartRoles && pBoardsCheck.querySelectorAll('.team-part-board-card').length !== ts.teams.length) {
-      syncPartRolesToDOM(currentPartRoles, true);
-    }
-
     const teams = ts.teams;
     const connected = Array.isArray(ts.connected_workspaces) ? ts.connected_workspaces : [];
     const unboundGdrives = Array.isArray(ts.available_mounted_gdrives) ? ts.available_mounted_gdrives : [];
     const gdGlobal = ts.gdrive_direct_status || {};
+    const teamsSig = JSON.stringify([teams, gdGlobal]);
+    const teamsChanged = forceRender || teamsSig !== lastTeamsEventSig;
+
+    latestTeamsSummary = ts;
+    window.NEXUS_TEAMS_SUMMARY = ts;
+    try { localStorage.setItem('nexus-teams-cache-v1', JSON.stringify(ts)); } catch (_) { }
+    if (teamsChanged) {
+      lastTeamsEventSig = teamsSig;
+      window.dispatchEvent(new CustomEvent('nexus:teams-updated', { detail: ts }));
+    }
+    const pBoardsCheck = document.getElementById('partRolesByTeamBoardsList');
+    if (pBoardsCheck && currentPartRoles && pBoardsCheck.querySelectorAll('.team-part-board-card').length !== teams.length) {
+      syncPartRolesToDOM(currentPartRoles, true);
+    }
 
     const cTeamsBadge = document.getElementById('dashTeamsCountBadge');
     const cWsBadge = document.getElementById('dashWorkspacesCountBadge');
@@ -7348,7 +8031,6 @@
 
     // 1) Render Team Cards Grid on index.html (hash-guarded so 3s polling never destroys unchanged DOM or active clicks)
     const gridEl = document.getElementById('dashboardTeamsGrid');
-    const teamsSig = JSON.stringify([teams, gdGlobal]);
     const skipTeamGridRebuild = Boolean(
       gridEl &&
       !forceRender &&
@@ -7376,20 +8058,70 @@
         const isCloudPrimary = Boolean(ws.is_cloud_primary && gd.folder_url);
         const cloudWebUrl = gd.folder_url || 'https://drive.google.com/drive/my-drive';
         const nonAsciiWarn = (!isCloudPrimary && ws.has_non_ascii_or_space)
-          ? `<span style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;padding:1px 6px;border-radius:5px;font-size:9px;font-weight:700" title="Flutter/RN 등 네이티브 앱 빌드 시 영문 전용 폴더 권장">한글/공백 포함</span>`
+          ? `<span style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:700" title="Flutter/RN 등 네이티브 앱 빌드 시 영문 전용 폴더 권장">한글/공백 포함</span>`
           : '';
 
-        const gdLineHtml = gd.configured_enabled
+        const gh = ws.github || {};
+        const fg = ws.figma || {};
+        const ghLineHtml = gh.enabled
           ? `<div class="team-folder-row" style="border-top:1px dashed #cbd5e1;padding-top:5px;margin-top:2px">
-               <span style="color:#0369a1;font-weight:700">☁️ 클라우드 폴더명: <b>${escHtml(gd.folder_name)}</b> ${gd.connected ? '<span style="color:#15803d">(자동 업로드 ON)</span>' : '<span style="color:#d97706">(로그인 대기)</span>'}</span>
-               <div style="display:flex;gap:8px;align-items:center">
-                 <button type="button" class="btn-change-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">다른 웹 폴더 선택</button>
-                 <a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0284c7;font-weight:800;font-size:10px;text-decoration:underline">웹 열기 ↗</a>
+               <span style="color:#0f172a;font-weight:700">${uiSvg('git', 12)} GitHub: <b>${escHtml(gh.repo_url || '미지정')}</b> (${escHtml(gh.branch || 'main')}) · ${gh.auto_push ? '<span style="color:#15803d">자동푸시 ON</span>' : '<span style="color:#64748b">수동</span>'}</span>
+               <div style="display:flex;gap:7px;align-items:center">
+                 <button type="button" class="btn-team-git-pull" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">Pull</button>
+                 <button type="button" class="btn-team-git-push" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0f6848;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">Commit &amp; Push</button>
+                 <button type="button" class="btn-team-git-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-repo="${escHtml(gh.repo_url || '')}" data-branch="${escHtml(gh.branch || 'main')}" style="border:0;background:transparent;color:#475569;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">변경</button>
                </div>
              </div>`
           : `<div class="team-folder-row" style="border-top:1px dashed #e2e8f0;padding-top:4px;margin-top:2px;color:#64748b;font-size:10px">
-               <span>☁️ Google Drive 클라우드 폴더 미지정</span>
-               <button type="button" class="btn-quick-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0284c7;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">${gdGlobal.connected ? '+ 클라우드 전용폴더 자동생성' : '구글 계정 연결하기'}</button>
+               <span>${uiSvg('git', 12)} GitHub 저장소 미지정</span>
+               <button type="button" class="btn-team-git-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-repo="" data-branch="${escHtml(gh.branch || 'main')}" style="border:0;background:transparent;color:#0f172a;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">+ GitHub 저장소 연결</button>
+             </div>`;
+
+        const fgLineHtml = fg.enabled
+          ? `<div class="team-folder-row" style="border-top:1px dashed #e9d5ff;padding-top:5px;margin-top:2px">
+               <span style="color:#6d28d9;font-weight:700">${uiSvg('palette', 12)} Figma: <b>${escHtml(fg.file_name || fg.file_key || '연결됨')}</b></span>
+               <div style="display:flex;gap:7px;align-items:center">
+                 <button type="button" class="btn-team-figma-sync" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="${escHtml(fg.file_url || '')}" style="border:0;background:transparent;color:#6d28d9;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">동기화</button>
+                 <button type="button" class="btn-team-figma-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="${escHtml(fg.file_url || '')}" style="border:0;background:transparent;color:#475569;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">변경</button>
+               </div>
+             </div>`
+          : `<div class="team-folder-row" style="border-top:1px dashed #e2e8f0;padding-top:4px;margin-top:2px;color:#64748b;font-size:10px">
+               <span>${uiSvg('palette', 12)} Figma 시안 미연결</span>
+               <button type="button" class="btn-team-figma-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="" style="border:0;background:transparent;color:#6d28d9;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">+ Figma 시안 연결</button>
+             </div>`;
+
+        const dcSum = window.__NEXUS_DESIGN_CATALOG_SUMMARY || null;
+        const dcThemeTitle = dcSum?.selected_theme?.name ? `${dcSum.selected_theme.name} (${dcSum.selected_theme.id})` : (dcSum?.config?.selected_theme_id || 'soft-app');
+        const dcCounts = dcSum?.counts || null;
+        const dcCountTxt = dcCounts?.total
+          ? `${dcCounts.total}종 · 테마 ${dcCounts.themes}·포트폴리오 ${(dcCounts.archives || 0) + (dcCounts.deliverables || 0)}`
+          : (dcSum?.catalog_items?.length ? `${dcSum.catalog_items.length}종` : '30종');
+        const dcLineHtml = t.id === 'team-design'
+          ? `<div class="team-folder-row" style="border-top:1px dashed #c4b5fd;padding-top:5px;margin-top:2px">
+               <span id="teamDesignCatalogLabel" style="color:#5b21b6;font-weight:700">${uiSvg('layers', 12)} 디자인 카탈로그 (${escHtml(dcCountTxt)}) · 기준 테마: <b>${escHtml(dcThemeTitle)}</b></span>
+               <div style="display:flex;gap:8px;align-items:center">
+                 <a href="design-catalog.html" style="color:#6d28d9;font-weight:800;font-size:10px;text-decoration:underline">카탈로그·포트폴리오 열기 ↗</a>
+                 <a href="knowledge-base.html" style="color:#0f6848;font-weight:800;font-size:10px;text-decoration:underline">지식 그래프 ↗</a>
+               </div>
+             </div>`
+          : (t.id === 'team-rnd'
+            ? `<div class="team-folder-row" style="border-top:1px dashed #a7f3d0;padding-top:4px;margin-top:2px">
+                 <span style="color:#065f46;font-weight:700">${uiSvg('book', 12)} 내부 마크다운 지식베이스 &amp; 리서치 볼트 연동</span>
+                 <a href="knowledge-base.html" style="color:#0f6848;font-weight:800;font-size:10px;text-decoration:underline">지식 그래프 열기 ↗</a>
+               </div>`
+            : '');
+
+        const gdLineHtml = gd.configured_enabled
+          ? `<div class="team-folder-row" style="border-top:1px dashed #cbd5e1;padding-top:5px;margin-top:2px">
+               <span style="color:#0369a1;font-weight:700">${uiSvg('cloud', 12)} 클라우드 폴더명: <b>${escHtml(gd.folder_name)}</b> ${gd.connected ? '<span style="color:#15803d">(자동 업로드 ON)</span>' : '<span style="color:#b45309">(로그인 대기)</span>'}</span>
+               <div style="display:flex;gap:8px;align-items:center">
+                 <button type="button" class="btn-change-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">다른 웹 폴더 선택</button>
+                 <a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;font-size:10.5px;text-decoration:underline">웹 열기 ↗</a>
+               </div>
+             </div>`
+          : `<div class="team-folder-row" style="border-top:1px dashed #e2e8f0;padding-top:4px;margin-top:2px;color:#475569;font-size:10.5px">
+               <span>${uiSvg('cloud', 12)} Google Drive 클라우드 폴더 미지정</span>
+               <button type="button" class="btn-quick-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">${gdGlobal.connected ? '+ 클라우드 전용폴더 자동생성' : '구글 계정 연결하기'}</button>
              </div>`;
 
         return `
@@ -7397,22 +8129,22 @@
             <div class="team-ws-head">
               <div>
                 <div class="team-ws-title-row">
-                  <span class="team-floor-pill" style="border-color:${escHtml(color)}44;color:${escHtml(color)}">🏢 ${escHtml(t.floor)}</span>
+                  <span class="team-floor-pill" style="border-color:${escHtml(color)}44;color:${escHtml(wcagSafeAccent(color))}">${uiSvg('building', 12)} ${escHtml(t.floor)}</span>
                   <span class="team-ws-name">${escHtml(t.name)}</span>
                   ${t.is_active
-            ? '<span class="team-active-pill">★ 현재 기본 작업팀</span>'
-            : `<button type="button" class="btn small btn-set-active-team" data-tid="${escHtml(t.id)}" style="height:21px;padding:0 7px;font-size:9.5px">기본 팀으로 전환</button>`}
+            ? `<span class="team-active-pill">${uiSvg('check', 11)} 현재 기본 작업팀</span>`
+            : `<button type="button" class="btn small btn-set-active-team" data-tid="${escHtml(t.id)}" style="min-height:24px;padding:0 8px;font-size:10.5px">기본 팀으로 전환</button>`}
                   ${t.orchestrator_mode === 'carbon'
-            ? '<span class="orch-tier-pill ultra">💎 Carbon</span>'
+            ? `<span class="orch-tier-pill ultra">${uiSvg('sparkles', 11)} Carbon</span>`
             : t.orchestrator_mode === 'argon'
-              ? '<span class="orch-tier-pill pro">🔷 Argon</span>'
-              : '<span class="orch-tier-pill free">⚡ Standard/전역</span>'}
+              ? `<span class="orch-tier-pill pro">${uiSvg('layers', 11)} Argon</span>`
+              : `<span class="orch-tier-pill free">${uiSvg('zap', 11)} Standard/전역</span>`}
                 </div>
                 ${t.description ? `<div class="team-ws-desc">${escHtml(t.description)}</div>` : ''}
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                <span data-team-status-pill="${escHtml(t.id)}" style="font-size:10px;font-weight:800;color:#15803d;background:#dcfce7;padding:3px 8px;border-radius:999px">🟢 대기 중</span>
-                <button type="button" class="btn small btn-stop-team-mission" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="display:none;height:24px;padding:0 8px;font-size:9.5px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">■ 이 팀 정지</button>
+                <span data-team-status-pill="${escHtml(t.id)}" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#15803d;background:#dcfce7;padding:3px 8px;border-radius:999px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a"></span>대기 중</span>
+                <button type="button" class="btn small btn-stop-team-mission" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="display:none;min-height:26px;padding:0 8px;font-size:10px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">■ 이 팀 정지</button>
                 <span data-team-active-count="${escHtml(t.id)}" style="font-size:10px;font-weight:800;color:${Number(t.active_mission_count || 0) > 0 ? '#1d4ed8' : '#475569'};background:${Number(t.active_mission_count || 0) > 0 ? '#dbeafe' : '#f1f5f9'};padding:3px 8px;border-radius:6px">진행 중 ${Number(t.active_mission_count || 0)}건</span>
               </div>
             </div>
@@ -7424,39 +8156,43 @@
 
             <div class="team-folder-box">
               <div class="team-folder-row">
-                <span style="font-weight:800;color:${(isCloudPrimary || ws.is_google_drive_local) ? '#0369a1' : '#0f172a'}">${isCloudPrimary ? '☁️ Google Drive 클라우드 전용 폴더' : (ws.is_google_drive_local ? '☁️ 로컬 마운트 드라이브 폴더' : (ws.is_default ? (ws.active_project_dir ? '📂 프로젝트 기반 작업 폴더 (자동 명명)' : '📂 프로젝트 기반 자동 폴더 (별도 미지정)') : '📂 팀 전용 작업 폴더'))}</span>
+                <span style="font-weight:800;color:${(isCloudPrimary || ws.is_google_drive_local) ? '#0369a1' : '#0f172a'}">${isCloudPrimary ? `${uiSvg('cloud', 12)} Google Drive 클라우드 전용 폴더` : (ws.is_google_drive_local ? `${uiSvg('cloud', 12)} 로컬 마운트 드라이브 폴더` : (ws.is_default ? (ws.active_project_dir ? `${uiSvg('folder', 12)} 프로젝트 기반 작업 폴더 (자동 명명)` : `${uiSvg('folder', 12)} 프로젝트 기반 자동 폴더 (별도 미지정)`) : `${uiSvg('folder', 12)} 팀 전용 작업 폴더`))}</span>
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                   ${nonAsciiWarn}
-                  <span style="background:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#dcfce7' : '#fee2e2'};color:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#15803d' : '#b91c1c'};padding:1px 6px;border-radius:5px;font-size:9px;font-weight:800">${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '✓ 연결됨' : '확인 필요'}</span>
-                  <span style="font-size:9.5px;color:#475569;font-weight:700">프로젝트 ${ws.project_count || 0} · 리포트 ${ws.report_count || 0} · 파일 ${ws.file_count || 0}</span>
+                  <span style="background:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#dcfce7' : '#fee2e2'};color:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#15803d' : '#b91c1c'};padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:800">${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '✓ 연결됨' : '확인 필요'}</span>
+                  <span style="font-size:10.5px;color:#475569;font-weight:700">프로젝트 ${ws.project_count || 0} · 리포트 ${ws.report_count || 0} · 파일 ${ws.file_count || 0}</span>
                 </div>
               </div>
-              <div class="team-folder-path">${isCloudPrimary ? `<a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0284c7;text-decoration:underline;word-break:break-all">${escHtml(cloudWebUrl)}</a>` : escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}${(!isCloudPrimary && ws.is_default && !ws.active_project_dir) ? ` <span style="color:#64748b;font-size:9.5px">(시작 시 YYYYMMDD_프로젝트명으로 자동 생성)</span>` : ''}</div>
+              <div class="team-folder-path">${isCloudPrimary ? `<a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline;word-break:break-all">${escHtml(cloudWebUrl)}</a>` : escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}${(!isCloudPrimary && ws.is_default && !ws.active_project_dir) ? ` <span style="color:#475569;font-size:10px">(시작 시 YYYYMMDD_프로젝트명으로 자동 생성)</span>` : ''}</div>
               ${gdLineHtml}
+              ${ghLineHtml}
+              ${fgLineHtml}
+              ${dcLineHtml}
             </div>
 
             <div class="team-ws-actions">
-              <button type="button" class="btn small btn-team-open-exp" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloudPrimary ? escHtml(cloudWebUrl) : ''}" style="height:28px;padding:0 9px;font-size:10px">${isCloudPrimary ? '☁️ 웹 폴더 열기 ↗' : '🗂️ 폴더 열기'}</button>
-              <button type="button" class="btn small btn-team-browse-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}" style="height:28px;padding:0 9px;font-size:10px">📂 작업 폴더 변경</button>
-              <button type="button" class="btn small btn-team-edit" data-tid="${escHtml(t.id)}" style="height:28px;padding:0 10px;font-size:10px">✏️ 팀 &amp; 폴더 상세편집</button>
-              <a href="settings.html?team=${encodeURIComponent(t.id)}#triadGoalForm" class="btn small" style="height:28px;padding:0 10px;font-size:10px;margin-left:auto;color:${escHtml(color)};border-color:${escHtml(color)}55;background:${escHtml(color)}0d">⚙ 상세 설정 ↗</a>
+              <button type="button" class="btn small btn-team-open-exp" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloudPrimary ? escHtml(cloudWebUrl) : ''}" style="height:28px;padding:0 9px;font-size:10px">${isCloudPrimary ? `${uiSvg('cloud', 12)} 웹 폴더 열기 ↗` : `${uiSvg('folder', 12)} 폴더 열기`}</button>
+              <button type="button" class="btn small btn-team-browse-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}" style="height:28px;padding:0 9px;font-size:10px">${uiSvg('folderOpen', 12)} 작업 폴더 변경</button>
+              <button type="button" class="btn small btn-team-edit" data-tid="${escHtml(t.id)}" style="height:28px;padding:0 10px;font-size:10px">${uiSvg('edit', 12)} 팀 &amp; 폴더 상세편집</button>
+              <a href="settings.html?team=${encodeURIComponent(t.id)}#triadGoalForm" class="btn small" style="min-height:28px;padding:0 10px;font-size:10.5px;margin-left:auto;color:${escHtml(wcagSafeAccent(color))};border-color:${escHtml(color)}55;background:${escHtml(color)}0d">${uiSvg('sliders', 12)} 상세 설정 ↗</a>
             </div>
 
             <div class="team-dispatch-box">
               <div class="team-dispatch-head-row">
-                <span style="font-size:9.5px;font-weight:800;color:${escHtml(color)}">🚀 [${escHtml(t.name)}] 전용 프로젝트 지시창 (타 팀 프로젝트와 동시 가동 가능)</span>
+                <span style="font-size:10.5px;font-weight:800;color:${escHtml(wcagSafeAccent(color))}">${uiSvg('send', 12)} [${escHtml(t.name)}] 전용 프로젝트 지시창 (타 팀 프로젝트와 동시 가동 가능)</span>
                 ${buildDispatchFolderSwitchButtonsHtml(t.id)}
               </div>
               ${buildDispatchContinueBarHtml(t.id, t.name, ws.effective_dir || '', ws.recent_project_folders || [])}
               <form class="team-dispatch-form" data-tid="${escHtml(t.id)}" data-fstate-key="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-head-cli="${escHtml(r.head || 'antigravity_sdk')}">
                 <select class="team-dispatch-select" aria-label="${escHtml(t.name)} 실행 모드 선택">
-                  <option value="standard" selected>🔄 Standard (표준)</option>
-                  <option value="quick">⚡ Quick (고속)</option>
-                  <option value="deep">🔬 Deep (심층)</option>
-                  <option value="ask">💬 간단 질문 (즉답)</option>
+                  <option value="standard" selected>Standard (표준)</option>
+                  <option value="quick">Quick (고속)</option>
+                  <option value="deep">Deep (심층)</option>
+                  <option value="ask">간단 질문 (즉답)</option>
                 </select>
                 <input type="text" class="team-dispatch-input" placeholder="[${escHtml(t.name)}]에 맡길 프로젝트 목표(Goal) 입력..." aria-label="${escHtml(t.name)} 업무지시 입력" required>
-                <button type="submit" class="team-dispatch-btn" style="background:${escHtml(color)}">🚀 프로젝트 시작</button>
+                <button type="button" class="vinco-mic-btn btn-team-dispatch-mic" title="마이크로 음성 지시 입력 (클릭 시 녹음 시작·종료)" aria-label="${escHtml(t.name)} 음성 지시 입력"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg><span>음성</span></button>
+                <button type="submit" class="team-dispatch-btn" style="background:${escHtml(wcagSafeAccent(color))}">프로젝트 시작 ↗</button>
               </form>
               <div class="team-live-progress-strip" data-team-live-strip="${escHtml(t.id)}" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;font-size:10.5px;line-height:1.5"></div>
               <div class="team-dispatch-status" data-status-tid="${escHtml(t.id)}"></div>
@@ -7467,6 +8203,16 @@
 
       bindDispatchFolderConnectControls(gridEl);
       teams.forEach(t => syncDispatchContinueUiForKey(gridEl, t.id));
+
+      gridEl.querySelectorAll('.btn-team-dispatch-mic').forEach(micBtn => {
+        micBtn.addEventListener('click', () => {
+          const form = micBtn.closest('.team-dispatch-form');
+          const inp = form?.querySelector('.team-dispatch-input');
+          if (inp && window.VincoVoice) {
+            window.VincoVoice.toggleMic(inp, micBtn);
+          }
+        });
+      });
 
       gridEl.querySelectorAll('.team-dispatch-form').forEach(form => {
         form.addEventListener('submit', async (ev) => {
@@ -7484,28 +8230,28 @@
 
           if (mode === 'ask') {
             inp.value = '';
-            const origTxt = btn ? btn.textContent : '🚀 업무 지시';
-            if (btn) { btn.disabled = true; btn.textContent = '⏳ 응답 중...'; }
+            const origHtml = btn ? btn.innerHTML : '프로젝트 시작 ↗';
+            if (btn) { btn.disabled = true; btn.innerHTML = `${uiSvg('refresh', 12)} 응답 중...`; }
             if (stBox) {
               stBox.style.display = 'block';
               stBox.style.background = '#f8fafc';
               stBox.style.borderColor = '#cbd5e1';
               stBox.style.color = '#334155';
               stBox.dataset.pinned = '1';
-              stBox.textContent = `💭 [${tname}] '${goal}' 질문에 대한 답변을 생성 중입니다...`;
+              stBox.textContent = `[${tname}] '${goal}' 질문에 대한 답변을 생성 중입니다...`;
             }
             const ans = await askDirectQuestion(headCli, goal, `${tname} 리드 AI`);
             if (stBox) {
               stBox.style.background = '#f0fdf4';
               stBox.style.borderColor = '#86efac';
               stBox.style.color = '#166534';
-              stBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><strong>💬 [${escHtml(ans.label || tname)}]</strong> ${escHtml(ans.answer || '')}</div><button type="button" class="btn-close-dispatch-status" style="border:0;background:transparent;color:#64748b;cursor:pointer;font-size:11px;padding:0 2px">✕</button></div>`;
+              stBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><strong>${uiSvg('send', 12)} [${escHtml(ans.label || tname)}]</strong> ${escHtml(ans.answer || '')}</div><button type="button" class="btn-close-dispatch-status" style="border:0;background:transparent;color:#64748b;cursor:pointer;font-size:11px;padding:0 2px">✕</button></div>`;
               stBox.querySelector('.btn-close-dispatch-status')?.addEventListener('click', () => {
                 delete stBox.dataset.pinned;
                 stBox.style.display = 'none';
               });
             }
-            if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+            if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
             return;
           }
 
@@ -7523,8 +8269,8 @@
               stBox.style.background = '#f0fdf4';
               stBox.style.borderColor = '#86efac';
               stBox.style.color = '#166534';
-              const folderHint = fState.mode === 'continue' ? ` (📂 기존 폴더 이어하기: ${formatShortFolderLabel(fState.dir)})` : '';
-              stBox.textContent = `🚀 [${tname} · ${mode.toUpperCase()}] '${goal}' 업무 파이프라인이 시작되었습니다!${folderHint} 바로 아래 실시간 파이프라인 실행 로그 및 산출물 섹션에서 진행 상황을 확인하세요.`;
+              const folderHint = fState.mode === 'continue' ? ` (기존 폴더 이어하기: ${formatShortFolderLabel(fState.dir)})` : '';
+              stBox.textContent = `[시작됨] [${tname} · ${mode.toUpperCase()}] '${goal}' 업무 파이프라인이 시작되었습니다.${folderHint} 바로 아래 실시간 파이프라인 실행 로그 및 산출물 섹션에서 진행 상황을 확인하세요.`;
               setTimeout(() => {
                 delete stBox.dataset.pinned;
                 stBox.style.display = 'none';
@@ -7533,7 +8279,7 @@
               stBox.style.background = '#fef2f2';
               stBox.style.borderColor = '#fecaca';
               stBox.style.color = '#b91c1c';
-              stBox.textContent = `⚠️ ${res?.error || '업무 지시를 시작할 수 없습니다.'}`;
+              stBox.textContent = `[오류] ${res?.error || '업무 지시를 시작할 수 없습니다.'}`;
               setTimeout(() => { delete stBox.dataset.pinned; }, 6000);
             }
           }
@@ -7624,18 +8370,137 @@
             const d = await res.json().catch(() => ({}));
             if (res.ok && d.teams_summary) {
               renderTeamsAndWorkspacesDashboard(d.teams_summary, true);
-              showTeamCardFlashMessage(tid, `☁️ ${d.message || 'Google Drive 전용 클라우드 폴더가 생성되어 팀에 연결되었습니다!'}`);
+              showTeamCardFlashMessage(tid, `[클라우드] ${d.message || 'Google Drive 전용 클라우드 폴더가 생성되어 팀에 연결되었습니다.'}`);
             } else {
-              showTeamCardFlashMessage(tid, `❌ ${d.error || '클라우드 전용 폴더 생성 실패'}`, true);
+              showTeamCardFlashMessage(tid, `[오류] ${d.error || '클라우드 전용 폴더 생성 실패'}`, true);
             }
           } catch (_) {
-            showTeamCardFlashMessage(tid, '❌ 서버 통신 오류가 발생했습니다.', true);
+            showTeamCardFlashMessage(tid, '[오류] 서버 통신 오류가 발생했습니다.', true);
           } finally {
             btn.disabled = false;
             btn.textContent = orig;
           }
         });
       });
+
+      gridEl.querySelectorAll('.btn-team-git-bind').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const tid = btn.dataset.tid;
+          const tname = btn.dataset.tname || tid;
+          const curRepo = btn.dataset.repo || '';
+          const curBr = btn.dataset.branch || 'main';
+          const repoUrl = prompt(`[${tname}]에 연결할 GitHub 원격 저장소 URL(.git)을 입력하세요 (해제하려면 빈 값):`, curRepo);
+          if (repoUrl === null) return;
+          const trimmed = repoUrl.trim();
+          const branch = trimmed ? (prompt('대상 브랜치 이름:', curBr) ?? curBr).trim() || 'main' : curBr;
+          try {
+            const res = await apiFetch('/ops/github/action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'bind_team', team_id: tid, remote_url: trimmed, branch, enabled: Boolean(trimmed), auto_push: true })
+            });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok && d.teams_summary) {
+              renderTeamsAndWorkspacesDashboard(d.teams_summary, true);
+              showTeamCardFlashMessage(tid, `[GitHub] ${d.message || 'GitHub 저장소 연결 완료'}`);
+            } else {
+              showTeamCardFlashMessage(tid, `[오류] ${d.error || 'GitHub 저장소 연결 실패'}`, true);
+            }
+          } catch (_) {
+            showTeamCardFlashMessage(tid, '[오류] 서버 통신 오류가 발생했습니다.', true);
+          }
+        });
+      });
+
+      gridEl.querySelectorAll('.btn-team-git-pull, .btn-team-git-push').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const tid = btn.dataset.tid;
+          const isPush = btn.classList.contains('btn-team-git-push');
+          const orig = btn.textContent;
+          let msg = '';
+          if (isPush) {
+            msg = (prompt(`[${btn.dataset.tname}] 커밋 & 푸시 메시지 (비워두면 자동 생성):`, '') ?? null);
+            if (msg === null) return;
+          }
+          btn.disabled = true;
+          btn.textContent = isPush ? '푸시 중...' : '풀 중...';
+          try {
+            const res = await apiFetch('/ops/github/action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: isPush ? 'commit_push' : 'pull', team_id: tid, message: msg })
+            });
+            const d = await res.json().catch(() => ({}));
+            showTeamCardFlashMessage(tid, `${d.ok ? '[GitHub]' : '[오류]'} ${d.message || d.error || '완료'}`, !d.ok);
+          } catch (_) {
+            showTeamCardFlashMessage(tid, '[오류] GitHub 실행 중 오류가 발생했습니다.', true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        });
+      });
+
+      gridEl.querySelectorAll('.btn-team-figma-bind, .btn-team-figma-sync').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const tid = btn.dataset.tid;
+          const tname = btn.dataset.tname || tid;
+          const isBind = btn.classList.contains('btn-team-figma-bind');
+          let fUrl = btn.dataset.url || '';
+          if (isBind) {
+            const entered = prompt(`[${tname}]에 연결할 Figma 파일/프레임 URL을 입력하세요:`, fUrl);
+            if (entered === null || !entered.trim()) return;
+            fUrl = entered.trim();
+          }
+          const orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = '동기화 중...';
+          try {
+            const res = await apiFetch('/ops/figma/sync', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ team_id: tid, file_url: fUrl, force_refresh: true })
+            });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok) {
+              if (d.teams_summary) renderTeamsAndWorkspacesDashboard(d.teams_summary, true);
+              showTeamCardFlashMessage(tid, `[Figma] ${d.message || 'Figma 시안 동기화 완료'}`);
+            } else {
+              showTeamCardFlashMessage(tid, `[오류] ${d.error || 'Figma 동기화 실패'}`, true);
+            }
+          } catch (_) {
+            showTeamCardFlashMessage(tid, '[오류] Figma 연동 중 오류가 발생했습니다.', true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        });
+      });
+
+      // Consume pending Knowledge Base -> Team Dispatch handoff once teams DOM is ready
+      try {
+        const rawKbHandoff = sessionStorage.getItem('vinco_kb_handoff');
+        if (rawKbHandoff) {
+          const kbPayload = JSON.parse(rawKbHandoff);
+          const targetTid = (kbPayload?.teamId && kbPayload.teamId !== 'auto') ? kbPayload.teamId : (teams.find(x => x.is_active)?.id || teams[0]?.id || '');
+          const form = (targetTid ? gridEl.querySelector(`.team-dispatch-form[data-tid="${CSS.escape(targetTid)}"]`) : null) || gridEl.querySelector('.team-dispatch-form');
+          const inp = form?.querySelector('.team-dispatch-input');
+          if (inp && kbPayload?.prompt) {
+            sessionStorage.removeItem('vinco_kb_handoff');
+            inp.value = String(kbPayload.prompt).replace(/\s*\n+\s*/g, ' ').trim();
+            inp.focus();
+            inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showTeamCardFlashMessage(form.dataset.tid || targetTid, `[지식베이스] 문서 '${kbPayload.title || kbPayload.id}' 프롬프트가 입력창에 채워졌습니다.`);
+          }
+        }
+      } catch (_) { }
+    }
+
+    const ghTeamSel = document.getElementById('githubActionTeamSelect');
+    if (ghTeamSel) {
+      const prevVal = ghTeamSel.value;
+      ghTeamSel.innerHTML = '<option value="">루트 저장소 (전체)</option>' + teams.map(t => `<option value="${escHtml(t.id)}">${escHtml(t.name)}</option>`).join('');
+      if (prevVal && teams.some(t => t.id === prevVal)) ghTeamSel.value = prevVal;
     }
 
     // 2) Render Unified Connected Workspaces List (#connectedWorkspacesList on index.html & #settingsConnectedWorkspacesList on settings.html)
@@ -7643,7 +8508,7 @@
     const settingsWsListEl = document.getElementById('settingsConnectedWorkspacesList');
     const wsSumLbl = document.getElementById('connectedWsSummaryLabel');
     const settingsWsSumLbl = document.getElementById('settingsConnectedWsSummaryLabel');
-    const gdAccTxt = gdGlobal.connected ? ` · ☁️ Google Drive 계정 연결됨(${gdGlobal.account_email || 'OAuth'})` : '';
+    const gdAccTxt = gdGlobal.connected ? ` · Google Drive 계정 연결됨(${gdGlobal.account_email || 'OAuth'})` : '';
     const wsSummaryStr = `총 ${connected.length}개 활성 작업 폴더 연결됨${unboundGdrives.length ? ` · 감지된 로컬 드라이브 ${unboundGdrives.length}개` : ''}${gdAccTxt}`;
     if (wsSumLbl) wsSumLbl.textContent = wsSummaryStr;
     if (settingsWsSumLbl) settingsWsSumLbl.textContent = wsSummaryStr;
@@ -7654,12 +8519,12 @@
       const rowsHtml = connected.map(w => {
         const isCloud = w.kind === 'gdrive_cloud';
         const teamBadges = (w.teams || []).length > 0
-          ? w.teams.map(tb => `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;background:${escHtml(tb.color || '#0f6848')}14;color:${escHtml(tb.color || '#0f6848')};border:1px solid ${escHtml(tb.color || '#0f6848')}40;font-size:10px;font-weight:800">${escHtml(tb.floor)} · ${escHtml(tb.name)}${tb.is_active ? ' ★' : ''}</span>`).join(' ')
-          : `<span style="padding:2px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;font-size:10px;font-weight:700">전역 공통 폴더</span>`;
+          ? w.teams.map(tb => `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;background:${escHtml(tb.color || '#0f6848')}14;color:${escHtml(wcagSafeAccent(tb.color || '#0f6848'))};border:1px solid ${escHtml(tb.color || '#0f6848')}40;font-size:10px;font-weight:800">${escHtml(tb.floor)} · ${escHtml(tb.name)}${tb.is_active ? ' · 기본' : ''}</span>`).join(' ')
+          : `<span style="padding:2px 7px;border-radius:6px;background:#f1f5f9;color:#475569;font-size:10px;font-weight:700">전역 공통 폴더</span>`;
 
         const actionBtn = isCloud
-          ? `<a href="${escHtml(w.web_url || 'https://drive.google.com/drive/my-drive')}" target="_blank" class="btn small" style="height:26px;padding:0 10px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">☁️ 웹 드라이브 열기 ↗</a>`
-          : `<button type="button" class="btn small btn-conn-ws-open" data-dir="${escHtml(w.path)}" data-wname="${escHtml(w.display_name || '')}" style="height:26px;padding:0 10px;font-size:10px">🗂️ 탐색기 열기</button>`;
+          ? `<a href="${escHtml(w.web_url || 'https://drive.google.com/drive/my-drive')}" target="_blank" class="btn small" style="height:26px;padding:0 10px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">${uiSvg('cloud', 12)} 웹 드라이브 열기 ↗</a>`
+          : `<button type="button" class="btn small btn-conn-ws-open" data-dir="${escHtml(w.path)}" data-wname="${escHtml(w.display_name || '')}" style="height:26px;padding:0 10px;font-size:10px">${uiSvg('folder', 12)} 탐색기 열기</button>`;
 
         return `
           <div class="connected-ws-row">
@@ -7667,8 +8532,8 @@
               <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
                 <span style="background:${isCloud || w.kind === 'gdrive_mounted' ? '#e0f2fe' : '#f1f5f9'};color:${isCloud || w.kind === 'gdrive_mounted' ? '#0369a1' : '#1e293b'};padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800">${escHtml(w.kind_label)}</span>
                 <strong style="font-family:var(--font-mono);font-size:11px;color:#0f172a;word-break:break-all">${escHtml(w.path)}</strong>
-                <span style="background:${w.is_accessible ? '#dcfce7' : '#fee2e2'};color:${w.is_accessible ? '#15803d' : '#b91c1c'};padding:1.5px 6px;border-radius:5px;font-size:9.5px;font-weight:800">${w.is_accessible ? '✓ 정상 연결' : '승인/확인 필요'}</span>
-                ${w.has_non_ascii_or_space ? `<span style="background:#fff7ed;color:#c2410c;padding:1.5px 6px;border-radius:5px;font-size:9px;font-weight:700">한글/공백 포함</span>` : ''}
+                <span style="background:${w.is_accessible ? '#dcfce7' : '#fee2e2'};color:${w.is_accessible ? '#15803d' : '#b91c1c'};padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:800">${w.is_accessible ? '✓ 정상 연결' : '승인/확인 필요'}</span>
+                ${w.has_non_ascii_or_space ? `<span style="background:#fff7ed;color:#c2410c;padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:700">한글/공백 포함</span>` : ''}
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                 <span style="font-size:10px;color:#64748b">연결된 팀:</span>
@@ -7686,11 +8551,11 @@
       const unboundHtml = unboundGdrives.map(gd => `
         <div class="connected-ws-row" style="background:#f0f9ff;border-style:dashed;border-color:#7dd3fc">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="background:#bae6fd;color:#0369a1;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800">☁️ 감지된 Google Drive 볼륨</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;background:#bae6fd;color:#0369a1;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800">${uiSvg('cloud', 11)} 감지된 Google Drive 볼륨</span>
             <strong style="font-family:var(--font-mono);font-size:11px;color:#0c4a6e">${escHtml(gd.root)}</strong>
             <span style="font-size:10px;color:#0369a1">새 팀의 전용 작업 폴더로 바로 연결할 수 있습니다.</span>
           </div>
-          <button type="button" class="btn small btn-bind-mounted-gd" data-suggested="${escHtml(gd.suggested || gd.root)}" style="height:26px;padding:0 10px;font-size:10px;background:#0284c7;color:#fff;border-color:#0284c7">➕ 이 경로로 새 팀 만들기</button>
+          <button type="button" class="btn small btn-bind-mounted-gd" data-suggested="${escHtml(gd.suggested || gd.root)}" style="min-height:28px;padding:0 10px;font-size:10.5px;background:#0369a1;color:#fff;border-color:#0369a1">＋ 이 경로로 새 팀 만들기</button>
         </div>
       `).join('');
 
@@ -7775,28 +8640,28 @@
 
         if (mode === 'ask') {
           inp.value = '';
-          const origTxt = btn ? btn.textContent : '🚀 프로젝트 시작';
-          if (btn) { btn.disabled = true; btn.textContent = '⏳ 응답 중...'; }
+          const origHtml = btn ? btn.innerHTML : '프로젝트 시작 ↗';
+          if (btn) { btn.disabled = true; btn.innerHTML = `${uiSvg('refresh', 11)} 응답 중...`; }
           if (stBox) {
             stBox.style.display = 'block';
             stBox.style.background = '#f8fafc';
             stBox.style.borderColor = '#cbd5e1';
             stBox.style.color = '#334155';
             stBox.dataset.pinned = '1';
-            stBox.textContent = `💭 [${tname}] '${goal}' 질문 응답 생성 중...`;
+            stBox.textContent = `[${tname}] '${goal}' 질문 응답 생성 중...`;
           }
           const ans = await askDirectQuestion(headCli, goal, `${tname} 총괄팀장`);
           if (stBox) {
             stBox.style.background = '#f0fdf4';
             stBox.style.borderColor = '#86efac';
             stBox.style.color = '#166534';
-            stBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><strong>💬 [${escHtml(ans.label || tname)}]</strong> ${escHtml(ans.answer || '')}</div><button type="button" class="btn-close-dispatch-status" style="border:0;background:transparent;color:#64748b;cursor:pointer;font-size:11px;padding:0 2px">✕</button></div>`;
+            stBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><strong>${uiSvg('send', 12)} [${escHtml(ans.label || tname)}]</strong> ${escHtml(ans.answer || '')}</div><button type="button" class="btn-close-dispatch-status" style="border:0;background:transparent;color:#64748b;cursor:pointer;font-size:11px;padding:0 2px">✕</button></div>`;
             stBox.querySelector('.btn-close-dispatch-status')?.addEventListener('click', () => {
               delete stBox.dataset.pinned;
               stBox.style.display = 'none';
             });
           }
-          if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+          if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
           return;
         }
 
@@ -7814,8 +8679,8 @@
             stBox.style.background = '#f0fdf4';
             stBox.style.borderColor = '#86efac';
             stBox.style.color = '#166534';
-            const contNote = fState.mode === 'continue' ? ` (📂 기존 폴더 이어하기: ${formatShortFolderLabel(fState.dir)})` : '';
-            stBox.textContent = `🚀 [${tname}] '${goal}' 프로젝트가 독립 파이프라인으로 시작되었습니다!${contNote} 다른 팀 입력창에서도 동시에 새 프로젝트를 실행할 수 있습니다.`;
+            const contNote = fState.mode === 'continue' ? ` (기존 폴더 이어하기: ${formatShortFolderLabel(fState.dir)})` : '';
+            stBox.textContent = `[시작됨] [${tname}] '${goal}' 프로젝트가 독립 파이프라인으로 시작되었습니다.${contNote} 다른 팀 입력창에서도 동시에 새 프로젝트를 실행할 수 있습니다.`;
             setTimeout(() => {
               delete stBox.dataset.pinned;
               stBox.style.display = 'none';
@@ -7824,7 +8689,7 @@
             stBox.style.background = '#fef2f2';
             stBox.style.borderColor = '#fecaca';
             stBox.style.color = '#b91c1c';
-            stBox.textContent = `⚠️ ${res?.error || '프로젝트를 시작할 수 없습니다.'}`;
+            stBox.textContent = `[오류] ${res?.error || '프로젝트를 시작할 수 없습니다.'}`;
           }
         }
       });
@@ -7882,7 +8747,7 @@
         globalContMount.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:6px;padding:8px 11px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1">
             <div class="team-dispatch-head-row">
-              <span style="font-size:10.5px;font-weight:800;color:#0f172a">📂 작업 폴더 방식 선택 <span style="font-weight:600;color:#64748b;font-size:10px">(미션 실행 모드일 때 적용 · 통합보고서 .md 파일도 해당 작업 폴더 내부에 생성됨)</span></span>
+              <span style="font-size:10.5px;font-weight:800;color:#0f172a">${uiSvg('folder', 12)} 작업 폴더 방식 선택 <span style="font-weight:600;color:#64748b;font-size:10px">(미션 실행 모드일 때 적용 · 통합보고서 .md 파일도 해당 작업 폴더 내부에 생성됨)</span></span>
               ${buildDispatchFolderSwitchButtonsHtml('__global__')}
             </div>
             ${buildDispatchContinueBarHtml('__global__', activeTeamObj.name || '선택 팀', gWs.effective_dir || '', gRecs)}
@@ -7921,50 +8786,50 @@
       const cloudWebUrl = gd.folder_url || 'https://drive.google.com/drive/my-drive';
       const isConnectedOk = isCloudPrimary ? Boolean(gd.connected) : Boolean(ws.is_accessible);
       const folderTypeTitle = isCloudPrimary
-        ? '☁️ Google Drive 클라우드 전용 폴더'
-        : (ws.is_google_drive_local ? '☁️ 로컬 마운트 드라이브 폴더' : (ws.is_default ? (ws.active_project_dir ? '📂 프로젝트 기반 작업 폴더 (자동 명명)' : '📂 프로젝트 기반 자동 폴더 (별도 미지정)') : '📂 팀 전용 작업 폴더'));
+        ? `${uiSvg('cloud', 11)} Google Drive 클라우드 전용 폴더`
+        : (ws.is_google_drive_local ? `${uiSvg('cloud', 11)} 로컬 마운트 드라이브 폴더` : (ws.is_default ? (ws.active_project_dir ? `${uiSvg('folder', 11)} 프로젝트 기반 작업 폴더 (자동 명명)` : `${uiSvg('folder', 11)} 프로젝트 기반 자동 폴더 (별도 미지정)`) : `${uiSvg('folder', 11)} 팀 전용 작업 폴더`));
       const gdSubLineHtml = gd.configured_enabled
-        ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-top:4px;margin-top:2px;border-top:1px dashed #cbd5e1;font-size:9.5px">
-             <span style="color:#0369a1;font-weight:700">☁️ 클라우드 폴더: <b>${escHtml(gd.folder_name)}</b> ${gd.connected ? '<span style="color:#15803d">(자동 업로드 ON)</span>' : '<span style="color:#d97706">(로그인 대기)</span>'}</span>
+        ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-top:4px;margin-top:2px;border-top:1px dashed #cbd5e1;font-size:10.5px">
+             <span style="color:#0369a1;font-weight:700">${uiSvg('cloud', 11)} 클라우드 폴더: <b>${escHtml(gd.folder_name)}</b> ${gd.connected ? '<span style="color:#15803d">(자동 업로드 ON)</span>' : '<span style="color:#b45309">(로그인 대기)</span>'}</span>
              <div style="display:flex;gap:7px;align-items:center">
-               <button type="button" class="btn-settings-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:9.5px;cursor:pointer;padding:0;text-decoration:underline">웹 폴더 변경</button>
-               <a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0284c7;font-weight:800;font-size:9.5px;text-decoration:underline">웹 열기 ↗</a>
+               <button type="button" class="btn-settings-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">웹 폴더 변경</button>
+               <a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;font-size:10.5px;text-decoration:underline">웹 열기 ↗</a>
              </div>
            </div>`
-        : `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:4px;margin-top:2px;border-top:1px dashed #e2e8f0;font-size:9.5px;color:#64748b">
-             <span>☁️ Google Drive 클라우드 폴더 미지정</span>
-             <button type="button" class="btn-settings-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0284c7;font-weight:800;font-size:9.5px;cursor:pointer;padding:0;text-decoration:underline">${gdGlobal.connected ? '+ 웹 폴더 선택' : '구글 계정 연결'}</button>
+        : `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:4px;margin-top:2px;border-top:1px dashed #e2e8f0;font-size:10.5px;color:#475569">
+             <span>${uiSvg('cloud', 11)} Google Drive 클라우드 폴더 미지정</span>
+             <button type="button" class="btn-settings-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">${gdGlobal.connected ? '+ 웹 폴더 선택' : '구글 계정 연결'}</button>
            </div>`;
 
       return `
         <div style="padding:12px 14px;border-radius:11px;background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid ${escHtml(color)};display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;background:${escHtml(color)}15;color:${escHtml(color)};border:1px solid ${escHtml(color)}44">🏢 ${escHtml(t.floor || '1F')}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;background:${escHtml(color)}15;color:${escHtml(wcagSafeAccent(color))};border:1px solid ${escHtml(color)}44">${uiSvg('building', 11)} ${escHtml(t.floor || '1F')}</span>
               <strong style="font-size:12.5px;color:#0f172a">${escHtml(t.name)}</strong>
-              <span style="font-size:9.5px;color:#64748b;font-weight:700">(${(t.member_ids || []).length}명)</span>
+              <span style="font-size:10.5px;color:#475569;font-weight:700">(${(t.member_ids || []).length}명)</span>
             </div>
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-              <span data-team-status-pill="${escHtml(t.id)}" style="font-size:9.5px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px">🟢 대기 중</span>
-              <span data-team-active-count="${escHtml(t.id)}" style="font-size:9.5px;font-weight:800;color:${Number(t.active_mission_count || 0) > 0 ? '#1d4ed8' : '#475569'};background:${Number(t.active_mission_count || 0) > 0 ? '#dbeafe' : '#f1f5f9'};padding:2px 7px;border-radius:6px">진행 중 ${Number(t.active_mission_count || 0)}건</span>
-              <button type="button" class="btn small btn-stop-team-mission" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="display:none;height:22px;padding:0 7px;font-size:9px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">■ 이 팀 정지</button>
+              <span data-team-status-pill="${escHtml(t.id)}" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a"></span>대기 중</span>
+              <span data-team-active-count="${escHtml(t.id)}" style="font-size:10px;font-weight:800;color:${Number(t.active_mission_count || 0) > 0 ? '#1d4ed8' : '#475569'};background:${Number(t.active_mission_count || 0) > 0 ? '#dbeafe' : '#f1f5f9'};padding:2px 7px;border-radius:6px">진행 중 ${Number(t.active_mission_count || 0)}건</span>
+              <button type="button" class="btn small btn-stop-team-mission" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="display:none;min-height:24px;padding:0 8px;font-size:10px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">■ 이 팀 정지</button>
             </div>
           </div>
 
           <div class="team-dispatch-head-row">
-            <span style="font-size:9.5px;font-weight:800;color:${escHtml(color)}">🚀 프로젝트 지시 방식</span>
+            <span style="font-size:10.5px;font-weight:800;color:${escHtml(wcagSafeAccent(color))}">${uiSvg('send', 11)} 프로젝트 지시 방식</span>
             ${buildDispatchFolderSwitchButtonsHtml(`settings-${t.id}`)}
           </div>
           ${buildDispatchContinueBarHtml(`settings-${t.id}`, t.name, ws.effective_dir || '', ws.recent_project_folders || [])}
           <form class="team-dispatch-form per-team-project-form" data-tid="${escHtml(t.id)}" data-fstate-key="settings-${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-head-cli="${escHtml(r.head || 'antigravity_sdk')}" style="margin:0">
             <select class="team-dispatch-select" aria-label="${escHtml(t.name)} 실행 모드">
-              <option value="standard" selected>🔄 Standard</option>
-              <option value="quick">⚡ Quick</option>
-              <option value="deep">🔬 Deep</option>
-              <option value="ask">💬 질문</option>
+              <option value="standard" selected>Standard</option>
+              <option value="quick">Quick</option>
+              <option value="deep">Deep</option>
+              <option value="ask">질문</option>
             </select>
             <input type="text" class="team-dispatch-input" placeholder="[${escHtml(t.name)}] 독립 프로젝트 목표 입력..." required>
-            <button type="submit" class="team-dispatch-btn" style="background:${escHtml(color)}">🚀 시작</button>
+            <button type="submit" class="team-dispatch-btn" style="background:${escHtml(wcagSafeAccent(color))}">${uiSvg('send', 11)} 시작</button>
           </form>
           <div class="team-live-progress-strip" data-team-live-strip="${escHtml(t.id)}" style="display:none;padding:7px 9px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;font-size:10px;line-height:1.45"></div>
           <div class="team-dispatch-status" data-status-tid="${escHtml(t.id)}"></div>
@@ -7974,18 +8839,18 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap">
               <span style="font-size:10px;font-weight:800;color:${(isCloudPrimary || ws.is_google_drive_local) ? '#0369a1' : '#0f172a'}">${folderTypeTitle}</span>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                <span style="background:${isConnectedOk ? '#dcfce7' : '#fee2e2'};color:${isConnectedOk ? '#15803d' : '#b91c1c'};padding:1px 6px;border-radius:5px;font-size:9px;font-weight:800">${isConnectedOk ? '✓ 연결됨' : '확인 필요'}</span>
-                <span style="font-size:9px;color:#475569;font-weight:700">프로젝트 ${ws.project_count || 0} · 리포트 ${ws.report_count || 0} · 파일 ${ws.file_count || 0}</span>
+                <span style="background:${isConnectedOk ? '#dcfce7' : '#fee2e2'};color:${isConnectedOk ? '#15803d' : '#b91c1c'};padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:800">${isConnectedOk ? '✓ 연결됨' : '확인 필요'}</span>
+                <span style="font-size:10px;color:#475569;font-weight:700">프로젝트 ${ws.project_count || 0} · 리포트 ${ws.report_count || 0} · 파일 ${ws.file_count || 0}</span>
               </div>
             </div>
             <div style="font-family:var(--font-mono,monospace);font-size:10px;color:#1e293b;word-break:break-all">
-              ${isCloudPrimary ? `<a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0284c7;text-decoration:underline">${escHtml(cloudWebUrl)}</a>` : escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}${(!isCloudPrimary && ws.is_default && !ws.active_project_dir) ? ` <span style="color:#64748b;font-family:var(--font-sans,sans-serif)">(시작 시 YYYYMMDD_프로젝트명 폴더로 자동 작업)</span>` : ''}
+              ${isCloudPrimary ? `<a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">${escHtml(cloudWebUrl)}</a>` : escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}${(!isCloudPrimary && ws.is_default && !ws.active_project_dir) ? ` <span style="color:#475569;font-family:var(--font-sans,sans-serif)">(시작 시 YYYYMMDD_프로젝트명 폴더로 자동 작업)</span>` : ''}
             </div>
             ${gdSubLineHtml}
             <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:3px">
-              <button type="button" class="btn small btn-settings-team-open-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloudPrimary ? escHtml(cloudWebUrl) : ''}" style="height:24px;padding:0 8px;font-size:9.5px">${isCloudPrimary ? '☁️ 웹 폴더 열기 ↗' : '🗂️ 폴더 열기'}</button>
-              <button type="button" class="btn small btn-settings-team-browse-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}" style="height:24px;padding:0 8px;font-size:9.5px">📂 로컬 폴더 변경</button>
-              <button type="button" class="btn small btn-settings-team-edit" data-tid="${escHtml(t.id)}" style="height:24px;padding:0 8px;font-size:9.5px">✏️ 팀·폴더 편집</button>
+              <button type="button" class="btn small btn-settings-team-open-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloudPrimary ? escHtml(cloudWebUrl) : ''}" style="min-height:26px;padding:0 8px;font-size:10px">${isCloudPrimary ? `${uiSvg('cloud', 11)} 웹 폴더 열기 ↗` : `${uiSvg('folder', 11)} 폴더 열기`}</button>
+              <button type="button" class="btn small btn-settings-team-browse-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}" style="min-height:26px;padding:0 8px;font-size:10px">${uiSvg('folderOpen', 11)} 로컬 폴더 변경</button>
+              <button type="button" class="btn small btn-settings-team-edit" data-tid="${escHtml(t.id)}" style="min-height:26px;padding:0 8px;font-size:10px">${uiSvg('edit', 11)} 팀·폴더 편집</button>
             </div>
           </div>
         </div>
@@ -8052,29 +8917,35 @@
         const curStage = tsLive?.stage || ((runningM.steps || [])[runningM.steps.length - 1]?.stage) || 'LEAD_PLANNING';
         const passed = Number(runningM.passed_steps || (runningM.steps || []).length || 0);
         const resumedCnt = Number(runningM.resumed_count || 0);
-        const resumeTag = resumedCnt > 0 ? ` · ♻️ 자동 이어하기 #${resumedCnt}` : '';
+        const resumeTag = resumedCnt > 0 ? ` · 자동 이어하기 #${resumedCnt}` : '';
         pills.forEach(p => {
+          p.style.display = 'inline-flex';
+          p.style.alignItems = 'center';
+          p.style.gap = '4px';
           p.style.background = '#dbeafe';
           p.style.color = '#1d4ed8';
-          p.textContent = `⚡ 실행 중 · ${curStage}${resumedCnt > 0 ? ' ♻️' : ''}`;
+          p.innerHTML = `${uiSvg('zap', 11)} 실행 중 · ${escHtml(curStage)}${resumedCnt > 0 ? ' (자동 이어하기)' : ''}`;
         });
         stopBtns.forEach(b => { b.style.display = 'inline-flex'; });
         const parList = Array.isArray(tsLive?.parallel_agents) ? tsLive.parallel_agents : [];
         const whoLine = parList.length >= 2
-          ? `⚡ 사원 ${parList.length}명 동시 병렬 가동: ${parList.map(x => `#${escHtml(x.agent_id)} ${escHtml(x.agent_name)}`).join(' ∥ ')}`
-          : (tsLive?.agent_name ? `👤 수행 중: #${escHtml(tsLive.agent_id || '')} ${escHtml(tsLive.agent_name)} — ${escHtml((tsLive.thought || '').slice(0, 70))}` : `진행 단계 완료: ${passed}건`);
+          ? `${uiSvg('zap', 11)} 사원 ${parList.length}명 동시 병렬 가동: ${parList.map(x => `#${escHtml(x.agent_id)} ${escHtml(x.agent_name)}`).join(' ∥ ')}`
+          : (tsLive?.agent_name ? `${uiSvg('users', 11)} 수행 중: #${escHtml(tsLive.agent_id || '')} ${escHtml(tsLive.agent_name)} — ${escHtml((tsLive.thought || '').slice(0, 70))}` : `진행 단계 완료: ${passed}건`);
         strips.forEach(s => {
           s.style.display = 'block';
           s.style.background = '#eff6ff';
           s.style.borderColor = '#93c5fd';
           s.style.color = '#1e3a8a';
-          s.innerHTML = `<div><b>[${escHtml(runningM.mission_id)}]</b> ${escHtml((runningM.goal || '').slice(0, 65))}${resumeTag ? `<span style="margin-left:6px;background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:4px;font-size:9px;font-weight:800">${resumeTag.slice(3)}</span>` : ''}</div><div style="margin-top:2px;color:#0369a1">${whoLine}</div>`;
+          s.innerHTML = `<div><b>[${escHtml(runningM.mission_id)}]</b> ${escHtml((runningM.goal || '').slice(0, 65))}${resumeTag ? `<span style="margin-left:6px;background:#dcfce7;color:#15803d;padding:1.5px 6px;border-radius:4px;font-size:10px;font-weight:800">${resumeTag.slice(3)}</span>` : ''}</div><div style="margin-top:2px;color:#0369a1">${whoLine}</div>`;
         });
       } else if (pausedM) {
         pills.forEach(p => {
+          p.style.display = 'inline-flex';
+          p.style.alignItems = 'center';
+          p.style.gap = '4px';
           p.style.background = '#ffedd5';
           p.style.color = '#c2410c';
-          p.textContent = '⏸ 체크포인트 일시중지';
+          p.innerHTML = `${uiSvg('alert', 11)} 체크포인트 일시중지`;
         });
         stopBtns.forEach(b => { b.style.display = 'none'; });
         strips.forEach(s => {
@@ -8082,7 +8953,7 @@
           s.style.background = '#fff7ed';
           s.style.borderColor = '#fdba74';
           s.style.color = '#9a3412';
-          s.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span>⏸ <b>[${escHtml(pausedM.mission_id)}]</b> 체크포인트 보존됨 — 이어서 재개 가능</span><button type="button" class="btn small btn-inline-resume-mission" data-mid="${escHtml(pausedM.mission_id)}" style="height:22px;padding:0 8px;font-size:9.5px;background:#ea580c;color:#fff;border-color:#ea580c">▶ 이어서 재개</button></div>`;
+          s.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span>${uiSvg('alert', 12)} <b>[${escHtml(pausedM.mission_id)}]</b> 체크포인트 보존됨 — 이어서 재개 가능</span><button type="button" class="btn small btn-inline-resume-mission" data-mid="${escHtml(pausedM.mission_id)}" style="min-height:26px;padding:0 9px;font-size:10.5px;background:#c2410c;color:#fff;border-color:#c2410c">▶ 이어서 재개</button></div>`;
           s.querySelector('.btn-inline-resume-mission')?.addEventListener('click', async (ev) => {
             const b = ev.currentTarget;
             b.disabled = true;
@@ -8100,9 +8971,12 @@
         });
       } else if (pendingM) {
         pills.forEach(p => {
+          p.style.display = 'inline-flex';
+          p.style.alignItems = 'center';
+          p.style.gap = '4px';
           p.style.background = '#fef3c7';
           p.style.color = '#92400e';
-          p.textContent = `📋 통합보고 결재 대기`;
+          p.innerHTML = `${uiSvg('clipboard', 11)} 통합보고 결재 대기`;
         });
         stopBtns.forEach(b => { b.style.display = 'none'; });
         strips.forEach(s => {
@@ -8110,13 +8984,16 @@
           s.style.background = '#fffbeb';
           s.style.borderColor = '#fcd34d';
           s.style.color = '#92400e';
-          s.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span>📋 <b>[${escHtml(pendingM.mission_id)}]</b> 총괄팀장 통합보고 도착 — 결재 대기 중</span><a href="index.html#dashboardMyAiOfficeSection" style="color:#b45309;font-weight:800;text-decoration:underline">대표 결재함 확인 ↑</a></div>`;
+          s.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span>${uiSvg('clipboard', 12)} <b>[${escHtml(pendingM.mission_id)}]</b> 총괄팀장 통합보고 도착 — 결재 대기 중</span><a href="index.html#dashboardMyAiOfficeSection" style="color:#b45309;font-weight:800;text-decoration:underline">대표 결재함 확인 ↑</a></div>`;
         });
       } else {
         pills.forEach(p => {
+          p.style.display = 'inline-flex';
+          p.style.alignItems = 'center';
+          p.style.gap = '4px';
           p.style.background = '#dcfce7';
           p.style.color = '#15803d';
-          p.textContent = '🟢 대기 중';
+          p.innerHTML = '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a"></span>대기 중';
         });
         stopBtns.forEach(b => { b.style.display = 'none'; });
         strips.forEach(s => { s.style.display = 'none'; });
@@ -8139,12 +9016,12 @@
         cntBadge.style.background = '#fef3c7';
         cntBadge.style.color = '#92400e';
         cntBadge.style.borderColor = '#f59e0b';
-        cntBadge.textContent = `⏳ 결재 대기 ${pendingList.length}건`;
+        cntBadge.innerHTML = `${uiSvg('alert', 12)} 결재 대기 ${pendingList.length}건`;
       } else {
         cntBadge.style.background = '#ecfdf5';
         cntBadge.style.color = '#0f6848';
         cntBadge.style.borderColor = '#86efac';
-        cntBadge.textContent = `✓ 결재 대기 0건`;
+        cntBadge.innerHTML = `${uiSvg('check', 12)} 결재 대기 0건`;
       }
     }
     if (approveAllBtn) {
@@ -8184,10 +9061,10 @@
 
     if (pendingList.length === 0) {
       const runningNoticeHtml = runningList.length
-        ? `<div style="padding:10px 13px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:11px;font-weight:700">⚡ 현재 <b>${runningList.length}개 팀</b>에서 프로젝트를 수행 중입니다 (${runningList.map(rm => `[${escHtml(rm.team_name || '팀')} · ${escHtml(rm.mission_id)}]`).join(', ')}). 파트 상호검토 후 통합보고가 도착하면 즉시 이곳에 결재 카드가 생성됩니다.</div>`
+        ? `<div style="padding:10px 13px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:11px;font-weight:700">${uiSvg('zap', 12)} 현재 <b>${runningList.length}개 팀</b>에서 프로젝트를 수행 중입니다 (${runningList.map(rm => `[${escHtml(rm.team_name || '팀')} · ${escHtml(rm.mission_id)}]`).join(', ')}). 파트 상호검토 후 통합보고가 도착하면 즉시 이곳에 결재 카드가 생성됩니다.</div>`
         : '';
       const recentHtml = recentApproved.length
-        ? `<div style="display:flex;flex-direction:column;gap:5px;margin-top:4px"><span style="font-size:10px;font-weight:800;color:#64748b">최근 대표 최종 승인 완료 내역</span>${recentApproved.map(am => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:10.5px"><span>✅ <b>[${escHtml(am.team_name || '기본팀')} · ${escHtml(am.mission_id)}]</b> ${escHtml(am.goal || '')}</span>${am.deliverable_file ? `<a href="${escHtml(am.deliverable_file)}" target="_blank" style="color:#0f6848;font-weight:800;white-space:nowrap">통합보고서 ↗</a>` : ''}</div>`).join('')}</div>`
+        ? `<div style="display:flex;flex-direction:column;gap:5px;margin-top:4px"><span style="font-size:10px;font-weight:800;color:#64748b">최근 대표 최종 승인 완료 내역</span>${recentApproved.map(am => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:10.5px"><span>${uiSvg('checkCircle', 12)} <b>[${escHtml(am.team_name || '기본팀')} · ${escHtml(am.mission_id)}]</b> ${escHtml(am.goal || '')}</span>${am.deliverable_file ? `<a href="${escHtml(am.deliverable_file)}" target="_blank" style="color:#0f6848;font-weight:800;white-space:nowrap">통합보고서 ↗</a>` : ''}</div>`).join('')}</div>`
         : '';
       listBox.innerHTML = `
         ${runningNoticeHtml}
@@ -8206,38 +9083,68 @@
       const absDir = pm.project_dir_abs || pm.output_root || '';
       const reportTxt = pm.consolidated_report || pm.deliverable_preview || '전 파트 수행 및 파트장 상호검토가 완료되었습니다.';
       const filesHtml = genFiles.map(f =>
-        `<a href="${escHtml(f)}" target="_blank" style="background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">📁 ${escHtml(f)} 미리보기 ↗</a>`
+        `<a href="${escHtml(f)}" target="_blank" style="background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('folder', 11)} ${escHtml(f)} 미리보기 ↗</a>`
       ).join('') + (pm.deliverable_file
-        ? `<a href="${escHtml(pm.deliverable_file)}" target="_blank" style="background:#f0fdf4;border:1px solid #86efac;color:#0f6848;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">📄 통합보고서 전문(${escHtml(pm.deliverable_file)}) ↗</a>`
+        ? `<a href="${escHtml(pm.deliverable_file)}" target="_blank" style="background:#f0fdf4;border:1px solid #86efac;color:#0f6848;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('file', 11)} 통합보고서 전문(${escHtml(pm.deliverable_file)}) ↗</a>`
         : '');
 
       return `
         <div class="dash-approval-item-card" data-mid="${escHtml(pm.mission_id)}" style="padding:14px 16px;border-radius:12px;background:#ffffff;border:1.5px solid #f59e0b;border-left:5px solid ${escHtml(tColor)};box-shadow:0 6px 16px rgba(15,23,42,0.05);display:flex;flex-direction:column;gap:9px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-              <span style="background:${escHtml(tColor)}18;color:${escHtml(tColor)};border:1px solid ${escHtml(tColor)}44;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800">🏢 ${escHtml(pm.team_floor || '1F')} · ${escHtml(pm.team_name || '수행팀')}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;background:${escHtml(tColor)}18;color:${escHtml(wcagSafeAccent(tColor))};border:1px solid ${escHtml(tColor)}44;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('building', 11)} ${escHtml(pm.team_floor || '1F')} · ${escHtml(pm.team_name || '수행팀')}</span>
               <strong style="font-size:13px;color:#0f172a">[${escHtml(pm.mission_id)}] ${escHtml(pm.goal || '')}</strong>
-              ${pm.deliverable_type_label ? `<span style="background:#eff6ff;color:#1d4ed8;padding:2px 7px;border-radius:5px;font-size:9.5px;font-weight:800">${escHtml(pm.deliverable_type_label)}</span>` : ''}
-              ${Number(pm.resumed_count || 0) > 0 ? `<span style="background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-size:9.5px;font-weight:800">♻️ 서버 재기동 이어하기 완수 (#${Number(pm.resumed_count)})</span>` : ''}
+              ${pm.deliverable_type_label ? `<span style="background:#eff6ff;color:#1d4ed8;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:800">${escHtml(pm.deliverable_type_label)}</span>` : ''}
+              ${Number(pm.resumed_count || 0) > 0 ? `<span style="display:inline-flex;align-items:center;gap:4px;background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:800">${uiSvg('refresh', 11)} 서버 재기동 이어하기 완수 (#${Number(pm.resumed_count)})</span>` : ''}
             </div>
-            <span style="background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800">👑 ${escHtml(leadName)} 통합보고 · 결재 대기</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <button type="button" class="vinco-tts-btn compact btn-dash-approval-tts" data-mid="${escHtml(pm.mission_id)}" title="총괄팀장 통합보고서를 음성으로 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>보고 브리핑 듣기</span></button>
+              <span style="background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800">${escHtml(leadName)} 통합보고 · 결재 대기</span>
+            </div>
           </div>
-          <div style="white-space:pre-wrap;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11px;line-height:1.6;color:#1e293b;max-height:220px;overflow-y:auto">${escHtml(reportTxt)}</div>
+          <div class="dash-approval-report-body" style="white-space:pre-wrap;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11px;line-height:1.6;color:#1e293b;max-height:220px;overflow-y:auto">${escHtml(reportTxt)}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
             ${filesHtml}
-            ${absDir ? `<button type="button" class="btn small btn-dash-open-approval-dir" data-dir="${escHtml(absDir)}" style="height:27px;padding:0 9px;font-size:10px">🗂️ 로컬 산출물 폴더 열기</button>` : ''}
+            ${absDir ? `<button type="button" class="btn small btn-dash-open-approval-dir" data-dir="${escHtml(absDir)}" style="height:27px;padding:0 9px;font-size:10px">${uiSvg('folder', 11)} 로컬 산출물 폴더 열기</button>` : ''}
           </div>
           <div style="padding-top:8px;border-top:1px dashed #fcd34d;display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-            <button type="button" class="btn small primary btn-dash-card-approve" data-mid="${escHtml(pm.mission_id)}" style="height:34px;padding:0 15px;font-size:11.5px;background:#0f6848;border-color:#0f6848;font-weight:800">✅ 최종 승인 및 납품 확정</button>
-            <input type="text" class="triad-goal-input inp-dash-card-feedback" data-mid="${escHtml(pm.mission_id)}" style="height:34px;font-size:11px;min-width:220px;flex:1;background:#fff" placeholder="보완 지시 사항 입력 후 [🔄 보완 재지시] 클릭 (또는 승인 메모 입력)">
-            <button type="button" class="btn small btn-dash-card-revise" data-mid="${escHtml(pm.mission_id)}" style="height:34px;padding:0 13px;font-size:11px;background:#fff7ed;color:#c2410c;border-color:#fdba74;font-weight:800">🔄 총괄팀장에게 보완 재지시</button>
+            <button type="button" class="btn small primary btn-dash-card-approve" data-mid="${escHtml(pm.mission_id)}" style="height:34px;padding:0 15px;font-size:11.5px;background:#0f6848;border-color:#0f6848;font-weight:800">${uiSvg('checkCircle', 13)} 최종 승인 및 납품 확정</button>
+            <input type="text" class="triad-goal-input inp-dash-card-feedback" data-mid="${escHtml(pm.mission_id)}" style="height:34px;font-size:11px;min-width:200px;flex:1;background:#fff" placeholder="보완 지시 사항 입력 후 [보완 재지시] 클릭 (또는 승인 메모 입력)">
+            <button type="button" class="vinco-mic-btn btn-dash-feedback-mic" style="height:34px" title="마이크로 보완 재지시 음성 입력" aria-label="보완 지시 음성 입력"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg><span>음성</span></button>
+            <button type="button" class="btn small btn-dash-card-revise" data-mid="${escHtml(pm.mission_id)}" style="height:34px;padding:0 13px;font-size:11px;background:#fff7ed;color:#c2410c;border-color:#fdba74;font-weight:800">${uiSvg('refresh', 12)} 총괄팀장에게 보완 재지시</button>
           </div>
         </div>
       `;
     }).join('');
 
+    listBox.querySelectorAll('.dash-approval-item-card').forEach(card => {
+      card.addEventListener('click', () => {
+        window.mutateRelationship?.({ action: 'ack_hand' });
+      }, { once: true });
+    });
+
     listBox.querySelectorAll('.btn-dash-open-approval-dir').forEach(b => {
       b.addEventListener('click', () => openLocalFolderExplorer(b.dataset.dir || '', '결재 대기 산출물 폴더'));
+    });
+
+    listBox.querySelectorAll('.btn-dash-approval-tts').forEach(b => {
+      b.addEventListener('click', () => {
+        const card = b.closest('.dash-approval-item-card');
+        const txt = card?.querySelector('.dash-approval-report-body')?.textContent || '';
+        if (txt && window.VincoVoice) {
+          window.VincoVoice.speak(txt, { agentId: '01', btnEl: b, forcePlay: true });
+        }
+      });
+    });
+
+    listBox.querySelectorAll('.btn-dash-feedback-mic').forEach(b => {
+      b.addEventListener('click', () => {
+        const card = b.closest('.dash-approval-item-card');
+        const inp = card?.querySelector('.inp-dash-card-feedback');
+        if (inp && window.VincoVoice) {
+          window.VincoVoice.toggleMic(inp, b);
+        }
+      });
     });
 
     listBox.querySelectorAll('.btn-dash-card-approve').forEach(btn => {
@@ -8247,7 +9154,7 @@
         const inp = listBox.querySelector(`.inp-dash-card-feedback[data-mid="${mid}"]`);
         const memo = (inp?.value || '').trim();
         b.disabled = true;
-        b.textContent = '⏳ 최종 승인 반영 중...';
+        b.innerHTML = `${uiSvg('refresh', 12)} 최종 승인 반영 중...`;
         try {
           await apiFetch('/ops/missions/decision', {
             method: 'POST',
@@ -8258,7 +9165,7 @@
           pollOrchestrator();
         } catch (_) {
           b.disabled = false;
-          b.textContent = '✅ 최종 승인 및 납품 확정';
+          b.innerHTML = `${uiSvg('checkCircle', 13)} 최종 승인 및 납품 확정`;
         }
       });
     });
@@ -8274,7 +9181,7 @@
           if (!fb) return;
         }
         b.disabled = true;
-        b.textContent = '⏳ 보완 재지시 전달 중...';
+        b.innerHTML = `${uiSvg('refresh', 12)} 보완 재지시 전달 중...`;
         try {
           await apiFetch('/ops/missions/decision', {
             method: 'POST',
@@ -8285,7 +9192,7 @@
           pollOrchestrator();
         } catch (_) {
           b.disabled = false;
-          b.textContent = '🔄 총괄팀장에게 보완 재지시';
+          b.innerHTML = `${uiSvg('refresh', 12)} 총괄팀장에게 보완 재지시`;
         }
       });
     });
@@ -8316,7 +9223,7 @@
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showAgentsPlacementFeedback(`❌ ${d.error || '팀 배정 실패'}`, true);
+        showAgentsPlacementFeedback(`[오류] ${d.error || '팀 배정 실패'}`, true);
         return false;
       }
       const teams = d.teams_summary?.teams || latestTeamsSummary?.teams || [];
@@ -8337,7 +9244,7 @@
       if (d.teams_summary) renderTeamsAndWorkspacesDashboard(d.teams_summary);
       return true;
     } catch (_) {
-      showAgentsPlacementFeedback('❌ 서버 통신 오류가 발생했습니다.', true);
+      showAgentsPlacementFeedback('[오류] 서버 통신 오류가 발생했습니다.', true);
       return false;
     }
   }
@@ -8363,7 +9270,7 @@
     if (
       !forceRender &&
       agentsBoardSig === lastAgentsBoardHash &&
-      boardEl.children.length === teams.length
+      Boolean(boardEl.querySelector('.agents-team-dropcard'))
     ) {
       return;
     }
@@ -8372,9 +9279,23 @@
     }
     lastAgentsBoardHash = agentsBoardSig;
 
+    const secListPlacement = modularAgents.filter(a => String(a.orgRank || '').toUpperCase() === 'SECRETARY');
+    const placementSecTopBannerHtml = secListPlacement.length
+      ? `
+        <div style="grid-column:1/-1;padding:11px 14px;border-radius:11px;background:linear-gradient(90deg,#faf5ff 0%,#ffffff 100%);border:1.5px solid #c4b5fd;border-left:5px solid #7c3aed;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="display:inline-flex;align-items:center;gap:4px;background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('clipboard', 11)} 대표 직속 전담비서 · 최상위 지휘</span>
+            <span style="font-size:11.5px;color:#334155">전담비서는 개별 팀에 소속시키지 않고 전사 ${teams.length}개 팀을 상위로 지휘합니다:</span>
+            ${secListPlacement.map(sa => `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#ffffff;border:1px solid #c4b5fd;font-size:11px;font-weight:800;color:#5b21b6">#${escHtml(sa.id)} ${escHtml(sa.name)} (${escHtml(sa.floor || '1F')})</span>`).join('')}
+          </div>
+          <button type="button" class="btn small btn-ag-open-sec-dock" style="height:26px;padding:0 10px;font-size:10px;background:#6d28d9;color:#fff;border-color:#6d28d9">${uiSvg('clipboard', 11)} 비서 대화창 열기</button>
+        </div>
+      `
+      : '';
+
     // [A] Render Team Dropzone Cards with separated individual member sub-cards
     if (boardEl) {
-      boardEl.innerHTML = teams.map(t => {
+      boardEl.innerHTML = placementSecTopBannerHtml + teams.map(t => {
         const color = t.color || '#0f6848';
         const ws = t.workspace_status || {};
         const memIds = Array.isArray(t.member_ids) ? t.member_ids : [];
@@ -8385,8 +9306,8 @@
           const cfg = savedCharAiConfigs[normId] || {};
           const merged = { ...baseAg, ...cfg, id: normId };
           const cr = normalizeAgentPartRoleId(merged.triadRole, t.id);
-          const effRank = cr === 'LEAD' ? 'LEAD' : (merged.orgRank === 'STAFF' ? 'STAFF' : 'PART_LEAD');
-          const rkShort = effRank === 'LEAD' ? '👑 총괄' : (effRank === 'PART_LEAD' ? '⭐ 파트장' : '👤 사원');
+          const effRank = resolveCanonicalOrgRank(merged.orgRank, cr);
+          const rkShort = effRank === 'SECRETARY' ? `${uiSvg('clipboard', 10)} 비서` : effRank === 'LEAD' ? `${uiSvg('shield', 10)} 총괄` : (effRank === 'PART_LEAD' ? `${uiSvg('zap', 10)} 파트장` : `${uiSvg('users', 10)} 사원`);
           const partLbl = getPartRoleDisplayLabel(cr, t.id).replace(' 담당', '');
           const plc = getAgentOfficePlacement(normId, merged.floor || t.floor);
           return `
@@ -8395,21 +9316,23 @@
               <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px">
                 <div style="font-size:10.5px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:${escHtml(color)}">#${escHtml(normId)}</span> ${escHtml(merged.name)}</div>
                 <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
-                  <span style="font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:${effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9')};color:${effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155')}">${escHtml(rkShort)}</span>
-                  <span style="font-size:8.5px;color:#475569;font-weight:700;white-space:nowrap">${escHtml(plc.floorStr)}·#${plc.seatIndex + 1}석</span>
+                  <span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;background:${effRank === 'SECRETARY' ? '#f3e8ff' : effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9')};color:${effRank === 'SECRETARY' ? '#6d28d9' : effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155')}">${rkShort}</span>
+                  <span style="font-size:10px;color:#475569;font-weight:700;white-space:nowrap">${escHtml(plc.floorStr)}·#${plc.seatIndex + 1}석</span>
                 </div>
-                <div style="font-size:8.5px;color:#0f6848;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(partLbl)}</div>
+                <div style="font-size:10px;color:#0f6848;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(partLbl)}</div>
               </div>
               ${memIds.length > 1 ? `<button type="button" class="remove-mem-btn" data-rem-tid="${escHtml(t.id)}" data-rem-aid="${escHtml(normId)}" style="border:0;background:#fef2f2;color:#b91c1c;border-radius:5px;width:20px;height:20px;font-size:10px;font-weight:800;cursor:pointer;flex-shrink:0" title="이 팀에서 제외">✕</button>` : ''}
             </div>
           `;
         }).join('');
 
-        const availableAgents = modularAgents.filter(a => !memIds.includes(a.id));
+        const availableAgents = modularAgents.filter(
+          a => !memIds.includes(a.id) && String(a.orgRank || '').toUpperCase() !== 'SECRETARY'
+        );
         const quickAddOptions = [
           `<option value="">＋ 이 팀에 합류시킬 직원 선택...</option>`,
           ...availableAgents.map(a => `<option value="${escHtml(a.id)}">#${escHtml(a.id)} ${escHtml(a.name)} (${escHtml(a.triadRole || 'AGENT')})</option>`),
-          ...(modularAgents.length < ALL_AGENT_PRESETS.length ? [`<option value="__recruit_new__">✨ 새 AI 직원 충원 후 이 팀에 즉시 배치</option>`] : [])
+          ...(modularAgents.length < ALL_AGENT_PRESETS.length ? [`<option value="__recruit_new__">+ 새 AI 직원 충원 후 이 팀에 즉시 배치</option>`] : [])
         ].join('');
 
         return `
@@ -8417,24 +9340,24 @@
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
               <div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span class="team-floor-pill" style="border-color:${escHtml(color)}44;color:${escHtml(color)}">🏢 ${escHtml(t.floor)}</span>
+                  <span class="team-floor-pill" style="border-color:${escHtml(color)}44;color:${escHtml(wcagSafeAccent(color))}">${uiSvg('building', 11)} ${escHtml(t.floor)}</span>
                   <strong style="font-size:13px;color:#0f172a">${escHtml(t.name)}</strong>
-                  <span style="font-size:10px;font-weight:800;color:${escHtml(color)};background:${escHtml(color)}14;padding:2px 7px;border-radius:999px">팀원 카드 ${memIds.length}개</span>
+                  <span style="font-size:10px;font-weight:800;color:${escHtml(wcagSafeAccent(color))};background:${escHtml(color)}14;padding:2px 7px;border-radius:999px">팀원 카드 ${memIds.length}개</span>
                   ${t.is_active
-            ? '<span class="team-active-pill">★ 기본 팀</span>'
-            : `<button type="button" class="btn small btn-ag-set-active" data-tid="${escHtml(t.id)}" style="height:21px;padding:0 7px;font-size:9.5px">기본 팀 지정</button>`}
+            ? `<span class="team-active-pill">${uiSvg('check', 11)} 기본 팀</span>`
+            : `<button type="button" class="btn small btn-ag-set-active" data-tid="${escHtml(t.id)}" style="min-height:24px;padding:0 8px;font-size:10px">기본 팀 지정</button>`}
                   ${t.orchestrator_mode === 'carbon'
-            ? '<span class="orch-tier-pill ultra">💎 Carbon</span>'
+            ? `<span class="orch-tier-pill ultra">${uiSvg('sparkles', 11)} Carbon</span>`
             : t.orchestrator_mode === 'argon'
-              ? '<span class="orch-tier-pill pro">🔷 Argon</span>'
+              ? `<span class="orch-tier-pill pro">${uiSvg('layers', 11)} Argon</span>`
               : ''}
                 </div>
-                <div style="font-size:10px;color:${ws.is_cloud_primary ? '#0284c7' : '#64748b'};margin-top:3px;font-family:var(--font-mono);word-break:break-all">${ws.is_cloud_primary ? `☁️ 웹 폴더: <a href="${escHtml(ws.gdrive_direct?.folder_url || '')}" target="_blank" rel="noopener" style="color:#0284c7;text-decoration:underline">${escHtml(ws.gdrive_direct?.folder_url || '')}</a>` : `📂 폴더: ${escHtml(ws.effective_dir || 'deliverables/')}`}</div>
+                <div style="font-size:10.5px;color:${ws.is_cloud_primary ? '#0369a1' : '#475569'};margin-top:3px;font-family:var(--font-mono);word-break:break-all">${ws.is_cloud_primary ? `${uiSvg('cloud', 11)} 웹 폴더: <a href="${escHtml(ws.gdrive_direct?.folder_url || '')}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">${escHtml(ws.gdrive_direct?.folder_url || '')}</a>` : `${uiSvg('folder', 11)} 폴더: ${escHtml(ws.effective_dir || 'deliverables/')}`}</div>
               </div>
               <div style="display:flex;gap:5px;align-items:center">
-                <button type="button" class="btn small btn-ag-open-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}" data-cloud-url="${ws.is_cloud_primary ? escHtml(ws.gdrive_direct?.folder_url || '') : ''}" style="height:25px;padding:0 8px;font-size:9.5px">${ws.is_cloud_primary ? '☁️ 웹 폴더 ↗' : '🗂️ 폴더'}</button>
-                <button type="button" class="btn small btn-ag-edit-team" data-tid="${escHtml(t.id)}" style="height:25px;padding:0 9px;font-size:9.5px;background:#f0fdf4;color:#0f6848;border-color:#86efac">✏️ 팀 수정</button>
-                ${teams.length > 1 ? `<button type="button" class="btn small btn-ag-del-team" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="height:25px;padding:0 7px;font-size:9.5px;background:#fef2f2;color:#dc2626;border-color:#fecaca" title="팀 삭제">🗑</button>` : ''}
+                <button type="button" class="btn small btn-ag-open-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}" data-cloud-url="${ws.is_cloud_primary ? escHtml(ws.gdrive_direct?.folder_url || '') : ''}" style="min-height:26px;padding:0 9px;font-size:10px">${ws.is_cloud_primary ? `${uiSvg('cloud', 11)} 웹 폴더 ↗` : `${uiSvg('folder', 11)} 폴더`}</button>
+                <button type="button" class="btn small btn-ag-edit-team" data-tid="${escHtml(t.id)}" style="min-height:26px;padding:0 9px;font-size:10px;background:#f0fdf4;color:#0f6848;border-color:#86efac">${uiSvg('edit', 11)} 팀 수정</button>
+                ${teams.length > 1 ? `<button type="button" class="btn small btn-ag-del-team" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="min-height:26px;padding:0 8px;font-size:10px;background:#fef2f2;color:#b91c1c;border-color:#fecaca" title="팀 삭제" aria-label="팀 삭제">${uiSvg('trash', 12)}</button>` : ''}
               </div>
             </div>
 
@@ -8444,7 +9367,7 @@
 
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               <select class="triad-cli-select sel-ag-quick-assign" data-tid="${escHtml(t.id)}" style="height:29px;font-size:10.5px;flex:1;min-width:170px;background:#fff">${quickAddOptions}</select>
-              <button type="button" class="btn small primary btn-ag-quick-assign" data-tid="${escHtml(t.id)}" style="height:29px;padding:0 10px;font-size:10px;background:${escHtml(color)};border-color:${escHtml(color)}">＋ 팀 합류 &amp; ${escHtml(t.floor)} 배치</button>
+              <button type="button" class="btn small primary btn-ag-quick-assign" data-tid="${escHtml(t.id)}" style="min-height:29px;padding:0 10px;font-size:10.5px;background:${escHtml(wcagSafeAccent(color))};border-color:${escHtml(wcagSafeAccent(color))}">＋ 팀 합류 &amp; ${escHtml(t.floor)} 배치</button>
             </div>
           </div>
         `;
@@ -8486,6 +9409,9 @@
         });
       });
 
+      boardEl.querySelectorAll('.btn-ag-open-sec-dock').forEach(b => {
+        b.addEventListener('click', () => window.VincoSecretary?.openDock?.(true));
+      });
       boardEl.querySelectorAll('.btn-ag-edit-team').forEach(b => {
         b.addEventListener('click', () => openTeamBuilderModal(b.dataset.tid));
       });
@@ -8527,7 +9453,7 @@
               renderTeamsAndWorkspacesDashboard(d.teams_summary);
               showAgentsPlacementFeedback(`✓ [${b.dataset.tname}] 팀이 삭제되었습니다.`);
             } else {
-              showAgentsPlacementFeedback(`❌ ${d.error || '삭제 실패'}`, true);
+              showAgentsPlacementFeedback(`[오류] ${d.error || '삭제 실패'}`, true);
               b.disabled = false;
             }
           } catch (_) { b.disabled = false; }
@@ -8565,7 +9491,7 @@
         <div class="cli-modal-head">
           <div>
             <div class="eyebrow" style="color:#0f6848">TEAM BUILDER &amp; DEDICATED WORKSPACE</div>
-            <h2 id="tbModalTitle">🏢 팀 구성 &amp; 팀별 전용 작업 폴더 설정</h2>
+            <h2 id="tbModalTitle">팀 구성 &amp; 팀별 전용 작업 폴더 설정</h2>
             <p>팀 이름·오피스 담당 층·소속 AI 직원·팀 전용 역할 CLI 및 로컬/Google Drive 클라우드 작업 폴더를 한 번에 구성합니다.</p>
           </div>
           <button type="button" class="cli-modal-close" id="btnCloseTeamModal" aria-label="닫기">✕</button>
@@ -8597,12 +9523,12 @@
             <label class="studio-field">
               <span>팀 테마 색상</span>
               <select id="tbColorSelect" class="triad-cli-select" style="height:35px;background:#fff">
-                <option value="#0f6848">🟢 에메랄드</option>
-                <option value="#0284c7">🔵 스카이블루</option>
-                <option value="#7c3aed">🟣 바이올렛</option>
-                <option value="#ea580c">🟠 앰버오렌지</option>
-                <option value="#be123c">🔴 로즈레드</option>
-                <option value="#1e293b">⚫ 슬레이트</option>
+                <option value="#0f6848">에메랄드</option>
+                <option value="#0284c7">스카이블루</option>
+                <option value="#7c3aed">바이올렛</option>
+                <option value="#ea580c">앰버오렌지</option>
+                <option value="#be123c">로즈레드</option>
+                <option value="#1e293b">슬레이트</option>
               </select>
             </label>
           </div>
@@ -8618,7 +9544,7 @@
           <!-- 2. 소속 AI 직원 선택 -->
           <div style="padding:11px 13px;border-radius:11px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;flex-direction:column;gap:8px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <strong style="font-size:11.5px;color:#0f172a">👥 소속 AI 직원(캐릭터) 선택 <span id="tbSelectedMemberCount" style="color:#0f6848">(0명 선택됨)</span></strong>
+              <strong style="font-size:11.5px;color:#0f172a">${uiSvg('users', 13)} 소속 AI 직원(캐릭터) 선택 <span id="tbSelectedMemberCount" style="color:#0f6848">(0명 선택됨)</span></strong>
               <span style="font-size:10px;color:#64748b">클릭하여 이 팀에 합류할 AI 직원을 편성하세요.</span>
             </div>
             <div class="team-member-pick-grid" id="tbMembersGrid"></div>
@@ -8627,25 +9553,25 @@
           <!-- 3. 팀 전용 Triad 역할 CLI 배정 & 오케스트레이터 엔진 -->
           <div style="padding:11px 13px;border-radius:11px;background:#ffffff;border:1px solid #e2e8f0;display:flex;flex-direction:column;gap:8px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <strong style="font-size:11.5px;color:#0f172a">⚙️ 팀 전용 파이프라인 역할 CLI &amp; 오케스트레이터 배정</strong>
+              <strong style="font-size:11.5px;color:#0f172a">${uiSvg('sliders', 13)} 팀 전용 파이프라인 역할 CLI &amp; 오케스트레이터 배정</strong>
               <label style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:#1e293b">
-                <span>🧠 오케스트레이터:</span>
+                <span>${uiSvg('cpu', 12)} 오케스트레이터:</span>
                 <select id="tbOrchestratorSelect" class="triad-cli-select" style="height:29px;min-width:230px;background:#f8fafc"></select>
               </label>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
-              <label class="studio-field"><span>👑 HEAD (계획·판정)</span><select id="tbRoleHead" class="triad-cli-select" style="height:31px"></select></label>
-              <label class="studio-field"><span>🛠 BUILDER (구현 1)</span><select id="tbRoleBuilder" class="triad-cli-select" style="height:31px"></select></label>
-              <label class="studio-field"><span>✨ SUB-BUILDER (구현 2)</span><select id="tbRoleSubBuilder" class="triad-cli-select" style="height:31px"></select></label>
-              <label class="studio-field"><span>🔍 REVIEWER (독립 검수)</span><select id="tbRoleReviewer" class="triad-cli-select" style="height:31px"></select></label>
-              <label class="studio-field"><span>⚡ RESEARCHER (추론)</span><select id="tbRoleResearcher" class="triad-cli-select" style="height:31px"></select></label>
+              <label class="studio-field"><span>${uiSvg('shield', 11)} HEAD (계획·판정)</span><select id="tbRoleHead" class="triad-cli-select" style="height:31px"></select></label>
+              <label class="studio-field"><span>${uiSvg('terminal', 11)} BUILDER (구현 1)</span><select id="tbRoleBuilder" class="triad-cli-select" style="height:31px"></select></label>
+              <label class="studio-field"><span>${uiSvg('sparkles', 11)} SUB-BUILDER (구현 2)</span><select id="tbRoleSubBuilder" class="triad-cli-select" style="height:31px"></select></label>
+              <label class="studio-field"><span>${uiSvg('search', 11)} REVIEWER (독립 검수)</span><select id="tbRoleReviewer" class="triad-cli-select" style="height:31px"></select></label>
+              <label class="studio-field"><span>${uiSvg('zap', 11)} RESEARCHER (추론)</span><select id="tbRoleResearcher" class="triad-cli-select" style="height:31px"></select></label>
             </div>
           </div>
 
           <!-- 4. 팀 전용 작업 폴더 지정 (로컬 + Google Drive 직접 연결) -->
           <div style="padding:12px 14px;border-radius:11px;background:#f0fdf4;border:1px solid #86efac;display:flex;flex-direction:column;gap:9px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <strong style="font-size:12px;color:#0f6848">📂 팀 전용 작업 폴더 지정 (로컬 디스크 &amp; Google Drive)</strong>
+              <strong style="font-size:12px;color:#0f6848">${uiSvg('folder', 13)} 팀 전용 작업 폴더 지정 (로컬 디스크 &amp; Google Drive)</strong>
               <label style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#166534;cursor:pointer">
                 <input type="checkbox" id="tbMirrorChk" style="accent-color:#0f6848">
                 <span>기본 <code>deliverables/</code>에도 백업 사본 보관</span>
@@ -8653,17 +9579,17 @@
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               <input type="text" id="tbLocalDirInput" class="triad-goal-input" style="height:34px;flex:1;min-width:240px;background:#fff;font-size:11.5px" placeholder="비워두면 deliverables/ 기본 폴더 · 예: D:\\Projects\\TeamApp 또는 deliverables/team_app">
-              <button type="button" class="btn small" id="btnTbBrowseLocal" style="height:34px;background:#fff">📂 내 PC 찾아보기</button>
-              <button type="button" class="btn small" id="btnTbBrowseMountedGd" style="height:34px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">📂 로컬 드라이브(F:) 선택</button>
+              <button type="button" class="btn small" id="btnTbBrowseLocal" style="height:34px;background:#fff">${uiSvg('folderOpen', 12)} 내 PC 찾아보기</button>
+              <button type="button" class="btn small" id="btnTbBrowseMountedGd" style="height:34px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">${uiSvg('folderOpen', 12)} 로컬 드라이브(F:) 선택</button>
             </div>
 
             <div style="padding:9px 11px;border-radius:9px;background:#f0f9ff;border:1px solid #bae6fd;display:flex;flex-direction:column;gap:7px">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
                 <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#0369a1;cursor:pointer">
                   <input type="checkbox" id="tbGdEnabledChk" style="accent-color:#0284c7">
-                  <span>☁️ Google Drive 클라우드 폴더에 이 팀 산출물 자동 업로드</span>
+                  <span>${uiSvg('cloud', 12)} Google Drive 클라우드 폴더에 이 팀 산출물 자동 업로드</span>
                 </label>
-                <button type="button" class="btn small" id="btnTbOpenGdAuth" style="height:25px;padding:0 9px;font-size:10px;background:#fff;color:#0284c7;border-color:#7dd3fc">🔑 구글 계정 연결 / 클라우드 탐색기</button>
+                <button type="button" class="btn small" id="btnTbOpenGdAuth" style="height:25px;padding:0 9px;font-size:10px;background:#fff;color:#0284c7;border-color:#7dd3fc">${uiSvg('link', 11)} 구글 계정 연결 / 클라우드 탐색기</button>
               </div>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <input type="text" id="tbGdFolderInput" class="triad-goal-input" style="height:32px;flex:1;min-width:220px;background:#fff;font-size:11px" placeholder="클라우드 폴더 URL(https://drive.google.com/drive/folders/...) 또는 폴더 ID (기본: root)">
@@ -8676,7 +9602,7 @@
         </div>
         <div class="cli-modal-foot">
           <div>
-            <button type="button" class="btn small" id="btnTbDeleteTeam" style="display:none;background:#fef2f2;color:#dc2626;border-color:#fecaca">🗑 이 팀 삭제</button>
+            <button type="button" class="btn small" id="btnTbDeleteTeam" style="display:none;background:#fef2f2;color:#b91c1c;border-color:#fecaca">${uiSvg('trash', 12)} 이 팀 삭제</button>
           </div>
           <div style="display:flex;gap:8px;align-items:center">
             <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#334155;cursor:pointer">
@@ -8684,7 +9610,7 @@
               <span>저장 후 기본 작업 팀으로 지정</span>
             </label>
             <button type="button" class="btn small" id="btnCancelTeamModal">취소</button>
-            <button type="button" class="btn small primary" id="btnSaveTeamModal" style="background:#0f6848;border-color:#0f6848;padding:7px 16px">💾 팀 구성 &amp; 작업 폴더 저장</button>
+            <button type="button" class="btn small primary" id="btnSaveTeamModal" style="background:#0f6848;border-color:#0f6848;padding:7px 16px">${uiSvg('download', 12)} 팀 구성 &amp; 작업 폴더 저장</button>
           </div>
         </div>
       </div>
@@ -8713,7 +9639,7 @@
         if (gdBadge) gdBadge.textContent = `현재: ${gdFolder.name || '내 드라이브 (루트)'}`;
         if (fb) {
           fb.style.color = '#0369a1';
-          fb.textContent = `☁️ 선택한 Google Drive 폴더가 웹 주소(${gdFolder.webViewLink})로 연결되도록 설정되었습니다.`;
+          fb.textContent = `선택한 Google Drive 폴더가 웹 주소(${gdFolder.webViewLink})로 연결되도록 설정되었습니다.`;
         }
       } else {
         if (locInp) locInp.value = chosenDir;
@@ -8758,7 +9684,7 @@
           close();
         } else {
           const fb = document.getElementById('tbModalFeedback');
-          if (fb) { fb.style.color = '#dc2626'; fb.textContent = `❌ ${d.error || '삭제 실패'}`; }
+          if (fb) { fb.style.color = '#b91c1c'; fb.textContent = `[오류] ${d.error || '삭제 실패'}`; }
         }
       } catch (_) { } finally {
         btn.disabled = false;
@@ -8771,14 +9697,14 @@
       const tid = document.getElementById('tbTeamIdInput')?.value || '';
       const nameVal = (document.getElementById('tbNameInput')?.value || '').trim();
       if (!nameVal) {
-        if (fb) { fb.style.color = '#dc2626'; fb.textContent = '❌ 팀 이름을 입력해 주세요.'; }
+        if (fb) { fb.style.color = '#b91c1c'; fb.textContent = '[오류] 팀 이름을 입력해 주세요.'; }
         return;
       }
       const selectedMembers = Array.from(document.querySelectorAll('#tbMembersGrid .team-member-pick-card.selected'))
         .map(el => el.dataset.aid)
         .filter(Boolean);
       if (selectedMembers.length === 0) {
-        if (fb) { fb.style.color = '#dc2626'; fb.textContent = '❌ 최소 1명 이상의 소속 AI 직원을 선택해 주세요.'; }
+        if (fb) { fb.style.color = '#b91c1c'; fb.textContent = '[오류] 최소 1명 이상의 소속 AI 직원을 선택해 주세요.'; }
         return;
       }
 
@@ -8814,7 +9740,7 @@
         }
       };
 
-      const origTxt = btn.textContent;
+      const origHtml = btn.innerHTML;
       btn.disabled = true;
       btn.textContent = '저장 중...';
       try {
@@ -8825,7 +9751,7 @@
         });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) {
-          if (fb) { fb.style.color = '#dc2626'; fb.textContent = `❌ ${d.error || '팀 저장 실패'}`; }
+          if (fb) { fb.style.color = '#b91c1c'; fb.textContent = `[오류] ${d.error || '팀 저장 실패'}`; }
           return;
         }
         // Sync member floor & seat placements in localStorage if requested so office.html reflects immediately
@@ -8851,10 +9777,10 @@
         }
         close();
       } catch (_) {
-        if (fb) { fb.style.color = '#dc2626'; fb.textContent = '❌ 서버 통신 오류가 발생했습니다.'; }
+        if (fb) { fb.style.color = '#b91c1c'; fb.textContent = '[오류] 서버 통신 오류가 발생했습니다.'; }
       } finally {
         btn.disabled = false;
-        btn.textContent = origTxt;
+        btn.innerHTML = origHtml;
       }
     });
   }
@@ -8869,8 +9795,8 @@
     const existing = editTeamId ? teams.find(t => t.id === editTeamId) : null;
 
     document.getElementById('tbModalTitle').textContent = existing
-      ? `🏢 [${existing.name}] 팀 구성 & 전용 작업 폴더 편집`
-      : '🏢 새 팀 구성 & 전용 작업 폴더 지정';
+      ? `[${existing.name}] 팀 구성 & 전용 작업 폴더 편집`
+      : '새 팀 구성 & 전용 작업 폴더 지정';
     document.getElementById('tbTeamIdInput').value = existing ? existing.id : '';
     document.getElementById('tbNameInput').value = existing ? existing.name : '';
     document.getElementById('tbDescInput').value = existing ? (existing.description || '') : '';
@@ -8900,10 +9826,10 @@
       if (curOrch === 'carbon' && !allowed.carbon) curOrch = allowed.argon ? 'argon' : 'auto';
       if (curOrch === 'argon' && !allowed.argon) curOrch = 'auto';
       tbOrchSel.innerHTML = [
-        `<option value="auto" ${curOrch === 'auto' ? 'selected' : ''}>🔄 전역 오케스트레이션 설정 따름</option>`,
-        `<option value="standard" ${curOrch === 'standard' ? 'selected' : ''}>⚡ 기본 파이프라인 (Standard · 전 등급)</option>`,
-        `<option value="argon" ${curOrch === 'argon' ? 'selected' : ''} ${!allowed.argon ? 'disabled' : ''}>${allowed.argon ? '🔷 Orchestrator (Argon) · Pro 이상' : '🔒 Orchestrator (Argon) — Pro 구독 필요'}</option>`,
-        `<option value="carbon" ${curOrch === 'carbon' ? 'selected' : ''} ${!allowed.carbon ? 'disabled' : ''}>${allowed.carbon ? '💎 Orchestrator (Carbon) · Ultra 전용' : '🔒 Orchestrator (Carbon) — Ultra 구독 전용'}</option>`
+        `<option value="auto" ${curOrch === 'auto' ? 'selected' : ''}>전역 오케스트레이션 설정 따름</option>`,
+        `<option value="standard" ${curOrch === 'standard' ? 'selected' : ''}>기본 파이프라인 (Standard · 전 등급)</option>`,
+        `<option value="argon" ${curOrch === 'argon' ? 'selected' : ''} ${!allowed.argon ? 'disabled' : ''}>${allowed.argon ? 'Orchestrator (Argon) · Pro 이상' : '[잠금] Orchestrator (Argon) — Pro 구독 필요'}</option>`,
+        `<option value="carbon" ${curOrch === 'carbon' ? 'selected' : ''} ${!allowed.carbon ? 'disabled' : ''}>${allowed.carbon ? 'Orchestrator (Carbon) · Ultra 전용' : '[잠금] Orchestrator (Carbon) — Ultra 구독 전용'}</option>`
       ].join('');
     }
 
@@ -8946,7 +9872,7 @@
             <div style="width:34px;height:38px;flex-shrink:0">${CharacterEngine.render(mergedAg)}</div>
             <div style="min-width:0;flex:1">
               <div style="font-size:10.5px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${escHtml(ag.id)} ${escHtml(mergedAg.name)}</div>
-              <div style="font-size:9px;color:#64748b">${escHtml(mergedAg.triadRole || 'BUILDER')} · ${escHtml(mergedAg.floor || '1F')}</div>
+              <div style="font-size:10.5px;color:#475569">${escHtml(mergedAg.triadRole || 'BUILDER')} · ${escHtml(mergedAg.floor || '1F')}</div>
             </div>
           </div>
         `;
@@ -8978,7 +9904,7 @@
       const plc = syncAgentOfficePlacement(nextAg.id, nextAg.floor || '2F', null, true);
       try { localStorage.setItem(ACTIVE_AGENT_COUNT_KEY, String(modularAgents.length)); } catch (_) { }
       if (latestTeamsSummary) renderTeamsAndWorkspacesDashboard(latestTeamsSummary);
-      showAgentsPlacementFeedback(`✨ 새 AI 직원 [#${nextAg.id} ${nextAg.name}] 충원 완료 (${plc.floorStr} · #${plc.seatIndex + 1}번석 배치)! 원하는 팀으로 드래그하거나 선택해 배정하세요.`);
+      showAgentsPlacementFeedback(`✓ 새 AI 직원 [#${nextAg.id} ${nextAg.name}] 충원 완료 (${plc.floorStr} · #${plc.seatIndex + 1}번석 배치)! 원하는 팀으로 드래그하거나 선택해 배정하세요.`);
     });
     document.getElementById('btnEditSelectedTeam')?.addEventListener('click', () => {
       const tid = document.getElementById('triadTeamSelect')?.value || latestTeamsSummary?.active_team_id || null;
@@ -9005,15 +9931,34 @@
         .catch(() => { });
     });
 
-    // Initial load of teams & connected workspaces
-    apiFetch('/ops/teams', { cache: 'no-store' })
+    // Render cached teams immediately so agents.html / index.html never hang on loading placeholders
+    try {
+      const cachedTs = JSON.parse(localStorage.getItem('nexus-teams-cache-v1') || 'null');
+      if (cachedTs && Array.isArray(cachedTs.teams) && cachedTs.teams.length > 0) {
+        renderTeamsAndWorkspacesDashboard(cachedTs, false);
+      }
+    } catch (_) { }
+    if (page === 'agents') renderConfiguredAgentsRoster();
+
+    // Initial load of teams & connected workspaces (with 1 retry for resilience)
+    const loadInitialTeams = (attempt = 0) => apiFetch('/ops/teams', { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
-      .then(ts => { if (ts) renderTeamsAndWorkspacesDashboard(ts, true); })
-      .catch(() => { });
+      .then(ts => {
+        if (ts) {
+          renderTeamsAndWorkspacesDashboard(ts, true);
+          if (page === 'agents') renderConfiguredAgentsRoster(true);
+        }
+      })
+      .catch(() => {
+        if (attempt < 1) setTimeout(() => loadInitialTeams(attempt + 1), 350);
+      });
+    loadInitialTeams(0);
   }
 
-  async function pollOrchestrator() {
-    if (!backendAvailable) return;
+  async function pollOrchestrator(force = false) {
+    if (!backendAvailable || isPollingOrchestrator) return;
+    if (!force && typeof document !== 'undefined' && document.hidden) return;
+    isPollingOrchestrator = true;
     try {
       const res = await apiFetch('/ops/activity', { cache: 'no-store' });
       if (res.status === 404) {
@@ -9025,6 +9970,7 @@
       if (!res.ok) return;
       const data = await res.json();
       latestActivitySnapshot = data;
+      window.dispatchEvent(new CustomEvent('nexus:activity-polled', { detail: data }));
       if (data.character_configs) syncServerCharConfigsIntoRuntime(data.character_configs, false);
       if (data.part_roles) syncPartRolesToDOM(data.part_roles);
       if (data.roles) applyRolesToDOM(data.roles);
@@ -9032,6 +9978,9 @@
       if (data.sdk_status) renderAntigravitySdkCard(data.sdk_status);
       if (data.output_dir_status) renderOutputDirStatus(data.output_dir_status);
       if (data.teams_summary) renderTeamsAndWorkspacesDashboard(data.teams_summary);
+      if (data.secretary_overview && window.VincoSecretary?.ingestOverview) {
+        window.VincoSecretary.ingestOverview(data.secretary_overview);
+      }
       updatePerTeamLiveProgressStrips(data);
       renderDashboardApprovalCenter(data);
       renderDashboardAgentsAndStats(false);
@@ -9049,7 +9998,7 @@
           const intStage = paused.interrupted_stage || latestMission.paused_stage || 'BUILDING';
           const intRole = paused.interrupted_role || 'BUILDER';
           const reasonTxt = paused.reason || '연결되어 있는 모든 AI가 사용 한도에 도달하여 모든 작업을 일시 중지했습니다.';
-          if (replyRole) replyRole.textContent = `[⏸ 한도 도달 일시중지 · ${intStage} 단계 대기 중 (${latestMission.mission_id})]`;
+          if (replyRole) replyRole.textContent = `[한도 도달 일시중지 · ${intStage} 단계 대기 중 (${latestMission.mission_id})]`;
           if (replyMeta) replyMeta.textContent = `QUOTA_PAUSED · ${intStage}`;
           if (replyText && !replyText.querySelector('#btnResumePausedMission')) {
             const provMap = data.diagnostics?.providers || lastDiagnostics?.providers || {};
@@ -9058,7 +10007,7 @@
               .join('');
             replyText.innerHTML = `
               <div style="margin-top:4px;padding:10px 12px;background:#fff7ed;border:1px solid #fdba74;border-radius:9px;color:#9a3412;font-size:11.5px;line-height:1.55">
-                <div style="font-weight:800;margin-bottom:4px">⏸ ${reasonTxt}</div>
+                <div style="font-weight:800;margin-bottom:4px">${uiSvg('alert', 12)} ${reasonTxt}</div>
                 <div style="font-size:10.5px;color:#7c2d12;margin-bottom:8px">중단 위치: <strong>${intStage}</strong> (담당 역할: <strong>${intRole}</strong>) · 이전 단계 산출물은 안전하게 보존되어 있습니다.</div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   <select id="resumeProviderSelect" class="triad-cli-select" style="height:28px;font-size:10.5px">${slotOpts}</select>
@@ -9099,31 +10048,31 @@
           const absProjDir = latestMission.project_dir_abs || latestMission.output_root || '';
           const leadName = latestMission.lead_agent_name || '프로젝트 총괄팀장';
           const renderStamp = `${latestMission.mission_id}:${latestMission.updated_at || ''}`;
-          if (replyRole) replyRole.textContent = `[📋 ${leadName} 통합보고 도착 · 대표님 최종 승인 대기 (${latestMission.mission_id})]`;
-          if (replyMeta) replyMeta.textContent = `⏳ 최종 승인 대기 · ${latestMission.mission_id}`;
+          if (replyRole) replyRole.textContent = `[${leadName} 통합보고 도착 · 대표님 최종 승인 대기 (${latestMission.mission_id})]`;
+          if (replyMeta) replyMeta.textContent = `최종 승인 대기 · ${latestMission.mission_id}`;
 
           if (replyText && replyText.dataset.approvalStamp !== renderStamp && !replyText.contains(document.activeElement)) {
             replyText.dataset.approvalStamp = renderStamp;
             const reportTxt = latestMission.consolidated_report || latestMission.deliverable_preview || '전 파트 수행 및 상호검토가 완료되었습니다.';
             const filesLinksHtml = genFiles.length
-              ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${genFiles.map(f => `<a href="${escHtml(f)}" target="_blank" style="background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">📁 ${escHtml(f)} 미리보기 ↗</a>`).join('')}${latestMission.deliverable_file ? `<a href="${escHtml(latestMission.deliverable_file)}" target="_blank" style="background:#f0fdf4;border:1px solid #86efac;color:#0f6848;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">📄 통합보고서 전문(${escHtml(latestMission.deliverable_file)}) 열기 ↗</a>` : ''}</div>`
+              ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${genFiles.map(f => `<a href="${escHtml(f)}" target="_blank" style="background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('folder', 11)} ${escHtml(f)} 미리보기 ↗</a>`).join('')}${latestMission.deliverable_file ? `<a href="${escHtml(latestMission.deliverable_file)}" target="_blank" style="background:#f0fdf4;border:1px solid #86efac;color:#0f6848;padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:800">${uiSvg('file', 11)} 통합보고서 전문(${escHtml(latestMission.deliverable_file)}) 열기 ↗</a>` : ''}</div>`
               : '';
             const dirBtnHtml = absProjDir
-              ? `<button type="button" class="btn small btn-open-approval-dir" data-dir="${escHtml(absProjDir)}" style="height:30px;padding:0 10px;font-size:10.5px">🗂️ 로컬 산출물 폴더 열기</button>`
+              ? `<button type="button" class="btn small btn-open-approval-dir" data-dir="${escHtml(absProjDir)}" style="height:30px;padding:0 10px;font-size:10.5px">${uiSvg('folder', 12)} 로컬 산출물 폴더 열기</button>`
               : '';
             replyText.innerHTML = `
               <div style="margin-top:6px;padding:13px 15px;border-radius:11px;background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%);border:1.5px solid #f59e0b;box-shadow:0 6px 18px rgba(245,158,11,0.12)">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-                  <strong style="color:#92400e;font-size:12.5px">👑 ${escHtml(leadName)} 통합보고 브리핑 — 파트 상호검토 완료 (${genFiles.length}개 파일)</strong>
+                  <strong style="color:#92400e;font-size:12.5px">${uiSvg('clipboard', 13)} ${escHtml(leadName)} 통합보고 브리핑 — 파트 상호검토 완료 (${genFiles.length}개 파일)</strong>
                   <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800">최종 결재 대기 중</span>
                 </div>
                 <div style="white-space:pre-wrap;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11.5px;line-height:1.6;color:#1e293b;max-height:240px;overflow-y:auto">${escHtml(reportTxt)}</div>
                 ${filesLinksHtml}
                 <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #fcd34d;display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-                  <button type="button" id="btnApproveMissionFinal" class="btn small primary" style="height:34px;padding:0 15px;font-size:11.5px;background:#0f6848;border-color:#0f6848;font-weight:800">✅ 최종 승인 및 납품 확정 (폴더·Google Drive 반영)</button>
+                  <button type="button" id="btnApproveMissionFinal" class="btn small primary" style="height:34px;padding:0 15px;font-size:11.5px;background:#0f6848;border-color:#0f6848;font-weight:800">${uiSvg('checkCircle', 13)} 최종 승인 및 납품 확정 (폴더·Google Drive 반영)</button>
                   ${dirBtnHtml}
-                  <input type="text" id="missionRevisionFeedbackInput" class="triad-goal-input" style="height:34px;font-size:11px;min-width:220px;flex:1;background:#fff" placeholder="보완/수정 지시할 사항이 있으면 입력 후 [🔄 보완 재지시]를 누르세요 (승인 시 메모로도 활용 가능)">
-                  <button type="button" id="btnReviseMissionFinal" class="btn small" style="height:34px;padding:0 13px;font-size:11px;background:#fff7ed;color:#c2410c;border-color:#fdba74;font-weight:800">🔄 총괄팀장에게 보완 재지시</button>
+                  <input type="text" id="missionRevisionFeedbackInput" class="triad-goal-input" style="height:34px;font-size:11px;min-width:220px;flex:1;background:#fff" placeholder="보완/수정 지시할 사항이 있으면 입력 후 [보완 재지시]를 누르세요 (승인 시 메모로도 활용 가능)">
+                  <button type="button" id="btnReviseMissionFinal" class="btn small" style="height:34px;padding:0 13px;font-size:11px;background:#fff7ed;color:#c2410c;border-color:#fdba74;font-weight:800">${uiSvg('refresh', 12)} 총괄팀장에게 보완 재지시</button>
                 </div>
               </div>
             `;
@@ -9134,7 +10083,7 @@
               const btn = ev.currentTarget;
               const memo = (replyText.querySelector('#missionRevisionFeedbackInput')?.value || '').trim();
               btn.disabled = true;
-              btn.textContent = '⏳ 최종 승인 및 납품 반영 중...';
+              btn.innerHTML = `${uiSvg('refresh', 12)} 최종 승인 및 납품 반영 중...`;
               try {
                 await apiFetch('/ops/missions/decision', {
                   method: 'POST',
@@ -9157,7 +10106,7 @@
                 if (!fbTxt) return;
               }
               btn.disabled = true;
-              btn.textContent = '⏳ 파트 보완 재지시 전달 중...';
+              btn.innerHTML = `${uiSvg('refresh', 12)} 파트 보완 재지시 전달 중...`;
               try {
                 await apiFetch('/ops/missions/decision', {
                   method: 'POST',
@@ -9185,16 +10134,16 @@
             if (ls && ls.active) {
               const subs = Array.isArray(ls.subagents) ? ls.subagents : [];
               const subHtml = subs.length
-                ? `<div style="margin-top:5px;font-size:10px;color:#0369a1">🤝 <b>SDK SubagentConfig 로스터 (${subs.length}명)</b>: ${subs.map(s => `<span style="display:inline-block;background:#e0f2fe;color:#0c4a6e;padding:1px 6px;border-radius:4px;margin-right:4px;font-weight:700">#${escHtml(s.id || '')} ${escHtml(s.name || '')} (${escHtml(s.role || '')})</span>`).join('')}</div>`
+                ? `<div style="margin-top:5px;font-size:10px;color:#0369a1">${uiSvg('users', 11)} <b>SDK SubagentConfig 로스터 (${subs.length}명)</b>: ${subs.map(s => `<span style="display:inline-block;background:#e0f2fe;color:#0c4a6e;padding:1px 6px;border-radius:4px;margin-right:4px;font-weight:700">#${escHtml(s.id || '')} ${escHtml(s.name || '')} (${escHtml(s.role || '')})</span>`).join('')}</div>`
                 : '';
               const toolHtml = ls.tool
-                ? `<div style="margin-top:4px;color:#1d4ed8;font-weight:800;font-family:var(--font-mono,monospace);font-size:10.5px">🔧 실시간 도구 호출: ${escHtml(ls.tool)}</div>`
+                ? `<div style="margin-top:4px;color:#1d4ed8;font-weight:800;font-family:var(--font-mono,monospace);font-size:10.5px">${uiSvg('terminal', 11)} 실시간 도구 호출: ${escHtml(ls.tool)}</div>`
                 : '';
               replyText.innerHTML = `
                 <div>${escHtml(baseTxt)}</div>
                 <div style="margin-top:7px;padding:9px 11px;border-radius:9px;background:linear-gradient(135deg,#f0f9ff,#ecfdf5);border:1px solid #86efac;font-size:11px;line-height:1.5">
-                  <div style="font-weight:800;color:#0f6848">⚡ 실시간 에이전트 스트림 · #${escHtml(ls.agent_id || '01')} ${escHtml(ls.agent_name || ls.role || 'AI')} (${ls.provider === 'antigravity_sdk' ? '📦 Antigravity SDK · $0' : escHtml(ls.provider || '')})</div>
-                  <div style="margin-top:3px;color:#1e293b">💭 ${escHtml(ls.thought || '추론 진행 중...')}</div>
+                  <div style="font-weight:800;color:#0f6848">${uiSvg('zap', 12)} 실시간 에이전트 스트림 · #${escHtml(ls.agent_id || '01')} ${escHtml(ls.agent_name || ls.role || 'AI')} (${ls.provider === 'antigravity_sdk' ? 'Antigravity SDK · $0' : escHtml(ls.provider || '')})</div>
+                  <div style="margin-top:3px;color:#1e293b">${escHtml(ls.thought || '추론 진행 중...')}</div>
                   ${toolHtml}
                   ${subHtml}
                 </div>
@@ -9214,18 +10163,18 @@
           const isGdMission = Boolean(latestMission.is_google_drive);
           const gdCloudUrl = latestMission.gdrive_project_url || latestMission.gdrive_report_url || '';
           const gdCloudBtnHtml = gdCloudUrl
-            ? `<a href="${gdCloudUrl}" target="_blank" class="btn small" style="height:24px;padding:0 9px;font-size:10px;background:#0284c7;color:#fff;border-color:#0284c7">☁️ 웹 Google Drive에서 폴더 열기 ↗</a>`
+            ? `<a href="${gdCloudUrl}" target="_blank" class="btn small" style="height:24px;padding:0 9px;font-size:10px;background:#0284c7;color:#fff;border-color:#0284c7">${uiSvg('cloud', 11)} 웹 Google Drive에서 폴더 열기 ↗</a>`
             : '';
           const locPillHtml = absProjDir
-            ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:${isGdMission ? '#0369a1' : '#334155'}"><span style="background:${isGdMission ? '#e0f2fe' : '#f1f5f9'};padding:2px 8px;border-radius:6px;font-weight:700">${isGdMission ? '☁️ Google Drive 저장됨' : '📁 저장 위치'}: ${absProjDir.replace(/</g, '&lt;')}</span><button type="button" class="btn small btn-open-mission-dir" data-dir="${absProjDir.replace(/"/g, '&quot;')}" style="height:24px;padding:0 8px;font-size:10px">🗂️ 탐색기로 열기</button>${gdCloudBtnHtml}</div>`
+            ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:${isGdMission ? '#0369a1' : '#334155'}"><span style="background:${isGdMission ? '#e0f2fe' : '#f1f5f9'};padding:2px 8px;border-radius:6px;font-weight:700">${isGdMission ? `${uiSvg('cloud', 11)} Google Drive 저장됨` : `${uiSvg('folder', 11)} 저장 위치`}: ${absProjDir.replace(/</g, '&lt;')}</span><button type="button" class="btn small btn-open-mission-dir" data-dir="${absProjDir.replace(/"/g, '&quot;')}" style="height:24px;padding:0 8px;font-size:10px">${uiSvg('folderOpen', 11)} 탐색기로 열기</button>${gdCloudBtnHtml}</div>`
             : gdCloudBtnHtml;
-          if (replyRole) replyRole.textContent = `[✅ ${profTag} 미션 완료${typeLbl ? ` · ${typeLbl}` : ''} · ${latestMission.mission_id}${repCnt > 0 ? ` · 자동수정 ${repCnt}회` : ''}]`;
+          if (replyRole) replyRole.textContent = `[완료] ${profTag} 미션 완료${typeLbl ? ` · ${typeLbl}` : ''} · ${latestMission.mission_id}${repCnt > 0 ? ` · 자동수정 ${repCnt}회` : ''}`;
           if (replyText) {
             const preview = (latestMission.deliverable_preview || '').slice(0, 420);
             const filesLinksHtml = genFiles.length
-              ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${genFiles.map(f => `<a href="${f}" target="_blank" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:700">📁 ${f} ↗</a>`).join('')}</div>`
+              ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${genFiles.map(f => `<a href="${f}" target="_blank" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:700">${uiSvg('folder', 11)} ${f} ↗</a>`).join('')}</div>`
               : '';
-            replyText.innerHTML = `<div style="white-space:pre-wrap;margin-top:4px;padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-family:var(--font-mono,monospace);font-size:11px">${preview.replace(/</g, '&lt;')}</div>${locPillHtml}${filesLinksHtml}<div style="margin-top:6px"><a href="${latestMission.deliverable_file}" target="_blank" style="color:#0f6848;font-weight:800;text-decoration:underline">📄 전체 산출물 리포트 열기 (${latestMission.deliverable_file}) ↗</a></div>`;
+            replyText.innerHTML = `<div style="white-space:pre-wrap;margin-top:4px;padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-family:var(--font-mono,monospace);font-size:11px">${preview.replace(/</g, '&lt;')}</div>${locPillHtml}${filesLinksHtml}<div style="margin-top:6px"><a href="${latestMission.deliverable_file}" target="_blank" style="color:#0f6848;font-weight:800;text-decoration:underline">${uiSvg('file', 12)} 전체 산출물 리포트 열기 (${latestMission.deliverable_file}) ↗</a></div>`;
             replyText.querySelectorAll('.btn-open-mission-dir').forEach(b => {
               b.addEventListener('click', () => {
                 openLocalFolderExplorer(b.dataset.dir || '', '미션 산출물 폴더');
@@ -9237,7 +10186,10 @@
       }
 
       // 대시보드(index.html)의 산출물 요약보기는 renderDashboardDeliverablesSummary(data.missions)에서 일괄 동기화됨
-    } catch (_) { }
+    } catch (_) {
+    } finally {
+      isPollingOrchestrator = false;
+    }
   }
 
   function renderAntigravitySdkCard(sdkSt) {
@@ -9255,20 +10207,20 @@
     if (badgeEl) {
       if (sdkSt.ready) {
         badgeEl.className = 'status running';
-        badgeEl.textContent = `✓ SDK v${sdkSt.sdk_version} & 구독 공유 활성`;
+        badgeEl.textContent = `SDK v${sdkSt.sdk_version} & 구독 공유 활성`;
       } else if (sdkSt.sdk_installed && !sdkSt.shared_auth_ready) {
         badgeEl.className = 'status review';
-        badgeEl.textContent = `🔑 SDK 설치됨 · 로컬 구독 로그인 필요`;
+        badgeEl.textContent = 'SDK 설치됨 · 로컬 구독 로그인 필요';
       } else {
         badgeEl.className = 'status review';
-        badgeEl.textContent = '⚡ SDK 미설치 (원클릭 설치 대기)';
+        badgeEl.textContent = 'SDK 미설치 (원클릭 설치 대기)';
       }
     }
 
     if (uvValEl) {
       uvValEl.textContent = sdkSt.uv_installed
         ? `✓ ${sdkSt.uv_version || 'uv 설치 확인됨'}`
-        : '⏳ 미설치 (설치 버튼 클릭 시 자동 설치)';
+        : '미설치 (설치 버튼 클릭 시 자동 설치)';
       uvValEl.style.color = sdkSt.uv_installed ? '#0f6848' : '#b45309';
     }
     if (uvSubEl) {
@@ -9304,9 +10256,9 @@
     }
 
     if (btnInst && !btnInst.disabled) {
-      btnInst.textContent = sdkSt.sdk_installed
-        ? `🔄 uv로 SDK 최신 업데이트 (v${sdkSt.sdk_version})`
-        : '⚡ uv + Antigravity SDK 원클릭 자동설치';
+      btnInst.innerHTML = sdkSt.sdk_installed
+        ? `${uiSvg('refresh', 13)} uv로 SDK 최신 업데이트 (v${escHtml(sdkSt.sdk_version)})`
+        : `${uiSvg('zap', 13)} uv + Antigravity SDK 원클릭 자동설치`;
     }
   }
 
@@ -9329,11 +10281,11 @@
 
     btnInst?.addEventListener('click', async () => {
       btnInst.disabled = true;
-      const origTxt = btnInst.textContent;
-      btnInst.textContent = '⏳ uv · .venv · SDK 자동 설치 진행 중...';
+      const origHtml = btnInst.innerHTML;
+      btnInst.innerHTML = `${uiSvg('refresh', 13)} uv · .venv · SDK 자동 설치 진행 중...`;
       if (fbEl) {
         fbEl.style.color = '#0369a1';
-        fbEl.textContent = '⏳ uv 감지 → .venv 생성 → google-antigravity 휠 설치 및 로컬 구독 공유 확인 중입니다...';
+        fbEl.textContent = '[설치 중] uv 감지 → .venv 생성 → google-antigravity 휠 설치 및 로컬 구독 공유 확인 중입니다...';
       }
       showSdkLog('[실행 중] uv 패키지 매니저 및 google-antigravity SDK 자동 설치를 진행하고 있습니다. 잠시만 기다려 주세요...');
       try {
@@ -9346,18 +10298,18 @@
         if (d.sdk_status) renderAntigravitySdkCard(d.sdk_status);
         showSdkLog(d.log || d.message || '설치 응답 수신 완료', !d.ok);
         if (fbEl) {
-          fbEl.style.color = d.ok ? '#0f6848' : '#dc2626';
-          fbEl.textContent = d.ok ? `✅ ${d.message}` : `⚠️ ${d.message || '설치 실패'}`;
+          fbEl.style.color = d.ok ? '#0f6848' : '#b91c1c';
+          fbEl.textContent = d.ok ? `[완료] ${d.message}` : `[주의] ${d.message || '설치 실패'}`;
         }
       } catch (err) {
         showSdkLog(`네트워크 또는 서버 오류: ${err}`, true);
         if (fbEl) {
-          fbEl.style.color = '#dc2626';
-          fbEl.textContent = '⚠️ 서버와 통신할 수 없습니다. server.py 실행 상태를 확인해 주세요.';
+          fbEl.style.color = '#b91c1c';
+          fbEl.textContent = '[오류] 서버와 통신할 수 없습니다. server.py 실행 상태를 확인해 주세요.';
         }
       } finally {
         btnInst.disabled = false;
-        if (btnInst.textContent.startsWith('⏳')) btnInst.textContent = origTxt;
+        if (btnInst.textContent.includes('자동 설치 진행 중')) btnInst.innerHTML = origHtml;
         apiFetch('/ops/sdk-status?refresh=1', { cache: 'no-store' })
           .then(r => (r.ok ? r.json() : null))
           .then(st => { if (st) renderAntigravitySdkCard(st); })
@@ -9367,11 +10319,11 @@
 
     btnTest?.addEventListener('click', async () => {
       btnTest.disabled = true;
-      const origTxt = btnTest.textContent;
-      btnTest.textContent = '⏳ 구독 공유 테스트 중...';
+      const origHtml = btnTest.innerHTML;
+      btnTest.innerHTML = `${uiSvg('refresh', 13)} 구독 공유 테스트 중...`;
       if (fbEl) {
         fbEl.style.color = '#0369a1';
-        fbEl.textContent = '⏳ 종량제 API 키 없이 로컬 구독 세션만으로 google.antigravity.Agent 응답을 확인 중입니다...';
+        fbEl.textContent = '[테스트 중] 종량제 API 키 없이 로컬 구독 세션만으로 google.antigravity.Agent 응답을 확인 중입니다...';
       }
       showSdkLog('[테스트 실행 중] .venv 내부에서 google.antigravity.Agent(LocalAgentConfig()) 로컬 구독 공유 호출 중...');
       try {
@@ -9382,23 +10334,23 @@
         });
         const d = await res.json().catch(() => ({}));
         if (d.sdk_status) renderAntigravitySdkCard(d.sdk_status);
-        showSdkLog(`${d.ok ? '✅ [테스트 통과]' : '⚠️ [테스트 확인 필요]'} ${d.message || ''}\n\n${d.output || ''}`.trim(), !d.ok);
+        showSdkLog(`${d.ok ? '[테스트 통과]' : '[테스트 확인 필요]'} ${d.message || ''}\n\n${d.output || ''}`.trim(), !d.ok);
         if (fbEl) {
           fbEl.style.color = d.ok ? '#0f6848' : '#b45309';
-          fbEl.textContent = d.ok ? `✅ ${d.message}` : `⚠️ ${d.message || '응답 확인 필요'}`;
+          fbEl.textContent = d.ok ? `[완료] ${d.message}` : `[주의] ${d.message || '응답 확인 필요'}`;
         }
       } catch (err) {
         showSdkLog(`테스트 호출 오류: ${err}`, true);
       } finally {
         btnTest.disabled = false;
-        btnTest.textContent = origTxt;
+        btnTest.innerHTML = origHtml;
       }
     });
 
     btnLogin?.addEventListener('click', async () => {
       if (fbEl) {
         fbEl.style.color = '#0369a1';
-        fbEl.textContent = '🔑 로컬 Antigravity 구독 로그인 터미널을 열고 있습니다...';
+        fbEl.textContent = '[로그인] 로컬 Antigravity 구독 로그인 터미널을 열고 있습니다...';
       }
       try {
         const res = await apiFetch('/ops/cli-login', {
@@ -9409,10 +10361,10 @@
         const d = await res.json().catch(() => ({}));
         showSdkLog(d.message || d.error || '로그인 창 실행 요청 완료', !d.ok);
         if (fbEl) {
-          fbEl.style.color = d.ok ? '#0f6848' : '#dc2626';
+          fbEl.style.color = d.ok ? '#0f6848' : '#b91c1c';
           fbEl.textContent = d.ok
-            ? '🔑 로그인 창에서 Google 계정 로그인을 마치면 SDK에도 자동 공유됩니다.'
-            : `⚠️ ${d.error || '로그인 실행 실패'}`;
+            ? '[로그인] 로그인 창에서 Google 계정 로그인을 마치면 SDK에도 자동 공유됩니다.'
+            : `[오류] ${d.error || '로그인 실행 실패'}`;
         }
       } catch (_) { }
     });
@@ -9425,7 +10377,7 @@
             renderAntigravitySdkCard(st);
             if (fbEl) {
               fbEl.style.color = '#0f6848';
-              fbEl.textContent = '🔄 SDK 설치 및 로컬 구독 계정 공유 상태를 최신으로 갱신했습니다.';
+              fbEl.textContent = '[갱신 완료] SDK 설치 및 로컬 구독 계정 공유 상태를 최신으로 갱신했습니다.';
             }
           }
         })
@@ -9438,12 +10390,411 @@
       .catch(() => { });
   }
 
+  function bindGithubFigmaControls() {
+    const ghSection = document.getElementById('githubFigmaIntegrationSection');
+    if (!ghSection) return;
+
+    const ghBadge = document.getElementById('githubConnBadge');
+    const ghSummary = document.getElementById('githubRepoSummaryText');
+    const ghTokInp = document.getElementById('githubTokenInput');
+    const ghRepoInp = document.getElementById('githubRepoUrlInput');
+    const ghBrInp = document.getElementById('githubBranchInput');
+    const ghAutoChk = document.getElementById('githubAutoPushChk');
+    const ghOutPre = document.getElementById('githubActionOutput');
+    const ghTeamSel = document.getElementById('githubActionTeamSelect');
+    const ghMsgInp = document.getElementById('githubCommitMsgInput');
+
+    const fgBadge = document.getElementById('figmaConnBadge');
+    const fgSummary = document.getElementById('figmaSummaryText');
+    const fgTokInp = document.getElementById('figmaTokenInput');
+    const fgUrlInp = document.getElementById('figmaFileUrlInput');
+    const fgDesignChk = document.getElementById('figmaInjectDesignChk');
+    const fgCoreChk = document.getElementById('figmaInjectCoreChk');
+    const fgPreview = document.getElementById('figmaDesignPreviewBox');
+
+    function renderGithubStatus(d) {
+      if (!d || typeof d !== 'object') return;
+      const cfg = d.config || {};
+      const rs = d.repo_status || {};
+      const userLogin = cfg.connected_user?.login || '';
+      if (ghBadge) {
+        if (cfg.has_token && userLogin) {
+          ghBadge.className = 'status running';
+          ghBadge.textContent = `@${userLogin} 연결됨`;
+        } else if (rs.remote_url) {
+          ghBadge.className = 'status review';
+          ghBadge.textContent = `원격 연결 (${rs.branch || 'main'})`;
+        } else {
+          ghBadge.className = 'status idle';
+          ghBadge.textContent = 'GitHub 미연결';
+        }
+      }
+      if (ghRepoInp && document.activeElement !== ghRepoInp && !ghRepoInp.value && (cfg.default_repo_url || rs.remote_url)) {
+        ghRepoInp.value = cfg.default_repo_url || rs.remote_url || '';
+      }
+      if (ghBrInp && document.activeElement !== ghBrInp && (cfg.default_branch || rs.branch)) {
+        ghBrInp.value = cfg.default_branch || rs.branch || 'main';
+      }
+      if (ghAutoChk && cfg.auto_commit_push !== undefined) {
+        ghAutoChk.checked = Boolean(cfg.auto_commit_push);
+      }
+      if (ghTokInp && cfg.has_token && cfg.token_masked) {
+        ghTokInp.placeholder = `저장된 토큰: ${cfg.token_masked} (교체 시 새 토큰 입력)`;
+      }
+      if (ghSummary) {
+        const rem = d.team_remote_url || rs.remote_url || '미연결';
+        const br = d.team_branch || rs.branch || 'main';
+        const chg = Number(rs.changed_count || 0);
+        const lastC = rs.last_commit ? ` · 최근 커밋: ${rs.last_commit}` : '';
+        ghSummary.textContent = `${rs.git_version || 'git'} · 원격: ${rem} (${br}) · 변경 ${chg}건${lastC}`;
+      }
+    }
+
+    function renderFigmaPreview(bundle) {
+      if (!fgPreview) return;
+      if (!bundle || typeof bundle !== 'object') {
+        fgPreview.style.display = 'none';
+        return;
+      }
+      fgPreview.style.display = 'block';
+      const colors = (bundle.colors || []).slice(0, 12);
+      const typos = (bundle.typography || []).slice(0, 6);
+      const frames = (bundle.frames || []).slice(0, 6);
+      const colHtml = colors.map(c =>
+        `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;font-size:10.5px"><span style="width:11px;height:11px;border-radius:3px;background:${escHtml(c.hex)};border:1px solid rgba(0,0,0,0.15)"></span>${escHtml(c.hex)}</span>`
+      ).join('');
+      const typoHtml = typos.map(t =>
+        `<span style="padding:2px 7px;border-radius:6px;background:#f3e8ff;color:#5b21b6;font-size:10.5px">${escHtml(t.fontFamily)} ${escHtml(String(t.fontSize))}px</span>`
+      ).join('');
+      const frameHtml = frames.map(fr =>
+        `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:6px;background:#f8fafc;display:flex;flex-direction:column;gap:4px">
+          <div style="font-weight:700;font-size:10.5px;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(fr.name)}">${escHtml(fr.name)} (${fr.width || 0}×${fr.height || 0})</div>
+          ${fr.image_url ? `<img src="${escHtml(fr.image_url)}" alt="${escHtml(fr.name)}" style="width:100%;height:78px;object-fit:contain;border-radius:4px;background:#fff">` : '<div style="font-size:10px;color:#94a3b8">이미지 URL 없음</div>'}
+        </div>`
+      ).join('');
+      fgPreview.innerHTML = `
+        <div style="font-weight:800;color:#4c1d95;margin-bottom:6px">${uiSvg('layers', 13)} 시안: ${escHtml(bundle.file_name || bundle.file_key || '')} (프레임 ${frames.length}개 · 색상 ${colors.length}개)</div>
+        ${colHtml ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px">${colHtml}</div>` : ''}
+        ${typoHtml ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${typoHtml}</div>` : ''}
+        ${frameHtml ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${frameHtml}</div>` : ''}
+      `;
+    }
+
+    function renderFigmaStatus(d) {
+      if (!d || typeof d !== 'object') return;
+      const cfg = d.config || {};
+      const handle = cfg.connected_user?.handle || cfg.connected_user?.email || '';
+      if (fgBadge) {
+        if (cfg.has_token && handle) {
+          fgBadge.className = 'status running';
+          fgBadge.textContent = `${handle} 연결됨`;
+        } else if (cfg.has_token) {
+          fgBadge.className = 'status running';
+          fgBadge.textContent = '토큰 연결됨';
+        } else {
+          fgBadge.className = 'status idle';
+          fgBadge.textContent = 'Figma 미연결';
+        }
+      }
+      if (fgTokInp && cfg.has_token && cfg.token_masked) {
+        fgTokInp.placeholder = `저장된 토큰: ${cfg.token_masked} (교체 시 새 토큰 입력)`;
+      }
+      if (fgUrlInp && document.activeElement !== fgUrlInp && !fgUrlInp.value && cfg.default_file_url) {
+        fgUrlInp.value = cfg.default_file_url;
+      }
+      const teamsInj = Array.isArray(cfg.auto_inject_teams) ? cfg.auto_inject_teams : ['team-design', 'team-core'];
+      if (fgDesignChk) fgDesignChk.checked = teamsInj.includes('team-design');
+      if (fgCoreChk) fgCoreChk.checked = teamsInj.includes('team-core');
+      if (d.latest_bundle) renderFigmaPreview(d.latest_bundle);
+    }
+
+    function showGitLog(obj) {
+      if (!ghOutPre) return;
+      ghOutPre.style.display = 'block';
+      ghOutPre.style.color = obj?.ok === false ? '#fca5a5' : '#86efac';
+      ghOutPre.textContent = JSON.stringify(obj, null, 2);
+    }
+
+    function refreshGithub(tid = '') {
+      const qs = tid ? `?team_id=${encodeURIComponent(tid)}` : '';
+      apiFetch(`/ops/github/status${qs}`, { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => { if (d) renderGithubStatus(d); })
+        .catch(() => { });
+    }
+
+    document.getElementById('btnGithubRefreshStatus')?.addEventListener('click', () => refreshGithub(ghTeamSel?.value || ''));
+    ghTeamSel?.addEventListener('change', () => refreshGithub(ghTeamSel.value || ''));
+
+    document.getElementById('btnSaveGithubConfig')?.addEventListener('click', async () => {
+      const payload = {
+        token: (ghTokInp?.value || '').trim() || undefined,
+        default_repo_url: (ghRepoInp?.value || '').trim(),
+        default_branch: (ghBrInp?.value || 'main').trim() || 'main',
+        auto_commit_push: Boolean(ghAutoChk?.checked)
+      };
+      try {
+        const res = await apiFetch('/ops/github/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json().catch(() => ({}));
+        if (d.ok) {
+          if (ghTokInp) ghTokInp.value = '';
+          renderGithubStatus(d);
+        }
+        showGitLog(d);
+      } catch (err) {
+        showGitLog({ ok: false, error: String(err) });
+      }
+    });
+
+    async function runGitAction(actionName) {
+      const payload = {
+        action: actionName,
+        team_id: ghTeamSel?.value || '',
+        message: (ghMsgInp?.value || '').trim(),
+        remote_url: (ghRepoInp?.value || '').trim(),
+        branch: (ghBrInp?.value || 'main').trim() || 'main'
+      };
+      try {
+        const res = await apiFetch('/ops/github/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json().catch(() => ({}));
+        if (d.repo_status || d.status) {
+          refreshGithub(ghTeamSel?.value || '');
+        }
+        showGitLog(d);
+      } catch (err) {
+        showGitLog({ ok: false, error: String(err) });
+      }
+    }
+
+    document.getElementById('btnGithubPull')?.addEventListener('click', () => runGitAction('pull'));
+    document.getElementById('btnGithubCommit')?.addEventListener('click', () => runGitAction('commit'));
+    document.getElementById('btnGithubCommitPush')?.addEventListener('click', () => runGitAction('commit_push'));
+
+    document.getElementById('btnSaveFigmaConfig')?.addEventListener('click', async () => {
+      const inj = [];
+      if (fgDesignChk?.checked) inj.push('team-design');
+      if (fgCoreChk?.checked) inj.push('team-core');
+      const payload = {
+        token: (fgTokInp?.value || '').trim() || undefined,
+        default_file_url: (fgUrlInp?.value || '').trim(),
+        auto_inject_teams: inj
+      };
+      try {
+        const res = await apiFetch('/ops/figma/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json().catch(() => ({}));
+        if (d.ok) {
+          if (fgTokInp) fgTokInp.value = '';
+          renderFigmaStatus(d);
+        }
+        if (fgSummary) fgSummary.textContent = d.message || d.error || '처리됨';
+      } catch (err) {
+        if (fgSummary) fgSummary.textContent = `Figma 설정 저장 오류: ${err}`;
+      }
+    });
+
+    document.getElementById('btnSyncFigmaNow')?.addEventListener('click', async () => {
+      const fUrl = (fgUrlInp?.value || '').trim();
+      if (!fUrl) {
+        if (fgSummary) fgSummary.textContent = '[알림] Figma 파일/프레임 URL을 입력해 주세요.';
+        return;
+      }
+      try {
+        const res = await apiFetch('/ops/figma/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ file_url: fUrl, force_refresh: true })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (d.ok && d.bundle) renderFigmaPreview(d.bundle);
+        if (fgSummary) fgSummary.textContent = d.message || d.error || '동기화 완료';
+      } catch (err) {
+        if (fgSummary) fgSummary.textContent = `Figma 동기화 오류: ${err}`;
+      }
+    });
+
+    refreshGithub('');
+    apiFetch('/ops/figma/status', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (d) renderFigmaStatus(d); })
+      .catch(() => { });
+  }
+
+  function bindReaIntegrationControls() {
+    const sec = document.getElementById('reaIntegrationSection');
+    if (!sec) return;
+    const badge = document.getElementById('reaStatusBadge');
+    const summaryEl = document.getElementById('reaRuntimeSummaryText');
+    const mcpBox = document.getElementById('reaMcpCommandBox');
+    const providersRow = document.getElementById('reaProvidersRow');
+    const enabledChk = document.getElementById('reaEnabledChk');
+    const targetInp = document.getElementById('reaTargetPathInput');
+    const workflowSel = document.getElementById('reaWorkflowSelect');
+    const outPre = document.getElementById('reaOutputPreview');
+    const recentEl = document.getElementById('reaRecentList');
+    const btnDoc = document.getElementById('btnReaDoctor');
+    const btnSave = document.getElementById('btnSaveReaConfig');
+    const btnRun = document.getElementById('btnRunReaAnalyze');
+
+    function renderReaStatus(data) {
+      const rt = data?.runtime || {};
+      const cfg = data?.config || {};
+      const counts = data?.catalog_counts || {};
+      const ready = !!rt.ready;
+      if (badge) {
+        badge.className = `status ${ready ? 'running' : 'error'}`;
+        badge.textContent = ready ? `REA v${rt.package_version || '7.0.0'} 준비됨` : 'REA 미설치';
+      }
+      if (summaryEl) {
+        summaryEl.textContent = ready
+          ? `Node ${rt.node_version || 'v26+'} · rea-agents@${rt.package_version || '7.0.0'} · CLI ${counts.cli_commands || 217}개 · MCP 도구 ${counts.mcp_tools || 274}개 · 스킬 문서 ${rt.reference_count || 0}건`
+          : '격리 Node/rea-agents 런타임을 찾을 수 없습니다.';
+      }
+      if (enabledChk && typeof cfg.enabled === 'boolean') {
+        enabledChk.checked = cfg.enabled;
+      }
+      if (targetInp && !targetInp.value && cfg.last_target_path) {
+        targetInp.value = cfg.last_target_path;
+      }
+      if (mcpBox) {
+        const mcpCmd = rt.mcp_stdio
+          ? `${rt.mcp_stdio.command} ${(rt.mcp_stdio.args || []).join(' ')}`
+          : 'node rea.mjs mcp';
+        mcpBox.textContent = `MCP stdio: ${mcpCmd}`;
+      }
+      if (providersRow) {
+        const provs = Array.isArray(data?.providers) ? data.providers : [];
+        if (!provs.length) {
+          providersRow.innerHTML = `<span style="color:var(--muted)">${uiSvg('lightbulb', 12)} JS/Electron/ASAR·아카이브 정적 분석은 즉시 사용 가능합니다. Ghidra/IDA/JADX 등 네이티브 역어셈블러 상태를 보려면 [Doctor 정밀 점검]을 누르세요.</span>`;
+        } else {
+          providersRow.innerHTML = provs.map(pr => {
+            const avail = !!pr.available;
+            const bg = avail ? '#dcfce7' : '#f1f5f9';
+            const fg = avail ? '#166534' : '#475569';
+            return `<span style="padding:2px 8px;border-radius:999px;background:${bg};color:${fg};border:1px solid #cbd5e1">${escHtml(pr.id || '')}: ${avail ? '사용가능' : '미설치(선택)'}</span>`;
+          }).join('');
+        }
+      }
+      if (recentEl) {
+        const recs = Array.isArray(data?.recent_analyses) ? data.recent_analyses : [];
+        if (!recs.length) {
+          recentEl.textContent = '최근 REA 실행 캐시 없음';
+        } else {
+          recentEl.innerHTML = `최근 분석 ${recs.length}건: ` + recs.slice(0, 3).map(r =>
+            `<span style="display:inline-block;margin-right:8px">[${escHtml(r.workflow || 'auto')}] ${escHtml((r.target || '').split(/[\\/]/).pop() || '')}</span>`
+          ).join('');
+        }
+      }
+    }
+
+    async function fetchReaStatus(runDoctor) {
+      try {
+        if (runDoctor && summaryEl) summaryEl.textContent = '[점검 중] rea.mjs doctor --json 점검 실행 중...';
+        const res = await apiFetch(`/ops/rea/status?doctor=${runDoctor ? '1' : '0'}`, { cache: 'no-store' });
+        const d = await res.json().catch(() => ({}));
+        if (d && d.ok) renderReaStatus(d);
+      } catch (err) {
+        if (summaryEl) summaryEl.textContent = `REA 상태 조회 오류: ${err}`;
+      }
+    }
+
+    btnDoc?.addEventListener('click', () => fetchReaStatus(true));
+
+    btnSave?.addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/ops/rea/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: !!enabledChk?.checked })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (d.ok) renderReaStatus(d);
+        if (summaryEl) summaryEl.textContent = d.message || d.error || 'REA 설정 저장됨';
+      } catch (err) {
+        if (summaryEl) summaryEl.textContent = `REA 설정 저장 오류: ${err}`;
+      }
+    });
+
+    btnRun?.addEventListener('click', async () => {
+      const targetPath = (targetInp?.value || '').trim();
+      const workflow = (workflowSel?.value || 'auto').trim();
+      if (!targetPath) {
+        if (summaryEl) summaryEl.textContent = '[알림] 분석할 대상 경로 또는 파일명을 입력해 주세요.';
+        return;
+      }
+      if (btnRun) btnRun.disabled = true;
+      if (outPre) {
+        outPre.style.display = 'block';
+        outPre.textContent = `REA (${workflow}) 정적 분석 실행 중: ${targetPath} ...`;
+      }
+      try {
+        const res = await apiFetch('/ops/rea/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_path: targetPath, workflow, detail: 'summary' })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (outPre) {
+          outPre.style.display = 'block';
+          outPre.textContent = JSON.stringify(d, null, 2).slice(0, 6000);
+        }
+        fetchReaStatus(false);
+      } catch (err) {
+        if (outPre) {
+          outPre.style.display = 'block';
+          outPre.textContent = `REA 분석 오류: ${err}`;
+        }
+      } finally {
+        if (btnRun) btnRun.disabled = false;
+      }
+    });
+
+    fetchReaStatus(false);
+  }
+
+  // Load design catalog summary once for team-design dashboard card
+  if (!window.__NEXUS_DESIGN_CATALOG_LOADING && !window.__NEXUS_DESIGN_CATALOG_SUMMARY) {
+    window.__NEXUS_DESIGN_CATALOG_LOADING = true;
+    apiFetch('/ops/design-catalog', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d && d.ok) {
+          window.__NEXUS_DESIGN_CATALOG_SUMMARY = d;
+          const lbl = document.getElementById('teamDesignCatalogLabel');
+          if (lbl) {
+            const th = d.selected_theme;
+            const title = th ? `${th.name} (${th.id})` : (d.config?.selected_theme_id || 'soft-app');
+            const dcCounts = d.counts || null;
+            const cnt = dcCounts?.total
+              ? `${dcCounts.total}종 · 테마 ${dcCounts.themes}·포트폴리오 ${(dcCounts.archives || 0) + (dcCounts.deliverables || 0)}`
+              : (Array.isArray(d.catalog_items) ? `${d.catalog_items.length}종` : (Array.isArray(d.themes) ? `${d.themes.length}종` : '30종'));
+            lbl.innerHTML = `${uiSvg('layers', 12)} 디자인 카탈로그 (${escHtml(cnt)}) · 기준 테마: <b>${escHtml(title)}</b>`;
+          }
+        }
+      })
+      .catch(() => { })
+      .finally(() => { window.__NEXUS_DESIGN_CATALOG_LOADING = false; });
+  }
+
   syncAllCliDropdowns(getActiveCliProvidersMap());
   ensureCliSettingsModal();
   bindOrchestratorModeControls();
   bindProjectOutputDirControls();
   bindTeamsAndWorkspacesControls();
   bindAntigravitySdkControls();
+  bindGithubFigmaControls();
+  bindReaIntegrationControls();
   applyRolesToDOM(currentRoles);
   if (page === 'dashboard') {
     renderDashboardAgentsAndStats(true);
@@ -9458,12 +10809,2768 @@
       .then(diag => { if (diag) renderCliDiagnosticsModal(diag, true); })
       .catch(() => { });
   }
-  pollOrchestrator();
-  setInterval(pollOrchestrator, 3000);
+  pollOrchestrator(true);
+  setInterval(() => pollOrchestrator(false), 3000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) pollOrchestrator(true);
+  });
+
+  // ==========================================================================
+  // [양방향 로컬·서버 음성 입출력 컨트롤러 — VincoVoice]
+  // ==========================================================================
+  const VincoVoice = (() => {
+    const ICONS = {
+      mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>',
+      stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+      speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+      sliders: '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>'
+    };
+
+    let statusData = null;
+    let settings = {
+      stt_model: 'small',
+      stt_language: 'ko',
+      stt_auto_submit: false,
+      handsfree_enabled: false,
+      wake_word_enabled: true,
+      wake_words: ['빈코', '팀장님', '오피스'],
+      command_listen_sec: 15,
+      utterance_silence_sec: 1.8,
+      handsfree_auto_submit: false,
+      tts_engine: 'auto',
+      default_voice_preset: 'ko_female_calm',
+      auto_speak_bubble: true,
+      auto_speak_approval: false,
+      tts_muted: false
+    };
+
+    let activeRecorder = null;
+    let activeStream = null;
+    let activeMicBtn = null;
+    let activeMicBtnOrigHtml = '';
+    let activeInputEl = null;
+    let recChunks = [];
+    let recTimerId = null;
+    let recStartMs = 0;
+
+    let currentAudio = null;
+    let currentObjUrl = null;
+    let activeSpeakBtn = null;
+    let activeSpeakOrigHtml = '';
+    let dialogueSeqId = 0;
+    let ttsEndedAtMs = 0;
+    let toastEl = null;
+    let toastTimer = null;
+
+    // 24h 초저부하 상시 대기 (Web Audio 16kHz 링버퍼 VAD + 호출어 필터) 상태
+    let hfRunning = false;
+    let hfStream = null;
+    let hfAudioCtx = null;
+    let hfSourceNode = null;
+    let hfProcNode = null;
+    let hfMuteGain = null;
+    let hfCapturing = false;
+    let hfPendingChecks = 0;
+    let hfArmedUntilMs = 0;
+    let hfConfirmedFlashUntilMs = 0;
+    let hfActiveWakeWord = '';
+    let hfCountdownTimerId = null;
+
+    function showToast(msg, durationMs = 2800) {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'vinco-voice-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toastEl);
+      }
+      toastEl.innerHTML = `${ICONS.speaker}<span>${escHtml(msg)}</span>`;
+      toastEl.classList.add('is-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl?.classList.remove('is-visible');
+      }, durationMs);
+    }
+
+    function pickSupportedMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const candidates = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/mp4'
+      ];
+      for (const m of candidates) {
+        if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(m)) {
+          return m;
+        }
+      }
+      return '';
+    }
+
+    function cleanupRecordingState() {
+      if (recTimerId) {
+        clearInterval(recTimerId);
+        recTimerId = null;
+      }
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => { try { t.stop(); } catch (_) { } });
+        activeStream = null;
+      }
+      if (activeMicBtn) {
+        activeMicBtn.classList.remove('is-recording', 'is-transcribing');
+        activeMicBtn.disabled = false;
+        activeMicBtn.setAttribute('aria-pressed', 'false');
+        if (activeMicBtnOrigHtml) activeMicBtn.innerHTML = activeMicBtnOrigHtml;
+      }
+      activeRecorder = null;
+      activeMicBtn = null;
+      activeMicBtnOrigHtml = '';
+      activeInputEl = null;
+      recChunks = [];
+    }
+
+    async function toggleMic(inputEl, btnEl, opts = {}) {
+      if (!inputEl || !btnEl) return;
+      if (activeRecorder && activeMicBtn === btnEl) {
+        try {
+          if (activeRecorder.state === 'recording') {
+            activeRecorder.stop();
+          }
+        } catch (_) {
+          cleanupRecordingState();
+        }
+        return;
+      }
+
+      if (activeRecorder) {
+        try { activeRecorder.stop(); } catch (_) { }
+        cleanupRecordingState();
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('현재 브라우저에서 마이크 입력(MediaDevices)을 지원하지 않습니다. localhost로 접속했는지 확인해 주세요.', 4000);
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        const mimeType = pickSupportedMime();
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        activeStream = stream;
+        activeRecorder = recorder;
+        activeMicBtn = btnEl;
+        activeMicBtnOrigHtml = btnEl.innerHTML;
+        activeInputEl = inputEl;
+        recChunks = [];
+        recStartMs = Date.now();
+
+        btnEl.classList.add('is-recording');
+        btnEl.setAttribute('aria-pressed', 'true');
+        const renderTimer = () => {
+          const sec = Math.max(0, Math.floor((Date.now() - recStartMs) / 1000));
+          const mm = String(Math.floor(sec / 60));
+          const ss = String(sec % 60).padStart(2, '0');
+          btnEl.innerHTML = `<span class="vinco-rec-dot"></span><span>${mm}:${ss} 완료</span>`;
+        };
+        renderTimer();
+        recTimerId = setInterval(renderTimer, 400);
+        showToast('마이크 녹음 중입니다. 말씀을 마친 뒤 버튼을 다시 누르면 텍스트로 변환합니다.', 2600);
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+        };
+
+        recorder.onstop = async () => {
+          if (recTimerId) {
+            clearInterval(recTimerId);
+            recTimerId = null;
+          }
+          if (activeStream) {
+            activeStream.getTracks().forEach(t => { try { t.stop(); } catch (_) { } });
+            activeStream = null;
+          }
+          const targetInput = activeInputEl;
+          const targetBtn = activeMicBtn;
+          const origHtml = activeMicBtnOrigHtml;
+          const usedMime = recorder.mimeType || mimeType || 'audio/webm';
+          const blob = new Blob(recChunks, { type: usedMime });
+
+          activeRecorder = null;
+          activeMicBtn = null;
+          activeMicBtnOrigHtml = '';
+          activeInputEl = null;
+          recChunks = [];
+
+          if (blob.size < 120) {
+            if (targetBtn) {
+              targetBtn.classList.remove('is-recording', 'is-transcribing');
+              targetBtn.setAttribute('aria-pressed', 'false');
+              if (origHtml) targetBtn.innerHTML = origHtml;
+            }
+            showToast('녹음된 음성이 너무 짧습니다.', 2200);
+            return;
+          }
+
+          if (targetBtn) {
+            targetBtn.classList.remove('is-recording');
+            targetBtn.classList.add('is-transcribing');
+            targetBtn.disabled = true;
+            targetBtn.innerHTML = `<span>변환 중...</span>`;
+          }
+
+          try {
+            const ext = usedMime.includes('ogg') ? '.ogg' : (usedMime.includes('mp4') ? '.m4a' : '.webm');
+            const res = await apiFetch(`/ops/voice/stt?ext=${encodeURIComponent(ext)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': usedMime },
+              body: blob
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok) {
+              const recognized = String(data.text || '').trim();
+              if (recognized && targetInput) {
+                const prev = String(targetInput.value || '').trim();
+                targetInput.value = prev ? `${prev} ${recognized}` : recognized;
+                targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+                targetInput.focus();
+                showToast(`음성 인식 완료 (${((data.elapsed_ms || 0) / 1000).toFixed(1)}초 · ${data.model || settings.stt_model})`, 2400);
+                if (opts.autoSubmit || settings.stt_auto_submit) {
+                  targetInput.form?.requestSubmit?.();
+                }
+              } else {
+                showToast('음성이 감지되지 않았습니다. 마이크 가까이에서 다시 말씀해 주세요.', 3000);
+              }
+            } else {
+              showToast(data.error || '음성 인식 처리 중 오류가 발생했습니다.', 3500);
+            }
+          } catch (_) {
+            showToast('서버 음성 인식 엔진 통신에 실패했습니다.', 3500);
+          } finally {
+            if (targetBtn) {
+              targetBtn.classList.remove('is-recording', 'is-transcribing');
+              targetBtn.disabled = false;
+              targetBtn.setAttribute('aria-pressed', 'false');
+              if (origHtml) targetBtn.innerHTML = origHtml;
+            }
+          }
+        };
+
+        recorder.start(250);
+      } catch (err) {
+        cleanupRecordingState();
+        showToast('마이크 권한이 거부되었거나 연결된 마이크 장치를 찾을 수 없습니다.', 3800);
+      }
+    }
+
+    function stopSpeaking() {
+      dialogueSeqId++;
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.src = '';
+        } catch (_) { }
+        currentAudio = null;
+        ttsEndedAtMs = Date.now();
+      }
+      if (currentObjUrl) {
+        try { URL.revokeObjectURL(currentObjUrl); } catch (_) { }
+        currentObjUrl = null;
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove('is-speaking');
+        activeSpeakBtn.setAttribute('aria-pressed', 'false');
+        if (activeSpeakOrigHtml) activeSpeakBtn.innerHTML = activeSpeakOrigHtml;
+        activeSpeakBtn = null;
+        activeSpeakOrigHtml = '';
+      }
+      window.dispatchEvent(new CustomEvent('vinco:dialogue-turn', { detail: { activeAgentId: null, done: true } }));
+    }
+
+    async function playSingleClipBlob(payloadObj, seqToken) {
+      const res = await apiFetch('/ops/voice/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payloadObj)
+      });
+      if (!res.ok || seqToken !== dialogueSeqId) return false;
+      const blob = await res.blob();
+      if (seqToken !== dialogueSeqId) return false;
+      const objUrl = URL.createObjectURL(blob);
+      currentObjUrl = objUrl;
+      return new Promise((resolve) => {
+        const audio = new Audio(objUrl);
+        currentAudio = audio;
+        const finish = (okVal) => {
+          if (currentObjUrl === objUrl) {
+            try { URL.revokeObjectURL(objUrl); } catch (_) { }
+            currentObjUrl = null;
+          }
+          if (currentAudio === audio) {
+            currentAudio = null;
+            ttsEndedAtMs = Date.now();
+          }
+          resolve(okVal);
+        };
+        audio.onended = () => finish(true);
+        audio.onerror = () => finish(false);
+        audio.play().catch(() => finish(false));
+      });
+    }
+
+    async function speakDialogue(turns, opts = {}) {
+      const validTurns = Array.isArray(turns) ? turns.filter(t => t && String(t.text || '').trim()) : [];
+      if (!validTurns.length) return;
+      const btnEl = opts.btnEl || null;
+
+      if (btnEl && activeSpeakBtn === btnEl && (currentAudio || btnEl.classList.contains('is-speaking'))) {
+        stopSpeaking();
+        return;
+      }
+      if (!opts.forcePlay && settings.tts_muted) {
+        return;
+      }
+
+      stopSpeaking();
+      const mySeq = ++dialogueSeqId;
+
+      if (btnEl) {
+        activeSpeakBtn = btnEl;
+        activeSpeakOrigHtml = btnEl.innerHTML;
+        btnEl.classList.add('is-speaking');
+        btnEl.setAttribute('aria-pressed', 'true');
+        btnEl.innerHTML = `${ICONS.stop}<span>정지</span>`;
+      }
+
+      try {
+        for (let i = 0; i < validTurns.length; i++) {
+          if (mySeq !== dialogueSeqId) break;
+          const turn = validTurns[i];
+          window.dispatchEvent(new CustomEvent('vinco:dialogue-turn', {
+            detail: { activeAgentId: turn.agent_id || null, turnIndex: i, turn, done: false }
+          }));
+          if (typeof opts.onTurnStart === 'function') {
+            try { opts.onTurnStart(turn, i); } catch (_) { }
+          }
+          await playSingleClipBlob(
+            {
+              text: String(turn.text || '').trim(),
+              agent_id: turn.agent_id || undefined,
+              voice_preset: turn.voice_preset || undefined
+            },
+            mySeq
+          );
+        }
+      } finally {
+        if (mySeq === dialogueSeqId) {
+          stopSpeaking();
+          if (typeof opts.onAllDone === 'function') {
+            try { opts.onAllDone(); } catch (_) { }
+          }
+        }
+      }
+    }
+
+    async function speak(text, opts = {}) {
+      const cleanRaw = String(text || '').trim();
+      if (!cleanRaw) return;
+      const btnEl = opts.btnEl || null;
+
+      if (btnEl && activeSpeakBtn === btnEl && currentAudio) {
+        stopSpeaking();
+        return;
+      }
+      if (!opts.forcePlay && settings.tts_muted) {
+        return;
+      }
+
+      stopSpeaking();
+
+      if (btnEl) {
+        activeSpeakBtn = btnEl;
+        activeSpeakOrigHtml = btnEl.innerHTML;
+        btnEl.classList.add('is-speaking');
+        btnEl.setAttribute('aria-pressed', 'true');
+        btnEl.innerHTML = `${ICONS.stop}<span>정지</span>`;
+      }
+
+      try {
+        const res = await apiFetch('/ops/voice/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: cleanRaw,
+            agent_id: opts.agentId || undefined,
+            voice_preset: opts.voicePreset || undefined,
+            rate: opts.rate !== undefined ? opts.rate : undefined,
+            pitch_hz: opts.pitchHz !== undefined ? opts.pitchHz : undefined,
+            engine: opts.engine || undefined
+          })
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          stopSpeaking();
+          showToast(errJson.error || '음성 합성 중 오류가 발생했습니다.', 3200);
+          return;
+        }
+        const blob = await res.blob();
+        const objUrl = URL.createObjectURL(blob);
+        currentObjUrl = objUrl;
+        const audio = new Audio(objUrl);
+        currentAudio = audio;
+        audio.onended = () => stopSpeaking();
+        audio.onerror = () => {
+          stopSpeaking();
+          showToast('오디오 재생에 실패했습니다.', 2600);
+        };
+        await audio.play();
+      } catch (_) {
+        stopSpeaking();
+      }
+    }
+
+    function downsampleTo16k(inputBuf, inRate) {
+      if (!inRate || inRate === 16000) return new Float32Array(inputBuf);
+      const ratio = inRate / 16000;
+      const outLen = Math.max(1, Math.round(inputBuf.length / ratio));
+      const out = new Float32Array(outLen);
+      let offsetOut = 0;
+      let offsetIn = 0;
+      while (offsetOut < outLen) {
+        const nextOffsetIn = Math.min(inputBuf.length, Math.round((offsetOut + 1) * ratio));
+        let sum = 0;
+        let cnt = 0;
+        for (let i = offsetIn; i < nextOffsetIn; i++) {
+          sum += inputBuf[i];
+          cnt++;
+        }
+        out[offsetOut] = cnt > 0 ? (sum / cnt) : 0;
+        offsetOut++;
+        offsetIn = nextOffsetIn;
+      }
+      return out;
+    }
+
+    function encodeWav16kMono(chunks16k) {
+      let totalSamples = 0;
+      for (const c of chunks16k) totalSamples += c.length;
+      const buffer = new ArrayBuffer(44 + totalSamples * 2);
+      const view = new DataView(buffer);
+      const writeAscii = (off, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+      };
+      writeAscii(0, 'RIFF');
+      view.setUint32(4, 36 + totalSamples * 2, true);
+      writeAscii(8, 'WAVE');
+      writeAscii(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, 16000, true);
+      view.setUint32(28, 32000, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeAscii(36, 'data');
+      view.setUint32(40, totalSamples * 2, true);
+      let pos = 44;
+      for (const chunk of chunks16k) {
+        for (let i = 0; i < chunk.length; i++) {
+          const clamped = Math.max(-1, Math.min(1, chunk[i]));
+          view.setInt16(pos, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+          pos += 2;
+        }
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function resolvePrimaryCommandInput(commandText = '') {
+      const ae = document.activeElement;
+      if (
+        ae &&
+        (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && (!ae.type || ae.type === 'text'))) &&
+        ae.id !== 'outputDirInput' &&
+        ae.id !== 'voiceWakeWordsInput' &&
+        ae.id !== 'studioSkillInput'
+      ) {
+        return ae;
+      }
+      if (window.VincoSecretary?.shouldInterceptWakeVoice?.()) {
+        const secInp = window.VincoSecretary.openAndGetInput();
+        if (secInp) return secInp;
+      }
+      const bubbleInp = document.getElementById('bubbleAskInput');
+      if (bubbleInp) {
+        const bubbleBox = document.getElementById('officeSpeechBubble');
+        bubbleBox?.classList.remove('is-hidden');
+        return bubbleInp;
+      }
+      const dispatchForms = Array.from(document.querySelectorAll('.team-dispatch-form'));
+      if (dispatchForms.length) {
+        const cmdLow = String(commandText || '').toLowerCase();
+        const matchedForm = dispatchForms.find(f => {
+          const tn = String(f.dataset.tname || '').trim().toLowerCase();
+          return tn && cmdLow.includes(tn.replace(/\s+/g, '')) || (tn && cmdLow.includes(tn));
+        }) || dispatchForms[0];
+        const inp = matchedForm?.querySelector('.team-dispatch-input');
+        if (inp) return inp;
+      }
+      return document.getElementById('triadGoalInput')
+        || document.getElementById('studioCharAskInput')
+        || null;
+    }
+
+    function deliverWakeCommand(cmdText, matchedWord) {
+      const targetInp = resolvePrimaryCommandInput(cmdText);
+      if (!targetInp) {
+        showToast(`[호출어 '${matchedWord || '감지'}'] "${cmdText}"`, 3500);
+        return;
+      }
+      const prev = String(targetInp.value || '').trim();
+      targetInp.value = prev ? `${prev} ${cmdText}` : cmdText;
+      targetInp.dispatchEvent(new Event('input', { bubbles: true }));
+      targetInp.focus();
+      const prevShadow = targetInp.style.boxShadow;
+      targetInp.style.boxShadow = '0 0 0 3px rgba(15,104,72,0.24)';
+      setTimeout(() => { targetInp.style.boxShadow = prevShadow; }, 1600);
+      showToast(`[호출어 '${matchedWord || '명령'}'] "${cmdText}" 입력 완료`, 2800);
+      if (settings.handsfree_auto_submit || settings.stt_auto_submit) {
+        targetInp.form?.requestSubmit?.();
+      }
+    }
+
+    function stopHandsFreeListening(silent = false) {
+      hfRunning = false;
+      hfCapturing = false;
+      hfPendingChecks = 0;
+      hfArmedUntilMs = 0;
+      hfConfirmedFlashUntilMs = 0;
+      hfActiveWakeWord = '';
+      if (hfCountdownTimerId) {
+        clearInterval(hfCountdownTimerId);
+        hfCountdownTimerId = null;
+      }
+      if (hfProcNode) {
+        try { hfProcNode.onaudioprocess = null; hfProcNode.disconnect(); } catch (_) { }
+        hfProcNode = null;
+      }
+      if (hfSourceNode) {
+        try { hfSourceNode.disconnect(); } catch (_) { }
+        hfSourceNode = null;
+      }
+      if (hfMuteGain) {
+        try { hfMuteGain.disconnect(); } catch (_) { }
+        hfMuteGain = null;
+      }
+      if (hfAudioCtx) {
+        try { hfAudioCtx.close(); } catch (_) { }
+        hfAudioCtx = null;
+      }
+      if (hfStream) {
+        hfStream.getTracks().forEach(t => { try { t.stop(); } catch (_) { } });
+        hfStream = null;
+      }
+      syncTopbarAndPanels();
+      if (!silent) {
+        showToast('호출어 상시 대기 모드가 종료되었습니다.', 2200);
+      }
+    }
+
+    async function startHandsFreeListening() {
+      if (hfRunning) return true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('현재 브라우저에서 마이크 캡처를 지원하지 않습니다.', 3500);
+        return false;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') await ctx.resume();
+
+        const source = ctx.createMediaStreamSource(stream);
+        const proc = ctx.createScriptProcessor(2048, 1, 1);
+        const muteGain = ctx.createGain();
+        muteGain.gain.value = 0;
+
+        source.connect(proc);
+        proc.connect(muteGain);
+        muteGain.connect(ctx.destination);
+
+        hfStream = stream;
+        hfAudioCtx = ctx;
+        hfSourceNode = source;
+        hfProcNode = proc;
+        hfMuteGain = muteGain;
+        hfRunning = true;
+        hfCapturing = false;
+        hfPendingChecks = 0;
+
+        // ~470ms pre-roll ring buffer (11 chunks at 2048/48kHz = 42.6ms/chunk)
+        const PRE_ROLL_MAX = 11;
+        const preRoll = [];
+        let speechChunks = [];
+        let speechSamples16k = 0;
+        let noiseFloor = 0.005;
+        let activeConsecutive = 0;
+        let silenceSamples16k = 0;
+
+        proc.onaudioprocess = (ev) => {
+          if (!hfRunning) return;
+          // Pause VAD while TTS is speaking, right after TTS ends, or during manual mic recording
+          if (currentAudio || activeRecorder || (Date.now() - ttsEndedAtMs) < 550) {
+            activeConsecutive = 0;
+            if (!hfCapturing) return;
+          }
+
+          const inData = ev.inputBuffer.getChannelData(0);
+          let sumSq = 0;
+          for (let i = 0; i < inData.length; i++) {
+            sumSq += inData[i] * inData[i];
+          }
+          const rms = Math.sqrt(sumSq / inData.length);
+          const chunk16k = downsampleTo16k(inData, ctx.sampleRate);
+
+          const startThresh = Math.max(0.011, noiseFloor * 2.5);
+          const stopThresh = Math.max(0.008, noiseFloor * 1.7);
+          const nowMs = Date.now();
+          const currentlyArmed = nowMs < hfArmedUntilMs;
+
+          if (!hfCapturing) {
+            if (rms < startThresh) {
+              noiseFloor = Math.max(0.0025, Math.min(0.022, noiseFloor * 0.985 + rms * 0.015));
+              activeConsecutive = 0;
+            } else {
+              activeConsecutive++;
+            }
+            preRoll.push(chunk16k);
+            if (preRoll.length > PRE_ROLL_MAX) preRoll.shift();
+
+            // 2 frames @ 42.6ms = ~85ms instant trigger into '호출어 확인 중...'
+            if (activeConsecutive >= 2) {
+              hfCapturing = true;
+              speechChunks = preRoll.slice();
+              speechSamples16k = speechChunks.reduce((acc, c) => acc + c.length, 0);
+              preRoll.length = 0;
+              silenceSamples16k = 0;
+              renderWakeButtonBadge();
+            }
+          } else {
+            speechChunks.push(chunk16k);
+            speechSamples16k += chunk16k.length;
+            if (rms < stopThresh) {
+              silenceSamples16k += chunk16k.length;
+            } else {
+              silenceSamples16k = 0;
+              // Keep extending the receiving window while the user is actively speaking after wake word
+              if (nowMs < hfArmedUntilMs) {
+                const graceMs = Math.max(3500, Math.round(Number(settings.utterance_silence_sec || 1.8) * 1800));
+                if (hfArmedUntilMs - nowMs < graceMs) {
+                  hfArmedUntilMs = nowMs + graceMs;
+                }
+              }
+            }
+
+            const cfgSilSec = Math.max(0.8, Math.min(6.0, Number(settings.utterance_silence_sec || 1.8)));
+            // Short wake calls (<2.0s) finish after just ~0.52s (8320 samples) silence for snappy response!
+            const requiredSilenceSamples = currentlyArmed
+              ? Math.round(cfgSilSec * 16000)
+              : (speechSamples16k < 32000 ? 8320 : Math.round(Math.max(1.1, cfgSilSec * 0.8) * 16000));
+            const maxSpeechSamples = currentlyArmed ? 720000 : 320000;
+
+            if (silenceSamples16k >= requiredSilenceSamples || speechSamples16k >= maxSpeechSamples) {
+              const captured = speechChunks;
+              const totalLen = speechSamples16k;
+              hfCapturing = false;
+              speechChunks = [];
+              speechSamples16k = 0;
+              silenceSamples16k = 0;
+              activeConsecutive = 0;
+
+              // Require at least ~0.42s total audio (including pre-roll) to avoid keyboard/mouse clicks
+              if (totalLen >= 6720) {
+                const wavBlob = encodeWav16kMono(captured);
+                const isArmedAtSend = Date.now() < hfArmedUntilMs;
+                hfPendingChecks++;
+                renderWakeButtonBadge();
+                apiFetch(`/ops/voice/stt?ext=.wav&wake_filter=1${isArmedAtSend ? '&armed=1' : ''}`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'audio/wav' },
+                  body: wavBlob
+                })
+                  .then(r => r.json().catch(() => ({})))
+                  .then(d => {
+                    if (!d || !d.ok) return;
+                    const armedNow = Date.now() < hfArmedUntilMs;
+                    if (d.wake_filtered_out && !armedNow) {
+                      return;
+                    }
+                    if (d.wake_only) {
+                      const listenSec = Math.max(5, Math.min(120, Number(settings.command_listen_sec || 15)));
+                      hfActiveWakeWord = d.wake_word || (settings.wake_words && settings.wake_words[0]) || '빈코';
+                      hfArmedUntilMs = Date.now() + listenSec * 1000;
+                      renderWakeButtonBadge();
+                      showToast(`호출어('${hfActiveWakeWord}') 확인 — 발화 수신 중입니다 (${listenSec}초). 이어서 말씀하세요.`, 3400);
+                      return;
+                    }
+                    const cmd = String((d.wake_filtered_out && armedNow) ? (d.raw_text || '') : (d.text || '')).trim();
+                    if (cmd) {
+                      const matchedW = d.wake_word || hfActiveWakeWord || (armedNow ? '연속명령' : '음성');
+                      hfArmedUntilMs = 0;
+                      hfActiveWakeWord = matchedW;
+                      hfConfirmedFlashUntilMs = Date.now() + 1800;
+                      renderWakeButtonBadge();
+                      deliverWakeCommand(cmd, matchedW);
+                      setTimeout(() => renderWakeButtonBadge(), 1900);
+                    }
+                  })
+                  .catch(() => { })
+                  .finally(() => {
+                    hfPendingChecks = Math.max(0, hfPendingChecks - 1);
+                    renderWakeButtonBadge();
+                  });
+              } else {
+                renderWakeButtonBadge();
+              }
+            }
+          }
+        };
+
+        if (hfCountdownTimerId) clearInterval(hfCountdownTimerId);
+        hfCountdownTimerId = setInterval(() => {
+          if (!hfRunning) return;
+          if (hfArmedUntilMs > 0 || hfConfirmedFlashUntilMs > 0) {
+            if (hfArmedUntilMs > 0 && Date.now() >= hfArmedUntilMs && !hfCapturing && hfPendingChecks === 0) {
+              hfArmedUntilMs = 0;
+              hfActiveWakeWord = '';
+            }
+            renderWakeButtonBadge();
+          }
+        }, 250);
+
+        syncTopbarAndPanels();
+        const wwLabel = (settings.wake_words || ['빈코']).join(', ');
+        showToast(
+          settings.wake_word_enabled
+            ? `호출어 상시 대기 시작 ("${wwLabel}" 등으로 불러서 말씀하세요)`
+            : '상시 음성 대기 시작 (말씀하시면 자동 입력됩니다)',
+          3400
+        );
+        return true;
+      } catch (_) {
+        stopHandsFreeListening(true);
+        showToast('마이크 권한이 필요하여 상시 대기 모드를 시작할 수 없습니다.', 3500);
+        return false;
+      }
+    }
+
+    async function toggleHandsFreeListening() {
+      if (hfRunning) {
+        stopHandsFreeListening(false);
+        await saveConfig({ handsfree_enabled: false });
+      } else {
+        const ok = await startHandsFreeListening();
+        if (ok) await saveConfig({ handsfree_enabled: true });
+      }
+    }
+
+    function renderWakeButtonBadge() {
+      const wakeBtn = document.getElementById('topWakeListenBtn');
+      if (!wakeBtn) return;
+      const primaryWake = (Array.isArray(settings.wake_words) && settings.wake_words[0]) ? settings.wake_words[0] : '빈코';
+      const nowMs = Date.now();
+      const isArmed = hfRunning && nowMs < hfArmedUntilMs;
+      const isConfirmedFlash = hfRunning && nowMs < hfConfirmedFlashUntilMs;
+      const isCheckingWake = hfRunning && settings.wake_word_enabled && !isArmed && !isConfirmedFlash && (hfCapturing || hfPendingChecks > 0);
+      const showReceivingState = hfRunning && (
+        isArmed ||
+        isConfirmedFlash ||
+        (!settings.wake_word_enabled && (hfCapturing || hfPendingChecks > 0))
+      );
+
+      wakeBtn.classList.toggle('is-muted', !hfRunning);
+      wakeBtn.classList.toggle('is-wake-listening', hfRunning && !showReceivingState && !isCheckingWake);
+      wakeBtn.classList.toggle('is-wake-checking', isCheckingWake);
+      wakeBtn.classList.toggle('is-wake-capturing', showReceivingState);
+      wakeBtn.setAttribute('aria-pressed', String(hfRunning));
+
+      let iconMode = 'mic';
+      let labelText = '호출어 대기 OFF';
+      if (!hfRunning) {
+        iconMode = 'mic';
+        labelText = '호출어 대기 OFF';
+      } else if (isConfirmedFlash) {
+        iconMode = 'rec';
+        labelText = `발화 수신 완료 (${hfActiveWakeWord || primaryWake})`;
+      } else if (showReceivingState) {
+        iconMode = 'rec';
+        if (hfPendingChecks > 0 && !hfCapturing) {
+          labelText = '발화 수신 중 · 변환 중...';
+        } else {
+          const remSec = isArmed ? Math.max(1, Math.ceil((hfArmedUntilMs - nowMs) / 1000)) : '';
+          labelText = `발화 수신 중${remSec ? ` · ${remSec}초` : ''}`;
+        }
+      } else if (isCheckingWake) {
+        iconMode = 'check';
+        labelText = '호출어 확인 중...';
+      } else {
+        iconMode = 'listen';
+        labelText = settings.wake_word_enabled ? `호출어 대기 (${primaryWake})` : '상시 대기 중';
+      }
+
+      let iconWrap = wakeBtn.querySelector('.vinco-wake-icon');
+      let lblWrap = wakeBtn.querySelector('.vinco-wake-label');
+      if (!iconWrap || !lblWrap) {
+        wakeBtn.innerHTML = `<span class="vinco-wake-icon" style="display:inline-flex;align-items:center"></span><span class="vinco-wake-label"></span>`;
+        iconWrap = wakeBtn.querySelector('.vinco-wake-icon');
+        lblWrap = wakeBtn.querySelector('.vinco-wake-label');
+      }
+      if (wakeBtn.dataset.iconMode !== iconMode) {
+        wakeBtn.dataset.iconMode = iconMode;
+        if (iconMode === 'mic') iconWrap.innerHTML = ICONS.mic;
+        else if (iconMode === 'rec') iconWrap.innerHTML = '<span class="vinco-rec-dot"></span>';
+        else if (iconMode === 'check') iconWrap.innerHTML = '<span class="vinco-check-dot"></span>';
+        else iconWrap.innerHTML = '<span class="vinco-listen-dot"></span>';
+      }
+      if (lblWrap.textContent !== labelText) {
+        lblWrap.textContent = labelText;
+      }
+    }
+
+    function syncTopbarAndPanels() {
+      renderWakeButtonBadge();
+
+      // Sync quick topbar wake-word popover fields
+      const popWordsInp = document.getElementById('popWakeWordsInput');
+      const popListenSecInp = document.getElementById('popCommandListenSecInput');
+      const popSilSecInp = document.getElementById('popUtteranceSilenceSecInput');
+      const popWakeChk = document.getElementById('popWakeWordEnabledChk');
+      const popAutoSubChk = document.getElementById('popHandsfreeAutoSubmitChk');
+      if (popWordsInp && document.activeElement !== popWordsInp) {
+        popWordsInp.value = Array.isArray(settings.wake_words) ? settings.wake_words.join(', ') : '빈코, 팀장님, 오피스';
+      }
+      if (popListenSecInp && document.activeElement !== popListenSecInp) {
+        popListenSecInp.value = String(settings.command_listen_sec || 15);
+      }
+      if (popSilSecInp && document.activeElement !== popSilSecInp) {
+        popSilSecInp.value = String(settings.utterance_silence_sec || 1.8);
+      }
+      if (popWakeChk) popWakeChk.checked = Boolean(settings.wake_word_enabled);
+      if (popAutoSubChk) popAutoSubChk.checked = Boolean(settings.handsfree_auto_submit);
+
+      const topBtn = document.getElementById('topVoiceToggleBtn');
+      if (topBtn) {
+        const muted = Boolean(settings.tts_muted);
+        topBtn.classList.toggle('is-on', !muted);
+        topBtn.classList.toggle('is-muted', muted);
+        topBtn.setAttribute('aria-pressed', String(!muted));
+        topBtn.innerHTML = muted
+          ? `${ICONS.mute}<span>음성 음소거</span>`
+          : `${ICONS.speaker}<span>음성 ON</span>`;
+      }
+
+      const bubbleAutoBtn = document.getElementById('bubbleAutoSpeakToggleBtn');
+      if (bubbleAutoBtn) {
+        const autoOn = Boolean(settings.auto_speak_bubble && !settings.tts_muted);
+        bubbleAutoBtn.classList.toggle('is-on', autoOn);
+        bubbleAutoBtn.classList.toggle('is-muted', !autoOn);
+        bubbleAutoBtn.setAttribute('aria-pressed', String(autoOn));
+        bubbleAutoBtn.innerHTML = autoOn
+          ? `${ICONS.speaker}<span>자동 읽기 ON</span>`
+          : `${ICONS.mute}<span>자동 읽기 OFF</span>`;
+      }
+
+      // Sync Employee Studio Voice Preset dropdown on agents.html
+      const studioPresetSel = document.getElementById('studioVoicePresetSelect');
+      const presets = statusData?.tts?.presets || [];
+      if (studioPresetSel && presets.length && studioPresetSel.options.length <= 1) {
+        const curVal = studioPresetSel.value;
+        studioPresetSel.innerHTML = [
+          `<option value="">직급·사번별 자동 배정 (기본)</option>`,
+          ...presets.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.label)}</option>`)
+        ].join('');
+        studioPresetSel.value = curVal;
+        if (typeof CharacterEngine !== 'undefined' && CharacterEngine?.refreshCustomizer) {
+          CharacterEngine.refreshCustomizer();
+        }
+      }
+
+      // Sync settings.html Voice Engine Management Panel
+      const sttSel = document.getElementById('voiceSttModelSelect');
+      const ttsEngSel = document.getElementById('voiceTtsEngineSelect');
+      const defPreSel = document.getElementById('voiceDefaultPresetSelect');
+      const autoBubbleChk = document.getElementById('voiceAutoSpeakBubbleChk');
+      const autoApprChk = document.getElementById('voiceAutoSpeakApprovalChk');
+      const stBadge = document.getElementById('voiceEngineStatusBadge');
+      const modelsBadgesEl = document.getElementById('voiceModelsListBadges');
+
+      if (sttSel && statusData?.stt?.models) {
+        sttSel.innerHTML = statusData.stt.models.map(m => {
+          const stTxt = m.installed ? '설치됨' : '미설치 · 선택 시 자동 준비';
+          return `<option value="${escHtml(m.id)}" ${m.id === settings.stt_model ? 'selected' : ''}>${escHtml(m.label)} [${stTxt}]</option>`;
+        }).join('');
+      }
+      if (ttsEngSel && statusData?.tts?.engines) {
+        ttsEngSel.innerHTML = statusData.tts.engines.map(e =>
+          `<option value="${escHtml(e.id)}" ${e.id === settings.tts_engine ? 'selected' : ''}>${escHtml(e.label)}</option>`
+        ).join('');
+      }
+      if (defPreSel && presets.length) {
+        defPreSel.innerHTML = presets.map(p =>
+          `<option value="${escHtml(p.id)}" ${p.id === settings.default_voice_preset ? 'selected' : ''}>${escHtml(p.label)}</option>`
+        ).join('');
+      }
+      if (autoBubbleChk) autoBubbleChk.checked = Boolean(settings.auto_speak_bubble);
+      if (autoApprChk) autoApprChk.checked = Boolean(settings.auto_speak_approval);
+      const wakeEnabledChk = document.getElementById('voiceWakeWordEnabledChk');
+      const wakeWordsInp = document.getElementById('voiceWakeWordsInput');
+      const cmdListenSecInp = document.getElementById('voiceCommandListenSecInput');
+      const uttSilSecInp = document.getElementById('voiceUtteranceSilenceSecInput');
+      const hfAutoSubChk = document.getElementById('voiceHandsfreeAutoSubmitChk');
+      const hfTogglePanelBtn = document.getElementById('btnToggleHandsfreePanel');
+      if (wakeEnabledChk) wakeEnabledChk.checked = Boolean(settings.wake_word_enabled);
+      if (wakeWordsInp && document.activeElement !== wakeWordsInp) {
+        wakeWordsInp.value = Array.isArray(settings.wake_words) ? settings.wake_words.join(', ') : '빈코, 팀장님, 오피스';
+      }
+      if (cmdListenSecInp && document.activeElement !== cmdListenSecInp) {
+        cmdListenSecInp.value = String(settings.command_listen_sec || 15);
+      }
+      if (uttSilSecInp && document.activeElement !== uttSilSecInp) {
+        uttSilSecInp.value = String(settings.utterance_silence_sec || 1.8);
+      }
+      if (hfAutoSubChk) hfAutoSubChk.checked = Boolean(settings.handsfree_auto_submit);
+      if (hfTogglePanelBtn) {
+        hfTogglePanelBtn.classList.toggle('is-wake-listening', hfRunning);
+        hfTogglePanelBtn.innerHTML = hfRunning
+          ? `<span class="vinco-listen-dot"></span><span>호출어 상시 대기 실행 중 (클릭 시 중지)</span>`
+          : `${ICONS.mic}<span>호출어 상시 대기 시작</span>`;
+      }
+      if (stBadge && statusData) {
+        const dev = statusData.stt?.loaded_device && statusData.stt.loaded_device !== 'unloaded'
+          ? statusData.stt.loaded_device.toUpperCase()
+          : (statusData.stt?.active_installed ? '설치됨' : '대기');
+        stBadge.textContent = `STT: ${settings.stt_model} (${dev}) · TTS: ${settings.tts_engine}`;
+      }
+      if (modelsBadgesEl && statusData?.stt?.models) {
+        modelsBadgesEl.innerHTML = statusData.stt.models.map(m => {
+          const bg = m.active ? 'rgba(15,104,72,0.1)' : '#f8fafc';
+          const bd = m.active ? 'rgba(15,104,72,0.45)' : '#cbd5e1';
+          const col = m.active ? '#0f6848' : '#475569';
+          return `<span style="padding:3px 9px;border-radius:6px;background:${bg};border:1px solid ${bd};color:${col};font-size:11px;font-weight:600">${escHtml(m.id.toUpperCase())}: ${escHtml(m.status_label)}</span>`;
+        }).join('');
+      }
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await apiFetch('/ops/voice/status', { cache: 'no-store' });
+        if (!res.ok) return null;
+        const d = await res.json();
+        if (d && d.ok) {
+          statusData = d;
+          if (d.settings) settings = { ...settings, ...d.settings };
+          syncTopbarAndPanels();
+          window.dispatchEvent(new CustomEvent('vinco:voice-status', { detail: d }));
+        }
+        return d;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function saveConfig(partial, opts = {}) {
+      const next = { ...settings, ...(partial || {}) };
+      settings = next;
+      syncTopbarAndPanels();
+      try {
+        const res = await apiFetch('/ops/voice/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            settings: partial,
+            prepare_selected: Boolean(opts.prepareSelected)
+          })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.ok && d.ok) {
+          if (d.settings) settings = { ...settings, ...d.settings };
+          if (d.status) statusData = d.status;
+          syncTopbarAndPanels();
+          if (opts.toastMessage) showToast(opts.toastMessage, 2600);
+          window.dispatchEvent(new CustomEvent('vinco:voice-status', { detail: statusData }));
+        } else if (d.error) {
+          showToast(d.error, 3500);
+        }
+        return d;
+      } catch (_) {
+        showToast('음성 설정 저장 중 서버 통신 오류가 발생했습니다.', 3200);
+        return null;
+      }
+    }
+
+    function ensureWakeSettingsPopover() {
+      let pop = document.getElementById('vincoWakePopover');
+      if (pop) return pop;
+      pop = document.createElement('div');
+      pop.id = 'vincoWakePopover';
+      pop.className = 'vinco-wake-popover';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', '호출어 및 발화 수신 시간 설정');
+      pop.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:13px">호출어 · 발화 수신 시간 설정</strong>
+          <button type="button" id="btnCloseWakePopover" style="border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 4px" aria-label="설정 닫기">✕</button>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)">
+          <span style="font-weight:600;color:var(--ink)">호출어 설정 (쉼표로 여러 개 지정 가능)</span>
+          <input type="text" id="popWakeWordsInput" class="triad-goal-input" style="height:34px;font-size:12px;background:var(--panel)" placeholder="예: 빈코, 팀장님, 오피스">
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)">
+            <span style="font-weight:600;color:var(--ink)">발화 수신 유지 (초)</span>
+            <input type="number" id="popCommandListenSecInput" class="triad-goal-input" style="height:34px;font-size:12px;background:var(--panel)" min="5" max="120" step="1" value="15">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)">
+            <span style="font-weight:600;color:var(--ink)">말끝 침묵 여유 (초)</span>
+            <input type="number" id="popUtteranceSilenceSecInput" class="triad-goal-input" style="height:34px;font-size:12px;background:var(--panel)" min="0.8" max="6.0" step="0.2" value="1.8">
+          </label>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink);cursor:pointer">
+          <input type="checkbox" id="popWakeWordEnabledChk" checked>
+          <span>호출어가 입력되었을 때만 발화 수신 활성화</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink);cursor:pointer">
+          <input type="checkbox" id="popHandsfreeAutoSubmitChk">
+          <span>명령 수신 완료 시 자동으로 전송(실행)</span>
+        </label>
+        <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:2px">
+          <button type="button" class="btn small primary" id="btnSaveWakePopover" style="width:100%;justify-content:center">호출어 · 수신 시간 저장</button>
+        </div>
+      `;
+      document.body.appendChild(pop);
+
+      pop.querySelector('#btnCloseWakePopover')?.addEventListener('click', () => {
+        pop.classList.remove('is-open');
+      });
+      pop.querySelector('#btnSaveWakePopover')?.addEventListener('click', async () => {
+        const rawStr = String(pop.querySelector('#popWakeWordsInput')?.value || '').trim();
+        const words = rawStr.split(/[,/|\n]+/).map(s => s.trim()).filter(Boolean);
+        const listenSec = Math.max(5, Math.min(120, parseInt(pop.querySelector('#popCommandListenSecInput')?.value || '15', 10) || 15));
+        const silSec = Math.max(0.8, Math.min(6.0, parseFloat(pop.querySelector('#popUtteranceSilenceSecInput')?.value || '1.8') || 1.8));
+        const wakeOn = Boolean(pop.querySelector('#popWakeWordEnabledChk')?.checked);
+        const autoSub = Boolean(pop.querySelector('#popHandsfreeAutoSubmitChk')?.checked);
+        const finalWords = words.length ? words : ['빈코', '팀장님', '오피스'];
+        await saveConfig(
+          {
+            wake_words: finalWords,
+            command_listen_sec: listenSec,
+            utterance_silence_sec: Number(silSec.toFixed(1)),
+            wake_word_enabled: wakeOn,
+            handsfree_auto_submit: autoSub
+          },
+          { toastMessage: `저장됨 — 호출어: [${finalWords.join(', ')}] · 수신 유지: ${listenSec}초 · 말끝 여유: ${silSec.toFixed(1)}초` }
+        );
+        pop.classList.remove('is-open');
+      });
+
+      document.addEventListener('click', (ev) => {
+        if (!pop.classList.contains('is-open')) return;
+        const cfgBtn = document.getElementById('topWakeConfigBtn');
+        if (!pop.contains(ev.target) && (!cfgBtn || !cfgBtn.contains(ev.target))) {
+          pop.classList.remove('is-open');
+        }
+      });
+      return pop;
+    }
+
+    function mountTopbarToggle() {
+      const topActions = document.querySelector('.topbar .top-actions');
+      if (!topActions || document.getElementById('topVoiceToggleBtn')) return;
+
+      const wakeBtn = document.createElement('button');
+      wakeBtn.type = 'button';
+      wakeBtn.id = 'topWakeListenBtn';
+      wakeBtn.className = 'vinco-voice-toggle-btn compact is-muted';
+      wakeBtn.title = '초저부하 VAD + 호출어 상시 음성 대기 켜기 / 끄기';
+      wakeBtn.setAttribute('aria-label', '호출어 상시 음성 대기 전환');
+      wakeBtn.addEventListener('click', () => {
+        toggleHandsFreeListening();
+      });
+
+      const wakeCfgBtn = document.createElement('button');
+      wakeCfgBtn.type = 'button';
+      wakeCfgBtn.id = 'topWakeConfigBtn';
+      wakeCfgBtn.className = 'vinco-voice-toggle-btn compact';
+      wakeCfgBtn.title = '호출어 및 발화 수신 시간 빠른 설정';
+      wakeCfgBtn.setAttribute('aria-label', '호출어 및 발화 수신 시간 설정 열기');
+      wakeCfgBtn.innerHTML = `${ICONS.sliders}<span>호출어 설정</span>`;
+      wakeCfgBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const pop = ensureWakeSettingsPopover();
+        syncTopbarAndPanels();
+        pop.classList.toggle('is-open');
+      });
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'topVoiceToggleBtn';
+      btn.className = 'vinco-voice-toggle-btn compact is-on';
+      btn.title = '전역 AI 음성 출력 켜기 / 음소거 전환';
+      btn.setAttribute('aria-label', '전역 AI 음성 출력 전환');
+      btn.addEventListener('click', () => {
+        const nextMuted = !settings.tts_muted;
+        if (nextMuted) stopSpeaking();
+        saveConfig(
+          { tts_muted: nextMuted },
+          { toastMessage: nextMuted ? 'AI 음성 출력을 음소거했습니다.' : 'AI 음성 출력이 활성화되었습니다.' }
+        );
+      });
+      const firstBtn = topActions.querySelector('.icon-button, .top-user');
+      if (firstBtn) {
+        topActions.insertBefore(wakeBtn, firstBtn);
+        topActions.insertBefore(wakeCfgBtn, firstBtn);
+        topActions.insertBefore(btn, firstBtn);
+      } else {
+        topActions.appendChild(wakeBtn);
+        topActions.appendChild(wakeCfgBtn);
+        topActions.appendChild(btn);
+      }
+      syncTopbarAndPanels();
+    }
+
+    function bindSettingsAndGoalVoiceControls() {
+      const goalMicBtn = document.getElementById('btnTriadGoalMic');
+      const goalInp = document.getElementById('triadGoalInput');
+      goalMicBtn?.addEventListener('click', () => {
+        if (goalInp) toggleMic(goalInp, goalMicBtn);
+      });
+
+      const replySpeakBtn = document.getElementById('btnTriadReplySpeak');
+      replySpeakBtn?.addEventListener('click', () => {
+        const txt = document.getElementById('triadReplyText')?.textContent || '';
+        if (txt) speak(txt, { agentId: '01', btnEl: replySpeakBtn, forcePlay: true });
+      });
+
+      const applyModelBtn = document.getElementById('btnApplyVoiceSttModel');
+      const sttSel = document.getElementById('voiceSttModelSelect');
+      const ttsEngSel = document.getElementById('voiceTtsEngineSelect');
+      const defPreSel = document.getElementById('voiceDefaultPresetSelect');
+      const autoBubbleChk = document.getElementById('voiceAutoSpeakBubbleChk');
+      const autoApprChk = document.getElementById('voiceAutoSpeakApprovalChk');
+      const testTtsBtn = document.getElementById('btnTestVoiceTts');
+      const testMicBtn = document.getElementById('btnVoiceMicQuickTest');
+
+      applyModelBtn?.addEventListener('click', async () => {
+        const chosenModel = sttSel?.value || 'small';
+        const origTxt = applyModelBtn.textContent;
+        applyModelBtn.disabled = true;
+        applyModelBtn.textContent = '모델 준비·적용 중...';
+        showToast(`Whisper '${chosenModel}' 모델을 활성화하고 준비합니다. 미설치 모델은 최초 1회 다운로드됩니다.`, 4000);
+        await saveConfig(
+          {
+            stt_model: chosenModel,
+            tts_engine: ttsEngSel?.value || settings.tts_engine,
+            default_voice_preset: defPreSel?.value || settings.default_voice_preset,
+            auto_speak_bubble: Boolean(autoBubbleChk ? autoBubbleChk.checked : settings.auto_speak_bubble),
+            auto_speak_approval: Boolean(autoApprChk ? autoApprChk.checked : settings.auto_speak_approval)
+          },
+          { prepareSelected: true, toastMessage: `음성 인식 모델(${chosenModel}) 및 음성 설정이 적용되었습니다.` }
+        );
+        applyModelBtn.disabled = false;
+        applyModelBtn.textContent = origTxt;
+      });
+
+      ttsEngSel?.addEventListener('change', () => {
+        saveConfig(
+          { tts_engine: ttsEngSel.value },
+          { prepareSelected: ttsEngSel.value === 'piper_local', toastMessage: `TTS 엔진이 '${ttsEngSel.value}' 모드로 전환되었습니다.` }
+        );
+      });
+      defPreSel?.addEventListener('change', () => {
+        saveConfig({ default_voice_preset: defPreSel.value }, { toastMessage: '기본 음성 프리셋이 변경되었습니다.' });
+      });
+      autoBubbleChk?.addEventListener('change', () => {
+        saveConfig({ auto_speak_bubble: autoBubbleChk.checked });
+      });
+      autoApprChk?.addEventListener('change', () => {
+        saveConfig({ auto_speak_approval: autoApprChk.checked });
+      });
+      testTtsBtn?.addEventListener('click', () => {
+        const chosenPre = defPreSel?.value || settings.default_voice_preset;
+        const chosenEng = ttsEngSel?.value || settings.tts_engine;
+        speak(
+          '안녕하세요, 빈코 AI 가상 오피스 로컬 음성 합성 테스트입니다. 지시하신 프로젝트를 파트별로 수행하고 보고하겠습니다.',
+          { voicePreset: chosenPre, engine: chosenEng, btnEl: testTtsBtn, forcePlay: true }
+        );
+      });
+      testMicBtn?.addEventListener('click', () => {
+        if (goalInp) toggleMic(goalInp, testMicBtn);
+      });
+
+      const wakeEnabledChk = document.getElementById('voiceWakeWordEnabledChk');
+      const wakeWordsInp = document.getElementById('voiceWakeWordsInput');
+      const saveWakeWordsBtn = document.getElementById('btnSaveWakeWords');
+      const hfAutoSubChk = document.getElementById('voiceHandsfreeAutoSubmitChk');
+      const hfTogglePanelBtn = document.getElementById('btnToggleHandsfreePanel');
+
+      wakeEnabledChk?.addEventListener('change', () => {
+        saveConfig(
+          { wake_word_enabled: wakeEnabledChk.checked },
+          { toastMessage: wakeEnabledChk.checked ? '호출어 필터가 활성화되었습니다.' : '호출어 필터가 해제되었습니다.' }
+        );
+      });
+      saveWakeWordsBtn?.addEventListener('click', () => {
+        const rawStr = String(wakeWordsInp?.value || '').trim();
+        const words = rawStr.split(/[,/|\n]+/).map(s => s.trim()).filter(Boolean);
+        const cmdListenEl = document.getElementById('voiceCommandListenSecInput');
+        const uttSilEl = document.getElementById('voiceUtteranceSilenceSecInput');
+        const listenSec = Math.max(5, Math.min(120, parseInt(cmdListenEl?.value || String(settings.command_listen_sec || 15), 10) || 15));
+        const silSec = Math.max(0.8, Math.min(6.0, parseFloat(uttSilEl?.value || String(settings.utterance_silence_sec || 1.8)) || 1.8));
+        const finalWords = words.length ? words : ['빈코', '팀장님', '오피스'];
+        saveConfig(
+          {
+            wake_words: finalWords,
+            command_listen_sec: listenSec,
+            utterance_silence_sec: Number(silSec.toFixed(1))
+          },
+          { toastMessage: `저장됨 — 호출어: [${finalWords.join(', ')}] · 수신 유지: ${listenSec}초 · 말끝 여유: ${silSec.toFixed(1)}초` }
+        );
+      });
+      hfAutoSubChk?.addEventListener('change', () => {
+        saveConfig(
+          { handsfree_auto_submit: hfAutoSubChk.checked },
+          { toastMessage: hfAutoSubChk.checked ? '호출어 명령 인식 즉시 자동 전송이 켜졌습니다.' : '호출어 명령을 입력창에 먼저 채우도록 전환했습니다.' }
+        );
+      });
+      hfTogglePanelBtn?.addEventListener('click', () => {
+        toggleHandsFreeListening();
+      });
+    }
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && activeRecorder) {
+        cleanupRecordingState();
+        showToast('음성 녹음이 취소되었습니다.', 1800);
+      }
+    });
+
+    return {
+      icons: ICONS,
+      fetchStatus,
+      saveConfig,
+      toggleMic,
+      speak,
+      speakDialogue,
+      stopSpeaking,
+      showToast,
+      getSettings: () => ({ ...settings }),
+      isBubbleAutoSpeakEnabled: () => Boolean(settings.auto_speak_bubble && !settings.tts_muted),
+      setBubbleAutoSpeak: (enabled) => saveConfig(
+        { auto_speak_bubble: Boolean(enabled), ...(enabled ? { tts_muted: false } : {}) },
+        { toastMessage: enabled ? '가상 사무실 말풍선 자동 읽기가 켜졌습니다.' : '가상 사무실 말풍선 자동 읽기가 꺼졌습니다.' }
+      ),
+      mountTopbarToggle,
+      bindSettingsAndGoalVoiceControls,
+      toggleHandsFreeListening
+    };
+  })();
+
+  VincoVoice.mountTopbarToggle();
+  VincoVoice.bindSettingsAndGoalVoiceControls();
+  VincoVoice.fetchStatus();
+
+  // ==========================================================================
+  // 전담 비서 (SECRETARY 직급 · 복수 비서 지원 · 기획안 선확인 발주 / 즉시 자동 발주) 컨트롤러
+  // ==========================================================================
+  const VincoSecretary = (() => {
+    const state = {
+      settings: {
+        dispatch_mode: 'plan_confirm',
+        primary_secretary_id: '',
+        voice_route_to_secretary: true,
+        auto_brief_completed: true
+      },
+      secretaries: [],
+      active_secretary: { id: '21', name: '전담비서 서연', is_designated: true },
+      pending_proposals: [],
+      awaiting_missions: [],
+      completed_missions: [],
+      selectedSecretaryId: '',
+      dockOpen: false,
+      dockExpanded: false,
+      busy: false,
+      autoReportedMids: new Set(),
+      initialAwaitingSeeded: false,
+      lastRenderedFeedSig: '',
+      lastOverviewSig: '',
+      userPinnedToBottom: true,
+      feed: []
+    };
+
+    function getDesignatedSecretariesLocal() {
+      return modularAgents
+        .filter(a => String(a.orgRank || '').toUpperCase() === 'SECRETARY')
+        .map(a => ({ id: a.id, name: a.name, floor: a.floor || '1F' }));
+    }
+
+    function getEffectiveSecretaryObj() {
+      const secs = state.secretaries.length ? state.secretaries : getDesignatedSecretariesLocal();
+      if (state.selectedSecretaryId) {
+        const foundSel = modularAgents.find(a => a.id === state.selectedSecretaryId);
+        if (foundSel) {
+          return {
+            id: foundSel.id,
+            name: foundSel.name,
+            is_designated: String(foundSel.orgRank || '').toUpperCase() === 'SECRETARY'
+          };
+        }
+      }
+      const primId = state.settings.primary_secretary_id;
+      if (primId && secs.some(s => s.id === primId)) {
+        const foundPrim = secs.find(s => s.id === primId);
+        return { id: foundPrim.id, name: foundPrim.name, is_designated: true };
+      }
+      if (secs.length > 0) {
+        return { id: secs[0].id, name: secs[0].name, is_designated: true };
+      }
+      return state.active_secretary || { id: '01', name: '총괄팀장 AI', is_designated: false };
+    }
+
+    async function fetchOverview() {
+      try {
+        const res = await apiFetch('/ops/secretary/settings', { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d && d.ok) ingestOverview(d);
+      } catch (_) { }
+    }
+
+    function ingestOverview(d) {
+      if (!d || typeof d !== 'object') return;
+      const overviewSig = JSON.stringify([
+        d.settings || null,
+        d.secretaries || [],
+        d.active_secretary?.id || '',
+        (d.pending_proposals || []).map(p => [p.proposal_id, p.status, p.updated_at]),
+        (d.awaiting_missions || []).map(m => [m.mission_id, m.updated_at]),
+        (d.completed_missions || []).map(m => [m.mission_id, m.updated_at])
+      ]);
+      if (state.lastOverviewSig === overviewSig) return;
+      state.lastOverviewSig = overviewSig;
+      if (d.settings) state.settings = { ...state.settings, ...d.settings };
+      if (Array.isArray(d.secretaries)) state.secretaries = d.secretaries;
+      if (d.active_secretary) state.active_secretary = d.active_secretary;
+      if (Array.isArray(d.pending_proposals)) state.pending_proposals = d.pending_proposals;
+      if (Array.isArray(d.awaiting_missions)) state.awaiting_missions = d.awaiting_missions;
+      if (Array.isArray(d.completed_missions)) state.completed_missions = d.completed_missions;
+
+      // Track initial awaiting missions on page boot; auto-push full deliverable report when a NEW mission finishes!
+      if (!state.initialAwaitingSeeded) {
+        state.initialAwaitingSeeded = true;
+        state.awaiting_missions.forEach(m => {
+          if (m?.mission_id) state.autoReportedMids.add(m.mission_id);
+        });
+      } else {
+        state.awaiting_missions.forEach(m => {
+          if (m?.mission_id && !state.autoReportedMids.has(m.mission_id)) {
+            state.autoReportedMids.add(m.mission_id);
+            openMissionFullReportInDock(m.mission_id, true);
+          }
+        });
+      }
+
+      if (!state.selectedSecretaryId && state.secretaries.length > 0) {
+        const prim = state.settings.primary_secretary_id;
+        state.selectedSecretaryId = (prim && state.secretaries.some(s => s.id === prim))
+          ? prim
+          : state.secretaries[0].id;
+      } else if (state.selectedSecretaryId && state.secretaries.length > 0 && !state.secretaries.some(s => s.id === state.selectedSecretaryId)) {
+        state.selectedSecretaryId = state.secretaries[0].id;
+      }
+
+      // Seed initial pending proposal into feed once if feed is empty
+      if (state.feed.length === 0 && state.pending_proposals.length > 0) {
+        const p0 = state.pending_proposals[0];
+        state.feed.push({
+          role: 'secretary',
+          secId: p0.secretary_id || '01',
+          secName: p0.secretary_name || '전담 비서',
+          text: p0.secretary_reply || '확인이 필요한 발주 기획안이 대기 중입니다.',
+          proposal: p0
+        });
+      }
+
+      syncSettingsSectionUI();
+      syncDockHeaderAndBadges();
+      if (renderConfiguredTeamsSectionFn && window.NEXUS_TEAMS_SUMMARY) {
+        renderConfiguredTeamsSectionFn(window.NEXUS_TEAMS_SUMMARY, false);
+      }
+    }
+
+    async function saveSecretaryConfig(patch, feedbackMsg = '') {
+      try {
+        const res = await apiFetch('/ops/secretary/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch || {})
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.ok && d && d.ok) {
+          ingestOverview(d);
+          if (feedbackMsg) {
+            VincoVoice?.showToast?.(feedbackMsg, 2600);
+            const fbEl = document.getElementById('secSettingsFeedbackText');
+            if (fbEl) {
+              fbEl.style.display = 'block';
+              fbEl.textContent = `✓ ${feedbackMsg}`;
+            }
+          }
+        }
+      } catch (_) { }
+    }
+
+    async function setEmployeeSecretaryRank(agentId, makeSecretary = true) {
+      const normId = String(agentId || '').padStart(2, '0');
+      if (!normId || normId === '00') return;
+      const nextRank = makeSecretary ? 'SECRETARY' : 'PART_LEAD';
+      const res = await mutateRelationship({
+        action: 'set_rank',
+        agent_id: normId,
+        org_rank: nextRank
+      });
+      if (res && res.ok) {
+        if (makeSecretary) state.selectedSecretaryId = normId;
+        await fetchOverview();
+        VincoVoice?.showToast?.(res.message || '전담 비서 직급 설정이 반영되었습니다.', 2600);
+      } else if (res?.error) {
+        VincoVoice?.showToast?.(res.error, 3200);
+      }
+    }
+
+    function syncSettingsSectionUI() {
+      const modeBadge = document.getElementById('secModeStatusBadge');
+      const isAuto = state.settings.dispatch_mode === 'auto_dispatch';
+      if (modeBadge) {
+        modeBadge.textContent = isAuto ? '즉시 자동 발주 · 결과보고' : '기획안 선확인 후 발주';
+        modeBadge.className = isAuto ? 'status review' : 'status running';
+      }
+
+      document.querySelectorAll('input[name="secDispatchModeRadio"]').forEach(r => {
+        r.checked = r.value === state.settings.dispatch_mode;
+      });
+      document.querySelectorAll('[data-sec-mode-card]').forEach(card => {
+        const sel = card.dataset.secModeCard === state.settings.dispatch_mode;
+        card.classList.toggle('is-selected', sel);
+        card.style.borderColor = sel ? 'var(--accent)' : 'var(--line)';
+        card.style.background = sel ? 'var(--accent-tint)' : 'var(--panel)';
+      });
+
+      const voiceChk = document.getElementById('secVoiceRouteChk');
+      const briefChk = document.getElementById('secAutoBriefChk');
+      if (voiceChk) voiceChk.checked = Boolean(state.settings.voice_route_to_secretary);
+      if (briefChk) briefChk.checked = Boolean(state.settings.auto_brief_completed);
+
+      const secs = state.secretaries.length ? state.secretaries : getDesignatedSecretariesLocal();
+      const secIdSet = new Set(secs.map(s => s.id));
+
+      const addSel = document.getElementById('secAddEmployeeSelect');
+      if (addSel && document.activeElement !== addSel) {
+        const candidates = modularAgents.filter(a => !secIdSet.has(a.id));
+        addSel.innerHTML = [
+          `<option value="">＋ 전담 비서로 추가할 직원 선택 (${candidates.length}명 가능)...</option>`,
+          ...candidates.map(a => `<option value="${escHtml(a.id)}">#${escHtml(a.id)} ${escHtml(a.name)} (${escHtml(formatOrgRankBadge(a.orgRank, a.triadRole))})</option>`)
+        ].join('');
+      }
+
+      const primSel = document.getElementById('secPrimarySelect');
+      if (primSel && document.activeElement !== primSel) {
+        primSel.innerHTML = [
+          `<option value="" ${!state.settings.primary_secretary_id ? 'selected' : ''}>자동 (첫 번째 전담 비서)</option>`,
+          ...secs.map(s => `<option value="${escHtml(s.id)}" ${state.settings.primary_secretary_id === s.id ? 'selected' : ''}>#${escHtml(s.id)} ${escHtml(s.name)}</option>`)
+        ].join('');
+      }
+
+      const listBox = document.getElementById('secDesignatedListBox');
+      if (listBox) {
+        if (!secs.length) {
+          listBox.innerHTML = `<span style="font-size:12px;color:var(--muted)">현재 <code>전담 비서(SECRETARY)</code> 직급으로 지정된 직원이 없습니다. 우측 드롭다운이나 직원 관리 페이지에서 1명 이상 지정해 주세요.</span>`;
+        } else {
+          const effSec = getEffectiveSecretaryObj();
+          listBox.innerHTML = secs.map(s => {
+            const isPrim = effSec.id === s.id;
+            return `
+              <span class="sec-member-chip${isPrim ? ' is-primary' : ''}">
+                <strong>${uiSvg('clipboard', 12)} #${escHtml(s.id)} ${escHtml(s.name)}</strong>
+                ${isPrim ? '<em class="sec-prim-tag">기본 응대</em>' : ''}
+                <button type="button" class="btn-sec-remove-rank" data-aid="${escHtml(s.id)}" title="전담 비서 직급 해제">✕ 해제</button>
+              </span>
+            `;
+          }).join('');
+          listBox.querySelectorAll('.btn-sec-remove-rank').forEach(btn => {
+            btn.addEventListener('click', () => setEmployeeSecretaryRank(btn.dataset.aid, false));
+          });
+        }
+      }
+    }
+
+    function bindSettingsPageControls() {
+      document.querySelectorAll('input[name="secDispatchModeRadio"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          if (!radio.checked) return;
+          const nextMode = radio.value;
+          const msg = nextMode === 'auto_dispatch'
+            ? '전담 비서 발주 방식이 [즉시 자동 발주 · 결과보고 전용]으로 전환되었습니다.'
+            : '전담 비서 발주 방식이 [기획안 선확인 후 발주]로 설정되었습니다.';
+          saveSecretaryConfig({ dispatch_mode: nextMode }, msg);
+        });
+      });
+
+      document.getElementById('btnSecAddEmployee')?.addEventListener('click', async () => {
+        const sel = document.getElementById('secAddEmployeeSelect');
+        const aid = sel?.value || '';
+        if (!aid) {
+          VincoVoice?.showToast?.('전담 비서 직급으로 지정할 직원을 먼저 선택해 주세요.', 2400);
+          return;
+        }
+        await setEmployeeSecretaryRank(aid, true);
+      });
+
+      document.getElementById('secPrimarySelect')?.addEventListener('change', (ev) => {
+        const val = ev.target.value || '';
+        if (val) state.selectedSecretaryId = val;
+        saveSecretaryConfig(
+          { primary_secretary_id: val },
+          val ? `기본 응대 전담 비서가 #${val} 직원으로 저장되었습니다.` : '기본 응대 비서가 자동 선택 모드로 변경되었습니다.'
+        );
+      });
+
+      document.getElementById('secVoiceRouteChk')?.addEventListener('change', (ev) => {
+        saveSecretaryConfig(
+          { voice_route_to_secretary: ev.target.checked },
+          ev.target.checked ? '호출어 음성 명령이 전담 비서 창으로 우선 연결됩니다.' : '호출어 음성 명령이 현재 화면 입력창으로 연결됩니다.'
+        );
+      });
+
+      document.getElementById('secAutoBriefChk')?.addEventListener('change', (ev) => {
+        saveSecretaryConfig(
+          { auto_brief_completed: ev.target.checked },
+          '미션 완료 시 전담 비서 손들기 보고 설정이 저장되었습니다.'
+        );
+      });
+
+      document.getElementById('btnOpenSecretaryDockFromSettings')?.addEventListener('click', () => {
+        openDock(true);
+      });
+    }
+
+    function renderProposalCardHtml(prop) {
+      if (!prop || !Array.isArray(prop.dispatches)) return '';
+      const status = String(prop.status || 'PENDING_CONFIRM').toUpperCase();
+      const isPending = status === 'PENDING_CONFIRM';
+      const statusBadge = status === 'DISPATCHED'
+        ? '<span class="sec-prop-badge is-done">발주 완료</span>'
+        : status === 'CANCELLED'
+          ? '<span class="sec-prop-badge is-cancel">취소됨</span>'
+          : '<span class="sec-prop-badge is-pending">승인 대기</span>';
+
+      const rowsHtml = prop.dispatches.map((d, idx) => `
+        <div class="sec-prop-team-row" data-team-id="${escHtml(d.team_id)}">
+          <label class="sec-prop-team-head">
+            <input type="checkbox" class="sec-prop-team-chk" ${d.enabled !== false ? 'checked' : ''} ${isPending ? '' : 'disabled'}>
+            <span class="sec-prop-team-pill" style="border-color:${escHtml(d.team_color || '#0f6848')}55;color:${escHtml(d.team_color || '#0f6848')}">${escHtml(d.team_floor || '1F')} · ${escHtml(d.team_name)}</span>
+            <small style="color:#64748b">총괄 #${escHtml(d.lead_id || '01')} ${escHtml(d.lead_name || '')}</small>
+          </label>
+          ${d.rationale ? `<div class="sec-prop-rationale">${escHtml(d.rationale)}</div>` : ''}
+          <textarea class="sec-prop-goal-inp" rows="2" ${isPending ? '' : 'readonly'} aria-label="${escHtml(d.team_name)} 수행 지시문">${escHtml(d.goal || '')}</textarea>
+        </div>
+      `).join('');
+
+      const staffingArr = Array.isArray(prop.staffing_plan) ? prop.staffing_plan : [];
+      const staffingHtml = staffingArr.length
+        ? `
+          <div style="margin-top:4px;padding:8px 10px;border-radius:8px;background:#faf5ff;border:1px solid #d8b4fe;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#5b21b6">
+              <span>${uiSvg('users', 12)} 미배정 담당업무 배정 · 전담 직원 배치 계획 (${staffingArr.length}건)</span>
+              <span style="font-size:10px;color:#6d28d9;font-weight:700">${status === 'DISPATCHED' ? '✓ 배치 완료' : '발주 시 자동 배치'}</span>
+            </div>
+            ${staffingArr.map(sp => {
+              const kindBadge = sp.action_type === 'create_part_and_recruit' ? '신규 업무 개설+배치' : '공석 파트 배치';
+              const skillStr = Array.isArray(sp.skills) && sp.skills.length ? sp.skills.join(' · ') : '';
+              return `
+                <label class="sec-prop-staffing-row" data-staffing-id="${escHtml(sp.staffing_id || '')}" style="display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:6px;background:#ffffff;border:1px solid #e9d5ff;cursor:${isPending ? 'pointer' : 'default'}">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px">
+                    <input type="checkbox" class="sec-prop-staffing-chk" ${sp.enabled !== false ? 'checked' : ''} ${isPending ? '' : 'disabled'}>
+                    <span style="padding:1px 6px;border-radius:4px;background:#ede9fe;color:#6d28d9;font-size:10px;font-weight:800">${escHtml(kindBadge)}</span>
+                    <strong style="color:#0f172a">#${escHtml(sp.agent_id || '')} ${escHtml(sp.agent_name || '')}</strong>
+                    <span style="color:#0f6848;font-weight:700">→ [${escHtml(sp.team_name || '')}] ${escHtml(sp.part_name || '')}</span>
+                    <span style="color:#475569;font-size:10px">(${escHtml(sp.floor || '1F')} #${Number(sp.seat_index || 0) + 1}석)</span>
+                  </div>
+                  ${sp.rationale ? `<div style="font-size:10px;color:#475569;padding-left:20px">${escHtml(sp.rationale)}</div>` : ''}
+                  ${skillStr ? `<div style="font-size:10px;color:#6d28d9;padding-left:20px">${uiSvg('zap', 11)} ${escHtml(skillStr)}</div>` : ''}
+                </label>
+              `;
+            }).join('')}
+          </div>
+        `
+        : '';
+
+      const launchedHtml = Array.isArray(prop.launched_missions) && prop.launched_missions.length
+        ? `<div class="sec-prop-launched-note">가동 미션: ${prop.launched_missions.map(m => `<code>${escHtml(m.team_name)}: ${escHtml(m.mission_id)}</code>`).join(' · ')}</div>`
+        : '';
+
+      const confirmBtnLabel = staffingArr.length
+        ? `${uiSvg('checkCircle', 12)} 인원 배치(${staffingArr.length}명) 및 발주 승인`
+        : `${uiSvg('checkCircle', 12)} 기획안 승인 · 발주 실행`;
+
+      const actionsHtml = isPending
+        ? `
+          <div class="sec-prop-actions">
+            <button type="button" class="btn small primary btn-sec-prop-confirm" data-prop-id="${escHtml(prop.proposal_id)}">${confirmBtnLabel}</button>
+            <button type="button" class="btn small btn-sec-prop-cancel" data-prop-id="${escHtml(prop.proposal_id)}">보류 · 취소</button>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="sec-proposal-card" data-proposal-card="${escHtml(prop.proposal_id)}">
+          <div class="sec-prop-top">
+            <strong>${uiSvg('clipboard', 12)} 발주 기획안 · ${escHtml(prop.title || '신규 프로젝트')}</strong>
+            ${statusBadge}
+          </div>
+          ${staffingHtml}
+          <div class="sec-prop-list">${rowsHtml}</div>
+          ${launchedHtml}
+          ${actionsHtml}
+        </div>
+      `;
+    }
+
+    function formatInlineMd(rawLine) {
+      let s = escHtml(rawLine || '');
+      s = s.replace(/`([^`]+)`/g, '<code class="sec-md-inline-code">$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener" class="sec-md-link">$1</a>');
+      return s;
+    }
+
+    function renderMarkdownReportHtml(mdText) {
+      const lines = String(mdText || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let inCode = false;
+      let codeBuf = [];
+      let tableBuf = [];
+      let listBuf = [];
+
+      const flushList = () => {
+        if (!listBuf.length) return;
+        out.push(`<ul class="sec-md-list">${listBuf.map(li => `<li>${formatInlineMd(li)}</li>`).join('')}</ul>`);
+        listBuf = [];
+      };
+
+      const flushTable = () => {
+        if (!tableBuf.length) return;
+        const parsedRows = tableBuf
+          .map(r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()))
+          .filter(cells => !cells.every(c => /^:?-{2,}:?$/.test(c)));
+        if (parsedRows.length > 0) {
+          const headCells = parsedRows[0];
+          const bodyRows = parsedRows.slice(1);
+          out.push(`
+            <div class="sec-md-table-wrap">
+              <table class="sec-md-table">
+                <thead><tr>${headCells.map(h => `<th>${formatInlineMd(h)}</th>`).join('')}</tr></thead>
+                <tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${formatInlineMd(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          `);
+        }
+        tableBuf = [];
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (trimmed.startsWith('```')) {
+          flushList();
+          flushTable();
+          if (!inCode) {
+            inCode = true;
+            codeBuf = [];
+          } else {
+            inCode = false;
+            out.push(`<pre class="sec-md-code">${escHtml(codeBuf.join('\n'))}</pre>`);
+            codeBuf = [];
+          }
+          continue;
+        }
+        if (inCode) {
+          codeBuf.push(line);
+          continue;
+        }
+
+        if (trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.length > 2) {
+          flushList();
+          tableBuf.push(trimmed);
+          continue;
+        } else if (tableBuf.length) {
+          flushTable();
+        }
+
+        if (/^[-*•]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
+          listBuf.push(trimmed.replace(/^([-*•]|\d+\.)\s+/, ''));
+          continue;
+        } else if (listBuf.length) {
+          flushList();
+        }
+
+        if (!trimmed) {
+          continue;
+        }
+        if (/^---+$/.test(trimmed)) {
+          out.push('<hr class="sec-md-hr">');
+        } else if (trimmed.startsWith('#### ')) {
+          out.push(`<h4 class="sec-md-h4">${formatInlineMd(trimmed.slice(5))}</h4>`);
+        } else if (trimmed.startsWith('### ')) {
+          out.push(`<h3 class="sec-md-h3">${formatInlineMd(trimmed.slice(4))}</h3>`);
+        } else if (trimmed.startsWith('## ')) {
+          out.push(`<h2 class="sec-md-h2">${formatInlineMd(trimmed.slice(3))}</h2>`);
+        } else if (trimmed.startsWith('# ')) {
+          out.push(`<h1 class="sec-md-h1">${formatInlineMd(trimmed.slice(2))}</h1>`);
+        } else if (trimmed.startsWith('> ')) {
+          out.push(`<blockquote class="sec-md-quote">${formatInlineMd(trimmed.slice(2))}</blockquote>`);
+        } else {
+          out.push(`<p class="sec-md-p">${formatInlineMd(trimmed)}</p>`);
+        }
+      }
+      flushList();
+      flushTable();
+      if (inCode && codeBuf.length) {
+        out.push(`<pre class="sec-md-code">${escHtml(codeBuf.join('\n'))}</pre>`);
+      }
+      return out.join('');
+    }
+
+    function renderDeliverableReportCardHtml(rep) {
+      if (!rep || !rep.report_markdown) return '';
+      const linksObj = rep.deliverable_links || {};
+      const files = Array.isArray(linksObj.files) ? linksObj.files : [];
+      const mid = rep.mission_id || linksObj.mission_id || '';
+      const isAwaiting = String(rep.mission_status || '').toUpperCase() === 'AWAITING_APPROVAL';
+
+      const filesGridHtml = files.length
+        ? `
+          <div class="sec-deliverables-box">
+            <div class="sec-deliv-head">
+              <strong>${uiSvg('folder', 12)} 산출물 파일 바로가기 (${files.length}개 · 클릭 시 새 탭에서 즉시 열람)</strong>
+              <div style="display:inline-flex;gap:5px;flex-wrap:wrap">
+                ${linksObj.gdrive_project_url ? `<a href="${escHtml(linksObj.gdrive_project_url)}" target="_blank" rel="noopener" class="btn small" style="min-height:24px;padding:0 8px;font-size:10.5px">${uiSvg('cloud', 11)} Google Drive 폴더 ↗</a>` : ''}
+                <button type="button" class="btn small btn-sec-open-local-folder" data-mid="${escHtml(mid)}" style="min-height:24px;padding:0 8px;font-size:10.5px">${uiSvg('folderOpen', 11)} 로컬 폴더 열기</button>
+              </div>
+            </div>
+            <div class="sec-deliv-files-list">
+              ${files.map(f => `
+                <div class="sec-deliv-file-item">
+                  <a href="${escHtml(f.view_url)}" target="_blank" rel="noopener" class="sec-deliv-file-main" title="클릭하여 새 탭에서 산출물 파일 열기">
+                    <span class="sec-deliv-ico">${uiSvg('file', 14)}</span>
+                    <span class="sec-deliv-meta">
+                      <strong>${escHtml(f.rel_path || f.name)}</strong>
+                      <small>${escHtml(f.kind_label || '')} · ${escHtml(f.size_human || '')}</small>
+                    </span>
+                    <span class="sec-deliv-open-tag">열람 ↗</span>
+                  </a>
+                  <a href="${escHtml(f.raw_url)}" download="${escHtml(f.name)}" class="sec-deliv-dl-btn" title="원본 파일 다운로드" aria-label="원본 파일 다운로드">${uiSvg('download', 12)}</a>
+                </div>
+              `).join('')}
+            </div>
+            ${isAwaiting ? `
+              <div style="display:flex;justify-content:flex-end;gap:6px;padding-top:6px;border-top:1px dashed #cbd5e1">
+                <button type="button" class="btn small primary btn-sec-quick-approve-mission" data-mid="${escHtml(mid)}">${uiSvg('checkCircle', 12)} 보고서 확인 · 최종 승인</button>
+              </div>
+            ` : ''}
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="sec-report-wrapper" data-report-mid="${escHtml(mid)}">
+          ${filesGridHtml}
+          <div class="sec-full-report-doc">
+            ${renderMarkdownReportHtml(rep.report_markdown)}
+          </div>
+        </div>
+      `;
+    }
+
+    async function openMissionFullReportInDock(missionId, autoTriggered = false) {
+      if (!missionId) return;
+      openDock(false);
+      setDockExpanded(true);
+      const effSec = getEffectiveSecretaryObj();
+      try {
+        if (!autoTriggered) {
+          VincoVoice?.showToast?.('전담 비서가 종합 산출물 보고서 및 파일 링크를 불러오는 중입니다...', 2200);
+        }
+        const res = await apiFetch('/ops/secretary/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mission_id: missionId,
+            secretary_id: effSec.id,
+            use_llm: true
+          })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) {
+          VincoVoice?.showToast?.(d.error || '산출물 보고서를 불러오지 못했습니다.', 3000);
+          return;
+        }
+        // Avoid duplicating identical report card back-to-back
+        const existingIdx = state.feed.findIndex(x => x.report?.mission_id === d.mission_id);
+        const newEntry = {
+          role: 'secretary',
+          secId: d.secretary?.id || effSec.id,
+          secName: d.secretary?.name || effSec.name,
+          text: d.reply || '산출물 종합 보고서를 작성했습니다.',
+          report: d
+        };
+        if (existingIdx >= 0) {
+          state.feed.splice(existingIdx, 1);
+        }
+        state.feed.push(newEntry);
+        renderDockFeed({ force: true, scrollMode: 'last-item' });
+        if (autoTriggered && d.reply && window.VincoVoice?.isBubbleAutoSpeakEnabled?.()) {
+          window.VincoVoice.speak(d.reply, { agentId: d.secretary?.id || effSec.id });
+        }
+      } catch (_) { }
+    }
+
+    function computeDockFeedSig() {
+      const effSec = getEffectiveSecretaryObj();
+      const secs = state.secretaries.length ? state.secretaries : getDesignatedSecretariesLocal();
+      return JSON.stringify({
+        sec: effSec.id,
+        mode: state.settings.dispatch_mode,
+        secs: secs.map(s => s.id),
+        awaiting: state.awaiting_missions.map(m => `${m.mission_id}:${m.status}`),
+        completed: state.completed_missions.map(m => `${m.mission_id}:${m.status}`),
+        feed: state.feed.map(it => [
+          it.role,
+          it.secId || '',
+          it.text || '',
+          it.proposal?.proposal_id || '',
+          it.proposal?.status || '',
+          (it.proposal?.launched_missions || []).length,
+          it.report?.mission_id || '',
+          it.report?.mission_status || '',
+          it.report?.cache_sig || ''
+        ])
+      });
+    }
+
+    function applyDockScrollMode(feedEl, scrollMode, prevScrollTop) {
+      if (!feedEl) return;
+      if (scrollMode === 'bottom') {
+        feedEl.scrollTop = feedEl.scrollHeight;
+        state.userPinnedToBottom = true;
+      } else if (scrollMode === 'last-item') {
+        const rows = feedEl.querySelectorAll('.sec-msg-row');
+        const lastRow = rows[rows.length - 1];
+        if (lastRow) {
+          feedEl.scrollTop = Math.max(0, lastRow.offsetTop - 8);
+        }
+        state.userPinnedToBottom = (feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight) <= 36;
+      } else {
+        feedEl.scrollTop = prevScrollTop;
+      }
+    }
+
+    function renderDockFeed(opts = {}) {
+      const feedEl = document.getElementById('secDockFeed');
+      if (!feedEl) return;
+      const scrollMode = opts.scrollMode || 'preserve';
+      if (!opts.force && feedEl.contains(document.activeElement) && ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName || '')) {
+        return;
+      }
+      const nextSig = computeDockFeedSig();
+      if (!opts.force && nextSig === state.lastRenderedFeedSig && feedEl.childElementCount > 0) {
+        if (scrollMode !== 'preserve') {
+          applyDockScrollMode(feedEl, scrollMode, feedEl.scrollTop);
+        }
+        return;
+      }
+      const prevScrollTop = feedEl.scrollTop;
+      const prevPickedMid = document.getElementById('secCompletedReportSelect')?.value || '';
+      const effSec = getEffectiveSecretaryObj();
+      const secs = state.secretaries.length ? state.secretaries : getDesignatedSecretariesLocal();
+
+      const designateBannerHtml = !secs.length
+        ? `
+          <div class="sec-designate-banner">
+            <div><strong>전담 비서 직급 미지정</strong> — 현재 임시로 <b>#${escHtml(effSec.id)} ${escHtml(effSec.name)}</b> 직원이 응대 중입니다.</div>
+            <div style="display:flex;gap:5px;margin-top:5px">
+              <select id="secDockQuickAssignSelect" class="studio-ai-select" style="flex:1;height:28px;font-size:11px">
+                ${modularAgents.map(a => `<option value="${escHtml(a.id)}">#${escHtml(a.id)} ${escHtml(a.name)} (${escHtml(a.floor || '1F')})</option>`).join('')}
+              </select>
+              <button type="button" class="btn small primary" id="btnSecDockQuickAssign" style="min-height:28px;padding:0 10px;font-size:11px">비서 지정</button>
+            </div>
+          </div>
+        `
+        : '';
+
+      const awaitingHtml = state.awaiting_missions.length
+        ? `
+          <div class="sec-awaiting-box">
+            <div style="font-weight:700;color:#92400e;margin-bottom:4px">결재 대기 완료 보고서 (${state.awaiting_missions.length}건)</div>
+            ${state.awaiting_missions.slice(0, 3).map(m => `
+              <div class="sec-awaiting-row">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>[${escHtml(m.team_name)}]</b> ${escHtml(String(m.goal || '').slice(0, 28))}</span>
+                <div style="display:inline-flex;gap:4px;flex-shrink:0">
+                  <button type="button" class="btn small btn-sec-open-full-report" data-mid="${escHtml(m.mission_id)}" style="min-height:24px;padding:0 8px;font-size:10.5px;border-color:#6ee7b7;color:#0f6848;background:#ecfdf5">📑 보고서·파일</button>
+                  <button type="button" class="btn small primary btn-sec-quick-approve-mission" data-mid="${escHtml(m.mission_id)}" style="min-height:24px;padding:0 8px;font-size:10.5px">승인</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      const completedBarHtml = state.completed_missions.length
+        ? `
+          <div class="sec-completed-picker-bar">
+            <select id="secCompletedReportSelect" class="studio-ai-select" style="flex:1;height:28px;font-size:11px;min-width:0" aria-label="산출물 종합 보고서를 열람할 완료 미션 선택">
+              ${state.completed_missions.map(m => `<option value="${escHtml(m.mission_id)}">[${escHtml(m.team_name)}] ${escHtml(String(m.goal || '').slice(0, 32))} (${m.status === 'AWAITING_APPROVAL' ? '결재대기' : '완료'})</option>`).join('')}
+            </select>
+            <button type="button" class="btn small mint" id="btnSecOpenPickedReport" style="min-height:28px;padding:0 10px;font-size:11px;white-space:nowrap">📑 종합 보고서 · 파일 열람</button>
+          </div>
+        `
+        : '';
+
+      const welcomeHtml = state.feed.length === 0
+        ? `
+          <div class="sec-msg-row is-secretary">
+            <div class="sec-msg-bubble">
+              <strong>#${escHtml(effSec.id)} ${escHtml(effSec.name)}</strong>
+              <p>${state.settings.dispatch_mode === 'auto_dispatch'
+                ? '아이디어나 업무를 말씀해 주시면 적합한 팀에 즉시 자동 발주하고, 완료 시 전체 산출물 종합 보고서와 파일 열람 링크를 대화창에 올려드리겠습니다.'
+                : '추진하실 아이디어나 업무를 편하게 제안해 주세요. 대상 팀과 세부 지시 기획안을 먼저 정리해 보여드리고, 완료 시 축약 없는 종합 산출물 보고서와 파일 링크를 이 대화창에 올려드리겠습니다.'}</p>
+            </div>
+          </div>
+        `
+        : '';
+
+      const itemsHtml = state.feed.map(item => {
+        if (item.role === 'user') {
+          return `
+            <div class="sec-msg-row is-user">
+              <div class="sec-msg-bubble">${escHtml(item.text)}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="sec-msg-row is-secretary">
+            <div class="sec-msg-bubble">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px">
+                <strong>#${escHtml(item.secId || effSec.id)} ${escHtml(item.secName || effSec.name)}</strong>
+                <button type="button" class="btn-sec-speak-msg" data-sec-id="${escHtml(item.secId || effSec.id)}" data-speak-txt="${escHtml(item.text)}" title="음성으로 듣기">🔊</button>
+              </div>
+              <p style="white-space:pre-line">${escHtml(item.text)}</p>
+              ${item.proposal ? renderProposalCardHtml(item.proposal) : ''}
+              ${item.report ? renderDeliverableReportCardHtml(item.report) : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      feedEl.innerHTML = designateBannerHtml + awaitingHtml + completedBarHtml + welcomeHtml + itemsHtml;
+      state.lastRenderedFeedSig = nextSig;
+      if (prevPickedMid) {
+        const pickedSel = document.getElementById('secCompletedReportSelect');
+        if (pickedSel && Array.from(pickedSel.options).some(o => o.value === prevPickedMid)) {
+          pickedSel.value = prevPickedMid;
+        }
+      }
+      applyDockScrollMode(feedEl, scrollMode, prevScrollTop);
+
+      document.getElementById('btnSecOpenPickedReport')?.addEventListener('click', () => {
+        const mid = document.getElementById('secCompletedReportSelect')?.value;
+        if (mid) openMissionFullReportInDock(mid, false);
+      });
+      feedEl.querySelectorAll('.btn-sec-open-full-report').forEach(btn => {
+        btn.addEventListener('click', () => openMissionFullReportInDock(btn.dataset.mid, false));
+      });
+      feedEl.querySelectorAll('.btn-sec-open-local-folder').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const mid = btn.dataset.mid;
+          if (!mid) return;
+          const r = await apiFetch('/ops/open-mission-folder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mission_id: mid })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (r.ok && d.ok) VincoVoice?.showToast?.(`로컬 산출물 폴더를 열었습니다: ${d.path}`, 2600);
+          else VincoVoice?.showToast?.(d.error || '폴더를 열지 못했습니다.', 2800);
+        });
+      });
+
+      document.getElementById('btnSecDockQuickAssign')?.addEventListener('click', async () => {
+        const aid = document.getElementById('secDockQuickAssignSelect')?.value;
+        if (aid) await setEmployeeSecretaryRank(aid, true);
+      });
+
+      feedEl.querySelectorAll('.btn-sec-speak-msg').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const txt = btn.dataset.speakTxt || '';
+          if (txt && window.VincoVoice) {
+            window.VincoVoice.speak(txt, { agentId: btn.dataset.secId || effSec.id, forcePlay: true });
+          }
+        });
+      });
+
+      feedEl.querySelectorAll('.btn-sec-prop-confirm').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cardEl = btn.closest('.sec-proposal-card');
+          confirmOrCancelProposal(btn.dataset.propId, 'confirm', cardEl, btn);
+        });
+      });
+
+      feedEl.querySelectorAll('.btn-sec-prop-cancel').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cardEl = btn.closest('.sec-proposal-card');
+          confirmOrCancelProposal(btn.dataset.propId, 'cancel', cardEl, btn);
+        });
+      });
+
+      feedEl.querySelectorAll('.btn-sec-quick-approve-mission').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const mid = btn.dataset.mid;
+          if (!mid) return;
+          btn.disabled = true;
+          try {
+            const r = await apiFetch('/ops/missions/decision', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mission_id: mid, decision: 'approve', feedback: '전담 비서 창에서 최종 승인' })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok && d.ok) {
+              VincoVoice?.showToast?.(`✓ 미션(${mid}) 최종 승인이 완료되었습니다.`, 2600);
+              await fetchOverview();
+              if (typeof pollOrchestrator === 'function') pollOrchestrator();
+            } else {
+              btn.disabled = false;
+              VincoVoice?.showToast?.(d.error || '결재 처리 실패', 3000);
+            }
+          } catch (_) {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function syncWorkspaceAfterStaffingApplied() {
+      try {
+        const [cRes, pRes, tRes, rRes] = await Promise.all([
+          apiFetch('/ops/character-config', { cache: 'no-store' }),
+          apiFetch('/ops/part-roles', { cache: 'no-store' }),
+          apiFetch('/ops/teams?refresh=1', { cache: 'no-store' }),
+          apiFetch('/ops/relationships', { cache: 'no-store' })
+        ]);
+        const cData = cRes.ok ? await cRes.json() : null;
+        const pData = pRes.ok ? await pRes.json() : null;
+        const tData = tRes.ok ? await tRes.json() : null;
+        const rData = rRes.ok ? await rRes.json() : null;
+        if (cData?.configs) {
+          lastServerCharConfigSig = '';
+          syncServerCharConfigsIntoRuntime(cData.configs, true);
+        }
+        if (rData?.ok) {
+          window.VINCO_RELATIONSHIPS = rData;
+          window.dispatchEvent(new CustomEvent('nexus:relationships-updated', { detail: rData }));
+        }
+        if (pData?.part_roles && typeof syncPartRolesToDOM === 'function') {
+          syncPartRolesToDOM(pData.part_roles, true);
+        }
+        if (tData && typeof renderTeamsAndWorkspacesDashboard === 'function') {
+          renderTeamsAndWorkspacesDashboard(tData, true);
+        }
+      } catch (_) { }
+    }
+
+    async function confirmOrCancelProposal(proposalId, action, cardEl, triggerBtn) {
+      if (!proposalId || state.busy) return;
+      state.busy = true;
+      if (triggerBtn) triggerBtn.disabled = true;
+      let editedDispatches = null;
+      let editedStaffing = null;
+      if (action === 'confirm' && cardEl) {
+        editedDispatches = Array.from(cardEl.querySelectorAll('.sec-prop-team-row')).map(row => ({
+          team_id: row.dataset.teamId,
+          enabled: Boolean(row.querySelector('.sec-prop-team-chk')?.checked),
+          goal: (row.querySelector('.sec-prop-goal-inp')?.value || '').trim()
+        }));
+        editedStaffing = Array.from(cardEl.querySelectorAll('.sec-prop-staffing-row')).map(row => ({
+          staffing_id: row.dataset.staffingId,
+          enabled: Boolean(row.querySelector('.sec-prop-staffing-chk')?.checked)
+        }));
+      }
+      try {
+        const effSec = getEffectiveSecretaryObj();
+        const res = await apiFetch('/ops/secretary/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            proposal_id: proposalId,
+            action,
+            secretary_id: effSec.id,
+            dispatches: editedDispatches,
+            staffing_plan: editedStaffing
+          })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) {
+          VincoVoice?.showToast?.(d.error || '발주 처리 중 오류가 발생했습니다.', 3200);
+          if (triggerBtn) triggerBtn.disabled = false;
+          return;
+        }
+        if (Array.isArray(d.staffing_applied) && d.staffing_applied.length > 0) {
+          await syncWorkspaceAfterStaffingApplied();
+        }
+        // Update proposal status in existing feed items
+        state.feed.forEach(f => {
+          if (f.proposal && f.proposal.proposal_id === proposalId && d.proposal) {
+            f.proposal = d.proposal;
+          }
+        });
+        state.feed.push({
+          role: 'secretary',
+          secId: d.secretary?.id || effSec.id,
+          secName: d.secretary?.name || effSec.name,
+          text: d.reply || '처리가 완료되었습니다.',
+          proposal: null
+        });
+        await fetchOverview();
+        renderDockFeed({ force: true, scrollMode: 'last-item' });
+        if (d.reply && window.VincoVoice?.isBubbleAutoSpeakEnabled?.()) {
+          window.VincoVoice.speak(d.reply, { agentId: d.secretary?.id || effSec.id });
+        }
+        if (d.kind === 'proposal_dispatched') {
+          window.dispatchEvent(new CustomEvent('vinco:secretary-dispatched', { detail: d }));
+          if (typeof pollOrchestrator === 'function') pollOrchestrator();
+        }
+      } catch (_) {
+        if (triggerBtn) triggerBtn.disabled = false;
+      } finally {
+        state.busy = false;
+      }
+    }
+
+    async function sendMessageToSecretary(rawText) {
+      const q = String(rawText || '').trim();
+      if (!q || state.busy) return;
+      state.busy = true;
+      const effSec = getEffectiveSecretaryObj();
+      state.feed.push({ role: 'user', text: q });
+      renderDockFeed({ force: true, scrollMode: 'bottom' });
+
+      const sendBtn = document.getElementById('secDockSendBtn');
+      const inpEl = document.getElementById('secDockInput');
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '분석 중...'; }
+
+      try {
+        const res = await apiFetch('/ops/secretary/propose', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: q,
+            secretary_id: effSec.id
+          })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) {
+          state.feed.push({
+            role: 'secretary',
+            secId: effSec.id,
+            secName: effSec.name,
+            text: d.error || '요청을 처리하지 못했습니다.'
+          });
+        } else {
+          // Sync updated proposal if verbal confirm happened
+          if (d.proposal) {
+            state.feed.forEach(f => {
+              if (f.proposal && f.proposal.proposal_id === d.proposal.proposal_id) {
+                f.proposal = d.proposal;
+              }
+            });
+          }
+          if (d.kind === 'deliverable_report') {
+            setDockExpanded(true);
+          }
+          state.feed.push({
+            role: 'secretary',
+            secId: d.secretary?.id || effSec.id,
+            secName: d.secretary?.name || effSec.name,
+            text: d.reply || '기획안을 정리했습니다.',
+            proposal: d.kind === 'proposal_ready' ? d.proposal : null,
+            report: d.kind === 'deliverable_report' ? d : null
+          });
+          if (d.reply && window.VincoVoice?.isBubbleAutoSpeakEnabled?.()) {
+            window.VincoVoice.speak(d.reply, { agentId: d.secretary?.id || effSec.id });
+          }
+          if (d.kind === 'proposal_dispatched' || d.auto_dispatched) {
+            if (Array.isArray(d.staffing_applied) && d.staffing_applied.length > 0) {
+              await syncWorkspaceAfterStaffingApplied();
+            }
+            window.dispatchEvent(new CustomEvent('vinco:secretary-dispatched', { detail: d }));
+            if (typeof pollOrchestrator === 'function') pollOrchestrator();
+          }
+        }
+        await fetchOverview();
+        const isCardReply = Boolean(d && (d.kind === 'deliverable_report' || d.kind === 'proposal_ready'));
+        renderDockFeed({ force: true, scrollMode: isCardReply ? 'last-item' : 'bottom' });
+      } catch (_) {
+        state.feed.push({
+          role: 'secretary',
+          secId: effSec.id,
+          secName: effSec.name,
+          text: '서버 통신 중 일시적인 오류가 발생했습니다.'
+        });
+        renderDockFeed({ force: true, scrollMode: 'bottom' });
+      } finally {
+        state.busy = false;
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '제안 ↗'; }
+        inpEl?.focus();
+      }
+    }
+
+    function syncDockHeaderAndBadges() {
+      const effSec = getEffectiveSecretaryObj();
+      const secs = state.secretaries.length ? state.secretaries : getDesignatedSecretariesLocal();
+      const badgeCount = state.pending_proposals.length + state.awaiting_missions.length;
+
+      const topBtn = document.getElementById('topSecretaryOpenBtn');
+      if (topBtn) {
+        topBtn.innerHTML = `${uiSvg('clipboard', 13)} 전담 비서${badgeCount > 0 ? ` <span class="sec-count-pill">${badgeCount}</span>` : ''}`;
+      }
+      const fabBtn = document.getElementById('vincoSecretaryFab');
+      if (fabBtn) {
+        fabBtn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px">${uiSvg('clipboard', 13)} 전담 비서 · ${escHtml(effSec.name)}</span>${badgeCount > 0 ? `<em class="sec-count-pill">${badgeCount}</em>` : ''}`;
+      }
+
+      const modeTag = document.getElementById('secDockModeTag');
+      if (modeTag) {
+        const isAuto = state.settings.dispatch_mode === 'auto_dispatch';
+        modeTag.textContent = isAuto ? '자동 발주·결과보고' : '기획안 선확인 발주';
+        modeTag.className = `sec-dock-mode-pill ${isAuto ? 'is-auto' : 'is-confirm'}`;
+      }
+
+      const selEl = document.getElementById('secDockActiveSelect');
+      if (selEl && document.activeElement !== selEl) {
+        if (secs.length >= 1) {
+          selEl.innerHTML = secs.map(s =>
+            `<option value="${escHtml(s.id)}" ${effSec.id === s.id ? 'selected' : ''}>#${escHtml(s.id)} ${escHtml(s.name)} (전담비서)</option>`
+          ).join('');
+        } else {
+          selEl.innerHTML = modularAgents.map(a =>
+            `<option value="${escHtml(a.id)}" ${effSec.id === a.id ? 'selected' : ''}>#${escHtml(a.id)} ${escHtml(a.name)} (임시 응대)</option>`
+          ).join('');
+        }
+      }
+
+      if (state.dockOpen) renderDockFeed({ scrollMode: 'preserve' });
+    }
+
+    function setDockExpanded(expanded) {
+      state.dockExpanded = Boolean(expanded);
+      const dockEl = document.getElementById('vincoSecretaryDock');
+      const expBtn = document.getElementById('secDockExpandBtn');
+      dockEl?.classList.toggle('is-expanded', state.dockExpanded);
+      if (expBtn) {
+        expBtn.textContent = state.dockExpanded ? '⤡ 기본크기' : '⤢ 넓게보기';
+      }
+    }
+
+    function openDock(focusInput = false) {
+      const dockEl = document.getElementById('vincoSecretaryDock');
+      const fabEl = document.getElementById('vincoSecretaryFab');
+      if (!dockEl) return;
+      state.dockOpen = true;
+      dockEl.classList.add('is-open');
+      if (fabEl) fabEl.style.display = 'none';
+      syncDockHeaderAndBadges();
+      renderDockFeed({ scrollMode: 'preserve' });
+      if (focusInput) {
+        setTimeout(() => document.getElementById('secDockInput')?.focus(), 50);
+      }
+    }
+
+    function closeDock() {
+      const dockEl = document.getElementById('vincoSecretaryDock');
+      const fabEl = document.getElementById('vincoSecretaryFab');
+      state.dockOpen = false;
+      dockEl?.classList.remove('is-open');
+      if (fabEl) fabEl.style.display = 'inline-flex';
+    }
+
+    function mountDockAndTopbar() {
+      const topActions = document.querySelector('.topbar .top-actions');
+      if (topActions && !document.getElementById('topSecretaryOpenBtn')) {
+        const topBtn = document.createElement('button');
+        topBtn.type = 'button';
+        topBtn.id = 'topSecretaryOpenBtn';
+        topBtn.className = 'btn small mint';
+        topBtn.style.height = '32px';
+        topBtn.title = '전담 비서와 1:1 제안·기획안 발주 대화창 열기';
+        topBtn.innerHTML = `${uiSvg('clipboard', 13)} 전담 비서`;
+        topBtn.addEventListener('click', () => {
+          if (state.dockOpen) closeDock();
+          else openDock(true);
+        });
+        topActions.insertBefore(topBtn, topActions.firstChild);
+      }
+
+      if (!document.getElementById('vincoSecretaryDock')) {
+        const fab = document.createElement('button');
+        fab.type = 'button';
+        fab.id = 'vincoSecretaryFab';
+        fab.className = 'vinco-secretary-fab';
+        fab.title = '전담 비서 전용 대화창 열기';
+        fab.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px">${uiSvg('clipboard', 13)} 전담 비서</span>`;
+        fab.addEventListener('click', () => openDock(true));
+        document.body.appendChild(fab);
+
+        const dock = document.createElement('aside');
+        dock.id = 'vincoSecretaryDock';
+        dock.className = 'vinco-secretary-dock';
+        dock.setAttribute('aria-label', '전담 비서 1:1 제안 및 기획안 발주 창');
+        dock.innerHTML = `
+          <div class="sec-dock-head">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <select id="secDockActiveSelect" class="sec-dock-select" aria-label="대화할 전담 비서 선택"></select>
+                <a href="settings.html#secretarySettingsSection" id="secDockModeTag" class="sec-dock-mode-pill is-confirm" title="클릭하여 설정창에서 발주 방식 변경">기획안 선확인 발주</a>
+              </div>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+              <button type="button" class="sec-dock-expand-btn" id="secDockExpandBtn" title="산출물 종합 보고서 넓게 보기 전환">⤢ 넓게보기</button>
+              <button type="button" class="bubble-close" id="secDockCloseBtn" title="전담 비서 창 접기" aria-label="전담 비서 창 접기">✕</button>
+            </div>
+          </div>
+          <div class="sec-dock-feed" id="secDockFeed"></div>
+          <form class="sec-dock-form" id="secDockForm">
+            <input type="text" id="secDockInput" class="bubble-input" placeholder="서연 비서에게 제안·업무 지시 또는 '보고서 보여줘' 입력..." required aria-label="전담 비서 대화 입력">
+            <button type="button" class="vinco-mic-btn compact" id="secDockMicBtn" title="음성으로 비서에게 제안하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg><span>음성</span></button>
+            <button type="submit" class="bubble-send" id="secDockSendBtn">제안 ↗</button>
+          </form>
+        `;
+        document.body.appendChild(dock);
+
+        document.getElementById('secDockCloseBtn')?.addEventListener('click', closeDock);
+        document.getElementById('secDockFeed')?.addEventListener('scroll', (ev) => {
+          const el = ev.currentTarget;
+          state.userPinnedToBottom = (el.scrollHeight - el.scrollTop - el.clientHeight) <= 36;
+        }, { passive: true });
+        document.getElementById('secDockExpandBtn')?.addEventListener('click', () => setDockExpanded(!state.dockExpanded));
+        document.getElementById('secDockActiveSelect')?.addEventListener('change', (ev) => {
+          state.selectedSecretaryId = ev.target.value || '';
+          syncDockHeaderAndBadges();
+        });
+        document.getElementById('secDockMicBtn')?.addEventListener('click', (ev) => {
+          const inp = document.getElementById('secDockInput');
+          if (inp && window.VincoVoice) {
+            window.VincoVoice.toggleMic(inp, ev.currentTarget);
+          }
+        });
+        document.getElementById('secDockForm')?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const inp = document.getElementById('secDockInput');
+          const txt = inp?.value || '';
+          if (!txt.trim()) return;
+          inp.value = '';
+          await sendMessageToSecretary(txt);
+        });
+      }
+    }
+
+    window.addEventListener('nexus:character-configs-updated', () => {
+      syncSettingsSectionUI();
+      syncDockHeaderAndBadges();
+      if (renderConfiguredTeamsSectionFn && window.NEXUS_TEAMS_SUMMARY) {
+        renderConfiguredTeamsSectionFn(window.NEXUS_TEAMS_SUMMARY, false);
+      }
+    });
+    window.addEventListener('nexus:relationships-updated', () => {
+      fetchOverview();
+    });
+
+    return {
+      mountDockAndTopbar,
+      bindSettingsPageControls,
+      fetchOverview,
+      ingestOverview,
+      openDock,
+      closeDock,
+      getSettings: () => ({ ...state.settings }),
+      selectAndOpenDock: (secId) => {
+        if (secId) {
+          state.selectedSecretaryId = String(secId).padStart(2, '0');
+          syncDockHeaderAndBadges();
+        }
+        openDock(true);
+      },
+      setEmployeeSecretaryRank,
+      shouldInterceptWakeVoice: () => Boolean(state.settings.voice_route_to_secretary),
+      openAndGetInput: () => {
+        openDock(false);
+        return document.getElementById('secDockInput');
+      }
+    };
+  })();
+
+  VincoSecretary.mountDockAndTopbar();
+  VincoSecretary.bindSettingsPageControls();
+  VincoSecretary.fetchOverview();
+
+  (function bindBotChannelSettingsControls() {
+    const sec = document.getElementById('botChannelsSection');
+    if (!sec) return;
+    const badge = document.getElementById('botChannelStatusBadge');
+    const summaryEl = document.getElementById('botChannelSummaryText');
+    const tgOn = document.getElementById('tgChannelEnabledChk');
+    const tgTok = document.getElementById('tgBotTokenInput');
+    const tgChat = document.getElementById('tgChatIdInput');
+    const tgAllow = document.getElementById('tgAllowedIdsInput');
+    const slOn = document.getElementById('slChannelEnabledChk');
+    const slHook = document.getElementById('slWebhookUrlInput');
+    const slTok = document.getElementById('slBotTokenInput');
+    const slChan = document.getElementById('slDefaultChannelInput');
+    const dcOn = document.getElementById('dcChannelEnabledChk');
+    const dcTok = document.getElementById('dcBotTokenInput');
+    const dcChan = document.getElementById('dcChannelIdInput');
+    const dcAllow = document.getElementById('dcAllowedIdsInput');
+    const dcHook = document.getElementById('dcWebhookUrlInput');
+    const dcMsgInt = document.getElementById('dcMsgContentChk');
+    const nDone = document.getElementById('notifyMissionDoneChk');
+    const nApr = document.getElementById('notifyApprovalGateChk');
+    const nBot = document.getElementById('notifyBotRunChk');
+    const btnSave = document.getElementById('btnSaveBotChannels');
+    const btnVerifyTg = document.getElementById('btnVerifyTelegram');
+    const btnTestTg = document.getElementById('btnTestTelegram');
+    const btnVerifyDc = document.getElementById('btnVerifyDiscord');
+    const btnRegDc = document.getElementById('btnRegDiscordCmds');
+    const btnTestDc = document.getElementById('btnTestDiscord');
+    const btnTestSl = document.getElementById('btnTestSlack');
+
+    function renderChan(cfg, pollErr, dcConnected, dcErr, dcIntentMode) {
+      if (!cfg) return;
+      const tg = cfg.telegram || {};
+      const dc = cfg.discord || {};
+      const sl = cfg.slack || {};
+      if (tgOn) tgOn.checked = !!tg.enabled;
+      if (tgTok && tg.bot_token_masked) tgTok.placeholder = `저장됨 (${tg.bot_token_masked}) · 변경 시 새 토큰 입력`;
+      if (tgChat && document.activeElement !== tgChat) tgChat.value = tg.default_chat_id || '';
+      if (tgAllow && document.activeElement !== tgAllow) tgAllow.value = (tg.allowed_chat_ids || []).join(', ');
+
+      if (dcOn) dcOn.checked = !!dc.enabled;
+      if (dcTok && dc.bot_token_masked) dcTok.placeholder = `저장됨 (${dc.bot_token_masked}) · 변경 시 새 토큰 입력`;
+      if (dcChan && document.activeElement !== dcChan) dcChan.value = dc.default_channel_id || '';
+      if (dcAllow && document.activeElement !== dcAllow) dcAllow.value = (dc.allowed_channel_ids || []).join(', ');
+      if (dcHook && dc.webhook_url_masked) dcHook.placeholder = `저장됨 (${dc.webhook_url_masked})`;
+      if (dcMsgInt) dcMsgInt.checked = dc.message_content_intent !== false;
+
+      if (slOn) slOn.checked = !!sl.enabled;
+      if (slHook && sl.webhook_url_masked) slHook.placeholder = `저장됨 (${sl.webhook_url_masked})`;
+      if (slTok && sl.bot_token_masked) slTok.placeholder = `저장됨 (${sl.bot_token_masked})`;
+      if (slChan && document.activeElement !== slChan) slChan.value = sl.default_channel || '';
+      if (nDone) nDone.checked = cfg.notify_on_mission_done !== false;
+      if (nApr) nApr.checked = cfg.notify_on_approval_gate !== false;
+      if (nBot) nBot.checked = cfg.notify_on_bot_run !== false;
+
+      const activeList = [];
+      if (tg.enabled && tg.has_token) activeList.push(`Telegram${tg.bot_username ? ' (@' + tg.bot_username + ')' : ''}`);
+      if (dc.enabled && (dc.has_token || dc.has_webhook_url)) {
+        const gwState = dcConnected ? 'Gateway 온라인' : (dc.has_token ? 'Gateway 대기' : 'Webhook');
+        activeList.push(`Discord${dc.bot_username ? ' (@' + dc.bot_username + ', ' + gwState + ')' : ' (' + gwState + ')'}`);
+      }
+      if (sl.enabled && (sl.has_webhook_url || sl.has_bot_token)) activeList.push('Slack');
+      if (badge) {
+        badge.textContent = activeList.length ? `연결됨 (${activeList.join(' · ')})` : '미연결';
+        badge.className = `settings-status-badge ${activeList.length ? 'ok' : ''}`;
+      }
+      if (summaryEl && (pollErr || dcErr)) {
+        const msgs = [];
+        if (pollErr) msgs.push(`Telegram: ${pollErr}`);
+        if (dcErr) msgs.push(`Discord(${dcIntentMode || ''}): ${dcErr}`);
+        summaryEl.textContent = `[주의] 브리지 상태 알림 · ${msgs.join(' | ')}`;
+      }
+    }
+
+    async function loadChan() {
+      try {
+        const res = await apiFetch('/ops/channels', { cache: 'no-store' });
+        const d = await res.json().catch(() => ({}));
+        if (d && d.ok) renderChan(d.config, d.telegram_error, d.discord_connected, d.discord_error, d.discord_intents_mode);
+      } catch (_) {}
+    }
+
+    async function postChan(payload) {
+      const res = await apiFetch('/ops/channels', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+      return await res.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+    }
+
+    btnSave?.addEventListener('click', async () => {
+      const d = await postChan({
+        action: 'save',
+        telegram: {
+          enabled: !!tgOn?.checked,
+          bot_token: (tgTok?.value || '').trim(),
+          default_chat_id: (tgChat?.value || '').trim(),
+          allowed_chat_ids: (tgAllow?.value || '').trim(),
+        },
+        discord: {
+          enabled: !!dcOn?.checked,
+          bot_token: (dcTok?.value || '').trim(),
+          default_channel_id: (dcChan?.value || '').trim(),
+          allowed_channel_ids: (dcAllow?.value || '').trim(),
+          webhook_url: (dcHook?.value || '').trim(),
+          message_content_intent: dcMsgInt ? !!dcMsgInt.checked : true,
+        },
+        slack: {
+          enabled: !!slOn?.checked,
+          webhook_url: (slHook?.value || '').trim(),
+          bot_token: (slTok?.value || '').trim(),
+          default_channel: (slChan?.value || '').trim(),
+        },
+        notify_on_mission_done: !!nDone?.checked,
+        notify_on_approval_gate: !!nApr?.checked,
+        notify_on_bot_run: !!nBot?.checked,
+      });
+      if (tgTok) tgTok.value = '';
+      if (dcTok) dcTok.value = '';
+      if (dcHook) dcHook.value = '';
+      if (slHook) slHook.value = '';
+      if (slTok) slTok.value = '';
+      if (d.config) renderChan(d.config);
+      if (summaryEl) summaryEl.textContent = d.ok ? '[완료] 메신저 채널 브리지 설정이 저장되었습니다. 활성화한 봇 데몬이 몇 초 내 자동 연결됩니다.' : `[오류] 저장 실패: ${d.error || ''}`;
+    });
+
+    btnVerifyTg?.addEventListener('click', async () => {
+      const d = await postChan({ action: 'verify_telegram' });
+      if (summaryEl) summaryEl.textContent = d.ok ? `[완료] Telegram 봇 확인 성공 (@${d.result?.username || ''})` : `[오류] 확인 실패: ${d.error || d.description || ''}`;
+      await loadChan();
+    });
+    btnTestTg?.addEventListener('click', async () => {
+      const d = await postChan({ action: 'test_telegram' });
+      if (summaryEl) summaryEl.textContent = d.ok ? '[완료] Telegram 테스트 메시지를 발송했습니다.' : `[오류] 발송 실패: ${d.error || ''}`;
+    });
+    btnVerifyDc?.addEventListener('click', async () => {
+      const d = await postChan({ action: 'verify_discord' });
+      if (summaryEl) summaryEl.textContent = d.ok ? `[완료] Discord 봇 확인 성공 (@${d.user?.username || ''} · ID:${d.user?.id || ''})` : `[오류] Discord 확인 실패: ${d.error || ''}`;
+      await loadChan();
+    });
+    btnRegDc?.addEventListener('click', async () => {
+      const d = await postChan({ action: 'register_discord_commands' });
+      if (summaryEl) summaryEl.textContent = d.ok ? `[완료] Discord Slash 명령어 ${d.count}종(/bots, /run, /approvals, /approve, /reject)을 등록했습니다. 반영까지 수 분 걸릴 수 있습니다.` : `[오류] Slash 등록 실패: ${d.error || ''}`;
+    });
+    btnTestDc?.addEventListener('click', async () => {
+      const d = await postChan({ action: 'test_discord' });
+      if (summaryEl) summaryEl.textContent = d.ok ? '[완료] Discord 테스트 메시지를 발송했습니다.' : `[오류] Discord 발송 실패: ${d.error || ''}`;
+    });
+    btnTestSl?.addEventListener('click', async () => {
+      const d = await postChan({ action: 'test_slack' });
+      if (summaryEl) summaryEl.textContent = d.ok ? '[완료] Slack 테스트 메시지를 발송했습니다.' : `[오류] 발송 실패: ${d.error || ''}`;
+    });
+
+    loadChan();
+  })();
+
+  (function bindLocalLlmSettingsControls() {
+    const sec = document.getElementById('localLlmSection');
+    if (!sec) return;
+    const badge = document.getElementById('localLlmStatusBadge');
+    const summaryEl = document.getElementById('localLlmSummaryText');
+    const lmsChip = document.getElementById('lmsRuntimeChip');
+    const lmsUrlInp = document.getElementById('lmsBaseUrlInput');
+    const lmsBox = document.getElementById('lmsModelsBox');
+    const olChip = document.getElementById('ollamaRuntimeChip');
+    const olUrlInp = document.getElementById('ollamaBaseUrlInput');
+    const olBox = document.getElementById('ollamaModelsBox');
+    const defProvSel = document.getElementById('localLlmDefaultProvSel');
+    const defModelInp = document.getElementById('localLlmDefaultModelInput');
+    const previewEl = document.getElementById('localLlmTestPreview');
+    const btnScan = document.getElementById('btnScanLocalLlm');
+    const btnStartOl = document.getElementById('btnStartOllamaServe');
+    const btnTest = document.getElementById('btnTestLocalLlm');
+    const btnSave = document.getElementById('btnSaveLocalLlm');
+
+    function renderLocalLlm(data) {
+      if (!data || !data.ok) return;
+      const cfg = data.config || {};
+      const lms = data.lmstudio || {};
+      const ol = data.ollama || {};
+
+      if (lmsUrlInp && document.activeElement !== lmsUrlInp) lmsUrlInp.value = cfg.lmstudio_base_url || lms.base_url || 'http://127.0.0.1:1234/v1';
+      if (olUrlInp && document.activeElement !== olUrlInp) olUrlInp.value = cfg.ollama_base_url || ol.base_url || 'http://127.0.0.1:11434/v1';
+      if (defProvSel) defProvSel.value = cfg.default_provider || 'auto_local_first';
+      if (defModelInp && document.activeElement !== defModelInp) defModelInp.value = cfg.default_model || '';
+
+      if (lmsChip) {
+        lmsChip.textContent = lms.running ? `가동 중 (${lms.chat_model_count || 0} 채팅 모델)` : (lms.installed ? '설치됨 · 서버 꺼짐' : '미감지');
+        lmsChip.style.color = lms.running ? '#047857' : '#b45309';
+      }
+      if (olChip) {
+        olChip.textContent = ol.running ? `가동 중 (${ol.chat_model_count || 0} 채팅 모델)` : (ol.installed ? '설치됨 · 서버 꺼짐' : '미감지');
+        olChip.style.color = ol.running ? '#047857' : '#b45309';
+      }
+
+      if (lmsBox) {
+        const ms = lms.models || [];
+        lmsBox.innerHTML = ms.length
+          ? ms.map((m) => `<button type="button" class="btn small" data-pick-llm="lmstudio:${escHtml(m.id)}" style="min-height:24px;font-size:11px;padding:0 8px">${escHtml(m.id)}${m.is_embedding ? ' [임베딩]' : ''}</button>`).join('')
+          : `<span>${lms.running ? '로드된 모델 없음 (LM Studio에서 모델 Load 필요)' : escHtml(lms.error || 'LM Studio Developer Server를 시작하세요.')}</span>`;
+      }
+      if (olBox) {
+        const ms = ol.models || [];
+        olBox.innerHTML = ms.length
+          ? ms.map((m) => `<button type="button" class="btn small" data-pick-llm="ollama:${escHtml(m.id)}" style="min-height:24px;font-size:11px;padding:0 8px">${escHtml(m.id)}</button>`).join('')
+          : `<span>${ol.running ? '설치된 모델 없음 (ollama pull 필요)' : '포트 11434 대기 중'}</span>`;
+      }
+
+      sec.querySelectorAll('[data-pick-llm]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.getAttribute('data-pick-llm') || '';
+          const [prov, mid] = v.includes(':') ? [v.split(':')[0], v.slice(v.indexOf(':') + 1)] : ['auto_local_first', v];
+          if (defProvSel) defProvSel.value = prov;
+          if (defModelInp) defModelInp.value = mid;
+          if (summaryEl) summaryEl.textContent = `선택된 모델: ${prov} / ${mid} — [로컬 LLM 저장]을 누르면 즉시 기본 모델로 적용됩니다.`;
+        });
+      });
+
+      const rec = data.recommended;
+      if (badge) {
+        if (data.any_local_ready && rec) {
+          badge.textContent = `가동 중 (${rec.provider} · ${rec.id})`;
+          badge.className = 'settings-status-badge ok';
+        } else {
+          badge.textContent = (lms.running || ol.running) ? '모델 로드 필요' : '서버 미실행';
+          badge.className = 'settings-status-badge';
+        }
+      }
+    }
+
+    async function loadLocalLlm() {
+      try {
+        const res = await apiFetch('/ops/local-llm', { cache: 'no-store' });
+        const d = await res.json().catch(() => ({}));
+        if (d && d.ok) renderLocalLlm(d);
+      } catch (_) {}
+    }
+
+    async function postLocalLlm(payload) {
+      const res = await apiFetch('/ops/local-llm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+      return await res.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+    }
+
+    btnScan?.addEventListener('click', async () => {
+      if (summaryEl) summaryEl.textContent = '[탐색 중] Ollama(:11434) 및 LM Studio(:1234) 서버를 탐색하는 중...';
+      const d = await postLocalLlm({ action: 'probe' });
+      renderLocalLlm(d);
+      if (summaryEl) summaryEl.textContent = d.any_local_ready ? `[탐색 완료] 로컬 LLM 추천 모델: ${d.recommended?.provider} / ${d.recommended?.id}` : '[주의] 실행 중이면서 모델이 로드된 로컬 서버를 찾지 못했습니다.';
+    });
+
+    btnStartOl?.addEventListener('click', async () => {
+      if (summaryEl) summaryEl.textContent = '[시작 중] ollama serve 백그라운드 시작 중...';
+      const d = await postLocalLlm({ action: 'start_ollama' });
+      if (summaryEl) summaryEl.textContent = d.ok ? '[완료] Ollama 서버가 가동 중입니다.' : `[주의] Ollama 시작 실패: ${d.error || ''}`;
+      await loadLocalLlm();
+    });
+
+    btnSave?.addEventListener('click', async () => {
+      const d = await postLocalLlm({
+        action: 'save',
+        default_provider: defProvSel?.value || 'auto_local_first',
+        default_model: (defModelInp?.value || '').trim(),
+        lmstudio_base_url: (lmsUrlInp?.value || '').trim(),
+        ollama_base_url: (olUrlInp?.value || '').trim(),
+      });
+      if (d.ok) renderLocalLlm(d);
+      if (summaryEl) summaryEl.textContent = d.ok ? '[완료] 로컬 24시간 LLM 설정이 저장되었습니다.' : `[오류] 저장 실패: ${d.error || ''}`;
+    });
+
+    btnTest?.addEventListener('click', async () => {
+      if (previewEl) {
+        previewEl.style.display = 'block';
+        previewEl.textContent = '[테스트 중] 로컬 소형 모델 1회 추론 테스트 호출 중...';
+      }
+      const d = await postLocalLlm({
+        action: 'test',
+        provider: defProvSel?.value || 'auto_local_first',
+        model: (defModelInp?.value || '').trim(),
+      });
+      if (previewEl) {
+        previewEl.textContent = d.ok
+          ? `[${d.provider} / ${d.model} · ${d.seconds}s · usage: ${JSON.stringify(d.usage || {})}]\n${d.reply}`
+          : `[오류] 테스트 실패: ${d.error || ''}`;
+      }
+    });
+
+    loadLocalLlm();
+  })();
+
+  // 모바일 사이드바 햄버거 드로어 전역 마운트 (<= 600px)
+  function setupMobileSidebarDrawer() {
+    const topbar = document.querySelector('.topbar');
+    const sidebar = document.querySelector('.sidebar');
+    if (!topbar || !sidebar || document.getElementById('mobileNavToggleBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mobileNavToggleBtn';
+    btn.className = 'mobile-nav-btn';
+    btn.setAttribute('aria-label', '내비게이션 메뉴 열기');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+    const backdrop = document.createElement('div');
+    backdrop.className = 'mobile-sidebar-backdrop';
+    document.body.appendChild(backdrop);
+    topbar.insertBefore(btn, topbar.firstChild);
+    const closeDrawer = () => {
+      sidebar.classList.remove('is-mobile-open');
+      backdrop.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    btn.addEventListener('click', () => {
+      const open = !sidebar.classList.contains('is-mobile-open');
+      sidebar.classList.toggle('is-mobile-open', open);
+      backdrop.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    backdrop.addEventListener('click', closeDrawer);
+    sidebar.querySelectorAll('a.nav-link').forEach(lnk => lnk.addEventListener('click', closeDrawer));
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') closeDrawer();
+    });
+  }
+  setupMobileSidebarDrawer();
 
   // 전역 참조 노출 (개발자 콘솔 또는 기타 스크립트 연동)
   window.CharacterEngine = CharacterEngine;
   window.modularAgents = modularAgents;
   window.openCliSettingsModal = openCliSettingsModal;
   window.openTeamBuilderModal = openTeamBuilderModal;
+  window.VincoVoice = VincoVoice;
+  window.VincoSecretary = VincoSecretary;
 })();

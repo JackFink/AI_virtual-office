@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>팀·스튜디오 소개 — APEX 04 (lando-motorsport)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="dark"] {
+      --bg-base: #111112;
+      --bg-subtle: #1B1C1E;
+      --bg-card: #222427;
+      --text-main: #FAFAFA;
+      --text-muted: #B4B6BC;
+      --border: #2E3035;
+      --primary: #D2FF00;
+      --primary-text: #111112;
+      --accent-text: #D2FF00;
+      --danger: #F87171;
+    }
+    html[data-mode="light"] {
+      --bg-base: #F5F6F2;
+      --bg-subtle: #FFFFFF;
+      --bg-card: #ECEEE8;
+      --text-main: #111112;
+      --text-muted: #4B4F46;
+      --border: #D2D6C8;
+      --primary: #111112;
+      --primary-text: #D2FF00;
+      --accent-text: #3F6212;
+      --danger: #B91C1C;
+    }
+    :root { --font-display: "Barlow Condensed", "Pretendard", sans-serif; --font-body: "Pretendard", sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p { word-break: keep-all; }
+    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+    .disp { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+
+    .race-strip { background: #D2FF00; color: #111112; padding: 6px 24px; font-weight: 800; font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .topbar { position: relative; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .logo { font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: 0.04em; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .lime-tag { background: #D2FF00; color: #111112; padding: 2px 8px; font-size: 13px; border-radius: 3px; font-weight: 800; }
+
+    .grp { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 3px; padding: 3px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 4px; }
+    .pill { min-height: 44px; padding: 0 12px; border-radius: 3px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--bg-card); color: var(--text-main); border-color: var(--border); }
+    .btn { min-height: 44px; padding: 0 18px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; transition: transform 120ms cubic-bezier(0.2, 0.9, 0.2, 1); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 26px 24px 68px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col, html[data-view="split"] .kpi-4col { grid-template-columns: 1fr; }
+
+    .web-col { display: flex; flex-direction: column; gap: 22px; }
+    .panel { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; padding: 24px; }
+    .hero-2col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; }
+    .kpi-4col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    .corp-table th { width: 170px; background: var(--bg-base); color: var(--text-muted); }
+    .inp { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-base); color: var(--text-main); }
+    .sk { height: 18px; background: var(--bg-card); border-radius: 4px; width: 100%; }
+    .mobile-shell { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+
+    @media (max-width: 960px) {
+      .hero-2col, .kpi-4col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <div class="race-strip disp">
+    <span>AWWWARDS 2025 SOTY BENCHMARK · LANDO NORRIS (OFF+BRAND.) STYLE ARCHETYPE</span>
+    <span>KINETIC MOTORSPORT EDITION · 시안용 가상 아카이브</span>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="./lando-motorsport.html" class="logo"><span>APEX</span><span class="lime-tag disp">04</span></a>
+        <nav class="grp" aria-label="키네틱 모터스포츠 화면 이동">
+          <a href="./lando-motorsport.html" class="pill">드라이버 허브</a>
+          <a href="./lando-motorsport-category.html" class="pill">헬멧·기어 아카이브</a>
+          <a href="./lando-motorsport-detail.html?id=helmet-01" class="pill">스펙 상세</a>
+          <a href="./lando-motorsport-company.html" class="pill" aria-current="page">팀·스튜디오 소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="grp" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="btn" id="modeToggleBtn">라이트 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="btn" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+  <main class="stage-wrap">
+    <div class="web-col">
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;">
+          <h1 class="disp" style="font-size:32px;">TEAM &amp; BENCHMARK PROFILE</h1>
+          <span style="font-size:12px;color:var(--text-muted);">디자인 테마 시연용 가상 조직 예시 데이터</span>
+        </div>
+        <table class="corp-table">
+          <tbody>
+            <tr><th>팀명 (가상)</th><td>에이펙스 04 레이싱 미디어 랩 (APEX 04 Motorsport Lab)</td></tr>
+            <tr><th>벤치마크 원전</th><td>Lando Norris 공식 디지털 허브 (OFF+BRAND. · 2025 Awwwards SOTY)</td></tr>
+            <tr><th>핵심 디자인 문법</th><td>카본 블랙 #111112 × 일렉트릭 라임 #D2FF00 고대비 · Condensed 디스플레이 · On/Off-Track 분할 서사</td></tr>
+            <tr><th>가상 거점 소재지</th><td>경기도 용인시 처인구 모터파크로 04 (시안 예시)</td></tr>
+            <tr><th>대표 연락처</th><td>031-0000-0404 · media@apex04-demo.kr</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <aside class="mobile-shell">
+      <div class="disp" style="padding:12px 16px;background:#D2FF00;color:#111112;font-weight:800;">TEAM INFO</div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <strong>APEX 04 모터스포츠 랩 (시안 예시)</strong>
+        <p style="font-size:13px;color:var(--text-muted);">경기도 용인시 처인구 모터파크로 04<br/>media@apex04-demo.kr</p>
+        <a href="./lando-motorsport.html" class="btn btn-primary" style="width:100%;">홈으로 이동</a>
+      </div>
+    </aside>
+  </main>
+  <script>(function(){      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });})();</script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = "data-mode";
+      const modeBtn = document.getElementById("modeToggleBtn");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === "attributes" && (m.attributeName === "data-view" || m.attributeName === "data-mode")) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

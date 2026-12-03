@@ -106,6 +106,23 @@ RND_PROTOTYPE_PART_ROLE: Dict[str, Any] = {
     ),
 }
 
+CORE_REA_PART_ROLE: Dict[str, Any] = {
+    "id": "PART_REVERSE_ENGINEER",
+    "name": "역공학·REA 분석 파트 담당",
+    "stage_label": "REA 역공학 · 프로토콜 해부",
+    "icon": "🔬",
+    "part_kind": "custom",
+    "is_lead": False,
+    "enabled": True,
+    "removable": True,
+    "default_cli_role": "sub_builder",
+    "legacy_aliases": ["PART_REVERSE_ENGINEER", "REVERSE_ENGINEER", "REA"],
+    "instruction": (
+        "morluto/rea(Reverse Engineer Anything) v7.0.0 MCP·CLI 도구를 구동해 바이너리·ASAR·웹 번들·API 프로토콜·"
+        "런타임 동작을 분석하고, Evidence ID·코드 위치·신뢰도·한계점을 명시한 근거 보고서와 클린룸 구현 스펙을 설계·구현 파트에 전달합니다."
+    ),
+}
+
 
 def get_default_part_roles_for_team(team_id: Optional[str] = None) -> List[Dict[str, Any]]:
     tid = str(team_id or "").strip().lower()
@@ -132,6 +149,9 @@ LEGACY_ROLE_TO_CANONICAL: Dict[str, str] = {
     "BUILDER": "PART_BUILD",
     "REVIEWER": "PART_BUILD",
     "PART_BUILD": "PART_BUILD",
+    "REA": "PART_REVERSE_ENGINEER",
+    "REVERSE_ENGINEER": "PART_REVERSE_ENGINEER",
+    "PART_REVERSE_ENGINEER": "PART_REVERSE_ENGINEER",
 }
 
 

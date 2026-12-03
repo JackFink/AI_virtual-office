@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,6 +47,15 @@ DEFAULT_WORKSPACE = {
     "gdrive_folder_id": "root",
     "gdrive_folder_name": "내 드라이브 (루트)",
     "gdrive_folder_url": "https://drive.google.com/drive/my-drive",
+    "github_enabled": False,
+    "github_repo_url": "",
+    "github_branch": "main",
+    "github_auto_push": True,
+    "figma_enabled": False,
+    "figma_file_url": "",
+    "figma_file_key": "",
+    "figma_node_id": "",
+    "figma_file_name": "",
 }
 
 
@@ -180,6 +190,7 @@ def save_teams_config(doc: Dict[str, Any]) -> Dict[str, Any]:
     tmp = TEAMS_CONFIG_FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(normalized, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, TEAMS_CONFIG_FILE)
+    clear_folder_stats_cache()
     return normalized
 
 
@@ -231,9 +242,26 @@ def resolve_team_local_path(raw_dir: str, detected_gdrives: List[Dict[str, str]]
 
 
 _IGNORED_SCAN_DIRS = {"__pycache__", ".git", ".venv", "venv", "node_modules", ".pytest_cache", ".mypy_cache", "build"}
+_FOLDER_STATS_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
+_RECENT_PROJECTS_CACHE: Dict[Tuple[str, Tuple[str, ...], int], Tuple[float, List[Dict[str, Any]]]] = {}
+_FOLDER_STATS_LOCK = threading.Lock()
+_FOLDER_STATS_TTL_SEC = 15.0
+
+
+def clear_folder_stats_cache() -> None:
+    with _FOLDER_STATS_LOCK:
+        _FOLDER_STATS_CACHE.clear()
+        _RECENT_PROJECTS_CACHE.clear()
 
 
 def scan_folder_quick_stats(folder_path: Path) -> Dict[str, Any]:
+    cache_key = str(folder_path)
+    now_mono = time.monotonic()
+    with _FOLDER_STATS_LOCK:
+        cached = _FOLDER_STATS_CACHE.get(cache_key)
+        if cached and (now_mono - cached[0]) < _FOLDER_STATS_TTL_SEC:
+            return dict(cached[1])
+
     accessible = False
     project_count = 0
     report_count = 0
@@ -283,7 +311,7 @@ def scan_folder_quick_stats(folder_path: Path) -> Dict[str, Any]:
         if latest_mtime > 0
         else None
     )
-    return {
+    result = {
         "is_accessible": accessible,
         "project_count": project_count,
         "report_count": report_count,
@@ -291,6 +319,9 @@ def scan_folder_quick_stats(folder_path: Path) -> Dict[str, Any]:
         "has_non_ascii_or_space": has_non_ascii_or_space,
         "last_modified_at": updated_iso,
     }
+    with _FOLDER_STATS_LOCK:
+        _FOLDER_STATS_CACHE[cache_key] = (time.monotonic(), dict(result))
+    return result
 
 
 def list_recent_project_folders(
@@ -299,6 +330,22 @@ def list_recent_project_folders(
     limit: int = 20,
 ) -> List[Dict[str, Any]]:
     """Lists existing project folders in the team's workspace + recent mission directories for continuing work."""
+    mission_dirs_sig = tuple(
+        sorted(
+            {
+                str(m.get("project_dir_abs") or "").strip()
+                for m in (team_missions or [])
+                if isinstance(m, dict) and str(m.get("project_dir_abs") or "").strip()
+            }
+        )
+    )
+    cache_key = (str(eff_path), mission_dirs_sig, int(limit))
+    now_mono = time.monotonic()
+    with _FOLDER_STATS_LOCK:
+        cached = _RECENT_PROJECTS_CACHE.get(cache_key)
+        if cached and (now_mono - cached[0]) < _FOLDER_STATS_TTL_SEC:
+            return [dict(item) for item in cached[1]]
+
     candidates: Dict[str, Path] = {}
     try:
         if eff_path.exists() and eff_path.is_dir():
@@ -355,7 +402,10 @@ def list_recent_project_folders(
             continue
 
     items.sort(key=lambda x: x[0], reverse=True)
-    return [x[1] for x in items[:limit]]
+    result = [x[1] for x in items[:limit]]
+    with _FOLDER_STATS_LOCK:
+        _RECENT_PROJECTS_CACHE[cache_key] = (time.monotonic(), [dict(item) for item in result])
+    return result
 
 
 def _validate_and_apply_workspace_dict(
@@ -442,6 +492,37 @@ def _validate_and_apply_workspace_dict(
     for k in ("gdrive_folder_id", "gdrive_folder_name", "gdrive_folder_url"):
         if k in incoming_ws and incoming_ws[k]:
             ws[k] = str(incoming_ws[k]).strip()
+
+    # GitHub team workspace bindings
+    if "github_enabled" in incoming_ws and incoming_ws["github_enabled"] is not None:
+        ws["github_enabled"] = bool(incoming_ws["github_enabled"])
+    if "github_auto_push" in incoming_ws and incoming_ws["github_auto_push"] is not None:
+        ws["github_auto_push"] = bool(incoming_ws["github_auto_push"])
+    if "github_repo_url" in incoming_ws and incoming_ws["github_repo_url"] is not None:
+        ws["github_repo_url"] = str(incoming_ws["github_repo_url"]).strip()
+    if "github_branch" in incoming_ws and incoming_ws["github_branch"] is not None:
+        ws["github_branch"] = str(incoming_ws["github_branch"]).strip() or "main"
+
+    # Figma team workspace bindings
+    if "figma_enabled" in incoming_ws and incoming_ws["figma_enabled"] is not None:
+        ws["figma_enabled"] = bool(incoming_ws["figma_enabled"])
+    if "figma_file_url" in incoming_ws and incoming_ws["figma_file_url"] is not None:
+        f_url = str(incoming_ws["figma_file_url"]).strip()
+        ws["figma_file_url"] = f_url
+        if f_url:
+            from backend.figma_client import extract_figma_file_key
+            fk, nid = extract_figma_file_key(f_url)
+            if fk:
+                ws["figma_file_key"] = fk
+            if nid and not incoming_ws.get("figma_node_id"):
+                ws["figma_node_id"] = nid
+        else:
+            ws["figma_file_key"] = ""
+            ws["figma_node_id"] = ""
+            ws["figma_file_name"] = ""
+    for fk_key in ("figma_file_key", "figma_node_id", "figma_file_name"):
+        if fk_key in incoming_ws and incoming_ws[fk_key] is not None:
+            ws[fk_key] = str(incoming_ws[fk_key]).strip()
 
     return ws
 
@@ -798,6 +879,19 @@ def build_teams_and_workspaces_payload(
                 "folder_id": gd_fid,
                 "folder_name": gd_fname_val,
                 "folder_url": gd_web_url,
+            },
+            "github": {
+                "enabled": bool(ws.get("github_enabled", False)),
+                "repo_url": str(ws.get("github_repo_url") or ""),
+                "branch": str(ws.get("github_branch") or "main"),
+                "auto_push": bool(ws.get("github_auto_push", True)),
+            },
+            "figma": {
+                "enabled": bool(ws.get("figma_enabled", False)),
+                "file_url": str(ws.get("figma_file_url") or ""),
+                "file_key": str(ws.get("figma_file_key") or ""),
+                "node_id": str(ws.get("figma_node_id") or ""),
+                "file_name": str(ws.get("figma_file_name") or ""),
             },
         }
 

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOLIO ARCHIVE — 아티클 전문 (editorial-mag)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FAFAF8;
+      --bg-subtle: #F3F2EE;
+      --text-main: #1C1917;
+      --text-muted: #57534E;
+      --border: #D6D3CD;
+      --primary: #15803D;
+      --primary-text: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #171614;
+      --bg-subtle: #22201D;
+      --text-main: #F5F4F0;
+      --text-muted: #A8A29E;
+      --border: #3D3A35;
+      --primary: #22C55E;
+      --primary-text: #0F172A;
+    }
+    :root {
+      --font-display: "Noto Serif KR", "Playfair Display", Georgia, serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 15px; line-height: 1.8; }
+    body { background-color: var(--bg-base); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; }
+    a { text-decoration: none; }
+
+    .masthead { position: sticky; top: 0; z-index: 40; background-color: var(--bg-base); border-bottom: 1px solid var(--text-main); }
+    .masthead-inner { max-width: 1440px; margin: 0 auto; padding: 0 32px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .mag-logo { font-family: var(--font-display); font-size: 24px; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+    .route-group, .view-switcher { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; border: 1px solid var(--border); background-color: var(--bg-subtle); }
+    .route-link, .view-btn { min-height: 44px; padding: 0 12px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .route-link:last-child, .view-btn:last-child { border-right: none; }
+    .route-link[aria-current="page"], .view-btn[aria-pressed="true"] { background-color: var(--bg-base); color: var(--text-main); font-weight: 700; }
+    .rect-btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--border); background-color: var(--bg-base); color: var(--text-main); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; cursor: pointer; }
+    .btn-primary-ed { min-height: 44px; padding: 0 18px; background-color: var(--primary); color: var(--primary-text); border: 1px solid var(--primary); font-size: 13px; font-weight: 700; cursor: pointer; }
+
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-shell { max-width: 430px; margin: 0 auto; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-shell { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .web-col { border: 1px solid var(--border); }
+
+    .article-wrap { max-width: 1120px; margin: 0 auto; padding: 48px 32px 80px; }
+    .kicker { font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--primary); letter-spacing: 0.1em; }
+    .article-title { font-family: var(--font-display); font-size: 38px; font-weight: 700; line-height: 1.28; margin: 12px 0 16px; word-break: keep-all; }
+    .article-deck { font-size: 17px; color: var(--text-muted); max-width: 760px; margin-bottom: 28px; }
+    .hero-figure { border-top: 1px solid var(--text-main); border-bottom: 1px solid var(--border); padding: 24px 0; margin-bottom: 40px; }
+    .hero-figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--border); }
+
+    .body-2col { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; align-items: start; }
+    .side-meta { border-top: 1px solid var(--border); padding-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 12px; }
+    .prose { display: flex; flex-direction: column; gap: 24px; font-size: 16px; }
+    .dropcap::first-letter { font-family: var(--font-display); font-size: 46px; font-weight: 700; float: left; line-height: 1; margin-right: 10px; color: var(--primary); }
+    .pull-box { border-left: 3px solid var(--primary); padding: 8px 0 8px 20px; font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.55; }
+
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); display: flex; flex-direction: column; }
+
+    @media (max-width: 960px) {
+      .masthead { position: relative; }
+      .masthead-inner { flex-wrap: wrap; padding: 10px 16px; }
+      .article-wrap { padding: 28px 16px 56px; }
+      .article-title { font-size: 26px; }
+      .body-2col { grid-template-columns: 1fr; gap: 24px; }
+      html[data-view="split"] .stage-shell { grid-template-columns: 1fr; padding: 12px 16px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <a href="./editorial-mag.html" class="mag-logo">FOLIO.</a>
+        <nav class="route-group" aria-label="매거진 지면 이동">
+          <a href="./editorial-mag.html" class="route-link">표지 · 특집호</a>
+          <a href="./editorial-mag-category.html" class="route-link">아카이브 목록</a>
+          <a href="./editorial-mag-detail.html" class="route-link" aria-current="page">아티클 전문</a>
+          <a href="./editorial-mag-company.html" class="route-link">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="view-switcher" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="view-btn" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="view-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="view-btn" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="rect-btn" id="modeToggleBtn">다크 지면</button>
+        <a href="../../../index.html" id="dashBackBtn" class="rect-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-shell">
+    <div class="web-col">
+      <article class="article-wrap">
+        <span class="kicker" id="artKicker">ISSUE NO. 14 · ARCHITECTURE ESSAY</span>
+        <h1 class="article-title" id="artTitle">빛과 침묵이 머무는 수평의 파빌리온</h1>
+        <p class="article-deck" id="artDeck">장식을 덜어낸 노출 콘크리트와 따뜻한 삼나무 루버 사이로 중정의 사계절을 천천히 들이는 동시대 공간의 기록.</p>
+
+        <figure class="hero-figure">
+          <img src="./img/ed-cover-architecture.jpg" alt="AI 생성 — 아티클 대표 건축 화보 이미지" id="artImg" />
+          <figcaption style="font-size:12px;color:var(--text-muted);margin-top:10px;" id="artFig">사진 설명: 이끼 정원과 디딤돌 너머로 열린 수평 처마 구조 (AI 생성)</figcaption>
+        </figure>
+
+        <div class="body-2col">
+          <aside class="side-meta">
+            <div><strong style="color:var(--text-main);">발행 호수</strong><p>제14호 · 겨울판</p></div>
+            <div><strong style="color:var(--text-main);">읽는 시간</strong><p>약 6분 소요</p></div>
+            <button type="button" class="btn-primary-ed" id="bookmarkBtn">책갈피에 저장</button>
+            <a href="./editorial-mag-category.html" class="rect-btn" style="justify-content:center;">‹ 아카이브 목록</a>
+          </aside>
+
+          <div class="prose">
+            <p class="dropcap" id="artP1">건물은 높이 솟아오르는 대신 땅의 결을 따라 낮게 엎드리는 길을 택했습니다. 바깥 정원의 소나무 그림자가 콘크리트 벽면 위에서 해시계처럼 천천히 기울어질 때, 실내에 머무는 사람은 비로소 시간의 결을 눈으로 읽게 됩니다.</p>
+            <blockquote class="pull-box" id="artQuote">“창은 풍경을 가두는 액자가 아니라, 안과 밖의 호흡을 고르게 맞추는 문턱이어야 합니다.”</blockquote>
+            <p id="artP2">바닥의 현무암 디딤돌과 처마 밑 목재 루버는 비와 햇볕을 부드럽게 여과합니다. 기능만을 앞세운 공간에서는 스쳐 지나갔을 작은 이끼의 빛깔과 바람의 방향이 이 고요한 여백 속에서는 가장 선명한 주인공이 됩니다.</p>
+            <div style="border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <a href="./editorial-mag-detail.html?id=craft-moonjar" class="rect-btn">다음 기사: 백자 달항아리의 물성 ›</a>
+              <a href="./editorial-mag-detail.html?id=journey-tearoom" class="rect-btn">관련 기사: 아침의 차실 ›</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 아티클 본문 뷰">
+      <div style="padding:10px 16px;border-bottom:1px solid var(--text-main);display:flex;justify-content:space-between;align-items:center;">
+        <a href="./editorial-mag-category.html?view=mobile" class="rect-btn">‹ 목록</a>
+        <strong style="font-family:var(--font-display);">FOLIO 14</strong>
+      </div>
+      <img src="./img/ed-cover-architecture.jpg" alt="AI 생성 — 모바일 아티클 대표 이미지" id="mArtImg" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+      <div style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+        <span class="kicker" style="font-size:11px;">ESSAY · AI 생성</span>
+        <h2 style="font-family:var(--font-display);font-size:21px;line-height:1.35;" id="mArtTitle">빛과 침묵이 머무는 수평의 파빌리온</h2>
+        <p style="font-size:14px;color:var(--text-muted);" id="mArtBody">건물은 높이 솟아오르는 대신 땅의 결을 따라 낮게 엎드리는 길을 택했습니다.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const ARTICLES = {
+        "arch-pavilion": {
+          kicker: "ISSUE NO. 14 · ARCHITECTURE ESSAY",
+          title: "빛과 침묵이 머무는 수평의 파빌리온",
+          deck: "장식을 덜어낸 노출 콘크리트와 따뜻한 삼나무 루버 사이로 중정의 사계절을 천천히 들이는 동시대 공간의 기록.",
+          img: "./img/ed-cover-architecture.jpg",
+          fig: "사진 설명: 이끼 정원과 디딤돌 너머로 열린 수평 처마 구조 (AI 생성)",
+          quote: "“창은 풍경을 가두는 액자가 아니라, 안과 밖의 호흡을 고르게 맞추는 문턱이어야 합니다.”"
+        },
+        "craft-moonjar": {
+          kicker: "ISSUE NO. 14 · OBJECT & CRAFT",
+          title: "비대칭의 온기, 백자 달항아리의 물성",
+          deck: "완벽한 좌우 대칭을 내려놓았을 때 비로소 나타나는 흙과 유약, 불길의 자연스러운 흔적.",
+          img: "./img/ed-ceramic-craft.jpg",
+          fig: "사진 설명: 리넨 식탁 위 자연광을 머금은 두 점의 백자 달항아리 (AI 생성)",
+          quote: "“조금 기울어진 어긋남 속에서 보는 이의 마음은 오히려 편안한 균형을 찾습니다.”"
+        },
+        "journey-tearoom": {
+          kicker: "ISSUE NO. 14 · SPACE & JOURNEY",
+          title: "안개 낀 대숲을 마주한 아침의 차실",
+          deck: "격자 창호를 여는 순간 바깥의 대나무 정원이 실내의 살아 있는 수묵화가 되는 새벽의 여정.",
+          img: "./img/ed-tea-pavilion.jpg",
+          fig: "사진 설명: 편백나무 격자 창호와 무쇠 주전자가 놓인 아침 다실 (AI 생성)",
+          quote: "“찻물이 끓는 낮은 소리는 바깥 대숲을 스치는 바람 소리와 닮아 있습니다.”"
+        }
+      };
+
+      const cur = ARTICLES[params.get("id")] || ARTICLES["arch-pavilion"];
+      document.getElementById("artKicker").textContent = cur.kicker;
+      document.getElementById("artTitle").textContent = cur.title;
+      document.getElementById("artDeck").textContent = cur.deck;
+      document.getElementById("artImg").src = cur.img;
+      document.getElementById("artFig").textContent = cur.fig;
+      document.getElementById("artQuote").textContent = cur.quote;
+      document.getElementById("mArtImg").src = cur.img;
+      document.getElementById("mArtTitle").textContent = cur.title;
+
+      const bookmarkBtn = document.getElementById("bookmarkBtn");
+      bookmarkBtn.addEventListener("click", () => {
+        bookmarkBtn.textContent = bookmarkBtn.textContent.includes("저장됨") ? "책갈피에 저장" : "✓ 책갈피 저장됨";
+      });
+
+      const viewBtns = document.querySelectorAll("[data-view-target]");
+      function applyView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        viewBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) applyView(params.get("view"));
+      viewBtns.forEach((b) => b.addEventListener("click", () => applyView(b.dataset.viewTarget)));
+
+      const modeToggleBtn = document.getElementById("modeToggleBtn");
+      modeToggleBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeToggleBtn.textContent = next === "dark" ? "라이트 지면" : "다크 지면";
+      });
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

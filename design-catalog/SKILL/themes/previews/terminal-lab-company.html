@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회사소개 — 스트라텀랩스 주식회사 (terminal-lab)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="dark"] {
+      --bg-base: #0B1120; --bg-subtle: #131C31; --text-main: #F8FAFC; --text-muted: #A3B3C9;
+      --border: #26334D; --amber: #F59E0B; --primary-btn: #B45309; --primary-btn-text: #FFFFFF; --up: #34D399;
+    }
+    html[data-mode="light"] {
+      --bg-base: #F8FAFC; --bg-subtle: #F1F5F9; --text-main: #0F172A; --text-muted: #475569;
+      --border: #CBD5E1; --amber: #B45309; --primary-btn: #B45309; --primary-btn-text: #FFFFFF; --up: #15803D;
+    }
+    :root { --font-mono: "JetBrains Mono", monospace; --font-body: "Pretendard", -apple-system, sans-serif; --radius: 4px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.5; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; }
+    a { text-decoration: none; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background-color: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 8px 24px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-id { font-family: var(--font-mono); font-size: 17px; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+    .amber-dot { width: 8px; height: 8px; border-radius: 2px; background-color: var(--amber); display: inline-block; }
+
+    .tl-group { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 2px; background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); }
+    .tl-pill { min-height: 44px; padding: 0 12px; border-radius: 2px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .tl-pill[aria-current="page"], .tl-pill[aria-pressed="true"] { background-color: var(--bg-base); color: var(--text-main); border-color: var(--border); }
+
+    .tl-btn { min-height: 44px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--text-main); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .tl-btn-primary { background-color: var(--primary-btn); color: var(--primary-btn-text); border-color: var(--primary-btn); }
+
+    .stage-wrap { max-width: 1440px; margin: 0 auto; padding: 20px 24px 56px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+
+    .web-col { display: flex; flex-direction: column; gap: 16px; }
+    .panel { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .hero-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    .corp-table th, .corp-table td { border: 1px solid var(--border); padding: 11px 14px; text-align: left; }
+    .corp-table th { width: 190px; background-color: var(--bg-base); font-family: var(--font-mono); color: var(--text-muted); }
+    .corp-table td { background-color: var(--bg-subtle); }
+
+    .div-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .loc-2grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    .mobile-shell { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #131C31; color: #F8FAFC; border: 1px solid #F59E0B; border-radius: 4px; padding: 12px 16px; font-family: var(--font-mono); font-size: 12px; display: none; }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .topbar { position: relative; }
+      .hero-2col, .div-3grid, .loc-2grid, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .corp-table th { width: 130px; }
+      .stage-wrap { padding: 16px 16px 48px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="./terminal-lab.html" class="brand-id"><span class="amber-dot" aria-hidden="true"></span>STRATUM_LABS</a>
+        <nav class="tl-group" aria-label="터미널 랩 화면 이동">
+          <a href="./terminal-lab.html" class="tl-pill">관제 터미널 홈</a>
+          <a href="./terminal-lab-category.html" class="tl-pill">노드·스트림 카탈로그</a>
+          <a href="./terminal-lab-detail.html?id=krx-tick-v4" class="tl-pill">파이프라인 상세</a>
+          <a href="./terminal-lab-company.html" class="tl-pill" aria-current="page">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="tl-group" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="tl-pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="tl-pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="tl-pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="tl-btn" id="modeToggleBtn">라이트 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="tl-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="web-col">
+      <!-- 기업 개요 히어로 -->
+      <section class="panel hero-2col" aria-label="스트라텀랩스 기업 비전">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <span class="mono" style="font-size:12px;color:var(--amber);font-weight:700;">CORP_PROFILE · ENGINEERING DETERMINISM</span>
+          <h1 style="font-size:28px;font-weight:700;letter-spacing:-0.03em;">나노초 단위의 결정론적 데이터 인프라를 설계합니다</h1>
+          <p style="color:var(--text-muted);">
+            스트라텀랩스 주식회사(시안용 가상 법인)는 초저지연 네트워크 시각 동기화(PTP), 금융 시장 원시 호가 수집 엔진, 실시간 리스크 관제 솔루션을 개발하는 시스템 엔지니어링 기업입니다.
+          </p>
+        </div>
+        <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;background-color:var(--bg-base);">
+          <img src="./img/term-control-room.jpg" alt="AI 생성 — 판교 엔지니어링 R&D 센터 및 서버 룸 유리 격벽 오피스" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+          <figcaption class="mono" style="padding:8px 12px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);">
+            PANGYO R&amp;D LAB INTERIOR (AI 생성)
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- 기본 회사정보 표 -->
+      <section class="panel" aria-label="기본 회사정보">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h2 style="font-size:19px;font-weight:700;">기본 회사정보 (Corporate Overview)</h2>
+          <span class="mono" style="font-size:11px;color:var(--text-muted);">시안용 가상 법인 예시 데이터</span>
+        </div>
+        <table class="corp-table">
+          <tbody>
+            <tr><th scope="row">CORP_NAME (상호)</th><td>스트라텀랩스 주식회사 (STRATUM LABS Co., Ltd.)</td></tr>
+            <tr><th scope="row">CEO (대표이사)</th><td>윤성호 (시안 예시)</td></tr>
+            <tr><th scope="row">FOUNDED (설립일)</th><td class="mono">2020-03-02</td></tr>
+            <tr><th scope="row">CORE_BUSINESS</th><td>FPGA 네트워크 타이밍 장비, 금융 시세 텔레메트리 엔진, 코로케이션 관제 소프트웨어</td></tr>
+            <tr><th scope="row">HQ_ADDRESS (본사)</th><td>경기도 성남시 분당구 판교역로 000, 스트라텀 R&amp;D 타워 9F (시안 예시 주소)</td></tr>
+            <tr><th scope="row">IDC_POP (관제 거점)</th><td>여의도 제1센터 · 부산 글로벌 데이터센터 · 도쿄 TY3 · 프랑크푸르트 FR2</td></tr>
+            <tr><th scope="row">CONTACT (대표 창구)</th><td class="mono">031-000-1588 · noc@stratum-demo.io</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3대 엔지니어링 본부 -->
+      <section class="div-3grid" aria-label="핵심 엔지니어링 본부">
+        <article class="panel">
+          <span class="mono" style="font-size:11px;color:var(--amber);">DIV_01 · HARDWARE &amp; FPGA</span>
+          <h3 style="font-size:17px;font-weight:700;margin-top:6px;">하드웨어 타이밍 연구소</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">IEEE 1588v2 PTP 시각 동기화 카드와 커널 바이패스 스마트 NIC 펌웨어를 자체 설계합니다.</p>
+        </article>
+        <article class="panel">
+          <span class="mono" style="font-size:11px;color:var(--amber);">DIV_02 · STREAMING ENGINE</span>
+          <h3 style="font-size:17px;font-weight:700;margin-top:6px;">초저지연 데이터 플랫폼팀</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">초당 수백만 건의 멀티캐스트 패킷을 무손실 정규화·압축하는 분산 스트리밍 코어를 운영합니다.</p>
+        </article>
+        <article class="panel">
+          <span class="mono" style="font-size:11px;color:var(--amber);">DIV_03 · 24/7 NOC &amp; SRE</span>
+          <h3 style="font-size:17px;font-weight:700;margin-top:6px;">글로벌 무중단 관제실</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">광신호 감쇠 예측과 이중화 자동 절체로 99.998% 가용성 SLA를 보장합니다.</p>
+        </article>
+      </section>
+
+      <!-- 오시는 길 & 연혁 -->
+      <section class="loc-2grid" aria-label="오시는 길 및 연혁">
+        <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 style="font-size:18px;font-weight:700;">오시는 길 · R&amp;D 센터 위치</h2>
+          <svg viewBox="0 0 520 200" role="img" aria-label="판교 R&D 센터 격자 약도" style="width:100%;border:1px solid var(--border);background-color:var(--bg-base);border-radius:4px;">
+            <line x1="0" y1="100" x2="520" y2="100" stroke="#26334D" stroke-width="2" />
+            <line x1="250" y1="0" x2="250" y2="200" stroke="#26334D" stroke-width="2" />
+            <rect x="270" y="34" width="180" height="48" rx="4" fill="#B45309" />
+            <text x="360" y="63" fill="#FFFFFF" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">STRATUM R&amp;D 9F</text>
+            <rect x="60" y="122" width="150" height="36" rx="4" fill="#131C31" stroke="#26334D" />
+            <text x="135" y="145" fill="#F8FAFC" font-size="12" font-weight="600" text-anchor="middle">신분당선 판교역 1번출구</text>
+          </svg>
+          <p style="font-size:13px;color:var(--text-muted);">신분당선·경강선 판교역 1번 출구 도보 5분 · 방문 사전등록 시 지하 주차장 이용 가능</p>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <h2 style="font-size:18px;font-weight:700;">주요 기술 연혁 (Milestones)</h2>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:13px;" class="mono">
+              <li>2026.06 — STRATUM-T1 25GbE FPGA 타이밍 어플라이언스 출시</li>
+              <li>2024.11 — 도쿄·프랑크푸르트 글로벌 코로케이션 PoP 개통</li>
+              <li>2022.08 — 초저지연 체결 정규화 피드 v4 상용화</li>
+              <li>2020.03 — 스트라텀랩스 주식회사 설립 (판교 R&amp;D 센터)</li>
+            </ul>
+          </div>
+          <button type="button" class="tl-btn tl-btn-primary" id="entBtn" style="width:100%;">엔터프라이즈 기술 도입 문의 안내</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 회사소개 단말">
+      <div style="padding:10px 16px;background-color:var(--bg-base);border-bottom:1px solid var(--border);" class="mono">CORP_SUMMARY</div>
+      <img src="./img/term-control-room.jpg" alt="AI 생성 — 판교 R&D 센터 모바일 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <span class="mono" style="font-size:11px;color:var(--text-muted);">PANGYO HQ · AI 생성</span>
+        <strong style="font-size:17px;">스트라텀랩스 주식회사</strong>
+        <p style="color:var(--text-muted);">설립 2020.03 · 대표 윤성호 (시안 예시)</p>
+        <div class="mono" style="padding:10px;background-color:var(--bg-base);border:1px solid var(--border);border-radius:4px;font-size:12px;">
+          성남시 분당구 판교역로 000, 9F<br/>noc@stratum-demo.io
+        </div>
+        <a href="./terminal-lab.html?view=mobile" class="tl-btn tl-btn-primary" style="width:100%;">관제 터미널 홈 이동</a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="tlToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+
+      const toast = document.getElementById("tlToast");
+      document.getElementById("entBtn").addEventListener("click", () => {
+        toast.textContent = "CONTACT: noc@stratum-demo.io · 031-000-1588 (시안 예시)";
+        toast.classList.add("is-show");
+        setTimeout(() => toast.classList.remove("is-show"), 2400);
+      });
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

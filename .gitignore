@@ -1,6 +1,13 @@
 # Dependencies
 node_modules/
 */node_modules/
+tools/node/
+tools/rea/node_modules/
+tools/jdk25/
+tools/jadx/
+tools/ghidra/
+tools/*.zip
+tools/*.jar
 
 # Logs
 logs/
@@ -25,6 +32,8 @@ desktop.ini
 .idea/
 *.sublime-project
 *.sublime-workspace
+app.healed.tmp
+*.healed.tmp
 
 # Python & Local Runtime State
 .venv/
@@ -34,8 +43,16 @@ data/login_helper_*.cmd
 config/cli/login_scripts/*.cmd
 config/cli/gdrive_token.json
 config/cli/gdrive_oauth_client.json
+config/cli/github_config.json
+config/cli/figma_config.json
 config/cli/workspace_settings.json
+config/cli/voice_settings.json
+config/cli/bot_channels.json
+config/cli/local_llm_config.json
+config/bots/
 config/runtime/
+config/runtime/bot_profiles/
+models/voice/
 deliverables/*
 !deliverables/mission-20558.md
 !deliverables/mission-90909.md
@@ -46,3 +63,13 @@ deliverables/*
 trash/
 /trash/
 .grok/
+
+# Design Catalog Large Binary Assets
+design-catalog/SKILL/themes/thumbs/
+design-catalog/SKILL/themes/previews/img/
+design-catalog/archive_projects/*/review_shots/
+design-catalog/archive_projects/*/img/
+
+# Python cache overrides (even under negated deliverables/)
+**/__pycache__/
+**/*.pyc

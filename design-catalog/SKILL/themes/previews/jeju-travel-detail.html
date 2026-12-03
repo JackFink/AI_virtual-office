@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORUM — 장소 상세 및 동선 추가 (jeju-travel)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF; --bg-subtle: #F8FAFC; --text-main: #0F172A; --text-muted: #475569;
+      --border: #E2E8F0; --primary: #2563EB; --primary-text: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0F172A; --bg-subtle: #1E293B; --text-main: #F8FAFC; --text-muted: #94A3B8;
+      --border: #334155; --primary: #3B82F6; --primary-text: #0F172A;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg-base); color: var(--text-main); font-family: "Pretendard", -apple-system, sans-serif; font-size: 14px; line-height: 1.6; }
+    body { background: var(--bg-base); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1376px; margin: 0 auto; padding: 8px 24px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .logo { font-family: "Archivo Black", sans-serif; font-size: 20px; min-height: 44px; display: inline-flex; align-items: center; }
+    .pills { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-subtle); }
+    .pill-btn { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .pill-btn[aria-current="page"], .pill-btn[aria-pressed="true"] { background: var(--bg-base); color: var(--text-main); border-color: var(--border); }
+    .btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-base); color: var(--text-main); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage { max-width: 430px; margin: 0 auto; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+
+    .detail-grid { max-width: 1180px; margin: 0 auto; padding: 36px 24px 72px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: start; }
+    .card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .mobile-shell { background: var(--bg-base); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+
+    @media (max-width: 960px) {
+      .topbar { position: relative; }
+      .detail-grid { grid-template-columns: 1fr; padding: 20px 16px 56px; }
+      html[data-view="split"] .stage { grid-template-columns: 1fr; padding: 12px 16px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="./jeju-travel.html" class="logo">ORUM</a>
+        <nav class="pills" aria-label="오름 화면 전환">
+          <a href="./jeju-travel.html" class="pill-btn">동선 빌더 홈</a>
+          <a href="./jeju-travel-category.html" class="pill-btn">권역별 명소·숙소</a>
+          <a href="./jeju-travel-detail.html" class="pill-btn" aria-current="page">장소 상세</a>
+          <a href="./jeju-travel-company.html" class="pill-btn">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="pills" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="pill-btn" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="pill-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="pill-btn" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="btn" id="modeBtn">다크 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="web-col">
+      <div class="detail-grid">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="border-radius:16px;overflow:hidden;border:1px solid var(--border);">
+            <img src="./img/jeju-seongsan.jpg" alt="AI 생성 — 제주 장소 대표 풍경 이미지" id="dImg" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);" id="dCap">성산일출봉 해안 풍경 콘셉트 이미지 (AI 생성)</span>
+        </div>
+
+        <section class="card" aria-label="장소 상세 안내 및 코스 추가">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);" id="dReg">제주 동부 · 유네스코 세계자연유산</span>
+          <h1 style="font-size:26px;font-weight:800;" id="dTitle">성산일출봉 응회구</h1>
+          <p style="color:var(--text-muted);" id="dBody">약 5천 년 전 얕은 바다 밑에서 수성 화산활동으로 형성된 응회구로, 제주 동부 해안 일출과 분화구 지형 관찰의 핵심 거점입니다.</p>
+          <div style="background:var(--bg-base);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <div><strong>위치:</strong> <span id="dLoc">서귀포시 성산읍 성산리</span></div>
+            <div><strong>추천 연계 동선:</strong> <span id="dNext">거문오름 → 성산일출봉 → 조천 스테이</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="addCourseBtn" style="flex:1;">Day 1 동선 코스에 담기</button>
+            <a href="./jeju-travel-category.html" class="btn">‹ 권역 목록</a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 장소 상세 뷰">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <a href="./jeju-travel-category.html?view=mobile" class="btn">‹ 목록</a>
+        <strong>장소 상세</strong>
+      </div>
+      <img src="./img/jeju-seongsan.jpg" alt="AI 생성 — 모바일 장소 이미지" id="mImg" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <span style="font-size:11px;color:var(--primary);font-weight:700;">AI 생성 화보</span>
+        <strong style="font-size:18px;" id="mTitle">성산일출봉 응회구</strong>
+        <p style="font-size:13px;color:var(--text-muted);" id="mBody">제주 동부 해안 동선의 대표 유네스코 세계자연유산 명소입니다.</p>
+        <a href="./jeju-travel.html?view=mobile" class="btn">동선 지도에서 확인 ›</a>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const DB = {
+        seongsan: { reg: "제주 동부 · 유네스코 세계자연유산", title: "성산일출봉 응회구", body: "얕은 바다 밑 수성 화산활동으로 형성된 분화구 지형으로 동부 해안 일출 코스의 핵심 명소입니다.", loc: "서귀포시 성산읍", next: "거문오름 → 성산일출봉 → 조천 스테이", img: "./img/jeju-seongsan.jpg" },
+        hyeopjae: { reg: "제주 서부 · 한림 해안", title: "협재해수욕장 & 비양도 조망", body: "패각 백사장과 에메랄드빛 얕은 수심, 바다 건너 비양도 실루엣이 어우러진 서부 해안 대표 코스입니다.", loc: "제주시 한림읍", next: "한림 해안도로 → 협재해수욕장 → 오션 테라스", img: "./img/jeju-beach.jpg" },
+        hallasan: { reg: "제주 중산간 · 유네스코 3관왕", title: "한라산 천연보호구역 숲길", body: "해발 고도에 따라 아열대부터 아고산대 식생까지 이어지는 제주 중앙부 생태 탐방 거점입니다.", loc: "제주 중앙부 (해발 1,950m)", next: "한라산 탐방로 → 거문오름 → 조천 스테이", img: "./img/jeju-forest.jpg" },
+        "stay-basalt": { reg: "동부 조천 · 가상 스테이 예시", title: "조천 중산간 현무암 스테이", body: "실제 예약 상품이 아닌 UI 구성 예시로, 동부 자연유산 탐방 전후 휴식 동선을 시뮬레이션합니다.", loc: "제주시 조천읍 중산간", next: "거문오름 → 현무암 스테이 체크인", img: "./img/jeju-stay.jpg" }
+      };
+      const item = DB[params.get("id")] || DB.seongsan;
+      document.getElementById("dReg").textContent = item.reg;
+      document.getElementById("dTitle").textContent = item.title;
+      document.getElementById("dBody").textContent = item.body;
+      document.getElementById("dLoc").textContent = item.loc;
+      document.getElementById("dNext").textContent = item.next;
+      document.getElementById("dImg").src = item.img;
+      document.getElementById("mImg").src = item.img;
+      document.getElementById("mTitle").textContent = item.title;
+
+      const addBtn = document.getElementById("addCourseBtn");
+      addBtn.addEventListener("click", () => { addBtn.textContent = "✓ Day 1 동선 코스에 추가됨"; });
+
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const m = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", m);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === m)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      document.getElementById("modeBtn").addEventListener("click", (e) => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        e.currentTarget.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

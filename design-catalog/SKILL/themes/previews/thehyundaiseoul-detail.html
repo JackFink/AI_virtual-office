@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICONIC Spaces | 아이코닉 공간·팝업 상세 — THE HYUNDAI SEOUL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF; --bg-cream: #FAF8F3; --bg-subtle: #F5F5F5;
+      --text-main: #000000; --text-muted: #4D4D4D; --border: #E0E0E0;
+      --cta-bg: #000000; --cta-text: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D0D0D; --bg-cream: #141414; --bg-subtle: #1C1C1C;
+      --text-main: #F5F5F5; --text-muted: #BDBDBD; --border: #2D2D2D;
+      --cta-bg: #C4A962; --cta-text: #0F172A;
+    }
+    :root { --font-serif: "Playfair Display", Georgia, serif; --font-en: "Montserrat", "Pretendard", sans-serif; --font-body: "Pretendard", -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+
+    .thd-gnb { position: relative; z-index: 50; background-color: #000000; color: #FFFFFF; border-bottom: 1px solid #262626; }
+    .gnb-inner { max-width: 1440px; margin: 0 auto; padding: 8px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .thd-logo { font-family: var(--font-en); color: #FFFFFF; min-height: 44px; display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+    .thd-logo-sm { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
+    .thd-logo-lg { font-size: 18px; font-weight: 800; letter-spacing: 0.06em; }
+
+    .gnb-pills { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 3px; background-color: #171717; border: 1px solid #333333; border-radius: 6px; }
+    .gnb-pill { min-height: 44px; padding: 0 11px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: #CCCCCC; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .gnb-pill[aria-current="page"], .gnb-pill[aria-pressed="true"] { background-color: #FFFFFF; color: #000000; font-weight: 700; }
+    .gnb-mode-btn { min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid #404040; background-color: #171717; color: #FFFFFF; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-shell { max-width: 430px; margin: 0 auto; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-shell { max-width: 1440px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .web-col { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    html[data-view="split"] .detail-grid { grid-template-columns: 1fr; }
+
+    .sub-hero { background-color: var(--bg-cream); padding: 56px 24px 36px; border-bottom: 1px solid var(--border); }
+    .sub-hero-inner { max-width: 1280px; margin: 0 auto; }
+    .sub-display { font-family: var(--font-serif); font-size: clamp(44px, 6vw, 74px); line-height: 1.05; margin-top: 10px; }
+    .sub-display .italic-light { font-style: italic; font-weight: 400; color: var(--text-muted); margin-left: 8px; }
+
+    .body-wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sp-tab { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .sp-tab[aria-pressed="true"] { background-color: var(--cta-bg); color: var(--cta-text); border-color: var(--cta-bg); }
+
+    .detail-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start; }
+    .spec-box { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .spec-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .spec-row:last-child { border-bottom: none; }
+
+    .thd-btn { min-height: 46px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--cta-bg); background-color: var(--cta-bg); color: var(--cta-text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #111111; color: #FFFFFF; border-radius: 8px; padding: 12px 18px; font-size: 13px; display: none; }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .thd-gnb { position: relative; }
+      .detail-grid, html[data-view="split"] .stage-shell { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="thd-gnb">
+    <div class="gnb-inner">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <a href="./thehyundaiseoul.html" class="thd-logo">
+          <span class="thd-logo-sm">THE</span><span class="thd-logo-lg">HYUNDAI</span><span class="thd-logo-sm">SEOUL</span>
+        </a>
+        <nav class="gnb-pills" aria-label="더현대 서울 테마 페이지 전환">
+          <a href="./thehyundaiseoul.html" class="gnb-pill">플래그십 홈</a>
+          <a href="./thehyundaiseoul-category.html" class="gnb-pill">층별·브랜드</a>
+          <a href="./thehyundaiseoul-detail.html?id=sounds-forest" class="gnb-pill" aria-current="page">아이코닉·팝업</a>
+          <a href="./thehyundaiseoul-culture.html" class="gnb-pill">문화·예약(Culture)</a>
+          <a href="./thehyundaiseoul-editorial.html?id=store-audio" class="gnb-pill">매거진(Edit DePt)</a>
+          <a href="./thehyundaiseoul-company.html" class="gnb-pill">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="gnb-pills" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="gnb-pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="gnb-pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="gnb-pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="gnb-mode-btn" id="modeToggleBtn">다크 전환</button>
+        <a href="../../../index.html" id="dashBackBtn" class="gnb-mode-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-shell">
+    <div class="web-col">
+      <section class="sub-hero" aria-label="아이코닉 스페이스 헤더">
+        <div class="sub-hero-inner">
+          <span style="font-family:var(--font-en);font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--text-muted);">ICONIC</span>
+          <h1 class="sub-display"><strong>ICONIC</strong><span class="italic-light">Spaces</span></h1>
+          <p style="color:var(--text-muted);margin-top:14px;max-width:620px;">
+            도심 한가운데 펼쳐지는 실내 정원부터 복합 문화 미술관과 위클리 팝업까지, 더현대 서울에서만 만날 수 있는 아이코닉 공간을 소개합니다.
+          </p>
+        </div>
+      </section>
+
+      <div class="body-wrap">
+        <div class="tab-row" role="group" aria-label="공간 선택">
+          <button type="button" class="sp-tab" data-id="sounds-forest" aria-pressed="true">5F 사운즈 포레스트</button>
+          <button type="button" class="sp-tab" data-id="waterfall-garden" aria-pressed="false">3F 워터폴 가든</button>
+          <button type="button" class="sp-tab" data-id="alt1-gallery" aria-pressed="false">6F ALT.1 미술관</button>
+          <button type="button" class="sp-tab" data-id="popup-stage" aria-pressed="false">B2 위클리 팝업 존</button>
+        </div>
+
+        <section class="detail-grid" id="detailMount" aria-live="polite"></section>
+      </div>
+    </div>
+
+    <aside class="mobile-shell" id="mobileDetailMount" aria-label="모바일 공간 도슨트 가이드"></aside>
+  </main>
+
+  <div id="thdToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 전환" : "다크 전환";
+      });
+
+      const SPACES = {
+        "sounds-forest": {
+          fl: "5F · SOUNDS FOREST",
+          title: "사운즈 포레스트 (Sounds Forest)",
+          en: "RETAIL THERAPY IN URBAN NATURE",
+          desc: "5층 전체를 관통하는 약 1,000평 규모의 실내 보태니컬 가든입니다. 기둥을 없앤 화이트 철골 트러스와 유리 천장을 통해 사계절 자연 채광이 쏟아지며, 천연 잔디와 수목 사이에서 온전한 휴식을 선사합니다.",
+          img: "./img/ths-sounds-forest.jpg",
+          cap: "5F 사운즈 포레스트 실내 수목원 콘셉트 화보 (AI 생성)",
+          specs: [["위치", "5층 중앙 보이드 정원"], ["규모 · 층고", "약 3,300㎡ (1,000평) · 최고 층고 20m"], ["주요 특징", "자연 채광 스카이라이트, 스카이워크, 글라스 파빌리온"], ["관람 안내", "백화점 영업시간 내 상시 무료 개방"]]
+        },
+        "waterfall-garden": {
+          fl: "3F · WATERFALL GARDEN",
+          title: "워터폴 가든 (Waterfall Garden)",
+          en: "12M ARCHITECTURAL WATER TERRACE",
+          desc: "3층부터 시야가 트이는 곡선형 보이드 중앙에 조성된 12m 높이의 실내 인공 폭포 정원입니다. 잔잔한 물소리와 유기적인 화이트 테라스가 쇼핑 동선 속 여유를 더해 줍니다.",
+          img: "./img/ths-waterfall-garden.jpg",
+          cap: "3F 워터폴 가든 수경 아트리움 콘셉트 화보 (AI 생성)",
+          specs: [["위치", "3층 중앙 아트리움 테라스"], ["수직 낙차", "약 12m 다단 수경 폭포"], ["주변 시설", "스페셜티 카페 라운지 및 수변 벤치"], ["추천 포토스팟", "4층 곡선 유리 난간 파노라마 뷰"]]
+        },
+        "alt1-gallery": {
+          fl: "6F · ALT.1 EXHIBITION",
+          title: "알트원 (ALT.1 복합문화공간)",
+          en: "ART, CULTURE & CONTEMPORARY ARCHIVE",
+          desc: "백화점 6층에 자리한 전문 미술 전시장으로, 세계적인 마스터피스 회화전부터 동시대 디자인·사진 아카이브 전시까지 연중 수준 높은 문화 예술 프로그램을 선보입니다.",
+          img: "./img/ths-popup-gallery.jpg",
+          cap: "6F 전시 갤러리 조명 및 좌대 연출 화보 (AI 생성)",
+          specs: [["위치", "6층 전문 전시관 (CH 1985 인접)"], ["운영 형태", "시즌별 기획 유료·무료 전시 및 오디오 도슨트"], ["관람 시간", "월~목 10:30~20:00 / 금~일 10:30~20:30"], ["입장 마감", "폐점 1시간 전 입장 마감"]]
+        },
+        "popup-stage": {
+          fl: "B2 · WEEKLY POP-UP",
+          title: "크리에이티브 그라운드 아이코닉 팝업",
+          en: "SEOUL'S NO.1 POP-UP LAUNCHPAD",
+          desc: "여의도역 지하 무빙워크 통로와 연결되는 지하 2층 팝업 전용 스테이지입니다. 글로벌 패션·니치 퍼퓸·K-컬처 IP 팝업이 매주 새롭게 오픈합니다.",
+          img: "./img/ths-tasty-dessert.jpg",
+          cap: "시즌 스페셜 팝업 & 테이스티 큐레이션 화보 (AI 생성)",
+          specs: [["위치", "지하 2층 아이코닉 팝업 존 / 웨스트 존"], ["연결 동선", "5·9호선 여의도역 3번 출구 지하보도 직결"], ["입장 방식", "현장 태블릿 웨이팅 등록 또는 자유 입장"], ["주간 교체", "매주 목·금요일 신규 팝업 라인업 오픈"]]
+        }
+      };
+
+      let curId = SPACES[params.get("id")] ? params.get("id") : "sounds-forest";
+      const mount = document.getElementById("detailMount");
+      const mMount = document.getElementById("mobileDetailMount");
+      const toast = document.getElementById("thdToast");
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("is-show");
+        setTimeout(() => toast.classList.remove("is-show"), 2300);
+      }
+
+      function render() {
+        const s = SPACES[curId];
+        document.querySelectorAll(".sp-tab").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === curId)));
+        mount.innerHTML = `
+          <figure style="border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg-subtle);">
+            <img src="${s.img}" alt="AI 생성 — ${s.title} 상세 화보" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+            <figcaption style="padding:10px 16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);">${s.cap}</figcaption>
+          </figure>
+          <div class="spec-box">
+            <span style="font-family:var(--font-en);font-size:11px;font-weight:700;letter-spacing:0.1em;color:var(--text-muted);">${s.fl} · ${s.en}</span>
+            <h2 style="font-family:var(--font-serif);font-size:28px;line-height:1.2;">${s.title}</h2>
+            <p style="color:var(--text-muted);">${s.desc}</p>
+            <div style="border-top:1px solid var(--border);padding-top:6px;">
+              ${s.specs.map(([k, v]) => `<div class="spec-row"><span style="color:var(--text-muted);font-weight:600;">${k}</span><strong>${v}</strong></div>`).join("")}
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="thd-btn" id="docentBtn" style="flex:1;">셀프 오디오 도슨트 안내</button>
+              <a href="./thehyundaiseoul-category.html" class="sp-tab" style="display:inline-flex;align-items:center;">층별 목록</a>
+            </div>
+          </div>
+        `;
+        document.getElementById("docentBtn").addEventListener("click", () => showToast(`[오디오 도슨트] ${s.title} 공간 해설 가이드가 준비되었습니다.`));
+
+        mMount.innerHTML = `
+          <div style="padding:12px 16px;background-color:#000000;color:#FFFFFF;font-family:var(--font-en);font-weight:700;">${s.fl}</div>
+          <img src="${s.img}" alt="AI 생성 — ${s.title} 모바일 이미지" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <span style="font-size:11px;color:var(--text-muted);">${s.cap}</span>
+            <strong style="font-size:18px;">${s.title}</strong>
+            <p style="font-size:13px;color:var(--text-muted);">${s.desc}</p>
+            <button type="button" class="thd-btn" id="mDocentBtn" style="width:100%;">모바일 도슨트 듣기</button>
+          </div>
+        `;
+        document.getElementById("mDocentBtn").addEventListener("click", () => showToast(`[모바일 가이드] ${s.title}`));
+      }
+
+      document.querySelectorAll(".sp-tab").forEach((b) => b.addEventListener("click", () => { curId = b.dataset.id; render(); }));
+      render();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

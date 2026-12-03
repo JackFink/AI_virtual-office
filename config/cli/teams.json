@@ -1,24 +1,15 @@
 {
-  "active_team_id": "team-core",
+  "active_team_id": "team-rnd",
   "teams": [
     {
-      "id": "team-core",
-      "name": "코어 플랫폼 개발팀",
-      "description": "웹·백엔드 아키텍처 설계, 핵심 구현 및 독립 코드 검수 전담 본부팀",
-      "color": "#0f6848",
-      "floor": "1F",
+      "id": "team-mgmt",
+      "name": "경영지원팀",
+      "description": "대표 직속 비서실·경영기획·전사 멀티팀 발주 조율 및 경영지원 총괄 최상위 팀",
+      "color": "#6d28d9",
+      "floor": "6F",
       "orchestrator_mode": "auto",
       "member_ids": [
-        "01",
-        "02",
-        "03",
-        "04",
-        "05",
-        "06",
-        "07",
-        "08",
-        "09",
-        "10"
+        "21"
       ],
       "roles": {
         "head": "antigravity_sdk",
@@ -30,32 +21,26 @@
       "workspace": {
         "output_dir": "",
         "mirror_to_local": false,
-        "gdrive_direct_enabled": true,
-        "gdrive_folder_id": "1Pf4YiCr9XriuUMxLilexxujVYcQyQlTv",
-        "gdrive_folder_name": "AI오피스-테스트",
-        "gdrive_folder_url": "https://drive.google.com/drive/folders/1Pf4YiCr9XriuUMxLilexxujVYcQyQlTv"
+        "gdrive_direct_enabled": false,
+        "gdrive_folder_id": "root",
+        "gdrive_folder_name": "내 드라이브 (루트)",
+        "gdrive_folder_url": "https://drive.google.com/drive/my-drive"
       },
-      "created_at": "2026-11-19T07:00:00Z",
-      "updated_at": "2026-11-24T08:55:00Z"
+      "created_at": "2026-12-02T19:30:06Z",
+      "updated_at": "2026-12-02T19:30:06Z"
     },
     {
       "id": "team-rnd",
-      "name": "신규 서비스 R&D팀",
-      "description": "프로토타입 실험·자동화 스크립트·신규 프로젝트 별도 폴더 분리 전담 10인 R&D팀",
+      "name": "R&D팀",
+      "description": "순수 리서치·도메인 기획·기술 검증 보고서 및 개발팀 이관용 스펙 문서화 전담 4인 R&D팀 (코드 구현 금지)",
       "color": "#0284c7",
-      "floor": "3F",
+      "floor": "1F",
       "orchestrator_mode": "auto",
       "member_ids": [
         "11",
         "12",
-        "13",
-        "14",
         "15",
-        "16",
-        "17",
-        "18",
-        "19",
-        "20"
+        "18"
       ],
       "roles": {
         "head": "antigravity_sdk",
@@ -73,7 +58,135 @@
         "gdrive_folder_url": "https://drive.google.com/drive/folders/1VgATwX-6XQKvuL694zQpnelwAClriSXN"
       },
       "created_at": "2026-11-19T07:00:00Z",
-      "updated_at": "2026-11-24T08:55:00Z"
+      "updated_at": "2026-12-02T19:07:17Z"
+    },
+    {
+      "id": "team-design",
+      "name": "디자인팀",
+      "description": "UX/IA 설계·디자인 시스템 토큰(tokens.css)·UI 스타일 마감 및 Design QA 전담 4인 디자인팀",
+      "color": "#7c3aed",
+      "floor": "2F",
+      "orchestrator_mode": "auto",
+      "member_ids": [
+        "08",
+        "07",
+        "22",
+        "23"
+      ],
+      "roles": {
+        "head": "antigravity_sdk",
+        "builder": "antigravity_sdk",
+        "sub_builder": "antigravity_sdk",
+        "reviewer": "antigravity_sdk",
+        "researcher": "antigravity_sdk"
+      },
+      "workspace": {
+        "output_dir": "",
+        "mirror_to_local": false,
+        "gdrive_direct_enabled": false,
+        "gdrive_folder_id": "root",
+        "gdrive_folder_name": "내 드라이브 (루트)",
+        "gdrive_folder_url": "https://drive.google.com/drive/my-drive"
+      },
+      "created_at": "2026-12-02T19:07:17Z",
+      "updated_at": "2026-12-02T19:07:17Z"
+    },
+    {
+      "id": "team-core",
+      "name": "개발팀",
+      "description": "기술 아키텍처·백엔드/예약/지도 엔진·REA 역공학 분석 및 실서비스 코드 구현 전담 8인 개발팀",
+      "color": "#0f6848",
+      "floor": "3F",
+      "orchestrator_mode": "auto",
+      "member_ids": [
+        "01",
+        "05",
+        "06",
+        "09",
+        "26",
+        "29",
+        "30",
+        "31"
+      ],
+      "roles": {
+        "head": "antigravity_sdk",
+        "builder": "antigravity_sdk",
+        "sub_builder": "antigravity_sdk",
+        "reviewer": "antigravity_sdk",
+        "researcher": "antigravity_sdk"
+      },
+      "workspace": {
+        "output_dir": "",
+        "mirror_to_local": false,
+        "gdrive_direct_enabled": true,
+        "gdrive_folder_id": "1Pf4YiCr9XriuUMxLilexxujVYcQyQlTv",
+        "gdrive_folder_name": "AI오피스-테스트",
+        "gdrive_folder_url": "https://drive.google.com/drive/folders/1Pf4YiCr9XriuUMxLilexxujVYcQyQlTv"
+      },
+      "created_at": "2026-11-19T07:00:00Z",
+      "updated_at": "2026-12-02T19:07:17Z"
+    },
+    {
+      "id": "team-qa",
+      "name": "QA팀",
+      "description": "개발팀과 독립된 기능·회귀·자동화·성능 검증 및 배포 승인(Go/No-Go) 판정 전담 4인 QA팀",
+      "color": "#d97706",
+      "floor": "4F",
+      "orchestrator_mode": "auto",
+      "member_ids": [
+        "02",
+        "04",
+        "10",
+        "24"
+      ],
+      "roles": {
+        "head": "antigravity_sdk",
+        "builder": "antigravity_sdk",
+        "sub_builder": "antigravity_sdk",
+        "reviewer": "antigravity_sdk",
+        "researcher": "antigravity_sdk"
+      },
+      "workspace": {
+        "output_dir": "",
+        "mirror_to_local": false,
+        "gdrive_direct_enabled": false,
+        "gdrive_folder_id": "root",
+        "gdrive_folder_name": "내 드라이브 (루트)",
+        "gdrive_folder_url": "https://drive.google.com/drive/my-drive"
+      },
+      "created_at": "2026-12-02T19:07:17Z",
+      "updated_at": "2026-12-02T19:07:17Z"
+    },
+    {
+      "id": "team-marketing",
+      "name": "마케팅팀",
+      "description": "시장 트렌드·키워드 조사 및 블로그·유튜브·SNS·그로스 캠페인 콘텐츠 제작 전담 4인 마케팅팀",
+      "color": "#e11d48",
+      "floor": "5F",
+      "orchestrator_mode": "auto",
+      "member_ids": [
+        "25",
+        "03",
+        "27",
+        "28"
+      ],
+      "roles": {
+        "head": "antigravity_sdk",
+        "builder": "antigravity_sdk",
+        "sub_builder": "antigravity_sdk",
+        "reviewer": "antigravity_sdk",
+        "researcher": "antigravity_sdk"
+      },
+      "workspace": {
+        "output_dir": "",
+        "mirror_to_local": false,
+        "gdrive_direct_enabled": false,
+        "gdrive_folder_id": "root",
+        "gdrive_folder_name": "내 드라이브 (루트)",
+        "gdrive_folder_url": "https://drive.google.com/drive/my-drive"
+      },
+      "created_at": "2026-12-02T19:07:17Z",
+      "updated_at": "2026-12-02T19:07:17Z"
     }
   ]
 }

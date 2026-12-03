@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>플로우·패턴 목록 — simplepay (toss-mobbin-ux)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #F2F4F6;
+      --bg-subtle: #FFFFFF;
+      --bg-card: #E8EEF5;
+      --text-main: #191F28;
+      --text-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #1B64DA;
+      --primary-text: #FFFFFF;
+      --danger: #B91C1C;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #101216;
+      --bg-subtle: #1C2026;
+      --bg-card: #252B33;
+      --text-main: #F9FAFB;
+      --text-muted: #9CA3AF;
+      --border: #2C323B;
+      --primary: #60A5FA;
+      --primary-text: #0B0F17;
+      --danger: #F87171;
+    }
+    :root { --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p { word-break: keep-all; }
+    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+
+    .topbar { position: relative; z-index: 40; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .logo-mark { width: 22px; height: 22px; border-radius: 7px; background: var(--primary); display: inline-block; }
+
+    .grp { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; background: var(--bg-base); border-radius: 12px; }
+    .pill { min-height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--bg-subtle); color: var(--text-main); border-color: var(--border); }
+    .btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 28px 24px 68px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col { grid-template-columns: 1fr; }
+
+    .web-col { display: flex; flex-direction: column; gap: 20px; }
+    .island { background: var(--bg-subtle); border-radius: 20px; border: 1px solid var(--border); padding: 26px; }
+    .hero-2col { display: grid; grid-template-columns: 1fr 1.05fr; gap: 26px; align-items: center; }
+    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .flow-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--bg-base); border-radius: 12px; font-size: 14px; font-weight: 600; min-height: 52px; }
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    .corp-table th { width: 170px; color: var(--text-muted); }
+    .inp { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-base); color: var(--text-main); }
+    .sk { height: 18px; background: var(--bg-card); border-radius: 8px; width: 100%; }
+    .mobile-shell { background: var(--bg-base); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; }
+
+    @media (max-width: 960px) {
+      .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="./toss-mobbin-ux.html" class="logo"><span class="logo-mark" aria-hidden="true"></span>simplepay</a>
+        <nav class="grp" aria-label="클린 UX 화면 이동">
+          <a href="./toss-mobbin-ux.html" class="pill">홈 피드</a>
+          <a href="./toss-mobbin-ux-category.html" class="pill" aria-current="page">플로우·패턴 목록</a>
+          <a href="./toss-mobbin-ux-detail.html?id=step-01" class="pill">과업 상세</a>
+          <a href="./toss-mobbin-ux-company.html" class="pill">서비스 소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="grp" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="btn" id="modeToggleBtn">다크 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="btn" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+  <main class="stage-wrap">
+    <div class="web-col">
+      <section class="island" style="display:flex;flex-direction:column;gap:12px;">
+        <h1 style="font-size:26px;font-weight:800;">Mobbin 검증 UX 패턴 라이브러리</h1>
+        <input id="qInp" type="search" class="inp" placeholder="UX 패턴 검색 (예: 온보딩, 1줄 카피, 바텀시트)" aria-label="패턴 검색" />
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="grp">
+            <button type="button" class="pill f-btn" data-c="all" aria-pressed="true">전체</button>
+            <button type="button" class="pill f-btn" data-c="flow" aria-pressed="false">사용자 흐름</button>
+            <button type="button" class="pill f-btn" data-c="copy" aria-pressed="false">UX 라이팅</button>
+          </div>
+          <div class="grp">
+            <button type="button" class="pill st-btn" data-s="ready" aria-pressed="true">정상</button>
+            <button type="button" class="pill st-btn" data-s="loading" aria-pressed="false">스켈레톤</button>
+            <button type="button" class="pill st-btn" data-s="empty" aria-pressed="false">빈 결과</button>
+            <button type="button" class="pill st-btn" data-s="error" aria-pressed="false">오류</button>
+          </div>
+        </div>
+      </section>
+      <section id="mount" aria-live="polite"></section>
+    </div>
+    <aside class="mobile-shell">
+      <div style="padding:14px 16px;background:var(--bg-subtle);border-bottom:1px solid var(--border);font-weight:800;">UX PATTERNS</div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <a href="./toss-mobbin-ux-detail.html?id=step-01" class="btn btn-primary" style="width:100%;">원-포커스 스텝 흐름 ›</a>
+        <a href="./toss-mobbin-ux-company.html" class="btn" style="width:100%;">서비스 소개 ›</a>
+      </div>
+    </aside>
+  </main>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+      const ITEMS = [
+        { id: "step-01", c: "flow", tag: "FLOW 01", title: "한 화면 한 질문 스텝 플로우", desc: "긴 가입·신청서를 쪼개어 이탈률을 낮추는 표준 모바일 여정" },
+        { id: "step-02", c: "flow", tag: "FLOW 02", title: "하단 엄지존 고정 Primary CTA", desc: "엄지손가락 도달 범위 하단에 주 행동을 배치하는 인체공학적 구조" },
+        { id: "copy-01", c: "copy", tag: "WRITING", title: "구어체 에러 · 빈 상태 안내", desc: "기술 코드 대신 해결 행동을 바로 제시하는 친절한 UX 라이팅" }
+      ];
+      let curC = "all", curQ = "", curS = "ready";
+      const m = document.getElementById("mount");
+      function render() {
+        if (curS === "loading") { m.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="island"><div class="sk" style="margin-bottom:8px;"></div><div class="sk"></div></div>`).join("")}</div>`; return; }
+        if (curS === "error") { m.innerHTML = `<div class="island"><strong style="color:var(--danger);">패턴 목록을 잠시 불러오지 못했어요</strong><div style="margin-top:10px;"><button type="button" class="btn" id="rBtn">다시 불러오기</button></div></div>`; document.getElementById("rBtn").onclick = () => { curS = "ready"; render(); }; return; }
+        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ)));
+        if (!list.length) { m.innerHTML = `<div class="island"><strong>찾으시는 패턴이 아직 없어요</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; render(); }; return; }
+        m.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="island" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;"><div><span style="font-size:11px;font-weight:700;color:var(--primary);">${x.tag}</span><h2 style="font-size:18px;font-weight:800;margin-top:4px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./toss-mobbin-ux-detail.html?id=${x.id}" class="btn btn-primary">살펴보기 ›</a></article>`).join("")}</div>`;
+      }
+      document.querySelectorAll(".f-btn").forEach((b) => b.onclick = () => { curC = b.dataset.c; curS = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
+      document.querySelectorAll(".st-btn").forEach((b) => b.onclick = () => { curS = b.dataset.s; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
+      document.getElementById("qInp").oninput = (e) => { curQ = e.target.value.trim().toLowerCase(); curS = "ready"; render(); };
+      render();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = "data-mode";
+      const modeBtn = document.getElementById("modeToggleBtn");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === "attributes" && (m.attributeName === "data-view" || m.attributeName === "data-mode")) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

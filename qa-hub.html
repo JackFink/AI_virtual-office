@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VINCO · 개발·검증 통합 확인 허브 (QA Hub)</title>
+  <link rel="stylesheet" href="styles.css?v=triad94" />
+  <style>
+    .qa-port-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .port-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .15s var(--ease-out), border-color .15s var(--ease-out);
+    }
+    .port-pill:hover {
+      background: var(--surface-raised);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .dot.up { background: #16a34a; }
+    .dot.down { background: #64748b; }
+
+    .section-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sec-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1200px) { .mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 700px) { .mission-grid { grid-template-columns: 1fr; } }
+
+    .m-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .m-card.running {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.done { background: #dcfce7; color: #15803d; }
+    .badge.run { background: #e0f2fe; color: #0369a1; }
+    .badge.wait { background: #fef3c7; color: #b45309; }
+    .badge.muted { background: var(--surface-raised); color: var(--muted); border: 1px solid var(--line); }
+    .badge.err { background: #fee2e2; color: #b91c1c; }
+
+    .prog-track {
+      height: 7px;
+      background: var(--surface-raised);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .prog-bar {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .prog-bar.run { background: #0284c7; }
+    .prog-bar.idle { background: #cbd5e1; }
+
+    .qa-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .qa-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .qa-table th, .qa-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .qa-table tbody tr:last-child td { border-bottom: 0; }
+    .qa-table th {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn.active-tab {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .iframe-stage {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      min-height: 620px;
+    }
+    .iframe-stage.single {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 900px) {
+      .iframe-stage {
+        grid-template-columns: 1fr;
+        min-height: 480px;
+      }
+      .frame-box {
+        min-height: 460px;
+      }
+      .section-card {
+        padding: 14px 12px;
+      }
+    }
+    .frame-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+    }
+    .frame-bar {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--line);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+    .frame-box iframe {
+      width: 100%;
+      flex: 1;
+      border: 0;
+      min-height: 560px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+
+<body data-page="qa-hub">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">V</div>
+        <div class="brand-copy">
+          <div class="brand-name">VINCO OFFICE</div>
+          <div class="brand-sub">AI 오케스트레이션 콘솔</div>
+        </div>
+      </a>
+      <div class="nav-label">작업공간</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="index.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-text">현황판</span></a>
+        <a class="nav-link" href="office.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/></svg></span><span class="nav-text">가상 사무실</span><span class="nav-pill">LIVE</span></a>
+        <a class="nav-link" href="agents.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-text">직원 관리</span></a>
+        <a class="nav-link" href="design-catalog.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="nav-text">디자인 카탈로그</span><span class="nav-pill">30</span></a>
+        <a class="nav-link" href="knowledge-base.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.1 7.2 15.8 7"/><path d="M7.3 8.1 10.7 15.8"/><path d="M16.7 9.1 13.3 15.8"/></svg></span><span class="nav-text">지식베이스 · 그래프</span></a>
+        <a class="nav-link" href="bots.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg></span><span class="nav-text">자율 AI 봇</span><span class="nav-pill">BOT</span></a>
+        <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
+        <a class="nav-link active" href="qa-hub.html" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-text">개발·검증 허브</span><span class="nav-pill">QA</span></a>
+      </nav>
+      <div class="nav-label">운영 기록</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span><span class="nav-text">실행 기록</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-card">
+          <div class="workspace-top"><span class="pulse"></span>구독 엔진 상태</div>
+          <div class="workspace-caption" id="sidebarTriadCaption">Antigravity SDK ($0 구독 공유)<br>QA · 단위 · E2E · 라이브 비교 검증</div>
+          <div class="usage"><span>미션 단계 예산</span><strong id="sidebarStepUsage">7 / 7</strong></div>
+          <div class="usage-track"><span style="width:100%"></span></div>
+        </div>
+        <div class="profile">
+          <div class="avatar-sm">팀장</div>
+          <div class="profile-copy">
+            <div class="profile-name">프로젝트 관리자</div>
+            <div class="profile-role">로컬 구독 SDK · CLI</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs">작업공간 <span style="padding:0 8px;color:#64748b" aria-hidden="true">/</span> <strong>개발·검증 통합 확인 허브 (QA Hub)</strong></div>
+        <div class="top-actions">
+          <div class="system-pill" id="topSystemPill"><span class="system-dot"></span> <span id="topSystemText">QA 허브 동기화 활성</span></div>
+          <button class="icon-button" type="button" aria-label="알림"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notify"></span></button>
+          <div class="top-user">팀장</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">개발·단위·E2E · 라이브 비교 검증</div>
+            <h1>여행·숙박 특화 서비스 개발·검증 통합 확인 허브 (QA Hub)</h1>
+            <p>추가 고도화 착수 전 1차·2차 전체 미션 파이프라인, 단위/E2E 자동 검증 성적 및 실제 웹 동작을 한곳에서 점검합니다.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" class="btn primary" id="btn-run-live-diag">실시간 3대 기능 API 자가진단 실행</button>
+          </div>
+        </div>
+
+        <div class="qa-port-bar" aria-label="연계 서비스 포트 상태">
+          <a class="port-pill" href="index.html">
+            <span id="dot-8080" class="dot up"></span> 8080 가상오피스 <span id="ms-8080" class="mono">-</span>
+          </a>
+          <a class="port-pill" href="http://127.0.0.1:8090/" target="_blank" rel="noopener">
+            <span id="dot-8090" class="dot"></span> 8090 R&amp;D 1차 PoC <span id="ms-8090" class="mono">-</span>
+          </a>
+          <a class="port-pill" href="http://127.0.0.1:8091/" target="_blank" rel="noopener">
+            <span id="dot-8091" class="dot"></span> 8091 코어 2차(스테이온 2.0) <span id="ms-8091" class="mono">-</span>
+          </a>
+        </div>
+
+        <!-- 1. 4대 미션 실시간 파이프라인 현황 -->
+        <section class="section-card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">1. 단계별 프로젝트 파이프라인 &amp; AI 팀 실시간 수행 현황</h2>
+              <span class="sec-sub" id="sync-timestamp">실시간 서버 동기화 중... (3초 주기 자동 갱신)</span>
+            </div>
+            <div id="live-worker-banner" class="badge run">현재 작업자 확인 중...</div>
+          </div>
+          <div class="mission-grid" id="mission-cards"></div>
+        </section>
+
+        <!-- 2. 자동화 검증 성적표 + 실시간 API 자가진단 -->
+        <section class="section-card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">2. 단계별 코드·알고리즘·동시성 검증 성적표 및 라이브 API 진단</h2>
+              <span class="sec-sub">모든 수치는 실제 테스트 러너 실행 결과이며, 우측 상단 버튼으로 2차 서버(8091) API를 즉시 재검증할 수 있습니다.</span>
+            </div>
+          </div>
+          <div class="qa-table-wrap">
+            <table class="qa-table">
+              <thead>
+                <tr>
+                  <th>단계 · 트랙</th>
+                  <th>검증 스위트</th>
+                  <th>실측 통과 성적</th>
+                  <th>핵심 검증 항목</th>
+                  <th>바로 확인</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1차 · 코어팀</strong> (<code>mission-483884</code>)</td>
+                  <td class="mono">StayCore.runSelfTest()</td>
+                  <td><span class="badge done">46 / 46 PASS (0 FAIL)</span></td>
+                  <td>윤년·연말 경계, 성수기/주말 요금, 36개 상태 전이, 동시 100회 예약 초과판매 0건, 홀드 만료·취소 재고 복원</td>
+                  <td><button type="button" class="btn small" data-view="selftest">?selftest=1 실행 보기</button></td>
+                </tr>
+                <tr>
+                  <td><strong>1차 · R&amp;D팀</strong> (<code>mission-484267</code>)</td>
+                  <td class="mono">tests/verify_poc.py</td>
+                  <td><span class="badge done">23 / 23 PASS (ALL_PASS)</span></td>
+                  <td>5,000숙소 p50 3.55ms, 2,000장바구니 쿠폰 전수탐색 오차 0원, 64스레드 홀드 초과판매 0건, 뮤턴트 9/9 검출, SHA-256 봉인</td>
+                  <td><button type="button" class="btn small" data-view="rnd1">8090 웹 화면 열기</button></td>
+                </tr>
+                <tr>
+                  <td><strong>2차 · 코어팀</strong> (<code>mission-754796</code>)</td>
+                  <td class="mono">unit(34) + contract + E2E(4)</td>
+                  <td><span class="badge done">38 / 38 PASS (exit=0)</span></td>
+                  <td>1/3/5km Haversine 경계, 대실·연박·성수기 가중치, 중첩 쿠폰·상한·그룹배타, 일정 충돌(422) 차단, 레저 품절 시 SQLite 원자적 롤백(409)</td>
+                  <td><button type="button" class="btn small" data-view="core2">8091 웹 화면 열기</button></td>
+                </tr>
+                <tr>
+                  <td><strong>2차 · R&amp;D팀</strong> (<code>mission-115215</code>)</td>
+                  <td class="mono">travel_ota_v2_rnd/main.py</td>
+                  <td id="rnd2-gate-cell"><span class="badge muted">아카이브 요약 · 별도 실행 대기</span></td>
+                  <td>100,000숙소 GeoHash 반경 1km p95 1.51ms(68.8배 가속), Vincenty 거리 오차 0.27%, 큐레이션 변이 1,513/1,513 검출</td>
+                  <td><a class="btn small" href="/ops/deliverable-file?mission_id=mission-115215&amp;file=travel_ota_v2_rnd/reports/verification_report.md" target="_blank">중간 검증 리포트 ↗</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="live-diag-box" style="margin-top:12px" hidden>
+            <h3 style="margin:8px 0 6px;font-size:13px">실시간 브라우저 → 8091 서버(스테이온 2.0) API 자가진단 결과</h3>
+            <div id="live-diag-body"></div>
+          </div>
+        </section>
+
+        <!-- 3. 라이브 서비스 프리뷰 & 1차 vs 2차 나란히 비교 -->
+        <section class="section-card">
+          <div class="preview-toolbar">
+            <div>
+              <h2 class="sec-title">3. 라이브 웹 결과물 직접 조작 &amp; 1차 vs 2차 나란히 비교</h2>
+              <span class="sec-sub">아래 프레임 안에서 검색·반경 필터·쿠폰 체크박스·레저 패키지 담기·예약 확정을 직접 클릭해 테스트할 수 있습니다.</span>
+            </div>
+            <div class="tab-group" id="preview-tabs">
+              <button type="button" class="btn small active-tab" data-mode="split">1차 vs 2차 코어팀 나란히 비교</button>
+              <button type="button" class="btn small" data-mode="core2">2차 코어팀 (8091) 전체화면</button>
+              <button type="button" class="btn small" data-mode="rnd1">1차 R&amp;D팀 PoC (8090) 전체화면</button>
+              <button type="button" class="btn small" data-mode="selftest">1차 코어팀 셀프테스트</button>
+            </div>
+          </div>
+
+          <div id="iframe-stage" class="iframe-stage"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js?v=triad123"></script>
+  <script>
+    (() => {
+      const URL_CORE1 = '/deliverables/20261202_%EC%8B%A0%EA%B7%9C_%EC%84%9C%EB%B9%84%EC%8A%A4_R_D%ED%8C%80_team-rnd_%EC%9C%BC%EB%A1%9C%EB%B6%80%ED%84%B0_%EC%95%BC%EB%86%80%EC%9E%90_%EC%9B%B9%C2%B7%EC%95%B1_%EB%B6%84%EC%84%9D/index.html';
+      const URL_CORE1_TEST = URL_CORE1 + '?selftest=1';
+      const URL_RND1 = 'http://127.0.0.1:8090/';
+      const URL_CORE2 = 'http://127.0.0.1:8091/';
+
+      const TARGET_MISSIONS = [
+        { id: 'mission-483884', label: '1차 · 코어 플랫폼 개발팀', desc: '기본 숙박 검색·달력·홀드·환불 웹 프로토타입' },
+        { id: 'mission-484267', label: '1차 · 신규 서비스 R&D팀', desc: '야놀자 도메인 분석 + 전수탐색 쿠폰·타임라인 PoC' },
+        { id: 'mission-754796', label: '2차 · 코어 플랫폼 개발팀', desc: '반경 클러스터 지도 + 중첩 쿠폰 + 숙박·레저 원자적 패키지' },
+        { id: 'mission-115215', label: '2차 · 신규 서비스 R&D팀', desc: '10만 건 공간 인덱스 벤치마크 + 큐레이션·정산 오라클 검증' },
+      ];
+
+      let portsState = { '8080': { up: true, ms: 1 }, '8090': { up: false, ms: null }, '8091': { up: false, ms: null } };
+
+      function statusBadge(st) {
+        const up = String(st || '').toUpperCase();
+        if (up === 'DONE') return '<span class="badge done">DONE · 최종 승인 완료</span>';
+        if (up === 'RUNNING') return '<span class="badge run">RUNNING · 실시간 개발 중</span>';
+        if (up === 'AWAITING_APPROVAL') return '<span class="badge wait">결재·자동검증 대기</span>';
+        if (up === 'UNREGISTERED' || up === 'UNKNOWN' || !up) return '<span class="badge muted">아카이브 · 대기</span>';
+        return `<span class="badge err">${up}</span>`;
+      }
+
+      function applyPortUi(key, info) {
+        const dotEl = document.getElementById(`dot-${key}`);
+        const msEl = document.getElementById(`ms-${key}`);
+        if (!dotEl || !msEl) return;
+        if (info && info.up) {
+          dotEl.className = 'dot up';
+          msEl.textContent = `${info.ms ?? 1}ms`;
+        } else {
+          dotEl.className = 'dot down';
+          msEl.textContent = 'OFF';
+        }
+      }
+
+      async function pollActivity() {
+        try {
+          const qaRes = await fetch('/ops/qa-status', { cache: 'no-store' });
+          if (qaRes.ok) {
+            const qd = await qaRes.json();
+            if (qd && qd.ports) {
+              portsState = qd.ports;
+              applyPortUi('8080', qd.ports['8080']);
+              applyPortUi('8090', qd.ports['8090']);
+              applyPortUi('8091', qd.ports['8091']);
+            }
+            const qj = qd?.qa_115215;
+            const cell = document.getElementById('rnd2-gate-cell');
+            if (qj && cell) {
+              if (qj.watcher === 'COMPLETED_APPROVED') {
+                cell.innerHTML = '<span class="badge done">전수 검증 통과 · 자동 DONE 확정</span>';
+              } else if (qj.watcher === 'HELD_FOR_REVIEW') {
+                cell.innerHTML = '<span class="badge err">검증 실패 감지 · 승인 보류됨</span>';
+              }
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const r = await fetch('/ops/activity', { cache: 'no-store' });
+          const act = await r.json();
+          const byId = {};
+          (act.missions || []).forEach((m) => { byId[m.mission_id] = m; });
+
+          const workers = act.working_now || [];
+          const wb = document.getElementById('live-worker-banner');
+          if (workers.length) {
+            wb.className = 'badge run';
+            wb.textContent = '실시간 수행 중: ' + workers.map((w) => `[${w.team_name}] #${w.agent_id} ${w.agent_name} (${w.stage})`).join(' · ');
+          } else {
+            wb.className = 'badge done';
+            wb.textContent = '현재 모든 실행 스레드 유휴 / 완료 상태';
+          }
+
+          document.getElementById('sync-timestamp').textContent =
+            '마지막 실시간 검증 동기화: ' + new Date().toLocaleTimeString('ko-KR') + ' (오케스트레이터 정상 응답)';
+
+          const wrap = document.getElementById('mission-cards');
+          wrap.innerHTML = TARGET_MISSIONS.map((tm) => {
+            const m = byId[tm.id] || null;
+            const st = m ? String(m.status || 'UNKNOWN').toUpperCase() : 'UNREGISTERED';
+            const filesCnt = m ? (m.generated_files || []).length : 0;
+            const stepsCnt = m ? (m.steps || []).length : 0;
+            const maxSteps = (m && m.max_steps) || 10;
+            const pct = st === 'DONE' ? 100 : (m ? Math.min(95, Math.round((stepsCnt / Math.max(1, maxSteps)) * 100)) : 0);
+            const repFile = m && m.deliverable_file ? '/' + m.deliverable_file : null;
+            return `
+              <div class="m-card ${st === 'RUNNING' ? 'running' : ''}">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+                    <span class="mono" style="font-weight:700;color:var(--ink-secondary)">${tm.id}</span>
+                    ${statusBadge(st)}
+                  </div>
+                  <div style="font-weight:700;font-size:14px;margin-bottom:4px;color:var(--ink)">${tm.label}</div>
+                  <div style="font-size:12px;color:var(--muted)">${tm.desc}</div>
+                  <div class="prog-track"><div class="prog-bar ${st === 'RUNNING' ? 'run' : (m ? '' : 'idle')}" style="width:${pct}%"></div></div>
+                  <div style="font-size:11.5px;color:var(--muted)">
+                    산출물 파일: <strong>${filesCnt}개</strong> ${st === 'RUNNING' ? `· 진행 스텝: ${stepsCnt}` : ''}
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  ${repFile ? `<a class="btn small" href="${encodeURI(repFile)}" target="_blank">통합보고서 원문 ↗</a>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch (_) {}
+      }
+
+      function renderOfflineBox(title, port) {
+        return `
+          <div class="frame-box" style="min-height:260px">
+            <div class="frame-bar"><span>${title}</span><span class="badge muted">포트 ${port} 미기동 (OFF)</span></div>
+            <div style="padding:28px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6">
+              현재 로컬 테스트 서버(<code class="mono">127.0.0.1:${port}</code>)가 실행 중이 아닙니다.<br>
+              필요 시 해당 산출물 서버를 기동한 뒤 새로고침하면 라이브 프리뷰가 연결됩니다.
+            </div>
+          </div>
+        `;
+      }
+
+      function setPreviewMode(mode) {
+        document.querySelectorAll('#preview-tabs button').forEach((b) => {
+          b.classList.toggle('active-tab', b.dataset.mode === mode);
+        });
+        const stage = document.getElementById('iframe-stage');
+        const up8090 = Boolean(portsState['8090'] && portsState['8090'].up);
+        const up8091 = Boolean(portsState['8091'] && portsState['8091'].up);
+        if (mode === 'split') {
+          stage.className = 'iframe-stage';
+          stage.innerHTML = `
+            <div class="frame-box">
+              <div class="frame-bar">
+                <span>[1차 코어팀 프로토타입] 스테이온 v1 (클라이언트 단독 · 46/46 PASS)</span>
+                <a href="${URL_CORE1}" target="_blank" class="mono">새 탭 ↗</a>
+              </div>
+              <iframe src="${URL_CORE1}" title="1차 코어팀 웹 프로토타입"></iframe>
+            </div>
+            ${up8091 ? `
+              <div class="frame-box">
+                <div class="frame-bar">
+                  <span>[2차 코어팀 고도화] 스테이온 2.0 (8091 서버)</span>
+                  <a href="${URL_CORE2}" target="_blank" class="mono">새 탭 ↗</a>
+                </div>
+                <iframe src="${URL_CORE2}" title="2차 코어팀 스테이온 2.0"></iframe>
+              </div>
+            ` : renderOfflineBox('[2차 코어팀 고도화] 스테이온 2.0 (8091)', '8091')}
+          `;
+        } else {
+          stage.className = 'iframe-stage single';
+          if (mode === 'core2' && !up8091) {
+            stage.innerHTML = renderOfflineBox('[2차 코어팀 통합 웹] 스테이온 2.0', '8091');
+            return;
+          }
+          if (mode === 'rnd1' && !up8090) {
+            stage.innerHTML = renderOfflineBox('[1차 R&D팀 PoC 웹] OTA 탐색·예약 UX PoC', '8090');
+            return;
+          }
+          const cfg = {
+            core2: ['[2차 코어팀 통합 웹] 스테이온 2.0 (http://127.0.0.1:8091/)', URL_CORE2],
+            rnd1: ['[1차 R&D팀 PoC 웹] OTA 탐색·예약 UX PoC (http://127.0.0.1:8090/)', URL_RND1],
+            selftest: ['[1차 코어팀 내장 자동 셀프테스트 실행 화면] (?selftest=1)', URL_CORE1_TEST],
+          }[mode];
+          stage.innerHTML = `
+            <div class="frame-box">
+              <div class="frame-bar">
+                <span>${cfg[0]}</span>
+                <a href="${cfg[1]}" target="_blank" class="mono">새 탭으로 열기 ↗</a>
+              </div>
+              <iframe src="${cfg[1]}" title="${cfg[0]}"></iframe>
+            </div>
+          `;
+        }
+      }
+
+      async function runLiveDiagnostics() {
+        const box = document.getElementById('live-diag-box');
+        const body = document.getElementById('live-diag-body');
+        box.hidden = false;
+        if (!portsState['8091'] || !portsState['8091'].up) {
+          body.innerHTML = '<div class="sec-sub">현재 8091 스테이온 2.0 서버가 꺼져 있습니다(OFF). 서버를 실행한 뒤 다시 시도해 주세요.</div>';
+          return;
+        }
+        body.innerHTML = '<div class="sec-sub">8091 스테이온 2.0 API 실시간 호출 검증 중...</div>';
+        const checks = [];
+
+        try {
+          const r1 = await (await fetch('http://127.0.0.1:8091/api/search/geo?lat=37.497942&lng=127.027621&radius_m=1000')).json();
+          const ids = (r1.items || []).map((x) => x.id);
+          const ok1 = ids.includes('acc_002') && !ids.includes('acc_003');
+          checks.push(['기능 1 · Haversine 1km 경계 탐색', ok1, `1km 내 ${r1.total}곳 (${ids.join(', ')})`]);
+        } catch (e) {
+          checks.push(['기능 1 · Haversine 1km 경계 탐색', false, e.message]);
+        }
+
+        try {
+          const q = await (await fetch('http://127.0.0.1:8091/api/pricing/quote', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ acc_id: 'acc_001', room_id: 'room_001_std', mode: 'NIGHTLY', check_in: '2026-12-24', nights: 3 }),
+          })).json();
+          const ok2 = q.long_stay_discount > 0 && q.total > 0;
+          checks.push(['기능 2 · 성수기 + 3박 연박 동적 요금', ok2, `원금 ${q.subtotal.toLocaleString()}원 → 연박할인 -${q.long_stay_discount.toLocaleString()}원 → ${q.total.toLocaleString()}원`]);
+        } catch (e) {
+          checks.push(['기능 2 · 성수기 + 3박 연박 동적 요금', false, e.message]);
+        }
+
+        try {
+          const cp = await (await fetch('http://127.0.0.1:8091/api/coupons/apply', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ total: 200000, coupon_ids: ['cpn_rate_10', 'cpn_rate_15_vip', 'cpn_fixed_5000', 'cpn_fixed_15000_pay'], stacking_enabled: true }),
+          })).json();
+          const ok3 = cp.extra_stacking_saving > 0 && cp.percent_first.final < cp.best_single_final;
+          checks.push(['기능 2 · 다중 쿠폰 중첩 정산 & 그룹 배타', ok3, `중첩 최종가 ${cp.percent_first.final.toLocaleString()}원 (+${cp.extra_stacking_saving.toLocaleString()}원 절감)`]);
+        } catch (e) {
+          checks.push(['기능 2 · 다중 쿠폰 중첩 정산 & 그룹 배타', false, e.message]);
+        }
+
+        try {
+          const it = await (await fetch('http://127.0.0.1:8091/api/itinerary', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ acc_id: 'acc_001', check_in: '2026-12-24', mode: 'NIGHTLY', nights: 2 }),
+          })).json();
+          const ok4 = Array.isArray(it.items) && it.items.length >= 3;
+          checks.push(['기능 3 · 인근 레저 동선·시간대 큐레이션', ok4, `${it.acc_name} 기준 인근 추천 레저 ${it.items.length}건`]);
+        } catch (e) {
+          checks.push(['기능 3 · 인근 레저 동선·시간대 큐레이션', false, e.message]);
+        }
+
+        body.innerHTML = `<div class="qa-table-wrap"><table class="qa-table"><thead><tr><th>검증 항목</th><th>판정</th><th>실측 응답 데이터</th></tr></thead><tbody>${
+          checks.map(([name, ok, detail]) => `<tr><td><strong>${name}</strong></td><td><span class="badge ${ok ? 'done' : 'err'}">${ok ? 'PASS' : 'FAIL'}</span></td><td class="mono">${detail}</td></tr>`).join('')
+        }</tbody></table></div>`;
+      }
+
+      document.querySelectorAll('#preview-tabs button').forEach((b) => {
+        b.onclick = () => setPreviewMode(b.dataset.mode);
+      });
+      document.querySelectorAll('[data-view]').forEach((b) => {
+        b.onclick = () => {
+          setPreviewMode(b.dataset.view);
+          document.getElementById('iframe-stage').scrollIntoView({ behavior: 'smooth' });
+        };
+      });
+      document.getElementById('btn-run-live-diag').onclick = runLiveDiagnostics;
+
+      pollActivity().then(() => setPreviewMode('split'));
+      setInterval(pollActivity, 3000);
+    })();
+  </script>
+</body>
+
+</html>

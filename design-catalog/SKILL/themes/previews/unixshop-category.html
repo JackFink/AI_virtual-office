@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIXSHOP Category — 카테고리 상품 목록 (유닉스 쇼룸 커머스)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root,
+    html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-subtle: #F4F4F4;
+      --text-main: #151515;
+      --text-muted: #545454;
+      --border: #E5E5E5;
+      --primary: #151515;
+      --primary-text: #FFFFFF;
+      --accent-blue: #0369A1;
+      --promo-bg: #151515;
+      --promo-text: #FFFFFF;
+      --danger: #B91C1C;
+    }
+
+    html[data-mode="dark"] {
+      --bg-base: #151515;
+      --bg-subtle: #222222;
+      --text-main: #F4F4F4;
+      --text-muted: #B0B0B0;
+      --border: #333333;
+      --primary: #0CA4F9;
+      --primary-text: #0F172A;
+      --accent-blue: #38BDF8;
+      --promo-bg: #0A0A0A;
+      --promo-text: #F4F4F4;
+      --danger: #F87171;
+    }
+
+    :root {
+      --font-display: "Poppins", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-card: 0px;
+      --radius-btn: 2px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: -0.04em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; }
+    button, input, select, a { font-family: inherit; font-size: inherit; letter-spacing: inherit; color: inherit; }
+    a { text-decoration: none; }
+
+    /* 1. 상단 프로모션 바 & 스티키 GNB 헤더 */
+    .promo-topbar {
+      background-color: var(--promo-bg);
+      color: var(--promo-text);
+      min-height: 44px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .promo-topbar.is-hidden { display: none; }
+
+    .promo-btn {
+      min-width: 44px;
+      min-height: 44px;
+      background: transparent;
+      border: none;
+      color: var(--promo-text);
+      cursor: pointer;
+    }
+
+    .gnb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-base);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gnb-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-slash {
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background-color: var(--accent-blue);
+      transform: skewX(-18deg);
+    }
+
+    .page-route-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      flex-wrap: wrap;
+      max-width: 100%;
+      flex-wrap: wrap;
+      max-width: 100%;
+      flex-wrap: wrap;
+      max-width: 100%;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+    }
+
+    .route-pill {
+      min-height: 44px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: var(--radius-btn);
+      white-space: nowrap;
+    }
+
+    .route-pill[aria-current="page"] {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .gnb-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .gnb-link {
+      min-height: 44px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .gnb-link.is-highlight {
+      color: var(--accent-blue);
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    .gnb-right {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+    }
+
+    .view-btn {
+      min-height: 44px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-btn);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .view-btn[aria-pressed="true"] {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 2. 뷰포트 모드 레이아웃 */
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col,
+    html[data-view="mobile"] .gnb-nav { display: none; }
+    html[data-view="mobile"] .stage-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    html[data-view="split"] .gnb-nav { display: none; }
+    html[data-view="split"] .stage-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 24px;
+      align-items: start;
+    }
+    html[data-view="split"] .web-col {
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    /* 3. 비대칭 카테고리 에디토리얼 히어로 헤더 (cat_00.png 재현) */
+    .cat-hero-band {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .cat-hero-copy {
+      padding: 36px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb strong { color: var(--text-main); }
+
+    .cat-hero-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-top: 20px;
+    }
+
+    .cat-hero-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .cat-hero-visual {
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cat-hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ai-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* 4. 6열 서브카테고리 언더라인 탭 + 필터/제품수/정렬 바 */
+    .cat-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    .subcat-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .subcat-tab {
+      min-height: 50px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 140ms ease-out, border-color 140ms ease-out;
+    }
+
+    .subcat-tab[aria-selected="true"] {
+      color: var(--text-main);
+      font-weight: 700;
+      border-bottom-color: var(--text-main);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prd-count-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .sort-select {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-drawer-inline {
+      display: none;
+      padding: 20px;
+      margin-bottom: 24px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .filter-drawer-inline.is-open { display: flex; }
+
+    .filter-chip-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: 0 12px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    /* 5. 4열 1:1 #F4F4F4 스튜디오 상품 그리드 (정가 취소선 포함, cat_01.png 재현) */
+    .cat-prd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 16px;
+      row-gap: 40px;
+    }
+
+    .cat-prd-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-thumb-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .cat-thumb-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cat-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 240ms var(--ease-out);
+    }
+
+    .cat-prd-card:hover .cat-thumb-img {
+      transform: scale(1.04);
+    }
+
+    .compare-toggle-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .compare-toggle-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .member-tag {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 4px 8px;
+      background-color: #151515;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .meta-line-1,
+    .meta-line-2 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prd-title-link {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .prd-title-link:hover { text-decoration: underline; }
+
+    .price-inline {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .disc-rate {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .sale-price {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .model-code {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0;
+    }
+
+    .origin-price {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 6. 페이지네이션 (cat_02.png 재현) */
+    .pagination-bar {
+      margin-top: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .page-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .page-btn[aria-current="page"] {
+      color: var(--text-main);
+      font-weight: 700;
+      border-bottom: 2px solid var(--text-main);
+    }
+
+    /* 7. 하단 플로팅 제품 비교 바 & 비교 모달 (cat_00.png 재현) */
+    .compare-float-pill {
+      margin-top: 36px;
+      padding: 12px 20px;
+      background-color: #151515;
+      color: #FFFFFF;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .compare-open-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      background-color: #FFFFFF;
+      color: #151515;
+      border: none;
+      border-radius: var(--radius-btn);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .state-box {
+      padding: 28px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .state-box.is-error { border-color: var(--danger); }
+    .sk-square { aspect-ratio: 1 / 1; background-color: var(--bg-subtle); border: 1px solid var(--border); }
+    .sk-bar { height: 14px; background-color: var(--border); margin-top: 8px; }
+
+    /* 푸터 */
+    .unix-footer {
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      padding: 44px 24px;
+    }
+
+    .unix-footer-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 비교 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-card {
+      width: min(760px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .compare-table th {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      width: 120px;
+    }
+
+    /* 모바일 쇼룸 카테고리 시뮬레이터 (.mobile-shell) */
+    .mobile-shell {
+      background-color: var(--bg-base);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .m-cat-banner {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .m-subtabs {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+    }
+
+    .m-subtab {
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .m-subtab.is-active {
+      color: var(--text-main);
+      font-weight: 700;
+      border-bottom-color: var(--text-main);
+    }
+
+    .m-grid-2 {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .quick-top-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 20px;
+      z-index: 35;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      box-shadow: 4px 2px 8px rgba(0, 0, 0, 0.15);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .gnb-header { position: relative; }
+      .gnb-nav { display: none; }
+      .gnb-inner { flex-wrap: wrap; padding: 8px 16px; }
+      .cat-hero-band { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+      .cat-hero-copy { padding: 8px 0; }
+      .cat-hero-title { margin-top: 4px; font-size: 24px; }
+      .subcat-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cat-prd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+      .cat-container { padding: 24px 16px 56px; }
+      html[data-view="split"] .stage-shell { grid-template-columns: 1fr; padding: 12px 16px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <div class="promo-topbar" id="promoBar">
+    <span>공식몰 카테고리 전 품목 무료배송 &amp; 제품 스펙 비교 지원</span>
+    <button type="button" class="promo-btn" id="closePromoBtn" aria-label="프로모션 닫기">✕</button>
+  </div>
+
+  <header class="gnb-header">
+    <div class="gnb-inner">
+      <div class="brand-cluster">
+        <a href="./unixshop.html" class="brand-wordmark">UNIX<span class="brand-slash" aria-hidden="true"></span></a>
+        <nav class="page-route-pills" aria-label="쇼룸 페이지 전환">
+          <a href="./unixshop.html" class="route-pill">메인 쇼룸</a>
+          <a href="./unixshop-category.html" class="route-pill" aria-current="page">카테고리</a>
+          <a href="./unixshop-detail.html?id=un-w3971" class="route-pill">상품 상세</a>
+          <a href="./unixshop-compare.html" class="route-pill">비교하기</a>
+          <a href="./unixshop-brand.html" class="route-pill">브랜드</a>
+          <a href="./unixshop-company.html" class="route-pill">회사소개</a>
+          <a href="./unixshop-checkout.html" class="route-pill">장바구니·결제</a>
+        </nav>
+      </div>
+
+      <nav class="gnb-nav" aria-label="카테고리 메뉴">
+        <button type="button" class="gnb-link is-highlight" data-top-cat="all">NEW / 전체</button>
+        <button type="button" class="gnb-link" data-top-cat="airshot">에어샷</button>
+        <button type="button" class="gnb-link" data-top-cat="dryer">드라이어</button>
+        <button type="button" class="gnb-link" data-top-cat="iron">고데기</button>
+        <button type="button" class="gnb-link" data-top-cat="acc">액세서리</button>
+        <button type="button" class="gnb-link" data-top-cat="living">뷰티/가전</button>
+      </nav>
+
+      <div class="gnb-right">
+        <div class="view-switcher" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="view-btn" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="view-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="view-btn" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="icon-btn" id="modeToggleBtn">다크 전환</button>
+        <a href="../../../index.html" id="dashBackBtn" class="icon-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-shell" id="top">
+    <!-- 데스크톱/반응형 카테고리 페이지 (.web-col) -->
+    <div class="web-col">
+      <section class="cat-hero-band" aria-label="카테고리 대표 배너">
+        <div class="cat-hero-copy">
+          <nav class="breadcrumb" aria-label="현재 위치">
+            <a href="./unixshop.html">HOME</a>
+            <span>/</span>
+            <strong id="catCrumbLabel">NEW</strong>
+          </nav>
+          <h1 class="cat-hero-title" id="catTitleLabel">NEW</h1>
+          <p class="cat-hero-sub" id="catSubLabel">지금, 새로운 헤어케어 라인업을 만나보세요.</p>
+          <span class="ai-caption">카테고리 라이프스타일 배너 (AI 생성)</span>
+        </div>
+        <div class="cat-hero-visual">
+          <img src="./img/cat-bathroom-hero.jpg" alt="AI 생성 — 화이트 타일 욕실 벽면에 거치된 헤이즈 블루 드라이어 카테고리 화보" id="catHeroImg" />
+        </div>
+      </section>
+
+      <section class="cat-container" aria-label="상품 목록 및 필터">
+        <div class="subcat-tabs" role="tablist" aria-label="세부 카테고리 탭">
+          <button type="button" class="subcat-tab" role="tab" data-cat="all" aria-selected="true">전체</button>
+          <button type="button" class="subcat-tab" role="tab" data-cat="airshot" aria-selected="false">에어샷</button>
+          <button type="button" class="subcat-tab" role="tab" data-cat="dryer" aria-selected="false">드라이어</button>
+          <button type="button" class="subcat-tab" role="tab" data-cat="iron" aria-selected="false">고데기</button>
+          <button type="button" class="subcat-tab" role="tab" data-cat="acc" aria-selected="false">액세서리</button>
+          <button type="button" class="subcat-tab" role="tab" data-cat="living" aria-selected="false">뷰티/가전</button>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="toolbar-left">
+            <button type="button" class="icon-btn" id="filterToggleBtn" aria-expanded="false">⇅ 필터</button>
+            <span class="prd-count-label" id="prdCountText">12개의 제품</span>
+          </div>
+          <div class="toolbar-right">
+            <div class="filter-chip-group" role="group" aria-label="화면 상태 점검">
+              <button type="button" class="filter-chip" data-state="ready" aria-pressed="true">정상</button>
+              <button type="button" class="filter-chip" data-state="loading" aria-pressed="false">로딩</button>
+              <button type="button" class="filter-chip" data-state="empty" aria-pressed="false">빈 화면</button>
+              <button type="button" class="filter-chip" data-state="error" aria-pressed="false">오류</button>
+            </div>
+            <label for="sortSelect" class="ai-caption" style="font-size:12px;">정렬</label>
+            <select id="sortSelect" class="sort-select" aria-label="정렬 기준">
+              <option value="new">신상품순</option>
+              <option value="price-asc">낮은가격순</option>
+              <option value="price-desc">높은가격순</option>
+              <option value="disc-desc">할인율순</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-drawer-inline" id="filterPanel">
+          <div class="filter-chip-group" role="group" aria-label="가격대 필터">
+            <strong style="font-size:13px;margin-right:4px;">가격대</strong>
+            <button type="button" class="filter-chip" data-price-range="all" aria-pressed="true">전체 가격</button>
+            <button type="button" class="filter-chip" data-price-range="under5" aria-pressed="false">5만원 이하</button>
+            <button type="button" class="filter-chip" data-price-range="5to15" aria-pressed="false">5만 ~ 15만원</button>
+            <button type="button" class="filter-chip" data-price-range="over15" aria-pressed="false">15만원 이상</button>
+          </div>
+          <button type="button" class="filter-chip" id="memberOnlyChip" aria-pressed="false">회원특가 상품만</button>
+        </div>
+
+        <div id="catGridArea"></div>
+
+        <nav class="pagination-bar" id="paginationBar" aria-label="상품 목록 페이지 이동"></nav>
+
+        <div class="compare-float-pill">
+          <span id="compareStatusText">마음에 드는 제품, 비교하기로 더 똑똑하게! (비교함 2개 선택됨)</span>
+          <button type="button" class="compare-open-btn" id="openCompareModalBtn">스펙 비교하기</button>
+        </div>
+      </section>
+
+      <footer class="unix-footer">
+        <div class="unix-footer-inner">
+          <div>
+            <strong style="color:var(--text-main);font-family:var(--font-display);">UNIX CATEGORY SHOWROOM</strong>
+            <p style="margin-top:6px;">카드를 클릭하면 해당 제품의 상세 페이지(unixshop-detail.html)로 이동합니다.</p>
+          </div>
+          <span>시각 에셋: 전수 자체 생성 (AI 생성 표기 준수)</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- 모바일 390px 카테고리 시뮬레이터 (.mobile-shell) -->
+    <aside class="mobile-shell" aria-label="모바일 카테고리 뷰">
+      <div class="promo-topbar" style="min-height:36px;font-size:11px;justify-content:center;">카테고리 전 품목 무료배송</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--border);">
+        <a href="./unixshop.html?view=mobile" class="brand-wordmark" style="font-size:18px;">UNIX<span class="brand-slash" aria-hidden="true"></span></a>
+        <a href="./unixshop-detail.html?view=mobile&id=un-w3971" class="icon-btn">상세 보기 ›</a>
+      </div>
+
+      <div class="m-cat-banner">
+        <div>
+          <span class="ai-caption">HOME / CATEGORY</span>
+          <p style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-top:4px;" id="mCatTitle">NEW</p>
+          <span class="ai-caption">AI 생성 배너</span>
+        </div>
+        <img src="./img/cat-bathroom-hero.jpg" alt="AI 생성 — 모바일 카테고리 배너 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--border);" />
+      </div>
+
+      <div class="m-subtabs" role="tablist" aria-label="모바일 서브카테고리">
+        <button type="button" class="m-subtab is-active" data-m-cat="all">전체</button>
+        <button type="button" class="m-subtab" data-m-cat="airshot">에어샷</button>
+        <button type="button" class="m-subtab" data-m-cat="dryer">드라이어</button>
+        <button type="button" class="m-subtab" data-m-cat="iron">고데기</button>
+        <button type="button" class="m-subtab" data-m-cat="acc">액세서리</button>
+      </div>
+
+      <div class="m-grid-2" id="mCatGrid"></div>
+    </aside>
+  </main>
+
+  <button type="button" class="quick-top-btn" id="quickTopBtn" aria-label="맨 위로 이동">↑</button>
+
+  <!-- 제품 스펙 비교 모달 -->
+  <div class="modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:12px;">
+        <h2 class="cat-hero-title" id="compareModalTitle" style="margin-top:0;font-size:18px;">제품 스펙 비교하기</h2>
+        <button type="button" class="icon-btn" id="closeCompareModalBtn">닫기 ✕</button>
+      </div>
+      <div id="compareTableWrap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+
+      const CAT_META = {
+        all: { crumb: "NEW", title: "NEW", sub: "지금, 새로운 헤어케어 라인업을 만나보세요.", img: "./img/cat-bathroom-hero.jpg" },
+        airshot: { crumb: "AIRSHOT", title: "AIRSHOT", sub: "플라즈마 수분 코팅과 코안다 스타일링의 완성, 에어샷 라인업", img: "./img/hero-showroom.jpg" },
+        dryer: { crumb: "DRYER", title: "DRYER", sub: "초고속 디지털 BLDC 모터가 만드는 강력하고 조용한 직진 바람", img: "./img/cat-bathroom-hero.jpg" },
+        iron: { crumb: "HAIR IRON", title: "HAIR IRON", sub: "모발 손상을 줄이는 세라믹 발열판과 무선 테이크아웃 고데기", img: "./img/discover-editorial.jpg" },
+        acc: { crumb: "ACCESSORY", title: "BARREL & ACC", sub: "스타일링 완성도를 높이는 전용 배럴·브러시·보관 케이스", img: "./img/hero-airflow.jpg" },
+        living: { crumb: "BEAUTY / LIVING", title: "BEAUTY & LIVING", sub: "일상 공간에 스며드는 미니멀 웰니스 디바이스", img: "./img/style-library.jpg" }
+      };
+
+      const CATALOG = [
+        { id: "un-w3971", name: "에어샷 랩모션 플라즈마 스타일러", model: "UN-W3971", cat: "airshot", sale: 199000, origin: 249000, disc: 20, member: true, motor: "초고속 BLDC", weight: "380g", cord: "유선 2.0m", img: "./img/prd-styler-kit.jpg" },
+        { id: "un-a7300n", name: "디오 BLDC 저소음 드라이어", model: "UN-A7300N", cat: "dryer", sale: 89000, origin: 109900, disc: 19, member: false, motor: "저소음 BLDC", weight: "355g", cord: "유선 1.8m", img: "./img/prd-ring-dryer.jpg" },
+        { id: "un-a7610", name: "에어스피더 하이스피드 BLDC", model: "UN-A7610", cat: "dryer", sale: 61200, origin: 79000, disc: 23, member: false, motor: "하이스피드 BLDC", weight: "340g", cord: "유선 1.8m", img: "./img/hero-airflow.jpg" },
+        { id: "uci-a2020n", name: "테이크아웃4 무선 미니 고데기", model: "UCI-A2020N", cat: "iron", sale: 34900, origin: 38000, disc: 8, member: true, motor: "세라믹 히터", weight: "198g", cord: "USB-C 무선", img: "./img/prd-cordless-iron.jpg" },
+        { id: "un-a9300b", name: "디오 폴드 프리볼트 드라이어", model: "UN-A9300B", cat: "dryer", sale: 149000, origin: 199000, disc: 25, member: true, motor: "프리볼트 BLDC", weight: "370g", cord: "접이식 프리볼트", img: "./img/prd-ring-dryer.jpg" },
+        { id: "un-3970bag", name: "미니 하드쉘 캐리어 보관백", model: "UN-3970BAG", cat: "acc", sale: 37000, origin: 42000, disc: 12, member: false, motor: "전용 액세서리", weight: "410g", cord: "방수 하드쉘", img: "./img/prd-storage-case.jpg" },
+        { id: "un-b1992sp", name: "에어샷 T 플라즈마 드라이어", model: "UN-B1992SP", cat: "airshot", sale: 199000, origin: 249000, disc: 20, member: false, motor: "플라즈마 BLDC", weight: "365g", cord: "유선 2.0m", img: "./img/hero-showroom.jpg" },
+        { id: "uci-a4140n", name: "글램 웨이브 프리볼트 봉고데기", model: "UCI-A4140N", cat: "iron", sale: 47200, origin: 59000, disc: 20, member: false, motor: "40mm 배럴 히터", weight: "310g", cord: "프리볼트 회전식", img: "./img/prd-cordless-iron.jpg" },
+        { id: "ub-3000", name: "에어 쿠션 우드 헤어 브러시", model: "UB-3000", cat: "acc", sale: 19600, origin: 22000, disc: 11, member: false, motor: "정전기 방지 핀", weight: "95g", cord: "무전원 케어", img: "./img/prd-storage-case.jpg" },
+        { id: "un-d1970", name: "에어샷 듀얼모션 스타일러 세트", model: "UN-D1970", cat: "airshot", sale: 322000, origin: 379000, disc: 15, member: true, motor: "듀얼 노즐 BLDC", weight: "395g", cord: "유선 2.0m", img: "./img/prd-styler-kit.jpg" },
+        { id: "un-a9500", name: "마스터 디오 프로페셔널 드라이어", model: "UN-A9500", cat: "living", sale: 259000, origin: 290000, disc: 11, member: false, motor: "6-FIT 살롱 BLDC", weight: "360g", cord: "살롱 3.0m", img: "./img/detail-dark-hero.jpg" },
+        { id: "un-acc40", name: "코안다 40mm 스타일링 배럴", model: "UN-ACC40", cat: "acc", sale: 35100, origin: 39000, disc: 10, member: false, motor: "에어샷 호환 배럴", weight: "82g", cord: "자석 결합식", img: "./img/prd-styler-kit.jpg" }
+      ];
+
+      let activeCat = CAT_META[params.get("cat")] ? params.get("cat") : "all";
+      let activeSort = "new";
+      let activePrice = "all";
+      let memberOnly = false;
+      let activePage = 1;
+      let uiState = "ready";
+      let compareIds = ["un-w3971", "un-a7300n"];
+      const PER_PAGE = 8;
+
+      const fmtWon = (n) => "₩" + n.toLocaleString("ko-KR");
+      const fmtNum = (n) => n.toLocaleString("ko-KR");
+
+      /* 뷰포트 전환 */
+      const viewBtns = document.querySelectorAll("[data-view-target]");
+      function applyView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        viewBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) applyView(params.get("view"));
+      viewBtns.forEach((b) => b.addEventListener("click", () => applyView(b.dataset.viewTarget)));
+
+      /* 라이트/다크 전환 */
+      const modeToggleBtn = document.getElementById("modeToggleBtn");
+      modeToggleBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeToggleBtn.textContent = next === "dark" ? "라이트 전환" : "다크 전환";
+      });
+
+      document.getElementById("closePromoBtn").addEventListener("click", () => {
+        document.getElementById("promoBar").classList.add("is-hidden");
+      });
+
+      /* 필터링 및 렌더링 */
+      function getFiltered() {
+        let list = activeCat === "all" ? [...CATALOG] : CATALOG.filter((p) => p.cat === activeCat);
+        if (activePrice === "under5") list = list.filter((p) => p.sale <= 50000);
+        if (activePrice === "5to15") list = list.filter((p) => p.sale > 50000 && p.sale <= 150000);
+        if (activePrice === "over15") list = list.filter((p) => p.sale > 150000);
+        if (memberOnly) list = list.filter((p) => p.member);
+
+        if (activeSort === "price-asc") list.sort((a, b) => a.sale - b.sale);
+        if (activeSort === "price-desc") list.sort((a, b) => b.sale - a.sale);
+        if (activeSort === "disc-desc") list.sort((a, b) => b.disc - a.disc);
+        return list;
+      }
+
+      function renderAll() {
+        const meta = CAT_META[activeCat] || CAT_META.all;
+        document.getElementById("catCrumbLabel").textContent = meta.crumb;
+        document.getElementById("catTitleLabel").textContent = meta.title;
+        document.getElementById("catSubLabel").textContent = meta.sub;
+        document.getElementById("catHeroImg").src = meta.img;
+        document.getElementById("mCatTitle").textContent = meta.title;
+
+        document.querySelectorAll(".subcat-tab").forEach((t) => {
+          t.setAttribute("aria-selected", String(t.dataset.cat === activeCat));
+        });
+        document.querySelectorAll("[data-state]").forEach((s) => {
+          s.setAttribute("aria-pressed", String(s.dataset.state === uiState));
+        });
+
+        const gridArea = document.getElementById("catGridArea");
+        const pageBar = document.getElementById("paginationBar");
+
+        if (uiState === "loading") {
+          gridArea.innerHTML = `<div class="cat-prd-grid">${[1, 2, 3, 4].map(() => `<div><div class="sk-square"></div><div class="sk-bar" style="width:75%"></div><div class="sk-bar" style="width:45%"></div></div>`).join("")}</div>`;
+          pageBar.innerHTML = "";
+          return;
+        }
+        if (uiState === "error") {
+          gridArea.innerHTML = `<div class="state-box is-error" role="alert"><div><strong>카테고리 상품 목록을 불러오지 못했습니다</strong><p class="model-code">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p></div><button type="button" class="icon-btn" id="retryErrBtn">다시 시도</button></div>`;
+          pageBar.innerHTML = "";
+          document.getElementById("retryErrBtn").addEventListener("click", () => { uiState = "ready"; renderAll(); });
+          return;
+        }
+
+        const list = uiState === "empty" ? [] : getFiltered();
+        document.getElementById("prdCountText").textContent = `${list.length}개의 제품`;
+
+        if (!list.length) {
+          gridArea.innerHTML = `<div class="state-box"><div><strong>선택하신 필터 조건에 맞는 제품이 없습니다</strong><p class="model-code">필터를 초기화하면 전체 쇼룸 라인업을 확인할 수 있습니다.</p></div><button type="button" class="icon-btn" id="resetFilterBtn">필터 초기화</button></div>`;
+          pageBar.innerHTML = "";
+          document.getElementById("resetFilterBtn").addEventListener("click", () => {
+            uiState = "ready";
+            activeCat = "all";
+            activePrice = "all";
+            memberOnly = false;
+            document.querySelectorAll("[data-price-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.priceRange === "all")));
+            document.getElementById("memberOnlyChip").setAttribute("aria-pressed", "false");
+            renderAll();
+          });
+          return;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+        if (activePage > totalPages) activePage = 1;
+        const paged = list.slice((activePage - 1) * PER_PAGE, activePage * PER_PAGE);
+
+        gridArea.innerHTML = `<div class="cat-prd-grid">${paged.map((p) => {
+          const inComp = compareIds.includes(p.id);
+          return `
+            <article class="cat-prd-card">
+              <div class="cat-thumb-wrap">
+                <a href="./unixshop-detail.html?id=${p.id}" class="cat-thumb-link">
+                  <img src="${p.img}" alt="AI 생성 — ${p.name} 스튜디오 제품 이미지" class="cat-thumb-img" />
+                </a>
+                ${p.member ? `<span class="member-tag">회원특가</span>` : ""}
+                <button type="button" class="compare-toggle-btn" data-comp-id="${p.id}" aria-pressed="${inComp}">${inComp ? "✓ 비교중" : "+ 비교"}</button>
+              </div>
+              <div class="meta-line-1">
+                <a href="./unixshop-detail.html?id=${p.id}" class="prd-title-link">${p.name}</a>
+                <span class="price-inline"><span class="disc-rate">${p.disc}%</span><span class="sale-price">${fmtWon(p.sale)}</span></span>
+              </div>
+              <div class="meta-line-2">
+                <span class="model-code">${p.model} · AI 생성</span>
+                <span class="origin-price">${fmtNum(p.origin)}</span>
+              </div>
+            </article>
+          `;
+        }).join("")}</div>`;
+
+        gridArea.querySelectorAll("[data-comp-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.compId;
+            if (compareIds.includes(id)) {
+              compareIds = compareIds.filter((x) => x !== id);
+            } else if (compareIds.length < 3) {
+              compareIds.push(id);
+            }
+            document.getElementById("compareStatusText").textContent = `마음에 드는 제품, 비교하기로 더 똑똑하게! (비교함 ${compareIds.length}개 선택됨)`;
+            renderAll();
+          });
+        });
+
+        let pHtml = `<button type="button" class="page-btn" data-page="${Math.max(1, activePage - 1)}" aria-label="이전 페이지">‹</button>`;
+        for (let i = 1; i <= totalPages; i++) {
+          pHtml += `<button type="button" class="page-btn" data-page="${i}" ${i === activePage ? 'aria-current="page"' : ""}>${i}</button>`;
+        }
+        pHtml += `<button type="button" class="page-btn" data-page="${Math.min(totalPages, activePage + 1)}" aria-label="다음 페이지">›</button>`;
+        pageBar.innerHTML = pHtml;
+        pageBar.querySelectorAll("[data-page]").forEach((b) => {
+          b.addEventListener("click", () => {
+            activePage = Number(b.dataset.page);
+            renderAll();
+          });
+        });
+
+        /* 모바일 그리드 동기화 */
+        document.getElementById("mCatGrid").innerHTML = list.slice(0, 6).map((p) => `
+          <article class="cat-prd-card">
+            <div class="cat-thumb-wrap">
+              <a href="./unixshop-detail.html?view=mobile&id=${p.id}" class="cat-thumb-link">
+                <img src="${p.img}" alt="AI 생성 — ${p.name} 모바일 썸네일" class="cat-thumb-img" />
+              </a>
+            </div>
+            <a href="./unixshop-detail.html?view=mobile&id=${p.id}" class="prd-title-link" style="font-size:13px;">${p.name}</a>
+            <div class="meta-line-1">
+              <span class="disc-rate" style="font-size:12px;">${p.disc}%</span>
+              <span class="sale-price" style="font-size:13px;">${fmtWon(p.sale)}</span>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      document.querySelectorAll(".subcat-tab, [data-top-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat || btn.dataset.topCat;
+          activePage = 1;
+          uiState = "ready";
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-m-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-m-cat]").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          activeCat = btn.dataset.mCat;
+          renderAll();
+        });
+      });
+
+      document.getElementById("filterToggleBtn").addEventListener("click", (e) => {
+        const panel = document.getElementById("filterPanel");
+        const open = panel.classList.toggle("is-open");
+        e.currentTarget.setAttribute("aria-expanded", String(open));
+      });
+
+      document.querySelectorAll("[data-price-range]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activePrice = chip.dataset.priceRange;
+          activePage = 1;
+          document.querySelectorAll("[data-price-range]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+          renderAll();
+        });
+      });
+
+      document.getElementById("memberOnlyChip").addEventListener("click", (e) => {
+        memberOnly = !memberOnly;
+        e.currentTarget.setAttribute("aria-pressed", String(memberOnly));
+        activePage = 1;
+        renderAll();
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        activeSort = e.target.value;
+        renderAll();
+      });
+
+      document.querySelectorAll("[data-state]").forEach((s) => {
+        s.addEventListener("click", () => {
+          uiState = s.dataset.state;
+          renderAll();
+        });
+      });
+
+      /* 비교 모달 */
+      const compareModal = document.getElementById("compareModal");
+      document.getElementById("openCompareModalBtn").addEventListener("click", () => {
+        const items = CATALOG.filter((p) => compareIds.includes(p.id));
+        const wrap = document.getElementById("compareTableWrap");
+        if (!items.length) {
+          wrap.innerHTML = `<p class="model-code">상품 카드 우하단의 [+ 비교] 버튼을 눌러 비교할 제품을 선택해 주세요.</p>`;
+        } else {
+          wrap.innerHTML = `
+            <table class="compare-table">
+              <tr><th>제품명</th>${items.map((i) => `<td><strong>${i.name}</strong><br /><span class="model-code">${i.model}</span></td>`).join("")}</tr>
+              <tr><th>혜택가</th>${items.map((i) => `<td><span class="disc-rate">${i.disc}%</span> <strong>${fmtWon(i.sale)}</strong></td>`).join("")}</tr>
+              <tr><th>모터 / 발열</th>${items.map((i) => `<td>${i.motor}</td>`).join("")}</tr>
+              <tr><th>무게</th>${items.map((i) => `<td>${i.weight}</td>`).join("")}</tr>
+              <tr><th>전원 규격</th>${items.map((i) => `<td>${i.cord}</td>`).join("")}</tr>
+              <tr><th>상세 이동</th>${items.map((i) => `<td><a href="./unixshop-detail.html?id=${i.id}" class="icon-btn">상세 보기 ›</a></td>`).join("")}</tr>
+            </table>
+          `;
+        }
+        compareModal.classList.add("is-open");
+      });
+      document.getElementById("closeCompareModalBtn").addEventListener("click", () => compareModal.classList.remove("is-open"));
+      compareModal.addEventListener("click", (e) => { if (e.target === compareModal) compareModal.classList.remove("is-open"); });
+
+      document.getElementById("quickTopBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      renderAll();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

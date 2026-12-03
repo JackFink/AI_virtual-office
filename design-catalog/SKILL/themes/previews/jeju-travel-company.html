@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회사소개 — ORUM 오름트래블랩 (jeju-travel)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-theme="light"] {
+      --bg-base: #FFFFFF; --bg-subtle: #F8FAFC; --text-main: #0F172A; --text-muted: #475569;
+      --border: #E2E8F0; --primary: #2563EB; --primary-text: #FFFFFF; --success: #15803D;
+    }
+    html[data-theme="dark"] {
+      --bg-base: #0F172A; --bg-subtle: #1E293B; --text-main: #F8FAFC; --text-muted: #A3B3C9;
+      --border: #334155; --primary: #2563EB; --primary-text: #FFFFFF; --success: #34D399;
+    }
+    :root { --font-body: "Pretendard", -apple-system, sans-serif; --radius-card: 16px; --radius-btn: 10px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 15px; line-height: 1.55; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background-color: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1376px; margin: 0 auto; padding: 8px 20px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-logo { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+
+    .pill-bar { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-btn); }
+    .pill-link, .view-btn { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .pill-link[aria-current="page"], .view-btn[aria-pressed="true"] { background-color: var(--bg-base); color: var(--text-main); border-color: var(--border); }
+
+    .btn { min-height: 44px; padding: 0 16px; border-radius: var(--radius-btn); border: 1px solid var(--border); background-color: var(--bg-base); color: var(--text-main); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .btn-primary { background-color: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    .stage-wrap { max-width: 1376px; margin: 0 auto; padding: 24px 20px 64px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+
+    .web-col { display: flex; flex-direction: column; gap: 20px; }
+    .card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 24px; }
+    .hero-2col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; }
+
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 12px; overflow: hidden; }
+    .corp-table th, .corp-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; background-color: var(--bg-base); }
+    .corp-table th { width: 175px; color: var(--text-muted); font-weight: 600; }
+
+    .val-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .loc-2grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #0F172A; color: #FFFFFF; border-radius: 10px; padding: 12px 18px; font-size: 13px; font-weight: 600; display: none; }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .topbar { position: relative; }
+      .hero-2col, .val-3grid, .loc-2grid, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .corp-table th { width: 120px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="./jeju-travel.html" class="brand-logo">ORUM</a>
+        <nav class="pill-bar" aria-label="오름 테마 화면 전환">
+          <a href="./jeju-travel.html" class="pill-link">동선 빌더 홈</a>
+          <a href="./jeju-travel-category.html" class="pill-link">권역별 명소·숙소</a>
+          <a href="./jeju-travel-detail.html?id=seongsan" class="pill-link">장소 상세</a>
+          <a href="./jeju-travel-company.html" class="pill-link" aria-current="page">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="pill-bar" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="view-btn" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="view-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="view-btn" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="btn" id="modeToggleBtn">다크 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="web-col">
+      <section class="card hero-2col" aria-label="오름트래블랩 기업 비전">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">ABOUT ORUM · 로컬 트래블 테크</span>
+          <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.03em;line-height:1.3;">불필요한 장거리 왕복을 줄이고, 제주의 권역별 결을 깊이 경험하도록 돕습니다</h1>
+          <p style="color:var(--text-muted);">
+            주식회사 오름트래블랩(시안용 가상 법인)은 제주 5대 권역 지리 데이터 기반의 여행 동선 설계 도구와 로컬 독채 스테이 큐레이션 서비스를 운영합니다.
+          </p>
+        </div>
+        <figure style="border-radius:12px;border:1px solid var(--border);overflow:hidden;background-color:var(--bg-base);">
+          <img src="./img/jeju-stay.jpg" alt="AI 생성 — 제주 현무암 돌담과 정원이 어우러진 로컬 스테이 전경" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+          <figcaption style="padding:8px 12px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);">제주 로컬 독채 스테이 파트너 공간 콘셉트 (AI 생성)</figcaption>
+        </figure>
+      </section>
+
+      <section class="card" aria-label="기업 기본 정보">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h2 style="font-size:19px;font-weight:700;">기본 회사정보</h2>
+          <span style="font-size:12px;color:var(--text-muted);">디자인 테마 시연용 가상 법인 예시 데이터</span>
+        </div>
+        <table class="corp-table">
+          <tbody>
+            <tr><th scope="row">상호 (법인명)</th><td>주식회사 오름트래블랩 (ORUM Travel Lab Inc.)</td></tr>
+            <tr><th scope="row">대표이사</th><td>고민준 (시안 예시)</td></tr>
+            <tr><th scope="row">설립일</th><td>2022년 5월 20일</td></tr>
+            <tr><th scope="row">주요 사업</th><td>권역별 여행 동선 플래너 앱 운영, 로컬 스테이·자연유산 해설 콘텐츠 큐레이션</td></tr>
+            <tr><th scope="row">제주 본사 소재지</th><td>제주특별자치도 제주시 첨단로 000, 제주이노베이션센터 4층 (시안 예시 주소)</td></tr>
+            <tr><th scope="row">대표 전화 · 이메일</th><td>064-000-0520 · partner@orum-demo.kr</td></tr>
+            <tr><th scope="row">관광사업자 구분</th><td>국내여행업 · 로컬 콘텐츠 플랫폼 (시안 예시)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="val-3grid" aria-label="핵심 운영 원칙">
+        <article class="card" style="background-color:var(--bg-base);">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">01 · ROUTE EFFICIENCY</span>
+          <h3 style="font-size:17px;font-weight:700;margin-top:6px;">권역 중심 저탄소 동선</h3>
+          <p style="font-size:14px;color:var(--text-muted);margin-top:6px;">동부·서부·남부·북부·중산간 권역을 묶어 이동 시간과 렌터카 주행 거리를 줄입니다.</p>
+        </article>
+        <article class="card" style="background-color:var(--bg-base);">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">02 · HERITAGE RESPECT</span>
+          <h3 style="font-size:17px;font-weight:700;margin-top:6px;">자연유산 공식 정보 준수</h3>
+          <p style="font-size:14px;color:var(--text-muted);margin-top:6px;">유네스코 세계자연유산 탐방 예약제·휴식년제 정보를 정확하게 안내합니다.</p>
+        </article>
+        <article class="card" style="background-color:var(--bg-base);">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">03 · LOCAL STAY</span>
+          <h3 style="font-size:17px;font-weight:700;margin-top:6px;">마을 건축 스테이 발굴</h3>
+          <p style="font-size:14px;color:var(--text-muted);margin-top:6px;">제주 전통 돌집과 마을 유휴 공간을 재생한 소규모 스테이와 상생합니다.</p>
+        </article>
+      </section>
+
+      <section class="loc-2grid" aria-label="오시는 길 및 연혁">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 style="font-size:18px;font-weight:700;">오시는 길 · 제주 본사</h2>
+          <svg viewBox="0 0 520 190" role="img" aria-label="제주 첨단과학기술단지 본사 약도" style="width:100%;border-radius:12px;border:1px solid var(--border);background-color:var(--bg-base);">
+            <path d="M40,140 Q260,70 480,130" fill="none" stroke="#CBD5E1" stroke-width="8" />
+            <rect x="220" y="34" width="180" height="46" rx="10" fill="#2563EB" />
+            <text x="310" y="62" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">ORUM 제주 본사 4F</text>
+            <rect x="52" y="114" width="140" height="36" rx="8" fill="#F8FAFC" stroke="#94A3B8" />
+            <text x="122" y="137" fill="#0F172A" font-size="12" font-weight="600" text-anchor="middle">제주국제공항 차량 25분</text>
+          </svg>
+          <p style="font-size:13px;color:var(--text-muted);">제주국제공항에서 5·16도로 방면 차량 약 25분 · 방문자 전용 주차 구역 완비</p>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <h2 style="font-size:18px;font-weight:700;">주요 연혁</h2>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:14px;color:var(--text-muted);">
+              <li><strong style="color:var(--text-main);">2026</strong> — ORUM 권역 동선 빌더 2.0 개편</li>
+              <li><strong style="color:var(--text-main);">2024</strong> — 제주 5대 권역 로컬 독채 스테이 제휴 80곳 달성</li>
+              <li><strong style="color:var(--text-main);">2023</strong> — 세계자연유산 탐방 안내 가이드 연동</li>
+              <li><strong style="color:var(--text-main);">2022</strong> — 주식회사 오름트래블랩 제주 본사 설립</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary" id="partnerBtn" style="width:100%;">스테이 입점 · 관광 제휴 문의</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 회사소개">
+      <div style="padding:12px 16px;background-color:var(--bg-subtle);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-weight:700;">
+        <span>ORUM 회사소개</span>
+        <span style="font-size:12px;color:var(--primary);">JEJU HQ</span>
+      </div>
+      <img src="./img/jeju-seongsan.jpg" alt="AI 생성 — 제주 성산 해안 풍경 모바일 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <span style="font-size:11px;color:var(--text-muted);">제주 해안 화보 (AI 생성)</span>
+        <strong style="font-size:17px;">주식회사 오름트래블랩</strong>
+        <p style="color:var(--text-muted);">설립 2022.05 · 대표 고민준 (시안 예시)<br/>제주시 첨단로 000, 4층</p>
+        <a href="./jeju-travel.html?view=mobile" class="btn btn-primary" style="width:100%;">동선 빌더 홈 이동</a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="jejuToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+
+      const toast = document.getElementById("jejuToast");
+      document.getElementById("partnerBtn").addEventListener("click", () => {
+        toast.textContent = "제휴 문의: partner@orum-demo.kr (시안 예시)";
+        toast.classList.add("is-show");
+        setTimeout(() => toast.classList.remove("is-show"), 2300);
+      });
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

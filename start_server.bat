@@ -34,9 +34,8 @@ for /f "tokens=5" %%P in ('netstat -ano ^| findstr /R /C:":%PORT% .*LISTENING"')
 if defined EXISTING_PID goto :ALREADY_RUNNING
 
 set "PY_CMD="
-where python >nul 2>&1
-if "%ERRORLEVEL%"=="0" set "PY_CMD=python"
-if not defined PY_CMD if exist "%~dp0.venv\Scripts\python.exe" set "PY_CMD=%~dp0.venv\Scripts\python.exe"
+if exist "%~dp0.venv\Scripts\python.exe" set "PY_CMD=%~dp0.venv\Scripts\python.exe"
+if not defined PY_CMD where python >nul 2>&1 && set "PY_CMD=python"
 if not defined PY_CMD goto :NO_PYTHON
 
 echo ============================================================

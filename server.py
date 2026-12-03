@@ -13,6 +13,7 @@ import re
 import secrets
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -39,6 +40,7 @@ from backend.config_paths import (
     TEAMS_CONFIG_FILE,
     PARTS_DIR,
     DELIVERABLES_DIR,
+    DESIGN_CATALOG_DIR,
     RUNTIME_STATE_DIR,
     ORCHESTRATOR_STATE_FILE,
     ensure_config_directories,
@@ -88,6 +90,90 @@ from backend.team_manager import (
     resolve_team_local_path,
     set_active_team,
     update_team_workspace_only,
+)
+from backend.voice_service import (
+    VOICE_PRESETS,
+    get_voice_service_status,
+    save_voice_settings,
+    synthesize_speech_bytes,
+    transcribe_audio_bytes,
+    warmup_voice_models,
+)
+from backend.github_client import (
+    ensure_git_repo,
+    get_git_repo_status,
+    get_github_status,
+    git_commit_and_push,
+    git_pull_repo,
+    list_github_repos,
+    load_github_config,
+    sanitize_github_config,
+    save_github_config,
+    verify_github_token,
+)
+from backend.figma_client import (
+    build_figma_prompt_context,
+    extract_figma_file_key,
+    fetch_figma_design_bundle,
+    get_figma_status,
+    load_figma_config,
+    sanitize_figma_config,
+    save_figma_config,
+    verify_figma_token,
+)
+from backend.design_catalog import (
+    build_design_catalog_prompt_context,
+    get_design_catalog_payload,
+    get_design_theme_detail,
+    read_design_guide_doc,
+    save_design_catalog_config,
+    sync_catalog_from_source,
+)
+from backend.knowledge_base import (
+    add_kb_note_tag,
+    get_kb_note,
+    load_kb_config,
+    query_kb_prompt_context,
+    save_kb_config,
+    save_kb_note,
+    scan_knowledge_graph,
+    sync_vault_from_source,
+)
+from backend.relationship_manager import (
+    EFFORT_LEVEL_META,
+    apply_relationship_mutation,
+    build_relationship_roster,
+    execute_collaborative_office_talk,
+    get_relationships_payload,
+    set_employee_hand_raised,
+)
+from backend.secretary_manager import (
+    build_comprehensive_secretary_report,
+    build_deliverable_links_for_mission,
+    confirm_secretary_proposal,
+    create_or_handle_secretary_turn,
+    find_target_mission_for_report,
+    get_secretary_overview_payload,
+    list_secretaries,
+    load_secretary_settings,
+    resolve_active_secretary,
+    save_secretary_settings,
+)
+from backend.rea_client import (
+    analyze_target_quick,
+    build_rea_prompt_context,
+    get_rea_status,
+    save_rea_config,
+)
+from backend import (
+    bot_memory,
+    bot_runtime,
+    bot_scheduler,
+    browser_agent,
+    channel_bridge,
+    local_llm_client,
+    routine_recorder,
+    workstation_manager,
 )
 
 ensure_config_directories()
@@ -525,7 +611,7 @@ def set_cli_slot_model(slot_key: str, selected_model: str) -> Dict[str, Any]:
 # Initialize slots on startup
 load_cli_slots()
 
-_STATE_LOCK = threading.Lock()
+_STATE_LOCK = threading.RLock()
 _ACTIVE_PIDS: Dict[int, str] = {}
 _ACTIVE_PID_META: Dict[int, Dict[str, str]] = {}
 _BRIDGE_TOKEN = secrets.token_urlsafe(32)
@@ -3902,6 +3988,10 @@ def graceful_shutdown_orchestrator(reason: str = "서버 종료 감지") -> None
             return
         _SHUTDOWN_HANDLED = True
     _SERVER_SHUTTING_DOWN.set()
+    try:
+        bot_runtime.stop_bot_daemons()
+    except Exception:
+        pass
 
     pids_to_kill: List[int] = []
     running_mids: List[str] = []
@@ -4175,6 +4265,14 @@ GITHUB_SKILL_CATALOG: List[Dict[str, str]] = [
         "url": "https://github.com/cathrynlavery/diagram-design",
         "summary": "단조로운 기본 차트 대신 편집 디자인 시스템 기반의 독립형 HTML + 인라인 SVG 다이어그램(52종) 작성",
     },
+    {
+        "id": "reverse-engineer-anything",
+        "label": "Reverse Engineer Anything (REA)",
+        "icon": "🔬",
+        "repo": "morluto/rea",
+        "url": "https://github.com/morluto/rea",
+        "summary": "JS/Electron/ASAR·바이너리·모바일 앱 정적·동적 역공학 분석 및 Evidence 기반 클린룸 명세 생성",
+    },
 ]
 
 _GITHUB_SKILL_ALIASES: Dict[str, str] = {
@@ -4188,9 +4286,17 @@ _GITHUB_SKILL_ALIASES: Dict[str, str] = {
     "diagram-design": "diagram-design",
     "diagram design": "diagram-design",
     "diagram_design": "diagram-design",
+    "rea": "reverse-engineer-anything",
+    "morluto/rea": "reverse-engineer-anything",
+    "reverse-engineer-anything": "reverse-engineer-anything",
+    "reverse_engineer_anything": "reverse-engineer-anything",
 }
 
 _SKILL_MD_CACHE: Dict[str, Tuple[float, str]] = {}
+SKILL_TARGET_AVG_CHARS = 1300
+SKILL_WARN_THRESHOLD_CHARS = 1500
+SKILL_MAX_CHARS_PER_SKILL = 5000
+SKILL_TOTAL_CHAR_BUDGET = 15000
 
 
 def _locate_skill_md(skill_slug: str) -> Optional[Path]:
@@ -4206,15 +4312,54 @@ def _locate_skill_md(skill_slug: str) -> Optional[Path]:
 
 def get_installed_github_skills_catalog() -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
+    seen_ids: set = set()
+
+    def _build_entry(eid: str, meta: Optional[Dict[str, str]], md_path: Optional[Path], source: str) -> Dict[str, Any]:
+        body = _read_skill_md_body_cached(md_path) if md_path else ""
+        char_count = len(body)
+        first_line = next((ln.lstrip("#*- ").strip() for ln in body.splitlines() if ln.strip()), "")
+        base_meta = meta or {
+            "id": eid,
+            "label": eid,
+            "icon": "🧩" if source == "workspace" else "📦",
+            "repo": f"{source}:{eid}",
+            "url": "",
+            "summary": first_line[:120] or f"{eid} 전문 스킬 지침",
+        }
+        return {
+            **base_meta,
+            "source": source,
+            "installed": md_path is not None,
+            "skill_md_path": str(md_path) if md_path else "",
+            "char_count": char_count,
+            "target_chars": SKILL_TARGET_AVG_CHARS,
+            "warn_threshold_chars": SKILL_WARN_THRESHOLD_CHARS,
+            "exceeds_limit": char_count > SKILL_WARN_THRESHOLD_CHARS,
+            "per_skill_max_chars": SKILL_MAX_CHARS_PER_SKILL,
+            "total_budget_chars": SKILL_TOTAL_CHAR_BUDGET,
+            "max_skills_limit": None,
+        }
+
     for entry in GITHUB_SKILL_CATALOG:
-        md_path = _locate_skill_md(entry["id"])
-        items.append(
-            {
-                **entry,
-                "installed": md_path is not None,
-                "skill_md_path": str(md_path) if md_path else "",
-            }
-        )
+        eid = entry["id"]
+        seen_ids.add(eid)
+        md_path = _locate_skill_md(eid)
+        items.append(_build_entry(eid, entry, md_path, "github"))
+
+    for source, base_dir in (("workspace", WORKSPACE_SKILLS_DIR), ("global", GLOBAL_SKILLS_DIR)):
+        if not base_dir.is_dir():
+            continue
+        for child in sorted(base_dir.iterdir(), key=lambda p: p.name.lower()):
+            if not child.is_dir():
+                continue
+            eid = child.name.strip()
+            if not eid or eid in seen_ids:
+                continue
+            md_path = child / "SKILL.md"
+            if not md_path.is_file():
+                continue
+            seen_ids.add(eid)
+            items.append(_build_entry(eid, None, md_path, source))
     return items
 
 
@@ -4236,9 +4381,10 @@ def _read_skill_md_body_cached(md_path: Path) -> str:
 
 def resolve_equipped_skill_instructions(
     skills: Optional[List[str]],
-    max_chars_per_skill: int = 1500,
+    max_chars_per_skill: int = SKILL_MAX_CHARS_PER_SKILL,
+    total_budget_chars: int = SKILL_TOTAL_CHAR_BUDGET,
 ) -> str:
-    """Resolves installed global/workspace SKILL.md excerpts for any equipped employee skills."""
+    """Resolves installed global/workspace SKILL.md excerpts for any equipped employee skills using short-first total budget allocation (no skill count cap)."""
     if not skills:
         return ""
     cat_by_id = {c["id"]: c for c in GITHUB_SKILL_CATALOG}
@@ -4258,29 +4404,79 @@ def resolve_equipped_skill_instructions(
     if not matched_slugs:
         return ""
 
-    blocks: List[str] = []
-    for slug in matched_slugs[:4]:
+    # Pass 1: Load all matched skills in original order (no [:4] count cap).
+    loaded: List[Tuple[str, Path, str]] = []
+    for slug in matched_slugs:
         md_path = _locate_skill_md(slug)
         if not md_path:
             continue
         body = _read_skill_md_body_cached(md_path)
         if not body:
             continue
-        excerpt = body[:max_chars_per_skill]
-        if len(body) > max_chars_per_skill:
+        loaded.append((slug, md_path, body))
+
+    if not loaded:
+        return ""
+
+    # Pass 2: Short-first allocation across total_budget_chars (up to max_chars_per_skill each).
+    per_skill_cap = max(1, int(max_chars_per_skill))
+    total_budget = max(0, int(total_budget_chars))
+    rem_budget = total_budget
+    rem_cnt = len(loaded)
+    alloc_map: Dict[int, int] = {}
+    for idx in sorted(range(len(loaded)), key=lambda i: len(loaded[i][2])):
+        body_len = len(loaded[idx][2])
+        if rem_budget <= 0:
+            alloc = 0
+        else:
+            fair_share = rem_budget // rem_cnt
+            if fair_share < 200:
+                fair_share = min(200, rem_budget)
+            alloc = min(body_len, per_skill_cap, fair_share)
+        alloc_map[idx] = alloc
+        rem_budget = max(0, rem_budget - alloc)
+        rem_cnt -= 1
+
+    # Pass 3: Render blocks in original matched_slugs order.
+    blocks: List[str] = []
+    for idx, (slug, md_path, body) in enumerate(loaded):
+        total_chars = len(body)
+        is_over = total_chars > SKILL_WARN_THRESHOLD_CHARS
+        alloc = alloc_map.get(idx, 0)
+        if alloc <= 0:
+            excerpt = f"📎 [총합 예산 {total_budget:,}자 소진 — 상세 규칙 필요 시 {md_path} 직접 참조]"
+        elif total_chars > alloc:
+            excerpt = body[:alloc]
             nl_pos = excerpt.rfind("\n")
-            if nl_pos > max_chars_per_skill // 2:
+            if nl_pos > alloc // 2:
                 excerpt = excerpt[:nl_pos]
-            excerpt = excerpt.rstrip() + "\n...(핵심 지침 요약됨)"
+            if is_over:
+                excerpt = (
+                    excerpt.rstrip()
+                    + f"\n⚠️ [1,500자 초과 · 예산 배정 {len(excerpt):,}/{total_chars:,}자 "
+                    + f"(스킬 상한 {per_skill_cap:,}자 / 총합 예산 {total_budget:,}자) — 상세 규칙 필요 시 {md_path} 직접 참조]"
+                )
+            else:
+                excerpt = (
+                    excerpt.rstrip()
+                    + f"\n...(총합 예산 {total_budget:,}자 내 {len(excerpt):,}/{total_chars:,}자 주입 — 상세 규칙 필요 시 {md_path} 직접 참조)"
+                )
+        else:
+            excerpt = body
+            if is_over:
+                excerpt = excerpt.rstrip() + f"\n⚠️ [1,500자 초과 · 전문 {total_chars:,}자 주입 완료]"
+
         meta = cat_by_id.get(slug)
         hdr = f"{meta['icon']} {meta['label']} ({meta['repo']})" if meta else slug
+        if is_over:
+            hdr += f" [⚠️ 1,500자 초과 · 전체 {total_chars:,}자]"
         summary_line = f"- 핵심 목적: {meta['summary']}\n" if meta else ""
         blocks.append(f"#### [{hdr}]\n{summary_line}{excerpt}")
 
     if not blocks:
         return ""
     return (
-        "\n\n[📦 장착된 GitHub/전역 전문 스킬 지침 (SKILL.md 연동 — 산출물 설계·작성 시 반영 필수)]:\n"
+        f"\n\n[📦 장착된 GitHub/전역 전문 스킬 지침 (SKILL.md 연동 · 개수 무제한 · 스킬당 최대 {per_skill_cap:,}자 / 총합 예산 {total_budget:,}자 — 산출물 설계·작성 시 반영 필수)]:\n"
         + "\n\n".join(blocks)
     )
 
@@ -4321,8 +4517,12 @@ def build_team_subagent_roster(
         cli_mod = str(mc.get("cliModel") or "").strip()
         sandbox_m = str(mc.get("sandboxMode") or "proposal").strip()
         mod_tag = f" ({cli_mod})" if cli_mod else ""
-        desc = f"[{c_role} · {org_rank}] {c_name}{mod_tag}" + (f" — 전문 스킬: {', '.join(skills[:4])}" if skills else "")
-        skill_guide_ext = resolve_equipped_skill_instructions(skills, max_chars_per_skill=1200)
+        desc = f"[{c_role} · {org_rank}] {c_name}{mod_tag}" + (f" — 전문 스킬: {', '.join(skills)}" if skills else "")
+        skill_guide_ext = resolve_equipped_skill_instructions(
+            skills,
+            max_chars_per_skill=SKILL_MAX_CHARS_PER_SKILL,
+            total_budget_chars=SKILL_TOTAL_CHAR_BUDGET,
+        )
         full_sys = (
             f"{sys_p}\n"
             f"- 배정 역할: {c_role} ({org_rank}) | 실행 모델: {cli_mod or '기본'} | 샌드박스 모드: {sandbox_m}\n"
@@ -5241,13 +5441,19 @@ def answer_simple_question(
     custom_model: Optional[str] = None,
     system_prompt: Optional[str] = None,
     skills: Optional[List[str]] = None,
+    emp_id_override: Optional[str] = None,
+    effort_level: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Answers a direct question using the selected employee's persona, equipped skills, assigned CLI, and sub-model."""
     roles = load_roles()
     target_clean = (target or "head").lower().strip()
     skills_list = [str(s).strip() for s in (skills or []) if str(s).strip()]
     skills_clause = f"\n보유 전문 스킬: {', '.join(skills_list)}" if skills_list else ""
-    skills_md_ext = resolve_equipped_skill_instructions(skills_list, max_chars_per_skill=900)
+    skills_md_ext = resolve_equipped_skill_instructions(
+        skills_list,
+        max_chars_per_skill=SKILL_MAX_CHARS_PER_SKILL,
+        total_budget_chars=SKILL_TOTAL_CHAR_BUDGET,
+    )
 
     persona = AGENT_PERSONAS.get(target_clean)
     default_meta = next(iter(PROVIDER_META.values()), {"label": "AI CLI", "cli": "agy", "domain": "GOOGLE"})
@@ -5288,7 +5494,7 @@ def answer_simple_question(
                 eff_custom_model = None
         except Exception:
             pass
-    emp_id, _ = _resolve_active_employee_meta(role_label, prov_key)
+    emp_id = str(emp_id_override).zfill(2) if emp_id_override else _resolve_active_employee_meta(role_label, prov_key)[0]
     char_cfgs_q = load_character_configs()
     emp_cfg_q = char_cfgs_q.get(str(emp_id)) if isinstance(char_cfgs_q, dict) else None
     ask_timeout, ask_auto = resolve_agent_timeout(
@@ -5298,6 +5504,9 @@ def answer_simple_question(
         profile="standard",
         model_id=eff_custom_model,
     )
+    eff_key = str(effort_level or (emp_cfg_q or {}).get("effortLevel") or "normal").lower().strip()
+    eff_mult = float((EFFORT_LEVEL_META.get(eff_key) or {}).get("timeout_mult", 1.0))
+    ask_timeout = max(30, int(round(ask_timeout * eff_mult)))
     q_stream_meta = {
         "agent_id": emp_id,
         "agent_name": display_name,
@@ -6958,6 +7167,65 @@ def _run_mission_pipeline(
     prep_parts_defs = [p for p in enabled_parts if p["id"] != build_part_def["id"]]
     resume_from_stage = (resume_state or {}).get("interrupted_stage")
 
+    # Resolve optional Figma design tokens / frames / image context for design & engineering teams
+    figma_design_ctx = ""
+    try:
+        _tws_fig = (team_obj.get("workspace") or {}) if isinstance(team_obj, dict) else {}
+        _fig_cfg = load_figma_config()
+        _fig_src = ""
+        _fig_nid = ""
+        if _tws_fig.get("figma_enabled") and (_tws_fig.get("figma_file_url") or _tws_fig.get("figma_file_key")):
+            _fig_src = str(_tws_fig.get("figma_file_url") or _tws_fig.get("figma_file_key") or "").strip()
+            _fig_nid = str(_tws_fig.get("figma_node_id") or "").strip()
+        elif (_fig_cfg.get("default_file_url") or _fig_cfg.get("default_file_key")) and eff_team_id in (
+            _fig_cfg.get("auto_inject_teams") or ["team-design", "team-core"]
+        ):
+            _fig_src = str(_fig_cfg.get("default_file_url") or _fig_cfg.get("default_file_key") or "").strip()
+            _fig_nid = str(_fig_cfg.get("default_node_id") or "").strip()
+        if _fig_src:
+            figma_design_ctx = build_figma_prompt_context(_fig_src, node_id=_fig_nid, max_chars=4500)
+    except Exception:
+        figma_design_ctx = ""
+
+    # Resolve Design Catalog theme 6-axis guidelines & tokens for design/core teams
+    design_catalog_ctx = ""
+    try:
+        if eff_team_id in ("team-design", "team-core"):
+            design_catalog_ctx = build_design_catalog_prompt_context(
+                goal=goal,
+                team_id=eff_team_id,
+                max_chars=3600,
+            )
+    except Exception:
+        design_catalog_ctx = ""
+
+    # Inject relevant Knowledge Base markdown context for auto-enabled teams or explicit KB references
+    try:
+        explicit_kb_ref = ("[참조 지식 문서]" in (goal or "")) or ("[지식베이스" in (goal or ""))
+        kb_ctx = query_kb_prompt_context(
+            query=goal,
+            max_chars=2200,
+            team_id="" if explicit_kb_ref else eff_team_id,
+        )
+        if kb_ctx:
+            design_catalog_ctx = f"{design_catalog_ctx}\n{kb_ctx}".strip()
+    except Exception:
+        pass
+
+    # Inject REA (Reverse Engineer Anything) CLI/MCP guidance when custom part PART_REVERSE_ENGINEER is active or requested
+    rea_ctx = ""
+    try:
+        _rea_raw = build_rea_prompt_context(
+            goal=goal,
+            team_id=eff_team_id,
+            part_roles=[str(p.get("id") or "") for p in enabled_parts],
+            max_chars=2400,
+        )
+        if _rea_raw:
+            rea_ctx = f"\n\n{_rea_raw}"
+    except Exception:
+        rea_ctx = ""
+
     try:
         # =========================================================================
         # PHASE 01: LEAD_PLANNING (총괄팀장 업무 의도 분석 & 파트별 업무 분장)
@@ -7045,6 +7313,9 @@ def _run_mission_pipeline(
                 f"3) 현재 투입된 실무 파트 목록:\n{parts_roster_desc}\n"
                 f"각 파트(부하직원 순회 → 파트장 취합)가 수행할 핵심 과업과 검증 기준을 6줄 이내 한국어로 명확히 분장하세요."
                 f"{existing_folder_ctx[:9000]}"
+                f"{figma_design_ctx}"
+                f"{design_catalog_ctx}"
+                f"{rea_ctx}"
             )
             res_plan = _call_cli_with_fallback(
                 lead_assignee["prov_k"],
@@ -7150,7 +7421,14 @@ def _run_mission_pipeline(
                     f"[총괄팀장 분장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}\n"
                     + (f"\n[선행 파트 전달 자료]:\n{prev_parts_ctx}" if prev_parts_ctx else "")
                     + earlier_staff_ctx
-                    + resolve_equipped_skill_instructions(stf.get("skills"), max_chars_per_skill=1100)
+                    + figma_design_ctx
+                    + design_catalog_ctx
+                    + rea_ctx
+                    + resolve_equipped_skill_instructions(
+                        stf.get("skills"),
+                        max_chars_per_skill=SKILL_MAX_CHARS_PER_SKILL,
+                        total_budget_chars=SKILL_TOTAL_CHAR_BUDGET,
+                    )
                 )
 
             staff_reports = _execute_part_staff_members(
@@ -7221,7 +7499,11 @@ def _run_mission_pipeline(
                     f"{prev_parts_ctx}{staff_bundle_txt}"
                 )
 
-            part_prompt += resolve_equipped_skill_instructions(p_ass.get("skills"), max_chars_per_skill=1300)
+            part_prompt += figma_design_ctx + design_catalog_ctx + rea_ctx + resolve_equipped_skill_instructions(
+                p_ass.get("skills"),
+                max_chars_per_skill=SKILL_MAX_CHARS_PER_SKILL,
+                total_budget_chars=SKILL_TOTAL_CHAR_BUDGET,
+            )
             p_timeout = 85.0 if profile_clean == "quick" else 160.0
             res_p = _call_cli_with_fallback(
                 p_ass["prov_k"],
@@ -7359,8 +7641,12 @@ def _run_mission_pipeline(
                             f"- 목표: '{goal}' (최종 파일: `{intent_spec['primary_file']}`)\n"
                             f"- 주의: 실제 파일 생성(`write_file` / `### FILE:`)은 파트장이 최종 통합 시 수행하므로, 도구 호출 없이 파트장에게 전달할 핵심 구현 로직·본문 모듈·보강 포인트만 {bstf_len_rule} 즉시 작성하세요.\n"
                             + (f"\n[사용자 보완 재지시]: {user_revision_feedback}\n" if user_revision_feedback else "")
-                            + f"\n[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{prev_bstf_ctx}"
-                            + resolve_equipped_skill_instructions(bstf.get("skills"), max_chars_per_skill=1200)
+                            + f"\n[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{prev_bstf_ctx}{figma_design_ctx}{design_catalog_ctx}{rea_ctx}"
+                            + resolve_equipped_skill_instructions(
+                                bstf.get("skills"),
+                                max_chars_per_skill=SKILL_MAX_CHARS_PER_SKILL,
+                                total_budget_chars=SKILL_TOTAL_CHAR_BUDGET,
+                            )
                         )
 
                     build_staff_reports = _execute_part_staff_members(
@@ -7444,7 +7730,11 @@ def _run_mission_pipeline(
                         f"[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{build_staff_section}"
                     )
 
-                b_prompt += resolve_equipped_skill_instructions(b_ass.get("skills"), max_chars_per_skill=1600)
+                b_prompt += figma_design_ctx + design_catalog_ctx + rea_ctx + resolve_equipped_skill_instructions(
+                    b_ass.get("skills"),
+                    max_chars_per_skill=SKILL_MAX_CHARS_PER_SKILL,
+                    total_budget_chars=SKILL_TOTAL_CHAR_BUDGET,
+                )
                 res_build = _call_cli_with_fallback(
                     b_ass["prov_k"],
                     b_prompt,
@@ -7949,8 +8239,31 @@ def _run_mission_pipeline(
 
     _clear_live_agent_stream(team_id=eff_team_id, mission_id=mission_id)
 
-    # If stopped OR user approval is required -> pause at AWAITING_APPROVAL before final cloud delivery!
-    if stopped or require_approval:
+    github_push_info: Optional[Dict[str, Any]] = None
+    if not stopped:
+        github_push_info = _maybe_auto_commit_push_mission(
+            mission_id=mission_id,
+            goal=goal,
+            team_obj=team_obj,
+            project_dir=project_dir,
+            deliv_full_path=deliv_full_path,
+            base_output_dir=base_output_dir,
+            stage_label="deliverable_ready",
+        )
+        if github_push_info:
+            with _STATE_LOCK:
+                for m in STATE["missions"]:
+                    if m.get("mission_id") == mission_id:
+                        m["github_push_result"] = github_push_info
+                        break
+
+    # If stopped OR user approval is required (unless one-shot auto_approve_once is set on this mission) -> pause at AWAITING_APPROVAL!
+    with _STATE_LOCK:
+        _m_cur = next((m for m in STATE.get("missions", []) if m.get("mission_id") == mission_id), None)
+        _auto_once = bool(_m_cur.get("auto_approve_once")) if isinstance(_m_cur, dict) else False
+        if _auto_once and isinstance(_m_cur, dict):
+            _m_cur["auto_approve_once"] = False
+    if stopped or (require_approval and not _auto_once):
         target_status = "STOPPED" if stopped else "AWAITING_APPROVAL"
         with _STATE_LOCK:
             STATE["working_now"] = [
@@ -8024,11 +8337,149 @@ def _run_mission_pipeline(
                         "at": utc_now_iso(),
                     }
                 )
+        if not stopped:
+            try:
+                channel_bridge.notify_channels(
+                    f"미션 결재 대기 · {team_name}",
+                    f"미션 `{mission_id}` ({goal[:100]}) 산출물 {len(generated_files)}개 준비 완료 — 웹 콘솔 또는 /approve 명령으로 결재하세요.",
+                    category="mission_done",
+                )
+            except Exception:
+                pass
+            try:
+                sec_cfg_now = load_secretary_settings()
+                if sec_cfg_now.get("auto_brief_completed", True) and list_secretaries():
+                    act_sec, _ = resolve_active_secretary()
+                    set_employee_hand_raised(
+                        act_sec["id"],
+                        True,
+                        f"[{team_name}] '{str(goal)[:24]}' 완료 보고서 도착 · 결재 대기",
+                    )
+                    with _STATE_LOCK:
+                        m_for_rep = next((m for m in STATE["missions"] if m.get("mission_id") == mission_id), None)
+                        m_copy = dict(m_for_rep) if isinstance(m_for_rep, dict) else None
+                    if m_copy:
+                        build_comprehensive_secretary_report(m_copy, secretary_id=act_sec["id"], invoke_llm_fn=None)
+            except Exception:
+                pass
         save_runtime_state()
         return
 
     # Auto-approve fallback if require_user_approval was explicitly disabled
     finalize_or_revise_mission(mission_id=mission_id, decision="approve", feedback="자동 승인 설정에 의한 완료")
+
+
+def _resolve_team_git_repo_dir(team_obj: Optional[Dict[str, Any]], explicit_repo_dir: Optional[str] = None) -> Tuple[Path, str, str]:
+    """Resolves (repo_dir, remote_url, branch) for a team or global workspace."""
+    cfg = load_github_config()
+    tws = (team_obj or {}).get("workspace") or {}
+    remote_url = str(tws.get("github_repo_url") or cfg.get("default_repo_url") or "").strip()
+    branch = str(tws.get("github_branch") or cfg.get("default_branch") or "main").strip() or "main"
+    if explicit_repo_dir and str(explicit_repo_dir).strip():
+        cand = Path(str(explicit_repo_dir).strip())
+        if not cand.is_absolute():
+            cand = (ROOT / cand).resolve()
+        return cand, remote_url, branch
+    if team_obj:
+        base_out, _, _ = _resolve_team_base_output_dir(team_obj, None)
+        if base_out.resolve() != DELIVERABLES_DIR.resolve():
+            return base_out, remote_url, branch
+    return ROOT, remote_url, branch
+
+
+def _maybe_auto_commit_push_mission(
+    mission_id: str,
+    goal: str,
+    team_obj: Optional[Dict[str, Any]],
+    project_dir: Path,
+    deliv_full_path: Path,
+    base_output_dir: Path,
+    stage_label: str = "deliverable_ready",
+) -> Optional[Dict[str, Any]]:
+    """Automatically commits and pushes mission deliverables when team or global auto-push is enabled."""
+    try:
+        cfg = load_github_config()
+        tws = (team_obj or {}).get("workspace") or {}
+        eff_tid = str((team_obj or {}).get("id") or "default").strip()
+        eff_tname = str((team_obj or {}).get("name") or "기본팀").strip()
+
+        team_gh_on = bool(tws.get("github_enabled"))
+        team_auto_push = bool(tws.get("github_auto_push", True))
+        global_auto = bool(cfg.get("auto_commit_push", True))
+        remote_url = str(tws.get("github_repo_url") or cfg.get("default_repo_url") or "").strip()
+        branch = str(tws.get("github_branch") or cfg.get("default_branch") or "main").strip() or "main"
+
+        if team_gh_on:
+            should_run = team_auto_push and bool(remote_url)
+        else:
+            # 전역 auto_commit_push 켜짐 + 기본 저장소 URL 또는 ROOT origin이 있을 때 실행
+            should_run = global_auto and bool(remote_url)
+
+        if not should_run:
+            return None
+
+        root_status = get_git_repo_status(ROOT)
+        root_origin = str(root_status.get("remote_url") or "").strip()
+        stage_paths: Optional[List[str]] = None
+        force_add_paths = False
+
+        if base_output_dir.resolve() != DELIVERABLES_DIR.resolve():
+            repo_dir = base_output_dir
+        elif not remote_url or (root_origin and remote_url == root_origin):
+            repo_dir = ROOT
+            stage_paths = [str(project_dir)]
+            if deliv_full_path.exists() and deliv_full_path.parent.resolve() != project_dir.resolve():
+                stage_paths.append(str(deliv_full_path))
+            force_add_paths = True
+        else:
+            repo_dir = project_dir
+
+        short_goal = re.sub(r"\s+", " ", str(goal or "").strip())[:60]
+        commit_msg = f"feat({eff_tid}): {short_goal} [{mission_id}]"
+        res = git_commit_and_push(
+            repo_dir=repo_dir,
+            message=commit_msg,
+            branch=branch,
+            remote_url=remote_url,
+            push=True,
+            auto_pull_first=False,
+            stage_paths=stage_paths,
+            force_add_paths=force_add_paths,
+        )
+        summary_res = {
+            "ok": bool(res.get("ok")),
+            "committed": bool(res.get("committed")),
+            "pushed": bool(res.get("pushed")),
+            "commit_hash": res.get("commit_hash", ""),
+            "branch": res.get("branch", branch),
+            "remote_url": res.get("remote_url", remote_url),
+            "stage": stage_label,
+            "message": res.get("message") or res.get("error") or "",
+            "at": utc_now_iso(),
+        }
+        with _STATE_LOCK:
+            STATE["events"].insert(
+                0,
+                {
+                    "at": utc_now_iso(),
+                    "run_id": f"{mission_id}-github-{stage_label}",
+                    "to_state": "GITHUB_PUSH" if summary_res["ok"] else "GITHUB_ERROR",
+                    "state_ko": (
+                        f"🐙 [{eff_tname}] GitHub 자동 커밋·푸시 완료 ({summary_res['branch']} · {summary_res['commit_hash'] or 'HEAD'})"
+                        if summary_res["pushed"]
+                        else (
+                            f"🐙 [{eff_tname}] GitHub 변경 없음 (동기화 유지)"
+                            if summary_res["ok"]
+                            else f"⚠️ [{eff_tname}] GitHub 자동 푸시 오류: {summary_res['message'][:120]}"
+                        )
+                    ),
+                    "project": STATE["project_name"],
+                    "role": "LEAD",
+                },
+            )
+        return summary_res
+    except Exception as exc:
+        return {"ok": False, "committed": False, "pushed": False, "message": f"GitHub 자동 푸시 예외: {exc}", "at": utc_now_iso()}
 
 
 def finalize_or_revise_mission(
@@ -8217,14 +8668,38 @@ def finalize_or_revise_mission(
                     },
                 )
 
+    github_approved_info: Optional[Dict[str, Any]] = None
+    try:
+        github_approved_info = _maybe_auto_commit_push_mission(
+            mission_id=mid,
+            goal=target_m.get("goal") or "",
+            team_obj=team_obj,
+            project_dir=project_dir,
+            deliv_full_path=deliv_full_path,
+            base_output_dir=base_output_dir,
+            stage_label="approved",
+        )
+    except Exception:
+        github_approved_info = None
+
     with _STATE_LOCK:
         target_m["status"] = "DONE"
         target_m["live"] = False
         target_m["awaiting_approval"] = False
+        if github_approved_info and (github_approved_info.get("pushed") or not target_m.get("github_push_result")):
+            target_m["github_push_result"] = github_approved_info
         STATE["phase"] = _recompute_global_phase_unlocked()
         target_m["approved_by_user"] = True
         target_m["approved_at"] = approved_ts
         target_m["approval_note"] = fb_clean or "사용자 최종 승인 완료"
+        try:
+            channel_bridge.notify_channels(
+                f"미션 최종 승인 완료 · {mid}",
+                f"미션 `{mid}` ({target_m.get('goal', '')[:100]}) 최종 승인이 완료되었습니다.",
+                category="mission_done",
+            )
+        except Exception:
+            pass
         target_m["is_google_drive"] = bool(target_m.get("is_google_drive")) or bool(gdrive_upload_info)
         if gdrive_upload_info:
             target_m["gdrive_project_url"] = gdrive_upload_info.get("project_folder_url")
@@ -8366,6 +8841,152 @@ def stop_active_missions(
     return {"status": "stopped" if stopped_ids else "idle", "missions": stopped_ids, "killed": killed, "reason": reason}
 
 
+def delete_mission_by_id(mission_id: str, delete_files: bool = False) -> Dict[str, Any]:
+    """Removes a failed/obsolete mission cleanly from memory, checkpoints, runtime state, and optional deliverables folder."""
+    mid = str(mission_id or "").strip()
+    if not mid:
+        return {"ok": False, "error": "mission_id가 필요합니다."}
+    try:
+        stop_active_missions("미션 삭제 전 중지", mission_id=mid)
+    except Exception:
+        pass
+
+    removed_dir = ""
+    with _STATE_LOCK:
+        target_m = next((m for m in STATE.get("missions") or [] if m.get("mission_id") == mid), None)
+        if not target_m:
+            return {"ok": False, "error": f"미션을 찾을 수 없습니다: {mid}"}
+        dir_str = str(target_m.get("project_dir_abs") or target_m.get("project_dir") or "").strip()
+        STATE["missions"] = [m for m in STATE.get("missions") or [] if m.get("mission_id") != mid]
+        if isinstance(STATE.get("mission_checkpoints"), dict):
+            STATE["mission_checkpoints"].pop(mid, None)
+        if isinstance(STATE.get("stopped_missions"), set):
+            STATE["stopped_missions"].discard(mid)
+        if STATE.get("focus_mission_id") == mid:
+            STATE["focus_mission_id"] = STATE["missions"][0]["mission_id"] if STATE["missions"] else None
+        pm = STATE.get("paused_mission")
+        if isinstance(pm, dict) and pm.get("mission_id") == mid:
+            STATE["paused_mission"] = None
+        STATE["events"].insert(
+            0,
+            {
+                "at": utc_now_iso(),
+                "run_id": f"delete-{mid}",
+                "to_state": "MISSION_DELETED",
+                "state_ko": f"🗑️ 미션 [{mid}] 기록을 정리·삭제했습니다.",
+                "project": STATE.get("project_name", "AI_virtual-office"),
+                "role": "DIRECTOR",
+            },
+        )
+        STATE["phase"] = _recompute_global_phase_unlocked()
+
+    if delete_files and dir_str:
+        try:
+            cand = Path(dir_str)
+            if not cand.is_absolute():
+                cand = (ROOT / dir_str).resolve()
+            else:
+                cand = cand.resolve()
+            deliv_root = DELIVERABLES_DIR.resolve()
+            if cand != deliv_root and cand.is_relative_to(deliv_root) and cand.exists():
+                shutil.rmtree(cand)
+                removed_dir = str(cand)
+        except Exception:
+            pass
+
+    save_runtime_state()
+    return {"ok": True, "mission_id": mid, "deleted_dir": removed_dir}
+
+
+def dispatch_scheduled_team_mission(team_id: str, goal: str) -> Dict[str, Any]:
+    """Starts an internal Virtual Office multi-team mission triggered by scheduler/bot."""
+    clean_goal = str(goal or "").strip()
+    if not clean_goal:
+        return {"ok": False, "error": "작업 목표가 비어 있습니다."}
+    target_team = get_team_by_id(team_id)
+    with _STATE_LOCK:
+        running_same = next(
+            (m for m in STATE["missions"] if m.get("team_id") == target_team["id"] and m.get("status") == "RUNNING"),
+            None,
+        )
+        if running_same:
+            return {"ok": False, "error": f"[{target_team['name']}] 팀이 이미 실행 중입니다."}
+        base_num = (int(time.time() * 1000) + secrets.randbelow(997)) % 1000000
+        mission_id = f"mission-{base_num:06d}"
+        while any(m.get("mission_id") == mission_id for m in STATE["missions"]):
+            base_num = (base_num + 1) % 1000000
+            mission_id = f"mission-{base_num:06d}"
+        init_intent = classify_mission_intent(clean_goal)
+        init_base_dir, _, _ = _resolve_team_base_output_dir(target_team)
+        init_proj_folder = derive_project_folder_name(clean_goal, mission_id, init_base_dir)
+        init_proj_dir = init_base_dir / init_proj_folder
+        init_proj_dir.mkdir(parents=True, exist_ok=True)
+        team_part_cfg = load_part_roles_config(team_id=target_team["id"])
+        team_max_steps = len(team_part_cfg.get("pipeline_stages") or []) or 5
+        new_mission = {
+            "mission_id": mission_id,
+            "goal": clean_goal,
+            "deliverable_mode": init_intent["mode"],
+            "deliverable_type_label": init_intent["label"],
+            "team_id": target_team["id"],
+            "team_name": target_team["name"],
+            "team_floor": target_team.get("floor", "1F"),
+            "team_color": target_team.get("color", "#0f6848"),
+            "output_root": str(init_base_dir),
+            "project_folder_name": init_proj_folder,
+            "project_dir": f"deliverables/{init_proj_folder}",
+            "project_dir_abs": str(init_proj_dir),
+            "continue_existing": False,
+            "project": STATE["project_name"],
+            "status": "RUNNING",
+            "live": True,
+            "profile": "standard",
+            "orchestrator_mode": "standard",
+            "source": "bot-scheduler",
+            "max_steps": team_max_steps,
+            "passed_steps": 0,
+            "updated_at": utc_now_iso(),
+            "deliverable": True,
+            "apply_state": "applied",
+            "applied": {"status": "applied", "files": ["index.html", "office.html", "agents.html"]},
+            "steps": [],
+        }
+        STATE["missions"].insert(0, new_mission)
+        STATE["focus_mission_id"] = mission_id
+        STATE.setdefault("mission_checkpoints", {})[mission_id] = {
+            "mission_id": mission_id,
+            "goal": clean_goal,
+            "profile": "standard",
+            "orchestrator_mode": "standard",
+            "deliverable_mode": init_intent["mode"],
+            "team_id": target_team["id"],
+            "team_name": target_team["name"],
+            "output_root": str(init_base_dir),
+            "project_folder_name": init_proj_folder,
+            "continue_existing": False,
+            "explicit_project_dir": "",
+            "current_stage": "LEAD_PLANNING",
+            "stage_outputs": {},
+            "part_outputs": {},
+            "staff_outputs_by_part": {},
+            "generated_files": [],
+            "repair_attempt": 0,
+            "last_error_feedback": "",
+            "user_revision_feedback": "",
+            "revision_plan_done": False,
+            "repair_history": [],
+            "step_counter": 0,
+            "updated_at": utc_now_iso(),
+        }
+    save_runtime_state()
+    threading.Thread(
+        target=_run_mission_pipeline,
+        args=(mission_id, clean_goal, "standard", None, target_team["id"], "standard"),
+        daemon=True,
+    ).start()
+    return {"ok": True, "mission_id": mission_id}
+
+
 _COMPANION_DOWN_UNTIL = 0.0
 
 
@@ -8386,6 +9007,378 @@ def try_companion_proxy(path: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+_APP_JS_BROKEN_SPLICE = (
+    "      const nextAg = ALL_AGENT_PRESETS[modularAgents.length];\n"
+    "      modularAgents.push(nextAg);\n"
+    "          const reasonTxt = paused.reason || '연결되어 있는 모든 AI가 사용 한도에 도달하여 모든 작업을 일시 중지했습니다.';"
+)
+
+_APP_JS_RESTORED_BLOCK = """      const nextAg = ALL_AGENT_PRESETS[modularAgents.length];
+      modularAgents.push(nextAg);
+      const plc = syncAgentOfficePlacement(nextAg.id, nextAg.floor || '2F', null, true);
+      try { localStorage.setItem(ACTIVE_AGENT_COUNT_KEY, String(modularAgents.length)); } catch (_) { }
+      if (latestTeamsSummary) renderTeamsAndWorkspacesDashboard(latestTeamsSummary);
+      showAgentsPlacementFeedback(`✨ 새 AI 직원 [#${nextAg.id} ${nextAg.name}] 충원 완료 (${plc.floorStr} · #${plc.seatIndex + 1}번석 배치)! 원하는 팀으로 드래그하거나 선택해 배정하세요.`);
+    });
+    document.getElementById('btnEditSelectedTeam')?.addEventListener('click', () => {
+      const tid = document.getElementById('triadTeamSelect')?.value || latestTeamsSummary?.active_team_id || null;
+      openTeamBuilderModal(tid);
+    });
+    document.getElementById('triadTeamSelect')?.addEventListener('change', async (ev) => {
+      const tid = ev.target.value;
+      if (!tid) return;
+      syncSettingsBarFromTeam(tid);
+      try {
+        const res = await apiFetch('/ops/teams', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'set_active', team_id: tid })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (d.teams_summary) renderTeamsAndWorkspacesDashboard(d.teams_summary);
+      } catch (_) { }
+    });
+    document.getElementById('btnRefreshTeamsDashboard')?.addEventListener('click', () => {
+      apiFetch('/ops/teams?refresh=1', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(ts => { if (ts) renderTeamsAndWorkspacesDashboard(ts, true); })
+        .catch(() => { });
+    });
+
+    // Initial load of teams & connected workspaces
+    apiFetch('/ops/teams', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(ts => { if (ts) renderTeamsAndWorkspacesDashboard(ts, true); })
+      .catch(() => { });
+  }
+
+  async function pollOrchestrator() {
+    if (!backendAvailable) return;
+    try {
+      const res = await apiFetch('/ops/activity', { cache: 'no-store' });
+      if (res.status === 404) {
+        // 정적 서버(python -m http.server) 환경인 경우 반복 404 방지를 위해 자동 폴링 중지
+        backendAvailable = false;
+        renderCliDiagnosticsModal(getFallbackDiagnostics());
+        return;
+      }
+      if (!res.ok) return;
+      const data = await res.json();
+      latestActivitySnapshot = data;
+      if (data.character_configs) syncServerCharConfigsIntoRuntime(data.character_configs, false);
+      if (data.part_roles) syncPartRolesToDOM(data.part_roles);
+      if (data.roles) applyRolesToDOM(data.roles);
+      if (data.diagnostics) renderCliDiagnosticsModal(data.diagnostics);
+      if (data.sdk_status) renderAntigravitySdkCard(data.sdk_status);
+      if (data.output_dir_status) renderOutputDirStatus(data.output_dir_status);
+      if (data.teams_summary) renderTeamsAndWorkspacesDashboard(data.teams_summary);
+      updatePerTeamLiveProgressStrips(data);
+      renderDashboardApprovalCenter(data);
+      renderDashboardAgentsAndStats(false);
+      renderDashboardDeliverablesSummary(data.missions || [], false);
+      const usageObj = data.usage?.today || data.usage?.mission || null;
+      updatePipelinePhaseDOM(data.phase || 'IDLE', data.events || [], usageObj);
+
+      const latestMission = Array.isArray(data.missions) ? data.missions[0] : null;
+      if (latestMission && latestMission.source === 'virtual-office') {
+        const replyRole = document.getElementById('triadReplyRole');
+        const replyText = document.getElementById('triadReplyText');
+        const replyMeta = document.getElementById('triadReplyMeta');
+        if (latestMission.status === 'QUOTA_PAUSED' || data.phase === 'QUOTA_PAUSED') {
+          const paused = data.paused_mission || {};
+          const intStage = paused.interrupted_stage || latestMission.paused_stage || 'BUILDING';
+          const intRole = paused.interrupted_role || 'BUILDER';
+          const reasonTxt = paused.reason || '연결되어 있는 모든 AI가 사용 한도에 도달하여 모든 작업을 일시 중지했습니다.';"""
+
+
+_LAST_VERIFIED_APP_JS_SIG: Tuple[int, int] = (0, 0)
+
+
+def _check_js_syntax_fast(js_path: Path) -> bool:
+    if not js_path.is_file():
+        return False
+    node_bin = shutil.which("node")
+    if not node_bin:
+        return True
+    try:
+        proc = subprocess.run(
+            [node_bin, "--check", str(js_path)],
+            capture_output=True,
+            timeout=5,
+        )
+        return proc.returncode == 0
+    except Exception:
+        return True
+
+
+def _read_and_heal_app_js() -> bytes:
+    global _LAST_VERIFIED_APP_JS_SIG
+    app_js_path = ROOT / "app.js"
+    valid_snap_path = RUNTIME_STATE_DIR / "app.valid.js"
+    if not app_js_path.is_file():
+        return valid_snap_path.read_bytes() if valid_snap_path.is_file() else b""
+    st = app_js_path.stat()
+    cur_sig = (st.st_mtime_ns, st.st_size)
+    raw_txt = app_js_path.read_text(encoding="utf-8")
+    norm_txt = raw_txt.replace("\r\n", "\n")
+
+    syntax_ok = True
+    if cur_sig != _LAST_VERIFIED_APP_JS_SIG:
+        syntax_ok = (
+            _APP_JS_BROKEN_SPLICE not in norm_txt
+            and "async function pollOrchestrator()" in norm_txt
+            and _check_js_syntax_fast(app_js_path)
+        )
+        if syntax_ok:
+            _LAST_VERIFIED_APP_JS_SIG = cur_sig
+            try:
+                valid_snap_path.parent.mkdir(parents=True, exist_ok=True)
+                snap_tmp = valid_snap_path.with_suffix(".snap.tmp")
+                snap_tmp.write_text(raw_txt, encoding="utf-8")
+                os.replace(snap_tmp, valid_snap_path)
+            except Exception:
+                pass
+
+    if not syntax_ok:
+        if valid_snap_path.is_file() and _check_js_syntax_fast(valid_snap_path):
+            healed = valid_snap_path.read_text(encoding="utf-8")
+        else:
+            healed = norm_txt.replace(_APP_JS_BROKEN_SPLICE, _APP_JS_RESTORED_BLOCK, 1)
+        try:
+            tmp_p = app_js_path.with_suffix(".healed.tmp")
+            tmp_p.write_text(healed, encoding="utf-8")
+            os.replace(tmp_p, app_js_path)
+            st2 = app_js_path.stat()
+            _LAST_VERIFIED_APP_JS_SIG = (st2.st_mtime_ns, st2.st_size)
+        except Exception:
+            pass
+        return healed.encode("utf-8")
+    return raw_txt.encode("utf-8")
+
+
+def _slim_mission_for_activity(m: Dict[str, Any], idx: int = 0) -> Dict[str, Any]:
+    """
+    Strips heavy internal checkpoint snapshots (`stage_outputs_snapshot`, `part_outputs_snapshot`)
+    and completed mission full markdown bodies from the 3-second `/ops/activity` poll payload,
+    reducing payload size from ~4MB+ to ~100KB while keeping active/approval missions intact.
+    Full details for completed missions are served on demand via `GET /ops/missions/detail`.
+    """
+    status = str(m.get("status") or "").upper()
+    is_active_or_pending = bool(
+        m.get("live") or status in ("RUNNING", "AWAITING_APPROVAL", "QUOTA_PAUSED", "PAUSED_ERROR")
+    )
+    steps_raw = m.get("steps") if isinstance(m.get("steps"), list) else []
+
+    if is_active_or_pending:
+        slim_steps = [
+            {
+                "stage": s.get("stage"),
+                "role": s.get("role"),
+                "provider": s.get("provider"),
+                "summary": str(s.get("summary") or "")[:360],
+                "seconds": s.get("seconds"),
+                "at": s.get("at"),
+            }
+            for s in steps_raw[-16:]
+            if isinstance(s, dict)
+        ]
+        out = {
+            k: v
+            for k, v in m.items()
+            if k not in ("stage_outputs_snapshot", "part_outputs_snapshot", "steps", "applied")
+        }
+        out["steps"] = slim_steps
+        out["steps_count"] = len(steps_raw)
+        out["has_detail"] = True
+        return out
+
+    # Completed / historical mission: send lightweight summary card metadata only
+    preview_short = str(m.get("deliverable_preview") or "")[:450] if idx == 0 else ""
+    return {
+        "mission_id": m.get("mission_id"),
+        "goal": m.get("goal"),
+        "status": m.get("status"),
+        "live": bool(m.get("live", False)),
+        "source": m.get("source"),
+        "profile": m.get("profile"),
+        "deliverable_type": m.get("deliverable_type"),
+        "deliverable_type_label": m.get("deliverable_type_label"),
+        "team_id": m.get("team_id"),
+        "team_name": m.get("team_name"),
+        "team_floor": m.get("team_floor"),
+        "team_color": m.get("team_color"),
+        "lead_agent_id": m.get("lead_agent_id"),
+        "lead_agent_name": m.get("lead_agent_name"),
+        "deliverable_file": m.get("deliverable_file"),
+        "deliverable_preview": preview_short,
+        "generated_files": list(m.get("generated_files") or []),
+        "project_dir_abs": m.get("project_dir_abs"),
+        "output_root": m.get("output_root"),
+        "project_folder_name": m.get("project_folder_name"),
+        "is_google_drive": bool(m.get("is_google_drive", False)),
+        "gdrive_project_url": m.get("gdrive_project_url"),
+        "gdrive_report_url": m.get("gdrive_report_url"),
+        "github_push_result": m.get("github_push_result"),
+        "continue_existing": bool(m.get("continue_existing", False)),
+        "passed_steps": m.get("passed_steps", len(steps_raw)),
+        "max_steps": m.get("max_steps"),
+        "steps_count": len(steps_raw),
+        "repair_count": m.get("repair_count", 0),
+        "resumed_count": m.get("resumed_count", 0),
+        "created_at": m.get("created_at"),
+        "updated_at": m.get("updated_at"),
+        "approved_at": m.get("approved_at"),
+        "has_detail": True,
+    }
+
+
+def get_mission_detail_payload(mission_id: str) -> Optional[Dict[str, Any]]:
+    mid = str(mission_id or "").strip()
+    if not mid:
+        return None
+    with _STATE_LOCK:
+        found = next((m for m in STATE["missions"] if str(m.get("mission_id") or "") == mid), None)
+        if not found:
+            return None
+        detail = {
+            k: v
+            for k, v in found.items()
+            if k not in ("stage_outputs_snapshot", "part_outputs_snapshot")
+        }
+        return json.loads(json.dumps(detail, ensure_ascii=False))
+
+
+def _launch_team_mission_internal(
+    team_id: Optional[str],
+    goal: str,
+    profile: str = "standard",
+    req_orch: Optional[str] = None,
+    source: str = "secretary",
+) -> Dict[str, Any]:
+    clean_goal = str(goal or "").strip()
+    if not clean_goal:
+        return {"ok": False, "status": "error", "error": "작업 목표(Goal)를 입력해 주세요."}
+    target_team = get_team_by_id(team_id)
+    with _STATE_LOCK:
+        running_same_team = next(
+            (
+                m
+                for m in STATE["missions"]
+                if m.get("team_id") == target_team["id"] and m.get("status") == "RUNNING"
+            ),
+            None,
+        )
+        if running_same_team:
+            return {
+                "ok": False,
+                "status": "busy",
+                "team_id": target_team["id"],
+                "error": f"[{target_team['name']}] 팀에서 이미 프로젝트({running_same_team['mission_id']})가 진행 중입니다.",
+            }
+        STATE["stop_requested"] = False
+        next_id = max((c["id"] for c in STATE["chat_messages"]), default=0) + 1
+        STATE["chat_messages"].append(
+            {"id": next_id, "role": "USER", "content": f"[{target_team['name']}] {clean_goal}", "at": utc_now_iso()}
+        )
+        base_num = (int(time.time() * 1000) + secrets.randbelow(997)) % 1000000
+        mission_id = f"mission-{base_num:06d}"
+        while any(m.get("mission_id") == mission_id for m in STATE["missions"]):
+            base_num = (base_num + 1) % 1000000
+            mission_id = f"mission-{base_num:06d}"
+        if isinstance(STATE.get("stopped_missions"), set):
+            STATE["stopped_missions"].discard(mission_id)
+        init_intent = classify_mission_intent(clean_goal)
+        init_base_dir, _, _ = _resolve_team_base_output_dir(target_team)
+        init_proj_folder = derive_project_folder_name(clean_goal, mission_id, init_base_dir)
+        init_proj_dir = init_base_dir / init_proj_folder
+        try:
+            init_proj_dir.mkdir(parents=True, exist_ok=True)
+            if not (init_proj_dir / "README.md").exists():
+                (init_proj_dir / "README.md").write_text(
+                    f"# {clean_goal}\n\n- **Mission ID**: `{mission_id}`\n- **Project Folder**: `{init_proj_folder}`\n",
+                    encoding="utf-8",
+                )
+        except Exception:
+            pass
+        team_part_cfg = load_part_roles_config(team_id=target_team["id"])
+        team_max_steps = len(team_part_cfg.get("pipeline_stages") or []) or 5
+        new_mission = {
+            "mission_id": mission_id,
+            "goal": clean_goal,
+            "deliverable_mode": init_intent["mode"],
+            "deliverable_type_label": init_intent["label"],
+            "team_id": target_team["id"],
+            "team_name": target_team["name"],
+            "team_floor": target_team.get("floor", "1F"),
+            "team_color": target_team.get("color", "#0f6848"),
+            "output_root": str(init_base_dir),
+            "project_folder_name": init_proj_folder,
+            "project_dir": f"deliverables/{init_proj_folder}",
+            "project_dir_abs": str(init_proj_dir),
+            "continue_existing": False,
+            "project": STATE["project_name"],
+            "status": "RUNNING",
+            "live": True,
+            "profile": profile,
+            "orchestrator_mode": req_orch or "standard",
+            "source": source,
+            "max_steps": team_max_steps,
+            "passed_steps": 0,
+            "updated_at": utc_now_iso(),
+            "deliverable": True,
+            "apply_state": "applied",
+            "applied": {"status": "applied", "files": ["index.html", "office.html", "agents.html"]},
+            "steps": [],
+        }
+        STATE["missions"].insert(0, new_mission)
+        STATE["focus_mission_id"] = mission_id
+        STATE.setdefault("mission_checkpoints", {})[mission_id] = {
+            "mission_id": mission_id,
+            "goal": clean_goal,
+            "profile": profile,
+            "orchestrator_mode": req_orch or "standard",
+            "deliverable_mode": init_intent["mode"],
+            "team_id": target_team["id"],
+            "team_name": target_team["name"],
+            "output_root": str(init_base_dir),
+            "project_folder_name": init_proj_folder,
+            "continue_existing": False,
+            "explicit_project_dir": "",
+            "current_stage": "LEAD_PLANNING",
+            "stage_outputs": {},
+            "part_outputs": {},
+            "staff_outputs_by_part": {},
+            "generated_files": [],
+            "repair_attempt": 0,
+            "last_error_feedback": "",
+            "user_revision_feedback": "",
+            "revision_plan_done": False,
+            "repair_history": [],
+            "step_counter": 0,
+            "updated_at": utc_now_iso(),
+        }
+    save_runtime_state()
+    t = threading.Thread(
+        target=_run_mission_pipeline,
+        args=(mission_id, clean_goal, profile, None, target_team["id"], req_orch),
+        daemon=True,
+    )
+    t.start()
+    return {
+        "ok": True,
+        "status": "started",
+        "mission_id": mission_id,
+        "goal": clean_goal,
+        "project_folder_name": init_proj_folder,
+        "project_dir_abs": str(init_proj_dir),
+        "deliverable_mode": init_intent["mode"],
+        "deliverable_type_label": init_intent["label"],
+        "orchestrator_mode": req_orch or "standard",
+        "team_id": target_team["id"],
+        "team_name": target_team["name"],
+    }
+
+
 def build_activity_payload() -> Dict[str, Any]:
     ext = try_companion_proxy("/ops/activity")
     if ext and not ext.get("error"):
@@ -8400,7 +9393,12 @@ def build_activity_payload() -> Dict[str, Any]:
     char_cfgs = load_character_configs()
     with _STATE_LOCK:
         usage_snap = json.loads(json.dumps(STATE["usage"]))
-        return {
+        slim_missions = [
+            _slim_mission_for_activity(m, idx)
+            for idx, m in enumerate(STATE["missions"][:25])
+            if isinstance(m, dict)
+        ]
+        payload_out = {
             "companion_connected": False,
             "phase": STATE["phase"],
             "roles": roles,
@@ -8412,7 +9410,7 @@ def build_activity_payload() -> Dict[str, Any]:
             "live_agent_stream": dict(STATE.get("live_agent_stream") or {}),
             "team_streams": json.loads(json.dumps(STATE.get("team_streams") or {})),
             "focus_mission_id": STATE["focus_mission_id"],
-            "missions": STATE["missions"][:25],
+            "missions": slim_missions,
             "working_now": list(STATE["working_now"]),
             "usage": {
                 "mission": usage_snap,
@@ -8426,6 +9424,8 @@ def build_activity_payload() -> Dict[str, Any]:
             "output_dir_status": out_dir_st,
             "teams_summary": teams_sum,
         }
+    payload_out["secretary_overview"] = get_secretary_overview_payload(slim_missions)
+    return payload_out
 
 
 def build_status_payload() -> Dict[str, Any]:
@@ -8463,6 +9463,46 @@ def build_status_payload() -> Dict[str, Any]:
         }
 
 
+def _probe_qa_hub_status() -> Dict[str, Any]:
+    """Probe optional companion QA ports (8080/8090/8091) server-side so browser console stays free of 404/refused noise."""
+    port_defs = [("8080", 8080, True), ("8090", 8090, False), ("8091", 8091, False)]
+    ports: Dict[str, Any] = {}
+    for key, port_num, is_self in port_defs:
+        if is_self:
+            ports[key] = {"up": True, "ms": 1}
+            continue
+        t0 = time.perf_counter()
+        up = False
+        ms: Optional[int] = None
+        try:
+            with socket.create_connection(("127.0.0.1", port_num), timeout=0.25):
+                up = True
+                ms = max(1, int(round((time.perf_counter() - t0) * 1000)))
+        except OSError:
+            up = False
+        ports[key] = {"up": up, "ms": ms}
+    qa_115215 = None
+    qa_file = RUNTIME_STATE_DIR / "qa_115215_status.json"
+    if qa_file.exists():
+        try:
+            qa_115215 = json.loads(qa_file.read_text(encoding="utf-8"))
+        except Exception:
+            qa_115215 = None
+    return {"ok": True, "ports": ports, "qa_115215": qa_115215}
+
+
+class _OfficeHTTPServer(ThreadingHTTPServer):
+    request_queue_size = 256
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        exc_type, exc_val, _ = sys.exc_info()
+        if isinstance(exc_val, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+
+
 class VirtualOfficeHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -8482,6 +9522,14 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Solomon-Bridge")
+        req_path = getattr(self, "path", "") or ""
+        if req_path.startswith(("/assets/", "/character-images/images/")):
+            has_cc = any(
+                b"cache-control:" in bytes(h).lower()
+                for h in getattr(self, "_headers_buffer", [])
+            )
+            if not has_cc:
+                self.send_header("Cache-Control", "public, max-age=3600")
         super().end_headers()
 
     def do_OPTIONS(self):
@@ -8497,12 +9545,12 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _read_body(self) -> bytes:
+    def _read_body(self, max_bytes: int = 65536) -> bytes:
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             length = 0
-        return self.rfile.read(length) if 0 < length <= 65536 else b""
+        return self.rfile.read(length) if 0 < length <= max_bytes else b""
 
     def do_GET(self):
         parsed = urlsplit(self.path)
@@ -8511,6 +9559,111 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
         if path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
+            return
+        if path == "/app.js":
+            js_body = _read_and_heal_app_js()
+            if js_body:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(len(js_body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(js_body)
+                return
+        if path == "/ops/missions/detail":
+            qs_md = parse_qs(parsed.query)
+            req_mid = (qs_md.get("mission_id") or [""])[0].strip()
+            md_obj = get_mission_detail_payload(req_mid)
+            if md_obj is None:
+                return self._send_json({"ok": False, "error": f"미션을 찾을 수 없습니다: {req_mid}"}, 404)
+            return self._send_json({"ok": True, "mission": md_obj})
+        if path == "/ops/deliverable-file":
+            import html as _html_mod
+            from urllib.parse import unquote
+            qs_df = parse_qs(parsed.query)
+            req_mid = (qs_df.get("mission_id") or [""])[0].strip()
+            req_file = unquote((qs_df.get("file") or [""])[0]).strip().lstrip("/\\")
+            raw_mode = (qs_df.get("raw") or ["0"])[0] in ("1", "true", "yes")
+            with _STATE_LOCK:
+                m_obj = next((m for m in STATE["missions"] if str(m.get("mission_id") or "") == req_mid), None)
+            if not m_obj or not req_file:
+                return self._send_json({"ok": False, "error": "산출물 정보를 찾을 수 없습니다."}, 404)
+
+            proj_dir_raw = str(m_obj.get("project_dir_abs") or "").strip()
+            proj_dir = Path(proj_dir_raw).resolve() if proj_dir_raw else (ROOT / str(m_obj.get("project_dir") or "deliverables")).resolve()
+            deliv_abs_raw = str(m_obj.get("deliverable_abs") or "").strip()
+            deliv_abs = Path(deliv_abs_raw).resolve() if deliv_abs_raw else None
+
+            cand_file = (proj_dir / req_file).resolve()
+            allowed_file: Optional[Path] = None
+            try:
+                if cand_file.is_file() and cand_file.is_relative_to(proj_dir):
+                    allowed_file = cand_file
+            except Exception:
+                allowed_file = None
+            if allowed_file is None and deliv_abs and deliv_abs.is_file() and Path(req_file).name == deliv_abs.name:
+                allowed_file = deliv_abs
+            if allowed_file is None:
+                return self._send_json({"ok": False, "error": f"파일을 찾을 수 없거나 허용되지 않은 경로입니다: {req_file}"}, 404)
+
+            ext_low = allowed_file.suffix.lower()
+            if raw_mode or ext_low in (".html", ".htm", ".pdf", ".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif"):
+                mime_map = {
+                    ".html": "text/html; charset=utf-8",
+                    ".htm": "text/html; charset=utf-8",
+                    ".md": "text/markdown; charset=utf-8",
+                    ".json": "application/json; charset=utf-8",
+                    ".py": "text/plain; charset=utf-8",
+                    ".js": "text/plain; charset=utf-8",
+                    ".ts": "text/plain; charset=utf-8",
+                    ".css": "text/css; charset=utf-8",
+                    ".csv": "text/csv; charset=utf-8",
+                    ".txt": "text/plain; charset=utf-8",
+                    ".pdf": "application/pdf",
+                    ".png": "image/png",
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".svg": "image/svg+xml",
+                    ".webp": "image/webp",
+                    ".gif": "image/gif",
+                }
+                f_bytes = allowed_file.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", mime_map.get(ext_low, "application/octet-stream"))
+                self.send_header("Content-Length", str(len(f_bytes)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(f_bytes)
+                return
+
+            # Clean web document viewer for Markdown / JSON / Code / Text deliverables
+            txt_content = allowed_file.read_text(encoding="utf-8", errors="replace")
+            esc_title = _html_mod.escape(f"{allowed_file.name} · {m_obj.get('team_name', 'VINCO')}")
+            esc_body = _html_mod.escape(txt_content)
+            raw_dl_href = f"/ops/deliverable-file?mission_id={_html_mod.escape(req_mid)}&file={_html_mod.escape(req_file)}&raw=1"
+            viewer_html = f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc_title}</title>
+<style>
+  body{{margin:0;background:#f8fafc;color:#0f172a;font:14px/1.68 'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif}}
+  header{{position:sticky;top:0;background:#0f172a;color:#f8fafc;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}}
+  header a,header button{{background:#0f6848;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}}
+  main{{max-width:960px;margin:24px auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:28px 32px;box-shadow:0 4px 16px rgba(15,23,42,.04)}}
+  pre{{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.65 'IBM Plex Mono','Nanum Gothic Coding',Consolas,monospace;color:#1e293b}}
+</style></head>
+<body>
+<header>
+  <div><strong>📄 {_html_mod.escape(allowed_file.name)}</strong> <span style="font-size:12px;color:#94a3b8;margin-left:8px">{_html_mod.escape(str(m_obj.get('team_name') or ''))} · {_html_mod.escape(req_mid)}</span></div>
+  <div style="display:flex;gap:8px"><a href="{raw_dl_href}" download="{_html_mod.escape(allowed_file.name)}">원본 파일 다운로드</a><button onclick="window.print()">인쇄 / PDF</button></div>
+</header>
+<main><pre>{esc_body}</pre></main>
+</body></html>""".encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(viewer_html)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(viewer_html)
             return
         if path in ("/avatar/data/parts/manifest.json", "/ops/parts-manifest"):
             return self._send_json(scan_parts_manifest())
@@ -8558,10 +9711,34 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
                 {
                     "configs": load_character_configs(),
                     "github_skills_catalog": get_installed_github_skills_catalog(),
+                    "voice_presets": VOICE_PRESETS,
+                    "relationships": get_relationships_payload(),
                 }
             )
+        if path == "/ops/relationships":
+            qs_rel = parse_qs(parsed.query)
+            rel_tid = (qs_rel.get("team_id") or [""])[0].strip() or None
+            return self._send_json(get_relationships_payload(team_id=rel_tid))
+        if path == "/ops/secretary/settings":
+            with _STATE_LOCK:
+                ms_snap = list(STATE.get("missions") or [])[:25]
+            return self._send_json(get_secretary_overview_payload(ms_snap))
+        if path == "/ops/voice/status":
+            return self._send_json(get_voice_service_status())
         if path == "/ops/github-skills":
-            return self._send_json({"ok": True, "skills": get_installed_github_skills_catalog()})
+            return self._send_json(
+                {
+                    "ok": True,
+                    "skills": get_installed_github_skills_catalog(),
+                    "policy": {
+                        "target_avg_chars": SKILL_TARGET_AVG_CHARS,
+                        "warn_threshold_chars": SKILL_WARN_THRESHOLD_CHARS,
+                        "max_chars_per_skill": SKILL_MAX_CHARS_PER_SKILL,
+                        "total_char_budget": SKILL_TOTAL_CHAR_BUDGET,
+                        "max_skills_limit": None,
+                    },
+                }
+            )
         if path == "/ops/roles":
             return self._send_json({"roles": load_roles(), "part_roles": load_part_roles_config(), "csrf": _BRIDGE_TOKEN, "providers": PROVIDER_META})
         if path == "/ops/part-roles":
@@ -8609,6 +9786,122 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
             qs = parse_qs(parsed.query)
             force = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
             return self._send_json(get_output_dir_status(force_gdrive_refresh=force))
+        if path == "/ops/github/status":
+            qs = parse_qs(parsed.query)
+            req_tid = (qs.get("team_id", [""])[0] or "").strip()
+            t_obj = get_team_by_id(req_tid) if req_tid else None
+            r_dir, rem_url, br = _resolve_team_git_repo_dir(t_obj)
+            st = get_github_status(repo_dir=r_dir)
+            if t_obj:
+                st["team_id"] = t_obj.get("id")
+                st["team_name"] = t_obj.get("name")
+                st["team_remote_url"] = rem_url
+                st["team_branch"] = br
+            return self._send_json(st)
+        if path == "/ops/github/repos":
+            return self._send_json(list_github_repos())
+        if path == "/ops/figma/status":
+            return self._send_json(get_figma_status())
+        if path == "/ops/design-catalog":
+            return self._send_json(get_design_catalog_payload())
+        if path == "/ops/qa-status":
+            return self._send_json(_probe_qa_hub_status())
+        if path == "/ops/design-catalog/theme":
+            qs = parse_qs(parsed.query)
+            tid = (qs.get("id", [""])[0] or "").strip()
+            detail = get_design_theme_detail(tid)
+            if not detail:
+                return self._send_json({"ok": False, "error": f"테마를 찾을 수 없습니다: {tid}"}, 404)
+            return self._send_json({"ok": True, "theme": detail})
+        if path == "/ops/design-catalog/doc":
+            qs = parse_qs(parsed.query)
+            dkey = (qs.get("key", [""])[0] or "").strip()
+            doc_obj = read_design_guide_doc(dkey)
+            if not doc_obj:
+                return self._send_json({"ok": False, "error": f"문서를 찾을 수 없습니다: {dkey}"}, 404)
+            return self._send_json({"ok": True, "doc": doc_obj})
+        if path in ("/ops/kb", "/ops/kb/graph"):
+            qs = parse_qs(parsed.query)
+            scope = (qs.get("scope", ["all"])[0] or "all").strip()
+            return self._send_json(scan_knowledge_graph(scope=scope))
+        if path in ("/ops/kb/doc", "/ops/kb/note"):
+            qs = parse_qs(parsed.query)
+            nid = (qs.get("id", [""])[0] or qs.get("path", [""])[0] or "").strip()
+            note = get_kb_note(nid)
+            if not note:
+                return self._send_json({"ok": False, "error": f"지식 문서를 찾을 수 없습니다: {nid}"}, 404)
+            payload_note = {**note, "path": note.get("id") or nid}
+            return self._send_json({**payload_note, "doc": payload_note, "note": payload_note})
+        if path == "/ops/kb/config":
+            return self._send_json({"ok": True, "config": load_kb_config()})
+        if path == "/ops/rea/status":
+            qs = parse_qs(parsed.query)
+            run_doc = str(qs.get("doctor", ["0"])[0] or "0").strip().lower() in ("1", "true", "yes")
+            return self._send_json(get_rea_status(run_doctor=run_doc))
+        if path == "/ops/bots":
+            qs = parse_qs(parsed.query)
+            req_bid = (qs.get("bot_id", [""])[0] or "").strip()
+            bots = bot_memory.list_bots()
+            sel_bot = bot_memory.get_bot(req_bid) if req_bid else (bot_memory.get_bot(bots[0]["id"]) if bots else None)
+            ws_info = workstation_manager.get_workstation_status(req_bid or (bots[0]["id"] if bots else None))
+            return self._send_json({
+                "ok": True,
+                "bots": bots,
+                "selected_bot": sel_bot,
+                "schedules": bot_scheduler.list_schedules(),
+                "routines": routine_recorder.list_routines(),
+                "approvals": bot_memory.list_approvals(status="ALL"),
+                "workstation": ws_info,
+                "channels": channel_bridge.sanitize_channel_config(channel_bridge.load_channel_config()),
+                "local_llm": local_llm_client.probe_local_llm_servers(),
+                "scheduler_running": bot_runtime.get_scheduler_daemon().is_running(),
+            })
+        if path == "/ops/bots/workstation":
+            qs = parse_qs(parsed.query)
+            req_bid = (qs.get("bot_id", [""])[0] or "").strip() or None
+            refresh = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
+            return self._send_json(workstation_manager.get_workstation_status(req_bid, refresh=refresh))
+        if path == "/ops/bots/workstation/preview":
+            qs = parse_qs(parsed.query)
+            req_bid = (qs.get("bot_id", [""])[0] or "").strip()
+            return self._send_json(workstation_manager.capture_workstation_preview(req_bid))
+        if path == "/ops/bots/recorder":
+            qs = parse_qs(parsed.query)
+            req_bid = (qs.get("bot_id", [""])[0] or "").strip()
+            return self._send_json(routine_recorder.poll_recording(req_bid))
+        if path == "/ops/bots/approvals":
+            qs = parse_qs(parsed.query)
+            st = (qs.get("status", ["ALL"])[0] or "ALL").strip()
+            req_bid = (qs.get("bot_id", [""])[0] or "").strip() or None
+            return self._send_json({"ok": True, "approvals": bot_memory.list_approvals(status=st, bot_id=req_bid)})
+        if path == "/ops/schedules":
+            qs = parse_qs(parsed.query)
+            req_bid = (qs.get("bot_id", [""])[0] or "").strip() or None
+            return self._send_json({
+                "ok": True,
+                "schedules": bot_scheduler.list_schedules(bot_id=req_bid),
+                "scheduler_running": bot_runtime.get_scheduler_daemon().is_running(),
+            })
+        if path == "/ops/routines":
+            qs = parse_qs(parsed.query)
+            req_bid = (qs.get("bot_id", [""])[0] or "").strip() or None
+            return self._send_json({"ok": True, "routines": routine_recorder.list_routines(bot_id=req_bid)})
+        if path == "/ops/channels":
+            ch_d = bot_runtime.get_channel_daemon()
+            return self._send_json({
+                "ok": True,
+                "config": channel_bridge.sanitize_channel_config(channel_bridge.load_channel_config()),
+                "telegram_poll_at": ch_d.last_poll_at,
+                "telegram_error": ch_d.last_error,
+                "discord_connected": ch_d.discord_connected,
+                "discord_last_event_at": ch_d.discord_last_event_at,
+                "discord_error": ch_d.discord_error,
+                "discord_intents_mode": ch_d.discord_intents_mode,
+            })
+        if path == "/ops/local-llm":
+            qs = parse_qs(parsed.query)
+            refresh = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
+            return self._send_json(local_llm_client.probe_local_llm_servers(refresh=refresh))
         if path == "/ops/gdrive/folders":
             qs = parse_qs(parsed.query)
             parent_id = qs.get("parent_id", ["root"])[0] or "root"
@@ -8674,8 +9967,40 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
                 msgs = [m for m in STATE["chat_messages"] if m["id"] > after_id]
             return self._send_json({"messages": msgs})
 
-        if path.startswith("/deliverables/") and any(path.endswith(ext) for ext in (".md", ".py", ".js", ".json", ".css", ".html", ".txt")):
+        if path.startswith("/design-catalog/archive_projects/"):
             from urllib.parse import unquote
+            arch_sub = unquote(path[len("/design-catalog/archive_projects/"):]).lstrip("/\\")
+            if arch_sub and ".." not in arch_sub:
+                arch_root = (DESIGN_CATALOG_DIR / "archive_projects").resolve()
+                try:
+                    cand_arch = (arch_root / arch_sub).resolve()
+                    if cand_arch.is_dir() and (cand_arch / "index.html").is_file():
+                        cand_arch = (cand_arch / "index.html").resolve()
+                    if str(cand_arch).lower().startswith(str(arch_root).lower()) and cand_arch.is_file() and cand_arch.suffix.lower() in (".html", ".htm"):
+                        qs = parse_qs(parsed.query)
+                        is_embed = qs.get("embed", ["0"])[0] == "1" or qs.get("dock", ["1"])[0] == "0"
+                        is_raw = qs.get("raw", ["0"])[0] == "1"
+                        raw_bytes = cand_arch.read_bytes()
+                        if not is_embed and not is_raw and b"_preview-dock.js" not in raw_bytes:
+                            dock_snippet = b'\n  <script src="/design-catalog/SKILL/themes/previews/_preview-dock.js?v=triad4"></script>\n'
+                            low_b = raw_bytes.lower()
+                            idx_body = low_b.rfind(b"</body>")
+                            if idx_body != -1:
+                                raw_bytes = raw_bytes[:idx_body] + dock_snippet + raw_bytes[idx_body:]
+                            else:
+                                raw_bytes = raw_bytes + dock_snippet
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/html; charset=utf-8")
+                        self.send_header("Content-Length", str(len(raw_bytes)))
+                        self.end_headers()
+                        self.wfile.write(raw_bytes)
+                        return
+                except Exception:
+                    pass
+
+        if path.startswith("/deliverables/"):
+            from urllib.parse import unquote
+            import mimetypes
             sub_rel = unquote(path[len("/deliverables/"):]).lstrip("/\\")
             if sub_rel and ".." not in sub_rel:
                 out_stat = get_output_dir_status()
@@ -8699,31 +10024,76 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
                     try:
                         c_root_res = c_root.resolve()
                         cand_f = (c_root_res / sub_rel).resolve()
-                        if str(cand_f).lower().startswith(str(c_root_res).lower()) and cand_f.is_file():
-                            md_file = cand_f
-                            matched_root = c_root_res
-                            break
+                        if str(cand_f).lower().startswith(str(c_root_res).lower()):
+                            if cand_f.is_dir() and (cand_f / "index.html").is_file():
+                                cand_f = (cand_f / "index.html").resolve()
+                            if cand_f.is_file():
+                                md_file = cand_f
+                                matched_root = c_root_res
+                                break
                     except Exception:
                         continue
 
                 if md_file and matched_root:
                     qs = parse_qs(parsed.query)
-                    md_text = md_file.read_text(encoding="utf-8", errors="replace")
-                    if qs.get("raw", ["0"])[0] == "1":
-                        body = md_text.encode("utf-8")
+                    ext = md_file.suffix.lower()
+                    is_raw = qs.get("raw", ["0"])[0] == "1"
+                    is_source = qs.get("source", ["0"])[0] == "1"
+                    web_mime_map = {
+                        ".html": "text/html; charset=utf-8",
+                        ".htm": "text/html; charset=utf-8",
+                        ".css": "text/css; charset=utf-8",
+                        ".js": "application/javascript; charset=utf-8",
+                        ".mjs": "application/javascript; charset=utf-8",
+                        ".svg": "image/svg+xml",
+                    }
+                    binary_exts = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".pdf", ".mp3", ".mp4", ".wav"}
+
+                    if ext in binary_exts:
+                        raw_bytes = md_file.read_bytes()
+                        mime_type = mimetypes.guess_type(str(md_file))[0] or "application/octet-stream"
                         self.send_response(200)
-                        self.send_header("Content-Type", "text/plain; charset=utf-8")
-                        self.send_header("Content-Length", str(len(body)))
+                        self.send_header("Content-Type", mime_type)
+                        self.send_header("Content-Length", str(len(raw_bytes)))
                         self.end_headers()
-                        self.wfile.write(body)
+                        self.wfile.write(raw_bytes)
                         return
-                    import html as _html
-                    import json as _json
-                    escaped = _html.escape(md_text)
-                    is_gd = _is_google_drive_path(md_file, out_stat.get("detected_google_drives"))
-                    loc_label = "☁️ Google Drive 산출물" if is_gd else "✓ Triad 프로젝트 산출물"
-                    parent_dir_js = _json.dumps(str(md_file.parent))
-                    html_doc = f"""<!doctype html>
+
+                    if ext in web_mime_map and not is_raw and not is_source:
+                        raw_bytes = md_file.read_bytes()
+                        is_embed = qs.get("embed", ["0"])[0] == "1" or qs.get("dock", ["1"])[0] == "0"
+                        if ext in (".html", ".htm") and not is_embed and b"_preview-dock.js" not in raw_bytes:
+                            dock_snippet = b'\n  <script src="/design-catalog/SKILL/themes/previews/_preview-dock.js?v=triad4"></script>\n'
+                            low_b = raw_bytes.lower()
+                            idx_body = low_b.rfind(b"</body>")
+                            if idx_body != -1:
+                                raw_bytes = raw_bytes[:idx_body] + dock_snippet + raw_bytes[idx_body:]
+                            else:
+                                raw_bytes = raw_bytes + dock_snippet
+                        self.send_response(200)
+                        self.send_header("Content-Type", web_mime_map[ext])
+                        self.send_header("Content-Length", str(len(raw_bytes)))
+                        self.end_headers()
+                        self.wfile.write(raw_bytes)
+                        return
+
+                    if ext in (".md", ".py", ".js", ".mjs", ".json", ".css", ".html", ".htm", ".txt", ".csv", ".yaml", ".yml", ".ts", ".tsx") or is_raw or is_source:
+                        md_text = md_file.read_text(encoding="utf-8", errors="replace")
+                        if is_raw:
+                            body = md_text.encode("utf-8")
+                            self.send_response(200)
+                            self.send_header("Content-Type", "text/plain; charset=utf-8")
+                            self.send_header("Content-Length", str(len(body)))
+                            self.end_headers()
+                            self.wfile.write(body)
+                            return
+                        import html as _html
+                        import json as _json
+                        escaped = _html.escape(md_text)
+                        is_gd = _is_google_drive_path(md_file, out_stat.get("detected_google_drives"))
+                        loc_label = "☁️ Google Drive 산출물" if is_gd else "✓ Triad 프로젝트 산출물"
+                        parent_dir_js = _json.dumps(str(md_file.parent))
+                        html_doc = f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>{_html.escape(md_file.name)} · Triad 프로젝트 산출물</title>
 <style>
   body {{ font-family: 'DM Sans', 'Noto Sans KR', sans-serif; background:#f4f7fb; color:#1e293b; margin:0; padding:32px 16px; }}
@@ -8746,62 +10116,123 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
   <div class="path-bar">📁 실제 저장 파일 위치: <strong>{_html.escape(str(md_file))}</strong></div>
   <pre>{escaped}</pre>
 </div></body></html>"""
-                    body = html_doc.encode("utf-8")
-                    self.send_response(200)
-                    self.send_header("Content-Type", "text/html; charset=utf-8")
-                    self.send_header("Content-Length", str(len(body)))
-                    self.end_headers()
-                    self.wfile.write(body)
-                    return
+                        body = html_doc.encode("utf-8")
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/html; charset=utf-8")
+                        self.send_header("Content-Length", str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+                        return
 
         return super().do_GET()
 
     def do_POST(self):
         parsed = urlsplit(self.path)
         path = parsed.path
-        raw = self._read_body()
+        body_limit = 26_214_400 if path == "/ops/voice/stt" else 262_144
+        raw = self._read_body(max_bytes=body_limit)
 
         if path == "/ops/character-config":
             try:
                 payload = json.loads(raw.decode("utf-8") or "{}")
                 configs = payload.get("configs") if isinstance(payload, dict) and "configs" in payload else payload
                 saved = save_character_configs(configs if isinstance(configs, dict) else {})
-                return self._send_json({"status": "ok", "configs": saved, "message": "캐릭터 AI CLI 배정 및 설정이 저장되었습니다."})
+                return self._send_json(
+                    {
+                        "status": "ok",
+                        "configs": saved,
+                        "relationships": get_relationships_payload(),
+                        "message": "캐릭터 AI CLI 배정 및 설정이 저장되었습니다.",
+                    }
+                )
             except Exception as exc:
                 return self._send_json({"error": str(exc)}, 400)
 
-        if path == "/ops/cli-ask":
+        if path == "/ops/relationships":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                res_rel = apply_relationship_mutation(payload if isinstance(payload, dict) else {})
+                if payload.get("action") != "ack_hand":
+                    with _STATE_LOCK:
+                        STATE["events"].insert(
+                            0,
+                            {
+                                "at": utc_now_iso(),
+                                "run_id": f"rel-{int(time.time())}",
+                                "to_state": "RELATIONSHIP",
+                                "state_ko": res_rel.get("message", "직원 관계성 설정 변경"),
+                                "project": STATE["project_name"],
+                                "role": "DIRECTOR",
+                            },
+                        )
+                return self._send_json(res_rel, 200)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path in ("/ops/cli-ask", "/ops/office-talk"):
             try:
                 payload = json.loads(raw.decode("utf-8") or "{}")
                 target = str((payload or {}).get("cli") or "head").strip()
+                raw_agent_id = str((payload or {}).get("agent_id") or "").strip()
                 agent_name = str((payload or {}).get("agent_name") or "").strip() or None
                 custom_cli = str((payload or {}).get("custom_cli") or "").strip() or None
                 custom_model = str((payload or {}).get("custom_model") or "").strip() or None
                 system_prompt = str((payload or {}).get("system_prompt") or "").strip() or None
                 raw_skills = (payload or {}).get("skills")
                 skills = [str(s) for s in raw_skills] if isinstance(raw_skills, list) else None
+                explicit_targets = (payload or {}).get("target_ids")
+                force_del = bool((payload or {}).get("force_delegate", False))
+                req_team_id = str((payload or {}).get("team_id") or "").strip() or None
                 question = str((payload or {}).get("question") or "").strip()
                 if not question:
                     return self._send_json({"ok": False, "error": "질문 내용을 입력해 주세요."}, 400)
-                res = answer_simple_question(
-                    target,
-                    question,
-                    agent_name=agent_name,
-                    custom_cli=custom_cli,
-                    custom_model=custom_model,
-                    system_prompt=system_prompt,
-                    skills=skills,
+
+                roster_now = build_relationship_roster(team_id=req_team_id)
+                resolved_sender_id = raw_agent_id.zfill(2) if raw_agent_id.isdigit() else raw_agent_id
+                if resolved_sender_id not in roster_now and agent_name:
+                    for r_cid, r_emp in roster_now.items():
+                        if r_emp["name"] == agent_name or agent_name.startswith(r_emp["name"]):
+                            resolved_sender_id = r_cid
+                            break
+                if resolved_sender_id not in roster_now:
+                    role_map_default = {"head": "01", "researcher": "02", "sub_builder": "05", "builder": "08", "reviewer": "02"}
+                    resolved_sender_id = role_map_default.get(target.lower(), "01")
+
+                def _invoke_emp(emp_spec: Dict[str, Any], prompt_q: str, _phase: str) -> Dict[str, Any]:
+                    is_sender = emp_spec["id"] == resolved_sender_id
+                    return answer_simple_question(
+                        emp_spec["triadRole"].lower(),
+                        prompt_q,
+                        agent_name=emp_spec["name"],
+                        custom_cli=(custom_cli if is_sender and custom_cli else emp_spec["cliProvider"]),
+                        custom_model=(custom_model if is_sender and custom_model else emp_spec["cliModel"]),
+                        system_prompt=(system_prompt if is_sender and system_prompt else emp_spec["systemPrompt"]),
+                        skills=(skills if is_sender and skills is not None else emp_spec["skills"]),
+                        emp_id_override=emp_spec["id"],
+                        effort_level=emp_spec.get("effortLevel", "normal"),
+                    )
+
+                res = execute_collaborative_office_talk(
+                    sender_id=resolved_sender_id,
+                    question=question,
+                    invoke_employee_fn=_invoke_emp,
+                    explicit_targets=explicit_targets if isinstance(explicit_targets, list) else None,
+                    force_delegate_subordinates=force_del,
+                    team_id=req_team_id,
                 )
+
                 with _STATE_LOCK:
                     prov_used = res.get("provider", next(iter(PROVIDER_META.keys()), "antigravity"))
                     domain_used = PROVIDER_META.get(prov_used, {"domain": "GOOGLE"})["domain"]
-                    tok_used = max(120, len(res.get("answer") or "") * 2)
+                    exch_list = res.get("exchanges") or []
+                    calls_cnt = 1 + len(exch_list)
+                    tok_used = max(120, len(res.get("answer") or "") * 2) * calls_cnt
                     if domain_used in STATE["usage"]["by_provider"]:
-                        STATE["usage"]["by_provider"][domain_used]["calls"] += 1
+                        STATE["usage"]["by_provider"][domain_used]["calls"] += calls_cnt
                         STATE["usage"]["by_provider"][domain_used]["tokens"] += tok_used
-                        STATE["usage"]["by_provider"][domain_used]["monthly_calls"] = STATE["usage"]["by_provider"][domain_used].get("monthly_calls", 0) + 1
+                        STATE["usage"]["by_provider"][domain_used]["monthly_calls"] = STATE["usage"]["by_provider"][domain_used].get("monthly_calls", 0) + calls_cnt
                         STATE["usage"]["by_provider"][domain_used]["monthly_tokens"] = STATE["usage"]["by_provider"][domain_used].get("monthly_tokens", 0) + tok_used
-                    STATE["usage"]["total"]["calls"] += 1
+                    STATE["usage"]["total"]["calls"] += calls_cnt
                     STATE["usage"]["total"]["tokens"] += tok_used
                     next_id = max((c["id"] for c in STATE["chat_messages"]), default=0) + 1
                     STATE["chat_messages"].append({"id": next_id, "role": "USER", "content": question, "at": utc_now_iso()})
@@ -8813,6 +10244,19 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
                             "at": utc_now_iso(),
                         }
                     )
+                    if exch_list:
+                        peers_str = ", ".join(f"#{ex['to_id']} {ex['to_name']}" for ex in exch_list)
+                        STATE["events"].insert(
+                            0,
+                            {
+                                "at": utc_now_iso(),
+                                "run_id": f"talk-{int(time.time())}",
+                                "to_state": "OFFICE_TALK",
+                                "state_ko": f"[{res.get('label')}] ↔ [{peers_str}] 자리 말풍선 협업·검수 완료 ({len(exch_list)}건 연계)",
+                                "project": STATE["project_name"],
+                                "role": res.get("role", "HEAD"),
+                            },
+                        )
                 return self._send_json(res, 200)
             except Exception as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, 500)
@@ -9369,6 +10813,296 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
                     )
 
                 return self._send_json({"ok": False, "error": f"지원하지 않는 action입니다: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/github/config":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                verify_res = None
+                raw_tok = str(payload.get("token") or "").strip()
+                if raw_tok:
+                    verify_res = verify_github_token(raw_tok)
+                    if not verify_res.get("ok"):
+                        return self._send_json({"ok": False, "error": verify_res.get("error")}, 400)
+                    payload["connected_user"] = verify_res.get("user")
+                saved_cfg = save_github_config(payload)
+                return self._send_json(
+                    {
+                        "ok": True,
+                        "config": sanitize_github_config(saved_cfg),
+                        "repo_status": get_git_repo_status(ROOT),
+                        "message": "GitHub 연동 설정이 저장되었습니다." + (
+                            f" (계정: @{saved_cfg['connected_user']['login']})"
+                            if isinstance(saved_cfg.get("connected_user"), dict) and saved_cfg["connected_user"].get("login")
+                            else ""
+                        ),
+                    }
+                )
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/github/action":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                action = str(payload.get("action") or "status").lower().strip()
+                target_tid = str(payload.get("team_id") or "").strip()
+                t_obj = get_team_by_id(target_tid) if target_tid else None
+                repo_dir, team_rem, team_br = _resolve_team_git_repo_dir(t_obj, payload.get("repo_dir"))
+                rem_url = str(payload.get("remote_url") or team_rem or "").strip()
+                branch = str(payload.get("branch") or team_br or "main").strip() or "main"
+                msg = str(payload.get("message") or "").strip()
+
+                if action == "bind_team":
+                    if not target_tid:
+                        return self._send_json({"ok": False, "error": "team_id가 필요합니다."}, 400)
+                    auto_push_flag = bool(payload.get("auto_push", True))
+                    enabled_flag = bool(payload.get("enabled", bool(rem_url)))
+                    updated_team, _ = update_team_workspace_only(
+                        target_tid,
+                        {
+                            "github_enabled": enabled_flag,
+                            "github_repo_url": rem_url,
+                            "github_branch": branch,
+                            "github_auto_push": auto_push_flag,
+                        },
+                        detect_google_drive_paths(),
+                    )
+                    r_dir, _, _ = _resolve_team_git_repo_dir(updated_team, payload.get("repo_dir"))
+                    if enabled_flag and rem_url:
+                        ensure_git_repo(r_dir, remote_url=rem_url, branch=branch)
+                    return self._send_json(
+                        {
+                            "ok": True,
+                            "saved_team": updated_team,
+                            "teams_summary": get_teams_payload(),
+                            "repo_status": get_git_repo_status(r_dir),
+                            "message": f"[{updated_team['name']}] GitHub 원격 저장소 연동이 저장되었습니다.",
+                        }
+                    )
+
+                if action == "status":
+                    return self._send_json(get_github_status(repo_dir=repo_dir))
+                if action == "pull":
+                    res = git_pull_repo(repo_dir, branch=branch, remote_url=rem_url)
+                    return self._send_json(res, 200 if res.get("ok") else 400)
+                if action == "commit":
+                    res = git_commit_and_push(repo_dir, message=msg, branch=branch, remote_url=rem_url, push=False)
+                    return self._send_json(res, 200 if res.get("ok") else 400)
+                if action in ("push", "commit_push"):
+                    res = git_commit_and_push(repo_dir, message=msg, branch=branch, remote_url=rem_url, push=True)
+                    return self._send_json(res, 200 if res.get("ok") else 400)
+                return self._send_json({"ok": False, "error": f"지원하지 않는 GitHub action입니다: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/figma/config":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                raw_tok = str(payload.get("token") or "").strip()
+                if raw_tok:
+                    v_res = verify_figma_token(raw_tok)
+                    if not v_res.get("ok"):
+                        return self._send_json({"ok": False, "error": v_res.get("error")}, 400)
+                    payload["connected_user"] = v_res.get("user")
+                saved_cfg = save_figma_config(payload)
+                sync_res = None
+                f_url = str(saved_cfg.get("default_file_url") or saved_cfg.get("default_file_key") or "").strip()
+                if f_url and saved_cfg.get("token"):
+                    sync_res = fetch_figma_design_bundle(f_url, node_id=saved_cfg.get("default_node_id") or "", force_refresh=bool(payload.get("force_refresh")))
+                return self._send_json(
+                    {
+                        "ok": True,
+                        "config": sanitize_figma_config(saved_cfg),
+                        "sync": sync_res,
+                        "latest_bundle": (sync_res or {}).get("bundle") or get_figma_status().get("latest_bundle"),
+                        "message": "Figma 연동 설정이 저장되었습니다." + (
+                            f" (계정: {saved_cfg['connected_user'].get('handle') or saved_cfg['connected_user'].get('email')})"
+                            if isinstance(saved_cfg.get("connected_user"), dict)
+                            else ""
+                        ),
+                    }
+                )
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/figma/sync":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                f_url = str(payload.get("file_url") or payload.get("file_key") or "").strip()
+                nid = str(payload.get("node_id") or "").strip()
+                target_tid = str(payload.get("team_id") or "").strip()
+                force_ref = bool(payload.get("force_refresh", True))
+
+                if not f_url and target_tid:
+                    t_cur = get_team_by_id(target_tid)
+                    tws = t_cur.get("workspace") or {}
+                    f_url = str(tws.get("figma_file_url") or tws.get("figma_file_key") or "").strip()
+                    nid = nid or str(tws.get("figma_node_id") or "").strip()
+                if not f_url:
+                    f_cfg = load_figma_config()
+                    f_url = str(f_cfg.get("default_file_url") or f_cfg.get("default_file_key") or "").strip()
+                    nid = nid or str(f_cfg.get("default_node_id") or "").strip()
+
+                if not f_url:
+                    return self._send_json({"ok": False, "error": "동기화할 Figma 파일 URL 또는 키를 입력해 주세요."}, 400)
+
+                sync_res = fetch_figma_design_bundle(f_url, node_id=nid, include_images=True, force_refresh=force_ref)
+                if not sync_res.get("ok"):
+                    return self._send_json(sync_res, 400)
+
+                bundle = sync_res.get("bundle") or {}
+                fk, ex_nid = extract_figma_file_key(f_url)
+                eff_nid = nid or ex_nid
+                teams_sum = None
+                if target_tid:
+                    update_team_workspace_only(
+                        target_tid,
+                        {
+                            "figma_enabled": True,
+                            "figma_file_url": f_url,
+                            "figma_file_key": fk or bundle.get("file_key", ""),
+                            "figma_node_id": eff_nid,
+                            "figma_file_name": str(bundle.get("file_name") or ""),
+                        },
+                        detect_google_drive_paths(),
+                    )
+                    teams_sum = get_teams_payload()
+                return self._send_json(
+                    {
+                        "ok": True,
+                        "bundle": bundle,
+                        "teams_summary": teams_sum,
+                        "message": f"Figma 시안 '{bundle.get('file_name', fk)}' 추출 완료 (프레임 {len(bundle.get('frames') or [])}개 · 색상 {len(bundle.get('colors') or [])}개)",
+                    }
+                )
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/design-catalog/config":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                save_design_catalog_config(payload)
+                cat = get_design_catalog_payload()
+                sel_name = (cat.get("selected_theme") or {}).get("name") or cat["config"].get("selected_theme_id")
+                return self._send_json({**cat, "message": f"디자인팀 기준 카탈로그 설정 저장됨 (기준 테마: {sel_name})"})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/design-catalog/sync-source":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                src_dir = str(payload.get("source_dir") or "").strip()
+                res = sync_catalog_from_source(source_dir=src_dir)
+                if not res.get("ok"):
+                    return self._send_json(res, 400)
+                cat = get_design_catalog_payload()
+                return self._send_json({**cat, "sync": res, "message": res.get("message")})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/rea/config":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                saved_cfg = save_rea_config(payload)
+                st = get_rea_status(run_doctor=False)
+                st["config"] = saved_cfg
+                st["message"] = "REA (Reverse Engineer Anything) 연동 설정이 저장되었습니다."
+                return self._send_json(st)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/rea/analyze":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                target_path = str(payload.get("target_path") or payload.get("target") or "").strip()
+                workflow = str(payload.get("workflow") or "auto").strip()
+                detail = str(payload.get("detail") or "summary").strip()
+                if not target_path:
+                    return self._send_json({"ok": False, "error": "분석할 대상 파일 또는 폴더 경로(target_path)를 입력하세요."}, 400)
+                res = analyze_target_quick(target_path=target_path, workflow=workflow, detail=detail, timeout_sec=65)
+                if not res.get("ok") and not res.get("saved_path"):
+                    return self._send_json(res, 400)
+                return self._send_json(res)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path in ("/ops/kb/note", "/ops/kb/doc"):
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                rel_p = str(payload.get("rel_path") or payload.get("path") or payload.get("id") or "").strip()
+                raw_md = payload.get("raw_markdown")
+                if raw_md is None:
+                    raw_md = payload.get("markdown") if payload.get("markdown") is not None else payload.get("content", "")
+                title = str(payload.get("title") or "").strip()
+                tags = payload.get("tags")
+                res = save_kb_note(rel_path=rel_p, raw_markdown=str(raw_md), title=title, tags=tags)
+                if not res.get("ok"):
+                    return self._send_json(res, 400)
+                note_obj = res.get("note") or {}
+                if note_obj and "path" not in note_obj:
+                    note_obj = {**note_obj, "path": note_obj.get("id") or rel_p}
+                return self._send_json({**res, "path": res.get("id") or rel_p, "doc": note_obj})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/kb/tags":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                rel_p = str(payload.get("rel_path") or payload.get("path") or payload.get("id") or "").strip()
+                tag_val = str(payload.get("tag") or payload.get("add") or "").strip()
+                act = str(payload.get("action") or "add").strip()
+                res = add_kb_note_tag(rel_path=rel_p, tag=tag_val, action=act)
+                if not res.get("ok"):
+                    return self._send_json(res, 400)
+                note_obj = res.get("note") or {}
+                if note_obj and "path" not in note_obj:
+                    note_obj = {**note_obj, "path": note_obj.get("id") or rel_p}
+                return self._send_json({**res, "path": res.get("id") or rel_p, "doc": note_obj})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path in ("/ops/kb/sync", "/ops/kb/sync-vault"):
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                src_dir = str(payload.get("source_dir") or "").strip()
+                res = sync_vault_from_source(source_dir=src_dir)
+                if not res.get("ok"):
+                    return self._send_json(res, 400)
+                g = scan_knowledge_graph("all")
+                return self._send_json({**g, "sync": res, "graph": g, "message": res.get("message")})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/kb/config":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                cfg = save_kb_config(payload)
+                return self._send_json({"ok": True, "config": cfg})
             except Exception as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, 400)
 
@@ -9953,13 +11687,485 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
             stop_mid = str(payload.get("mission_id") or "").strip() or None
             return self._send_json(stop_active_missions(reason, team_id=stop_tid, mission_id=stop_mid))
 
+        if path == "/ops/voice/config":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                action = str(payload.get("action") or "save").strip().lower()
+                if action == "warmup":
+                    prep_stt = bool(payload.get("prepare_stt", True))
+                    prep_piper = bool(payload.get("prepare_piper", False))
+                    if "settings" in payload and isinstance(payload["settings"], dict):
+                        save_voice_settings(payload["settings"])
+                    w_res = warmup_voice_models(prepare_stt=prep_stt, prepare_piper=prep_piper)
+                    return self._send_json(
+                        {
+                            "ok": True,
+                            **w_res,
+                            "message": f"음성 모델({w_res.get('stt_model', 'small')}) 로컬 준비가 완료되었습니다.",
+                        }
+                    )
+                settings_in = payload.get("settings") if isinstance(payload.get("settings"), dict) else payload
+                saved_cfg = save_voice_settings(settings_in)
+                if payload.get("prepare_selected"):
+                    warmup_voice_models(
+                        prepare_stt=True,
+                        prepare_piper=(saved_cfg.get("tts_engine") == "piper_local"),
+                    )
+                return self._send_json(
+                    {
+                        "ok": True,
+                        "settings": saved_cfg,
+                        "status": get_voice_service_status(),
+                        "message": "음성 인식·합성 설정이 저장되었습니다.",
+                    }
+                )
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"음성 설정 처리 오류: {exc}"}, 400)
+
+        if path == "/ops/voice/stt":
+            try:
+                qs = parse_qs(parsed.query)
+                ctype_in = (self.headers.get("Content-Type") or "").lower()
+                lang_param = (qs.get("lang", [""])[0] or "").strip() or None
+                ext_param = (qs.get("ext", [""])[0] or "").strip()
+                wake_filter_flag = qs.get("wake_filter", ["0"])[0] in ("1", "true", "yes")
+                bypass_wake_flag = qs.get("armed", ["0"])[0] in ("1", "true", "yes")
+                if "application/json" in ctype_in:
+                    import base64
+                    jbody = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                    b64 = str(jbody.get("audio_base64") or "").strip()
+                    audio_bytes = base64.b64decode(b64) if b64 else b""
+                    ext_param = ext_param or str(jbody.get("ext") or ".webm")
+                    lang_param = lang_param or jbody.get("language")
+                else:
+                    audio_bytes = raw
+                stt_res = transcribe_audio_bytes(
+                    audio_bytes=audio_bytes,
+                    filename_ext=(ext_param or ".webm"),
+                    language=lang_param,
+                    require_wake_word=wake_filter_flag,
+                    bypass_wake_once=bypass_wake_flag,
+                )
+                return self._send_json({"ok": True, **stt_res}, 200)
+            except ValueError as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"음성 인식 오류: {exc}"}, 500)
+
+        if path == "/ops/voice/tts":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                txt_in = str(payload.get("text") or "").strip()
+                ag_id = str(payload.get("agent_id") or "").strip() or None
+                v_preset = str(payload.get("voice_preset") or "").strip() or None
+                rate_val = float(payload["rate"]) if payload.get("rate") is not None else None
+                pitch_val = int(payload["pitch_hz"]) if payload.get("pitch_hz") is not None else None
+                eng_over = str(payload.get("engine") or "").strip() or None
+                audio_out, ctype_out, eng_used = synthesize_speech_bytes(
+                    raw_text=txt_in,
+                    agent_id=ag_id,
+                    voice_preset=v_preset,
+                    rate=rate_val,
+                    pitch_hz=pitch_val,
+                    engine_override=eng_over,
+                )
+                self.send_response(200)
+                self.send_header("Content-Type", ctype_out)
+                self.send_header("Content-Length", str(len(audio_out)))
+                self.send_header("X-Voice-Engine", eng_used)
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(audio_out)
+                return
+            except ValueError as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"음성 합성 오류: {exc}"}, 500)
+
+        if path == "/ops/secretary/settings":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                save_secretary_settings(payload)
+                with _STATE_LOCK:
+                    ms_snap = list(STATE.get("missions") or [])[:25]
+                return self._send_json(get_secretary_overview_payload(ms_snap), 200)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"전담 비서 설정 저장 오류: {exc}"}, 400)
+
+        if path == "/ops/secretary/propose":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                msg_in = str(payload.get("message") or "").strip()
+                sec_id_in = str(payload.get("secretary_id") or "").strip() or None
+                with _STATE_LOCK:
+                    ms_all = list(STATE.get("missions") or [])
+
+                def _sec_llm_call(sec_emp: Dict[str, Any], prompt_txt: str) -> Dict[str, Any]:
+                    return answer_simple_question(
+                        str(sec_emp.get("triadRole") or "head").lower(),
+                        prompt_txt,
+                        agent_name=str(sec_emp.get("name") or "전담비서 서연"),
+                        custom_cli=str(sec_emp.get("cliProvider") or "antigravity_sdk"),
+                        custom_model=str(sec_emp.get("cliModel") or ""),
+                        system_prompt=str(sec_emp.get("systemPrompt") or ""),
+                        skills=sec_emp.get("skills") if isinstance(sec_emp.get("skills"), list) else None,
+                        emp_id_override=str(sec_emp.get("id") or "21"),
+                        effort_level=str(sec_emp.get("effortLevel") or "high"),
+                    )
+
+                def _sec_launch_mission(tid: str, goal_txt: str) -> Dict[str, Any]:
+                    return _launch_team_mission_internal(tid, goal_txt, source="secretary")
+
+                res_prop = create_or_handle_secretary_turn(
+                    message=msg_in,
+                    secretary_id=sec_id_in,
+                    invoke_llm_fn=_sec_llm_call,
+                    launch_mission_fn=_sec_launch_mission,
+                    active_missions=ms_all,
+                )
+                return self._send_json(res_prop, 200 if res_prop.get("ok") else 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"전담 비서 제안 처리 오류: {exc}"}, 500)
+
+        if path == "/ops/secretary/confirm":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                prop_id = str(payload.get("proposal_id") or "").strip()
+                act_str = str(payload.get("action") or "confirm").strip().lower()
+                sec_id_in = str(payload.get("secretary_id") or "").strip() or None
+                edited_list = payload.get("dispatches") if isinstance(payload.get("dispatches"), list) else None
+                edited_staffing_list = payload.get("staffing_plan") if isinstance(payload.get("staffing_plan"), list) else None
+
+                def _sec_launch_mission(tid: str, goal_txt: str) -> Dict[str, Any]:
+                    return _launch_team_mission_internal(tid, goal_txt, source="secretary")
+
+                res_conf = confirm_secretary_proposal(
+                    proposal_id=prop_id,
+                    edited_dispatches=edited_list,
+                    action=act_str,
+                    launch_mission_fn=_sec_launch_mission,
+                    secretary_id=sec_id_in,
+                    edited_staffing=edited_staffing_list,
+                )
+                return self._send_json(res_conf, 200 if res_conf.get("ok") else 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"기획안 발주 처리 오류: {exc}"}, 500)
+
+        if path == "/ops/secretary/report":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                req_mid = str(payload.get("mission_id") or "").strip()
+                sec_id_in = str(payload.get("secretary_id") or "").strip() or None
+                use_llm = bool(payload.get("use_llm", True))
+                force_reb = bool(payload.get("force_rebuild", False))
+
+                with _STATE_LOCK:
+                    ms_all = list(STATE.get("missions") or [])
+                target_m = (
+                    next((m for m in ms_all if str(m.get("mission_id") or "") == req_mid), None)
+                    if req_mid
+                    else find_target_mission_for_report("", ms_all)
+                )
+                if not target_m:
+                    return self._send_json({"ok": False, "error": "보고서를 생성할 대상 미션을 찾을 수 없습니다."}, 404)
+
+                def _sec_llm_call(sec_emp: Dict[str, Any], prompt_txt: str) -> Dict[str, Any]:
+                    return answer_simple_question(
+                        str(sec_emp.get("triadRole") or "head").lower(),
+                        prompt_txt,
+                        agent_name=str(sec_emp.get("name") or "전담비서 서연"),
+                        custom_cli=str(sec_emp.get("cliProvider") or "antigravity_sdk"),
+                        custom_model=str(sec_emp.get("cliModel") or ""),
+                        system_prompt=str(sec_emp.get("systemPrompt") or ""),
+                        skills=sec_emp.get("skills") if isinstance(sec_emp.get("skills"), list) else None,
+                        emp_id_override=str(sec_emp.get("id") or "21"),
+                        effort_level=str(sec_emp.get("effortLevel") or "high"),
+                    )
+
+                rep_res = build_comprehensive_secretary_report(
+                    mission=target_m,
+                    secretary_id=sec_id_in,
+                    invoke_llm_fn=(_sec_llm_call if use_llm else None),
+                    force_rebuild=force_reb,
+                )
+                return self._send_json(rep_res, 200)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"산출물 보고서 생성 오류: {exc}"}, 500)
+
+        if path == "/ops/open-mission-folder":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                req_mid = str((payload or {}).get("mission_id") or "").strip()
+                with _STATE_LOCK:
+                    m_obj = next((m for m in STATE.get("missions") or [] if str(m.get("mission_id") or "") == req_mid), None)
+                if not m_obj:
+                    return self._send_json({"ok": False, "error": "미션을 찾을 수 없습니다."}, 404)
+                p_str = str(m_obj.get("project_dir_abs") or "").strip()
+                p_obj = Path(p_str).resolve() if p_str else (ROOT / str(m_obj.get("project_dir") or "deliverables")).resolve()
+                if not p_obj.exists():
+                    return self._send_json({"ok": False, "error": f"폴더가 존재하지 않습니다: {p_obj}"}, 404)
+                if os.name == "nt":
+                    os.startfile(str(p_obj))  # type: ignore[attr-defined]
+                return self._send_json({"ok": True, "path": str(p_obj)})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"폴더 열기 오류: {exc}"}, 500)
+
+        if path == "/ops/missions/delete":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                req_mid = str((payload or {}).get("mission_id") or "").strip()
+                del_files = bool((payload or {}).get("delete_files", False))
+                res = delete_mission_by_id(req_mid, delete_files=del_files)
+                return self._send_json(res, 200 if res.get("ok") else 404)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"미션 삭제 오류: {exc}"}, 500)
+
+        if path == "/ops/bots":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                action = str((payload or {}).get("action") or "upsert").strip().lower()
+                if action == "upsert":
+                    bot = bot_memory.upsert_bot(payload)
+                    return self._send_json({"ok": True, "bot": bot})
+                if action == "delete":
+                    ok_del = bot_memory.delete_bot(str(payload.get("id") or payload.get("bot_id") or ""))
+                    return self._send_json({"ok": ok_del}, 200 if ok_del else 404)
+                if action == "run":
+                    bid = str(payload.get("bot_id") or payload.get("id") or "").strip()
+                    res = bot_runtime.execute_bot_task(
+                        bot_id=bid,
+                        prompt=str(payload.get("prompt") or ""),
+                        trigger="manual",
+                        routine_id=str(payload.get("routine_id") or ""),
+                        target_url=str(payload.get("target_url") or ""),
+                        use_llm=bool(payload.get("use_llm", True)),
+                    )
+                    return self._send_json(res, 200 if res.get("ok") or res.get("status") == "AWAITING_APPROVAL" else 400)
+                if action == "memory_add":
+                    bid = str(payload.get("bot_id") or payload.get("id") or "").strip()
+                    mem = bot_memory.append_bot_memory(
+                        bid,
+                        fact=str(payload.get("fact") or ""),
+                        summary=payload.get("summary"),
+                        source=str(payload.get("source") or "manual"),
+                    )
+                    return self._send_json({"ok": True, "memory": mem})
+                if action == "memory_clear":
+                    bid = str(payload.get("bot_id") or payload.get("id") or "").strip()
+                    return self._send_json({"ok": True, "memory": bot_memory.clear_bot_memory(bid)})
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"봇 API 오류: {exc}"}, 400)
+
+        if path == "/ops/bots/workstation":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                action = str((payload or {}).get("action") or "start").strip().lower()
+                bid = str(payload.get("bot_id") or "bot-research-scout").strip()
+                if action == "start":
+                    res = workstation_manager.start_workstation(
+                        bid,
+                        mode=str(payload.get("mode") or "auto"),
+                        start_url=payload.get("start_url"),
+                        headless=bool(payload.get("headless", False)),
+                    )
+                    return self._send_json(res)
+                if action == "stop":
+                    return self._send_json(workstation_manager.stop_workstation(bid))
+                if action == "build_image":
+                    return self._send_json(workstation_manager.build_workstation_image())
+                st = workstation_manager.get_workstation_status(bid)
+                sess = (st.get("sessions") or {}).get(bid)
+                if not sess or not sess.get("cdp_port"):
+                    return self._send_json({"ok": False, "error": "먼저 워크스테이션을 시작해 주세요."}, 400)
+                cdp_port = int(sess["cdp_port"])
+                if action == "navigate":
+                    nav_url = workstation_manager.normalize_url_for_session(sess, str(payload.get("url") or ""))
+                    info = browser_agent.navigate(cdp_port, nav_url)
+                    return self._send_json({"ok": True, "page": info})
+                if action == "snapshot":
+                    els = browser_agent.snapshot_interactive(cdp_port)
+                    return self._send_json({"ok": True, "elements": els})
+                if action in ("click", "type", "press", "scroll", "wait"):
+                    res = browser_agent.perform_action(
+                        cdp_port,
+                        action=action,
+                        selector=str(payload.get("selector") or ""),
+                        value=str(payload.get("value") or ""),
+                        ref=payload.get("ref"),
+                    )
+                    return self._send_json(res)
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"워크스테이션 제어 오류: {exc}"}, 400)
+
+        if path == "/ops/bots/recorder":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                action = str((payload or {}).get("action") or "start").strip().lower()
+                bid = str(payload.get("bot_id") or "bot-research-scout").strip()
+                if action == "delete":
+                    ok_del = routine_recorder.delete_routine(str(payload.get("routine_id") or ""))
+                    return self._send_json({"ok": ok_del}, 200 if ok_del else 404)
+                st = workstation_manager.get_workstation_status(bid)
+                sess = (st.get("sessions") or {}).get(bid)
+                if action in ("start", "replay") and (not sess or not sess.get("cdp_port")):
+                    sess = workstation_manager.start_workstation(bid, start_url=payload.get("start_url"), headless=bool(payload.get("headless", False)))
+                cdp_port = int((sess or {}).get("cdp_port") or 0)
+                if action == "start":
+                    rec = routine_recorder.start_recording(bid, cdp_port=cdp_port, start_url=payload.get("start_url"))
+                    return self._send_json({"ok": True, "recording": rec})
+                if action == "poll":
+                    return self._send_json({"ok": True, **routine_recorder.poll_recording(bid)})
+                if action == "stop_save":
+                    routine = routine_recorder.stop_and_save_routine(
+                        bid,
+                        name=str(payload.get("name") or ""),
+                        description=str(payload.get("description") or ""),
+                        routine_id=payload.get("routine_id"),
+                    )
+                    return self._send_json({"ok": True, "routine": routine})
+                if action == "replay":
+                    rep = routine_recorder.replay_routine(
+                        bid,
+                        routine_id=str(payload.get("routine_id") or ""),
+                        cdp_port=cdp_port,
+                        secrets_map=payload.get("secrets_map") if isinstance(payload.get("secrets_map"), dict) else None,
+                    )
+                    return self._send_json(rep)
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"녹화기 오류: {exc}"}, 400)
+
+        if path == "/ops/bots/approvals":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                action = str((payload or {}).get("action") or "approve").strip().lower()
+                aid = str(payload.get("approval_id") or payload.get("id") or "").strip()
+                res = bot_memory.resolve_approval_request(
+                    aid,
+                    decision=action,
+                    feedback=str(payload.get("feedback") or ""),
+                    resolved_by="web",
+                )
+                if not res:
+                    return self._send_json({"ok": False, "error": f"승인 ID를 찾을 수 없습니다: {aid}"}, 404)
+                rp = res.get("resume_payload") or {}
+                resumed = None
+                if res.get("status") == "APPROVED" and rp.get("routine_id"):
+                    bid = str(res.get("bot_id") or "")
+                    ws_st = workstation_manager.get_workstation_status(bid)
+                    sess = (ws_st.get("sessions") or {}).get(bid)
+                    if sess and sess.get("cdp_port"):
+                        s_map = {}
+                        s_key = str(rp.get("secret_key") or "").strip()
+                        s_val = str(payload.get("secret_value") or "").strip()
+                        if s_key and s_val:
+                            s_map[s_key] = s_val
+                        resumed = routine_recorder.replay_routine(
+                            bid,
+                            routine_id=str(rp["routine_id"]),
+                            cdp_port=int(sess["cdp_port"]),
+                            secrets_map=s_map or None,
+                            start_step_index=int(rp.get("next_step_index") or 0),
+                            pause_on_human_gate=False if s_map else True,
+                        )
+                return self._send_json({"ok": True, "approval": res, "resumed": resumed})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"승인 처리 오류: {exc}"}, 400)
+
+        if path == "/ops/schedules":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                action = str((payload or {}).get("action") or "upsert").strip().lower()
+                if action == "upsert":
+                    rec = bot_scheduler.upsert_schedule(payload)
+                    return self._send_json({"ok": True, "schedule": rec})
+                if action == "toggle":
+                    rec = bot_scheduler.toggle_schedule(str(payload.get("id") or ""), payload.get("enabled"))
+                    return self._send_json({"ok": bool(rec), "schedule": rec}, 200 if rec else 404)
+                if action == "delete":
+                    ok_del = bot_scheduler.delete_schedule(str(payload.get("id") or ""))
+                    return self._send_json({"ok": ok_del}, 200 if ok_del else 404)
+                if action == "run_now":
+                    res = bot_runtime.get_scheduler_daemon().trigger_now(str(payload.get("id") or ""), trigger="manual")
+                    return self._send_json(res, 200 if res.get("ok") else 404)
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"스케줄 오류: {exc}"}, 400)
+
+        if path in ("/ops/channels", "/ops/channels/slack/webhook"):
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if path == "/ops/channels/slack/webhook":
+                    if payload.get("type") == "url_verification" and payload.get("challenge"):
+                        return self._send_json({"challenge": payload["challenge"]})
+                    ev_txt = str(((payload.get("event") or {}).get("text") if isinstance(payload.get("event"), dict) else payload.get("text")) or "").strip()
+                    reply = bot_runtime.handle_channel_command("slack", "webhook", ev_txt) if ev_txt else "OK"
+                    return self._send_json({"ok": True, "text": reply})
+                action = str((payload or {}).get("action") or "save").strip().lower()
+                if action == "save":
+                    saved = channel_bridge.save_channel_config(payload)
+                    return self._send_json({"ok": True, "config": saved})
+                if action == "verify_telegram":
+                    return self._send_json(channel_bridge.verify_telegram_connection())
+                if action == "test_telegram":
+                    return self._send_json(channel_bridge.send_telegram_message("🤖 [VINCO OFFICE] Telegram 양방향 브리지 테스트 메시지입니다."))
+                if action == "verify_discord":
+                    return self._send_json(channel_bridge.verify_discord_connection())
+                if action == "register_discord_commands":
+                    return self._send_json(channel_bridge.register_discord_slash_commands())
+                if action == "test_discord":
+                    return self._send_json(channel_bridge.send_discord_message("🤖 [VINCO OFFICE] Discord 양방향 Gateway 브리지 테스트 메시지입니다."))
+                if action == "test_slack":
+                    return self._send_json(channel_bridge.send_slack_message("🤖 [VINCO OFFICE] Slack 메신저 브리지 테스트 메시지입니다."))
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"채널 설정 오류: {exc}"}, 400)
+
+        if path == "/ops/local-llm":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                action = str((payload or {}).get("action") or "probe").strip().lower()
+                if action == "probe":
+                    return self._send_json(local_llm_client.probe_local_llm_servers(refresh=True))
+                if action == "save":
+                    saved_cfg = local_llm_client.save_local_llm_config(payload)
+                    return self._send_json({"ok": True, "config": saved_cfg, **local_llm_client.probe_local_llm_servers(saved_cfg, refresh=True)})
+                if action == "start_ollama":
+                    return self._send_json(local_llm_client.start_ollama_daemon())
+                if action == "test":
+                    res = local_llm_client.chat_completion_local(
+                        prompt=str(payload.get("prompt") or "안녕하세요. 로컬 소형 모델 24시간 봇 추론 테스트입니다. 한국어로 한 문장만 답하세요."),
+                        system_prompt="당신은 VINCO 24시간 자율 오피스 봇입니다. 간결하고 정확하게 한국어로 답하세요.",
+                        provider=str(payload.get("provider") or "auto_local_first"),
+                        model=str(payload.get("model") or ""),
+                        base_url=str(payload.get("base_url") or ""),
+                    )
+                    return self._send_json(res, 200 if res.get("ok") else 400)
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": f"로컬 LLM 오류: {exc}"}, 400)
+
         return self._send_json({"error": "Not found"}, 404)
 
 
 def run(port: int = 8080):
     mimetypes.add_type("application/javascript", ".js")
     mimetypes.add_type("application/json", ".json")
-    server = ThreadingHTTPServer(("0.0.0.0", port), VirtualOfficeHandler)
+    server = _OfficeHTTPServer(("0.0.0.0", port), VirtualOfficeHandler)
 
     atexit.register(graceful_shutdown_orchestrator, "프로세스 종료(atexit)")
     if threading.current_thread() is threading.main_thread():
@@ -9977,6 +12183,11 @@ def run(port: int = 8080):
                     pass
 
     resumed_mids = load_runtime_state_and_auto_resume(auto_resume=True)
+    bot_runtime.configure_callbacks(
+        ask_llm_fn=answer_simple_question,
+        dispatch_mission_fn=dispatch_scheduled_team_mission,
+    )
+    bot_runtime.start_bot_daemons()
     print(f"NEXUS AI Virtual Office × AI DEV DIRECTOR running at http://127.0.0.1:{port}", flush=True)
     if resumed_mids:
         print(

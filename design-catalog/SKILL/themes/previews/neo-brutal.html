@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BASSLINE PRESS — 네오 브루탈리즘 사운드·진 쇼룸 (neo-brutal)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFDF5;
+      --bg-subtle: #FEF3C7;
+      --bg-panel: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #334155;
+      --border: #0F172A;
+      --primary: #1D4ED8;
+      --primary-text: #FFFFFF;
+      --accent-tag: #FEF08A;
+      --accent-tag-text: #0F172A;
+      --shadow-hard: 4px 4px 0px #0F172A;
+      --shadow-press: 1px 1px 0px #0F172A;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #121212;
+      --bg-subtle: #1E1E1E;
+      --bg-panel: #18181B;
+      --text-main: #FAFAFA;
+      --text-muted: #D4D4D8;
+      --border: #FAFAFA;
+      --primary: #FACC15;
+      --primary-text: #0F172A;
+      --accent-tag: #FACC15;
+      --accent-tag-text: #0F172A;
+      --shadow-hard: 4px 4px 0px #FAFAFA;
+      --shadow-press: 1px 1px 0px #FAFAFA;
+    }
+    :root {
+      --font-display: "Archivo Black", "Pretendard", sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius: 4px;
+      --bw: 2.5px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 15px; line-height: 1.5; letter-spacing: -0.02em; }
+    body { background-color: var(--bg-base); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; font-size: inherit; color: inherit; }
+    a { text-decoration: none; }
+
+    /* 전폭 티커 스트립 */
+    .ticker-strip {
+      background-color: #0F172A;
+      color: #FEF08A;
+      border-bottom: var(--bw) solid var(--border);
+      padding: 8px 24px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-base);
+      border-bottom: var(--bw) solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-mark {
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-stamp {
+      background-color: var(--accent-tag);
+      color: var(--accent-tag-text);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      padding: 2px 8px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .nb-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--bg-subtle);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+    }
+    .nb-pill {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nb-pill[aria-current="page"],
+    .nb-pill[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--border);
+    }
+
+    .nb-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      border: var(--bw) solid var(--border);
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow-hard);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 80ms linear, box-shadow 80ms linear;
+      white-space: nowrap;
+    }
+    .nb-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: var(--shadow-press);
+    }
+    .nb-btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .stage-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .web-col { display: flex; flex-direction: column; gap: 28px; }
+
+    /* 포스터 히어로 */
+    .poster-hero {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      background-color: var(--bg-subtle);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hard);
+      padding: 28px;
+      align-items: center;
+    }
+    .poster-kicker {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      background-color: var(--bg-panel);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 800;
+      width: fit-content;
+    }
+    .poster-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-top: 12px;
+    }
+    .poster-lead {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 12px;
+      max-width: 54ch;
+    }
+    .poster-img-box {
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      background-color: var(--bg-panel);
+      box-shadow: var(--shadow-hard);
+      overflow: hidden;
+    }
+    .poster-img-box img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .img-cap {
+      padding: 8px 12px;
+      border-top: var(--bw) solid var(--border);
+      background-color: var(--bg-panel);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 스탬프 지표 바 */
+    .stats-4grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .stat-box {
+      background-color: var(--bg-panel);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hard);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-num { font-family: var(--font-display); font-size: 28px; line-height: 1.1; }
+    .stat-lbl { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+
+    /* 인터랙티브 스테이지 타임테이블 & 드롭 그리드 */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: var(--bw) solid var(--border);
+    }
+    .section-h2 { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.02em; }
+
+    .drop-3grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .drop-card {
+      background-color: var(--bg-panel);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hard);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .drop-thumb { aspect-ratio: 4 / 3; border-bottom: var(--bw) solid var(--border); overflow: hidden; }
+    .drop-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .drop-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .tag-chip {
+      display: inline-flex;
+      padding: 4px 8px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background-color: var(--bg-subtle);
+      font-size: 12px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    /* 모바일 티켓 월렛 셸 */
+    .mobile-shell {
+      background-color: var(--bg-panel);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hard);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .m-head {
+      padding: 12px 16px;
+      background-color: var(--bg-subtle);
+      border-bottom: var(--bw) solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      background-color: #0F172A;
+      color: #FEF08A;
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hard);
+      padding: 12px 18px;
+      font-weight: 800;
+      display: none;
+    }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .topbar { position: relative; }
+      .poster-hero, .stats-4grid, .drop-3grid, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .stage-wrap { padding: 16px 16px 48px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <div class="ticker-strip" aria-label="페스티벌 및 독립 출판 공지 배너">
+    <span>SEOUL SOUND &amp; ZINE WEEKEND · ISSUE #09 OUT NOW</span>
+    <span>HARD-EDGE PRINT · ANALOG SYNTH · INDEPENDENT LABEL</span>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="./neo-brutal.html" class="brand-mark">BASSLINE<span class="brand-stamp">PRESS</span></a>
+        <nav class="nb-group" aria-label="네오 브루탈리즘 화면 이동">
+          <a href="./neo-brutal.html" class="nb-pill" aria-current="page">페스티벌·진 홈</a>
+          <a href="./neo-brutal-category.html" class="nb-pill">라인업·아카이브</a>
+          <a href="./neo-brutal-detail.html?id=seoul-synth" class="nb-pill">에디션 상세</a>
+          <a href="./neo-brutal-company.html" class="nb-pill">회사소개</a>
+        </nav>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="nb-group" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="nb-pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="nb-pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="nb-pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="nb-btn" id="modeToggleBtn">다크 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="nb-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="web-col">
+      <!-- 포스터 히어로 -->
+      <section class="poster-hero" aria-label="시즌 메인 포스터">
+        <div>
+          <span class="poster-kicker">VOL.09 · SEONGSU WAREHOUSE &amp; PRINT LAB</span>
+          <h1 class="poster-title">ANALOG PULSE &amp; PAPER ZINE FEST</h1>
+          <p class="poster-lead">
+            굵은 윤곽선과 아날로그 신시사이저, 리소그래피 독립 출판물이 만나는 3일간의 서울 사운드·진 쇼케이스.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;">
+            <a href="./neo-brutal-category.html" class="nb-btn nb-btn-primary">전체 라인업·진 탐색</a>
+            <a href="./neo-brutal-company.html" class="nb-btn">스튜디오 · 회사소개</a>
+          </div>
+        </div>
+        <figure class="poster-img-box">
+          <img src="./img/neo-turntable-studio.jpg" alt="AI 생성 — 아날로그 신시사이저와 옐로우 턴테이블 스튜디오 포스터 이미지" />
+          <figcaption class="img-cap">아날로그 신시사이저 &amp; 바이닐 스튜디오 화보 (AI 생성)</figcaption>
+        </figure>
+      </section>
+
+      <!-- 스탬프 지표 -->
+      <section class="stats-4grid" aria-label="쇼케이스 주요 지표">
+        <div class="stat-box">
+          <span class="stat-lbl">PARTICIPATING ARTISTS</span>
+          <strong class="stat-num">24팀</strong>
+          <span class="stat-lbl">모듈러 · 일렉트로닉 라이브</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-lbl">INDEPENDENT ZINES</span>
+          <strong class="stat-num">48종</strong>
+          <span class="stat-lbl">리소그래피 한정판 아카이브</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-lbl">VINYL PRESSING</span>
+          <strong class="stat-num">500장</strong>
+          <span class="stat-lbl">180g 중량반 넘버링 에디션</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-lbl">STAGE &amp; LOUNGE</span>
+          <strong class="stat-num">3개 홀</strong>
+          <span class="stat-lbl">성수 프린트 랩 &amp; 사운드 홀</span>
+        </div>
+      </section>
+
+      <!-- 인터랙티브 스테이지 필터 & 드롭 카드 -->
+      <section style="display:flex;flex-direction:column;gap:20px;" aria-label="주요 프로그램 및 에디션">
+        <div class="section-bar">
+          <div>
+            <h2 class="section-h2">FEATURED DROPS &amp; SESSIONS</h2>
+            <p style="font-size:14px;color:var(--text-muted);font-weight:600;">버튼을 눌러 카테고리별 프로그램과 독립 출판 에디션을 즉시 필터링하세요.</p>
+          </div>
+          <div class="nb-group" role="group" aria-label="드롭 구분 필터">
+            <button type="button" class="nb-pill cat-btn" data-cat="all" aria-pressed="true">전체 (3)</button>
+            <button type="button" class="nb-pill cat-btn" data-cat="live" aria-pressed="false">라이브 세션</button>
+            <button type="button" class="nb-pill cat-btn" data-cat="zine" aria-pressed="false">독립 진(Zine)</button>
+            <button type="button" class="nb-pill cat-btn" data-cat="vinyl" aria-pressed="false">바이닐</button>
+          </div>
+        </div>
+
+        <div class="drop-3grid" id="dropGrid"></div>
+      </section>
+    </div>
+
+    <!-- 모바일 티켓 패스 월렛 (.mobile-shell) -->
+    <aside class="mobile-shell" aria-label="모바일 패스 및 빠른 탐색">
+      <div class="m-head">
+        <span>PASS WALLET · VOL.09</span>
+        <span class="tag-chip">D-12</span>
+      </div>
+      <img src="./img/neo-zine-desk.jpg" alt="AI 생성 — 리소그래피 아트북과 바이닐 에디션 데스크 이미지" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:2.5px solid var(--border);" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <span style="font-size:12px;font-weight:800;color:var(--text-muted);">성수 사운드 홀 패스 · 이미지 AI 생성</span>
+        <h2 style="font-family:var(--font-display);font-size:22px;line-height:1.15;">WEEKEND ALL-STAGE PASS</h2>
+        <p style="font-size:14px;color:var(--text-muted);font-weight:600;">3개 스테이지 자유 입장 + 리소그래피 Zine #09 현장 수령 포함 (시안용 예시 패스)</p>
+        <div style="padding:12px;border:2.5px solid var(--border);border-radius:4px;background-color:var(--bg-subtle);display:flex;justify-content:space-between;font-weight:800;">
+          <span>GATE A · QR READY</span>
+          <span>14:00 - 22:00</span>
+        </div>
+        <a href="./neo-brutal-detail.html?view=mobile&id=seoul-synth" class="nb-btn nb-btn-primary" style="width:100%;">에디션 상세 보기</a>
+        <a href="./neo-brutal-company.html?view=mobile" class="nb-btn" style="width:100%;">레이블 · 회사소개</a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="nbToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+
+      const DROPS = [
+        {
+          id: "seoul-synth",
+          cat: "live",
+          badge: "LIVE SESSION · HALL A",
+          title: "SEOUL MODULAR SYNTH NIGHT",
+          desc: "아날로그 모듈러 신시사이저 6인 릴레이 퍼포먼스와 라이브 비주얼 프로젝션.",
+          img: "./img/neo-turntable-studio.jpg",
+          alt: "AI 생성 — 모듈러 신시사이저와 턴테이블 퍼포먼스 장비",
+          cap: "모듈러 장비 화보 (AI 생성)",
+          meta: "토요일 19:00 · 잔여 38석"
+        },
+        {
+          id: "zine-issue09",
+          cat: "zine",
+          badge: "RISO ZINE · 120P",
+          title: "BRUTAL GRID ZINE ISSUE #09",
+          desc: "2도 별색 리소그래피 인쇄로 제작한 독립 타이포그래피·사운드 아카이브 무크지.",
+          img: "./img/neo-zine-desk.jpg",
+          alt: "AI 생성 — 리소그래피 컬러 용지와 스튜디오 헤드폰 구성",
+          cap: "리소그래피 무크지 구성 (AI 생성)",
+          meta: "초판 300부 넘버링 · 22,000원"
+        },
+        {
+          id: "vinyl-press",
+          cat: "vinyl",
+          badge: "12-INCH LP · 180G",
+          title: "SEONGSU CONCRETE COMP. LP",
+          desc: "로컬 일렉트로닉 프로듀서 8팀의 미발표 트랙을 수록한 180g 컴필레이션 바이닐.",
+          img: "./img/neo-creative-loft.jpg",
+          alt: "AI 생성 — 성수 크리에이티브 로프트 바이닐 리스닝 라운지",
+          cap: "성수 리스닝 스튜디오 (AI 생성)",
+          meta: "한정 500장 · 46,000원"
+        }
+      ];
+
+      const grid = document.getElementById("dropGrid");
+      const toast = document.getElementById("nbToast");
+      let activeCat = "all";
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("is-show");
+        setTimeout(() => toast.classList.remove("is-show"), 2200);
+      }
+
+      function renderDrops() {
+        const list = activeCat === "all" ? DROPS : DROPS.filter((d) => d.cat === activeCat);
+        grid.innerHTML = list.map((d) => `
+          <article class="drop-card">
+            <div>
+              <div class="drop-thumb">
+                <img src="${d.img}" alt="${d.alt}" loading="lazy" />
+              </div>
+              <div class="drop-body">
+                <span style="font-size:11px;font-weight:700;color:var(--text-muted);">${d.cap}</span>
+                <span class="tag-chip">${d.badge}</span>
+                <h3 style="font-family:var(--font-display);font-size:20px;line-height:1.2;">${d.title}</h3>
+                <p style="font-size:14px;color:var(--text-muted);font-weight:600;">${d.desc}</p>
+              </div>
+            </div>
+            <div style="padding:16px 20px;border-top:2.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:800;">${d.meta}</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="nb-btn save-drop" data-title="${d.title}" style="padding:0 12px;">찜</button>
+                <a href="./neo-brutal-detail.html?id=${d.id}" class="nb-btn nb-btn-primary" style="padding:0 14px;">상세 보기</a>
+              </div>
+            </div>
+          </article>
+        `).join("");
+
+        grid.querySelectorAll(".save-drop").forEach((b) => {
+          b.addEventListener("click", () => showToast(`[위시리스트 저장] ${b.dataset.title}`));
+        });
+      }
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll(".cat-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderDrops();
+        });
+      });
+
+      renderDrops();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

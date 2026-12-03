@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Art &amp; CULTURE | CH 1985 · ALT.1 예약 — THE HYUNDAI SEOUL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF; --bg-cream: #FAF8F3; --bg-subtle: #F5F5F5;
+      --text-main: #000000; --text-muted: #4D4D4D; --border: #E0E0E0;
+      --cta-bg: #000000; --cta-text: #FFFFFF; --green: #166534; --danger: #B91C1C;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D0D0D; --bg-cream: #141414; --bg-subtle: #1C1C1C;
+      --text-main: #F5F5F5; --text-muted: #BDBDBD; --border: #2D2D2D;
+      --cta-bg: #C4A962; --cta-text: #0F172A; --green: #4ADE80; --danger: #F87171;
+    }
+    :root { --font-serif: "Playfair Display", Georgia, serif; --font-en: "Montserrat", "Pretendard", sans-serif; --font-body: "Pretendard", -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a, select { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+
+    .thd-gnb { position: relative; z-index: 50; background-color: #000000; color: #FFFFFF; border-bottom: 1px solid #262626; }
+    .gnb-inner { max-width: 1440px; margin: 0 auto; padding: 8px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .thd-logo { font-family: var(--font-en); color: #FFFFFF; min-height: 44px; display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+    .thd-logo-sm { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
+    .thd-logo-lg { font-size: 18px; font-weight: 800; letter-spacing: 0.06em; }
+
+    .gnb-pills { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 3px; background-color: #171717; border: 1px solid #333333; border-radius: 6px; }
+    .gnb-pill { min-height: 44px; padding: 0 11px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: #CCCCCC; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .gnb-pill[aria-current="page"], .gnb-pill[aria-pressed="true"] { background-color: #FFFFFF; color: #000000; font-weight: 700; }
+    .gnb-mode-btn { min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid #404040; background-color: #171717; color: #FFFFFF; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-shell { max-width: 430px; margin: 0 auto; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-shell { max-width: 1440px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .web-col { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    html[data-view="split"] .pillar-2grid, html[data-view="split"] .class-grid { grid-template-columns: 1fr; }
+
+    /* /culture 크림 에디토리얼 헤더 반영 */
+    .sub-hero { background-color: var(--bg-cream); padding: 44px 24px 40px; border-bottom: 1px solid var(--border); }
+    .sub-hero-inner { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .hero-art-frame { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background-color: var(--bg-subtle); }
+    .hero-art-frame img { width: 100%; aspect-ratio: 21 / 9; max-height: 360px; object-fit: cover; }
+    .sub-display { font-family: var(--font-serif); font-size: clamp(42px, 5.8vw, 72px); line-height: 1.05; }
+    .sub-display .italic-light { font-style: italic; font-weight: 400; color: var(--text-muted); margin-left: 10px; }
+
+    .body-wrap { max-width: 1260px; margin: 0 auto; padding: 36px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
+    .pillar-2grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .pillar-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+
+    .ctrl-bar { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tab-btn { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-base); color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .tab-btn[aria-pressed="true"] { background-color: var(--cta-bg); color: var(--cta-text); border-color: var(--cta-bg); }
+
+    .class-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .class-card { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .class-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .thd-btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--cta-bg); background-color: var(--cta-bg); color: var(--cta-text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .sk { height: 18px; background-color: var(--bg-subtle); border-radius: 6px; width: 100%; }
+
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #111111; color: #FFFFFF; border-radius: 8px; padding: 12px 18px; font-size: 13px; display: none; }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .pillar-2grid, .class-grid, html[data-view="split"] .stage-shell { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="thd-gnb">
+    <div class="gnb-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="./thehyundaiseoul.html" class="thd-logo">
+          <span class="thd-logo-sm">THE</span><span class="thd-logo-lg">HYUNDAI</span><span class="thd-logo-sm">SEOUL</span>
+        </a>
+        <nav class="gnb-pills" aria-label="더현대 서울 테마 페이지 전환">
+          <a href="./thehyundaiseoul.html" class="gnb-pill">플래그십 홈</a>
+          <a href="./thehyundaiseoul-category.html" class="gnb-pill">층별·브랜드</a>
+          <a href="./thehyundaiseoul-detail.html?id=sounds-forest" class="gnb-pill">아이코닉·팝업</a>
+          <a href="./thehyundaiseoul-culture.html" class="gnb-pill" aria-current="page">문화·예약(Culture)</a>
+          <a href="./thehyundaiseoul-editorial.html?id=store-audio" class="gnb-pill">매거진(Edit DePt)</a>
+          <a href="./thehyundaiseoul-company.html" class="gnb-pill">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="gnb-pills" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="gnb-pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="gnb-pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="gnb-pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="gnb-mode-btn" id="modeToggleBtn">다크 전환</button>
+        <a href="../../../index.html" id="dashBackBtn" class="gnb-mode-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-shell">
+    <div class="web-col">
+      <!-- /culture 스타일 크림 히어로 -->
+      <section class="sub-hero" aria-label="아트 앤 컬처 헤더">
+        <div class="sub-hero-inner">
+          <figure class="hero-art-frame">
+            <img src="./img/ths-culture-salon.jpg" alt="AI 생성 — 오크 테이블과 다기 세트가 놓인 CH 1985 문화살롱 티 라운지" />
+            <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);background:var(--bg-base);">
+              6F CH 1985 문화살롱 &amp; 티 다이닝 스튜디오 콘셉트 화보 (AI 생성)
+            </figcaption>
+          </figure>
+          <div>
+            <h1 class="sub-display"><strong>Art &amp;</strong><span class="italic-light">CULTURE</span></h1>
+            <p style="color:var(--text-muted);margin-top:12px;max-width:660px;">
+              예술은 말하지 않아도 공감할 수 있는 언어입니다. 1985년 압구정본점 문화센터의 헤리티지를 계승한 소셜라이징 살롱 <strong>CH 1985</strong>와 복합 문화 미술관 <strong>ALT.1</strong>의 프로그램을 예약해 보세요.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="body-wrap">
+        <!-- 6F 2대 문화 공간 소개 -->
+        <section class="pillar-2grid" aria-label="ALT.1 및 CH 1985 소개">
+          <article class="pillar-card">
+            <div>
+              <span style="font-family:var(--font-en);font-size:12px;font-weight:700;color:var(--text-muted);">6F · EXHIBITION SPACE</span>
+              <h2 style="font-family:var(--font-serif);font-size:28px;margin-top:4px;">ALT.1</h2>
+              <p style="color:var(--text-muted);margin-top:8px;">예술이 갤러리를 떠나 일상에 녹아드는 6층 전문 전시장. 해외 거장 회화전부터 현대 설치 미술·디자인 아카이브 전시가 열립니다.</p>
+            </div>
+            <a href="./thehyundaiseoul-detail.html?id=alt1-gallery" class="tab-btn" style="width:fit-content;display:inline-flex;align-items:center;">전시 공간 제원 보기 ›</a>
+          </article>
+
+          <article class="pillar-card">
+            <div>
+              <span style="font-family:var(--font-en);font-size:12px;font-weight:700;color:var(--text-muted);">6F · CULTURE SALON SINCE 1985</span>
+              <h2 style="font-family:var(--font-serif);font-size:28px;margin-top:4px;">CH 1985</h2>
+              <p style="color:var(--text-muted);margin-top:8px;">취향을 위한 원데이 파인다이닝·다도·조향 프리미엄 클래스와 프라이빗 살롱이 결합된 차세대 문화 아카데미입니다.</p>
+            </div>
+            <span style="font-size:12px;font-weight:700;color:var(--green);">온라인 사전 예약제 운영 (시안용 예약 시뮬레이션)</span>
+          </article>
+        </section>
+
+        <!-- 강좌 · 전시 필터 및 예약 목록 -->
+        <section style="display:flex;flex-direction:column;gap:18px;" aria-label="CH 1985 강좌 및 ALT.1 전시 예약">
+          <div class="ctrl-bar">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="프로그램 분야 선택">
+              <button type="button" class="tab-btn c-btn" data-cat="all" aria-pressed="true">전체 프로그램 (6)</button>
+              <button type="button" class="tab-btn c-btn" data-cat="dining" aria-pressed="false">CH 1985 미식·다도</button>
+              <button type="button" class="tab-btn c-btn" data-cat="craft" aria-pressed="false">CH 1985 공예·조향</button>
+              <button type="button" class="tab-btn c-btn" data-cat="alt1" aria-pressed="false">ALT.1 전시·도슨트</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="4가지 UI 상태 점검">
+              <button type="button" class="tab-btn st-btn" data-st="ready" aria-pressed="true">정상</button>
+              <button type="button" class="tab-btn st-btn" data-st="loading" aria-pressed="false">스켈레톤</button>
+              <button type="button" class="tab-btn st-btn" data-st="empty" aria-pressed="false">빈 결과</button>
+              <button type="button" class="tab-btn st-btn" data-st="error" aria-pressed="false">오류</button>
+            </div>
+          </div>
+
+          <div id="cultureMount" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 문화살롱 수강증 및 예약">
+      <div style="padding:12px 16px;background-color:#000000;color:#FFFFFF;display:flex;justify-content:space-between;">
+        <span style="font-family:var(--font-en);font-weight:700;">CH 1985 · ALT.1</span>
+        <span style="font-size:11px;color:#C4A962;">6F CULTURE</span>
+      </div>
+      <img src="./img/ths-culture-salon.jpg" alt="AI 생성 — 모바일 CH 1985 문화살롱 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <span style="font-size:11px;color:var(--text-muted);">CH 1985 티 살롱 (AI 생성)</span>
+        <strong style="font-family:var(--font-serif);font-size:20px;">Art &amp; Culture Pass</strong>
+        <p style="color:var(--text-muted);">6층 CH 1985 원데이 살롱 클래스와 ALT.1 전시 관람권을 모바일에서 간편하게 신청하세요.</p>
+        <button type="button" class="thd-btn" id="mBookQuickBtn" style="width:100%;">오늘 잔여 원데이 클래스 확인</button>
+        <a href="./thehyundaiseoul-editorial.html?view=mobile&id=store-audio" class="tab-btn" style="text-align:center;display:inline-flex;justify-content:center;align-items:center;">Edit DePt 매거진 읽기 ›</a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="cToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 전환" : "다크 전환";
+      });
+
+      const PROGRAMS = [
+        { cat: "dining", venue: "6F CH 1985 살롱 A", title: "계절 다과와 한국 백자 차회 클래스", schedule: "토요일 14:00 · 정원 8명", fee: "수강료 65,000원 (시안 예시)", img: "./img/ths-culture-salon.jpg", cap: "티 살롱 스튜디오 (AI 생성)" },
+        { cat: "alt1", venue: "6F ALT.1 제1전시실", title: "컨템포러리 조형과 빛의 공간 특별전", schedule: "상시 관람 · 도슨트 15:00", fee: "성인 20,000원 (시안 예시)", img: "./img/ths-popup-gallery.jpg", cap: "전시 갤러리 연출 (AI 생성)" },
+        { cat: "dining", venue: "6F CH 1985 쿠킹랩", title: "프렌치 밀푀유 & 계절 과일 파티세리", schedule: "일요일 11:30 · 정원 10명", fee: "수강료 80,000원 (시안 예시)", img: "./img/ths-tasty-dessert.jpg", cap: "파티세리 클래스 (AI 생성)" },
+        { cat: "craft", venue: "6F CH 1985 아틀리에", title: "우디 & 보태니컬 비스포크 니치 조향", schedule: "금요일 18:30 · 정원 8명", fee: "수강료 75,000원 (시안 예시)", img: "./img/ths-popup-gallery.jpg", cap: "센트 아틀리에 (AI 생성)" },
+        { cat: "craft", venue: "6F 사운즈 살롱", title: "진공관 앰프로 듣는 재즈 바이닐 청음회", schedule: "토요일 17:00 · 정원 12명", fee: "참가비 45,000원 (시안 예시)", img: "./img/ths-listening-room.jpg", cap: "오디오 청음 라운지 (AI 생성)" },
+        { cat: "alt1", venue: "5F~6F 보이드 투어", title: "건축·조경 큐레이터와 걷는 사운즈 포레스트", schedule: "수요일 11:00 · 정원 15명", fee: "사전 예약 무료 (시안 예시)", img: "./img/ths-sounds-forest.jpg", cap: "사운즈 포레스트 (AI 생성)" }
+      ];
+
+      let curCat = "all", curSt = "ready";
+      const mount = document.getElementById("cultureMount");
+      const toast = document.getElementById("cToast");
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("is-show");
+        setTimeout(() => toast.classList.remove("is-show"), 2300);
+      }
+
+      function render() {
+        if (curSt === "loading") {
+          mount.innerHTML = `<div class="class-grid">${[1,2,3].map(() => `<div class="pillar-card" style="background:var(--bg-base);"><div class="sk" style="height:140px;"></div><div class="sk" style="width:65%;"></div><div class="sk"></div></div>`).join("")}</div>`;
+          return;
+        }
+        if (curSt === "error") {
+          mount.innerHTML = `<div class="pillar-card" role="alert"><strong style="font-size:17px;color:var(--danger);">강좌·전시 예약 일정을 불러오지 못했습니다</strong><p style="color:var(--text-muted);">잠시 후 다시 시도해 주세요.</p><button type="button" class="tab-btn" id="retryBtn" style="width:fit-content;">다시 시도</button></div>`;
+          document.getElementById("retryBtn").addEventListener("click", () => { curSt = "ready"; render(); });
+          return;
+        }
+        const list = curSt === "empty" ? [] : PROGRAMS.filter((p) => curCat === "all" || p.cat === curCat);
+        if (!list.length) {
+          mount.innerHTML = `<div class="pillar-card"><strong style="font-size:17px;">선택한 조건에 개설된 강좌가 없습니다</strong><p style="color:var(--text-muted);">전체 프로그램 보기로 전환해 6개 강좌·전시를 확인하세요.</p><button type="button" class="thd-btn" id="resetBtn" style="width:fit-content;">전체 프로그램 보기</button></div>`;
+          document.getElementById("resetBtn").addEventListener("click", () => { curCat = "all"; curSt = "ready"; render(); });
+          return;
+        }
+        mount.innerHTML = `<div class="class-grid">${list.map((p) => `
+          <article class="class-card">
+            <div>
+              <img src="${p.img}" alt="AI 생성 — ${p.title} 대표 이미지" class="class-thumb" loading="lazy" />
+              <div style="padding:18px;display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:11px;color:var(--text-muted);">${p.cap}</span>
+                <span style="font-size:12px;font-weight:700;color:var(--green);">${p.venue}</span>
+                <h3 style="font-size:17px;font-weight:700;">${p.title}</h3>
+                <p style="font-size:13px;color:var(--text-muted);">${p.schedule}</p>
+              </div>
+            </div>
+            <div style="padding:14px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:13px;">${p.fee}</strong>
+              <button type="button" class="thd-btn book-btn" data-title="${p.title}">예약 신청</button>
+            </div>
+          </article>
+        `).join("")}</div>`;
+
+        mount.querySelectorAll(".book-btn").forEach((b) => {
+          b.addEventListener("click", () => showToast(`[예약 시뮬레이션 완료] ${b.dataset.title}`));
+        });
+      }
+
+      document.querySelectorAll(".c-btn").forEach((b) => b.addEventListener("click", () => {
+        curCat = b.dataset.cat; curSt = "ready";
+        document.querySelectorAll(".c-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        render();
+      }));
+      document.querySelectorAll(".st-btn").forEach((b) => b.addEventListener("click", () => {
+        curSt = b.dataset.st;
+        document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        render();
+      }));
+      document.getElementById("mBookQuickBtn").addEventListener("click", () => showToast("토요일 14:00 티 살롱 · 17:00 바이닐 청음회 잔여석 예약 가능"));
+      render();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

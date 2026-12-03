@@ -1,0 +1,19 @@
+services:
+  workstation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vinco-workstation:latest
+    container_name: vinco-workstation-dev
+    ports:
+      - "127.0.0.1:16080:6080"
+      - "127.0.0.1:19222:19222"
+    environment:
+      - START_URL=http://host.docker.internal:8080/design-catalog.html
+      - SCREEN_RES=1280x800x24
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../../config/bots/bot-research-scout/workspace:/workspace
+      - ../../config/runtime/bot_profiles/bot-research-scout:/data/chrome-profile
+    shm_size: "1gb"

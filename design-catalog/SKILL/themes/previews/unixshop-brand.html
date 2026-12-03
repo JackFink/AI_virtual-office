@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIXSHOP Brand — 브랜드 스토리 · 헤리티지 (유닉스 쇼룸 커머스)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root,
+    html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-subtle: #F4F4F4;
+      --text-main: #151515;
+      --text-muted: #545454;
+      --border: #E5E5E5;
+      --primary: #151515;
+      --primary-text: #FFFFFF;
+      --accent-blue: #0369A1;
+      --promo-bg: #151515;
+      --promo-text: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --bg-base: #151515;
+      --bg-subtle: #222222;
+      --text-main: #F4F4F4;
+      --text-muted: #B0B0B0;
+      --border: #333333;
+      --primary: #0CA4F9;
+      --primary-text: #0F172A;
+      --accent-blue: #38BDF8;
+      --promo-bg: #0A0A0A;
+      --promo-text: #F4F4F4;
+    }
+
+    :root {
+      --font-display: "Poppins", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-btn: 2px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.5; letter-spacing: -0.04em; }
+    body { background-color: var(--bg-base); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; letter-spacing: inherit; color: inherit; }
+    a { text-decoration: none; }
+
+    .promo-topbar { background-color: var(--promo-bg); color: var(--promo-text); min-height: 44px; padding: 0 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; }
+    .gnb-header { position: sticky; top: 0; z-index: 40; background-color: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .gnb-inner { max-width: 1440px; margin: 0 auto; padding: 6px 24px; min-height: 60px; flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-wordmark { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: 0.04em; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+    .brand-slash { width: 4px; height: 18px; background-color: var(--accent-blue); transform: skewX(-18deg); display: inline-block; }
+
+    .page-route-pills, .view-switcher { display: inline-flex; flex-wrap: wrap; max-width: 100%; flex-wrap: wrap; max-width: 100%; flex-wrap: wrap; max-width: 100%; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 2px; padding: 2px; background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-btn); }
+    .route-pill, .view-btn { min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-muted); background: transparent; border: 1px solid transparent; border-radius: var(--radius-btn); cursor: pointer; white-space: nowrap; }
+    .route-pill[aria-current="page"], .view-btn[aria-pressed="true"] { background-color: var(--bg-base); color: var(--text-main); border-color: var(--border); }
+    .gnb-right { display: flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 8px; }
+    .icon-btn { min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-btn); background-color: var(--bg-base); color: var(--text-main); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-shell { max-width: 430px; margin: 0 auto; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-shell { max-width: 1440px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .web-col { border: 1px solid var(--border); overflow: hidden; }
+
+    /* brand_00.png / brand_01.png 구조 반영 */
+    .brand-hero-band {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .brand-hero-copy { padding: 36px 0; display: flex; flex-direction: column; gap: 12px; }
+    .crumb { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .crumb strong { color: var(--text-main); }
+    .brand-hero-title { font-size: 26px; font-weight: 700; margin-top: 16px; }
+    .brand-hero-quote { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+
+    .brand-hero-img { aspect-ratio: 16 / 9; background-color: var(--bg-subtle); border: 1px solid var(--border); overflow: hidden; }
+    .brand-hero-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .brand-body-wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+    .brand-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+    .brand-tab { min-height: 52px; background: transparent; border: none; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    .brand-tab[aria-selected="true"] { color: var(--text-main); font-weight: 700; border-bottom-color: var(--text-main); }
+
+    /* 고대비 매니페스토 배너 (원본의 저대비 하늘색-흰글씨를 WCAG AAA 다크 인디고로 보완) */
+    .manifesto-banner {
+      background-color: #131826;
+      color: #FFFFFF;
+      padding: 64px 32px;
+      text-align: center;
+      margin-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .manifesto-en { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: 0.08em; color: #38BDF8; }
+    .manifesto-kr { font-size: 20px; font-weight: 700; color: #FFFFFF; }
+
+    .pillars-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 32px; }
+    .pillar-card { background-color: var(--bg-subtle); border: 1px solid var(--border); padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+    .pillar-kicker { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent-blue); }
+
+    .timeline-list { display: flex; flex-direction: column; gap: 16px; }
+    .timeline-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; padding: 20px; border: 1px solid var(--border); background-color: var(--bg-subtle); align-items: center; }
+    .timeline-year { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--accent-blue); }
+
+    .ai-caption { font-size: 11px; color: var(--text-muted); }
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+
+    @media (max-width: 960px) {
+      .gnb-header { position: relative; }
+      .gnb-inner { flex-wrap: wrap; padding: 8px 16px; }
+      .brand-hero-band { grid-template-columns: 1fr; padding: 16px; }
+      .brand-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pillars-3grid { grid-template-columns: 1fr; }
+      .timeline-row { grid-template-columns: 1fr; gap: 6px; }
+      html[data-view="split"] .stage-shell { grid-template-columns: 1fr; padding: 12px 16px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <div class="promo-topbar">THE NEW BREATH OF EVERYDAY — 건강한 아름다움을 선도하는 R&amp;D 스토리</div>
+
+  <header class="gnb-header">
+    <div class="gnb-inner">
+      <div class="brand-cluster">
+        <a href="./unixshop.html" class="brand-wordmark">UNIX<span class="brand-slash" aria-hidden="true"></span></a>
+        <nav class="page-route-pills" aria-label="쇼룸 전체 페이지 이동">
+          <a href="./unixshop.html" class="route-pill">메인 쇼룸</a>
+          <a href="./unixshop-category.html" class="route-pill">카테고리</a>
+          <a href="./unixshop-detail.html?id=un-w3971" class="route-pill">상품 상세</a>
+          <a href="./unixshop-compare.html" class="route-pill">비교하기</a>
+          <a href="./unixshop-brand.html" class="route-pill" aria-current="page">브랜드</a>
+          <a href="./unixshop-company.html" class="route-pill">회사소개</a>
+          <a href="./unixshop-checkout.html" class="route-pill">장바구니·결제</a>
+        </nav>
+      </div>
+
+      <div class="gnb-right">
+        <div class="view-switcher" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="view-btn" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="view-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="view-btn" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="icon-btn" id="modeToggleBtn">다크 전환</button>
+        <a href="../../../index.html" id="dashBackBtn" class="icon-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-shell">
+    <div class="web-col">
+      <section class="brand-hero-band" aria-label="브랜드 스토리 헤더">
+        <div class="brand-hero-copy">
+          <p class="crumb"><a href="./unixshop.html">HOME</a> / 브랜드 / <strong id="bCrumb">스토리</strong></p>
+          <h1 class="brand-hero-title" id="bHeroTitle">스토리</h1>
+          <p class="brand-hero-quote">“매일에 새로운 숨결을 불어넣다”<br />일상 속 건강한 아름다움을 위한 바람 기술을 연구합니다.</p>
+          <span class="ai-caption">R&amp;D 디자인 센터 건축 외관 화보 (AI 생성)</span>
+        </div>
+        <div class="brand-hero-img">
+          <img src="./img/unixshop-brand-hq.jpg" alt="AI 생성 — 모던 현무암·글라스 R&D 디자인 센터 건축 외관" />
+        </div>
+      </section>
+
+      <div class="brand-body-wrap">
+        <div class="brand-tabs" role="tablist" aria-label="브랜드 세부 섹션">
+          <button type="button" class="brand-tab" role="tab" data-btab="story" aria-selected="true">스토리</button>
+          <button type="button" class="brand-tab" role="tab" data-btab="heritage" aria-selected="false">헤리티지</button>
+          <button type="button" class="brand-tab" role="tab" data-btab="news" aria-selected="false">뉴스</button>
+          <button type="button" class="brand-tab" role="tab" data-btab="archive" aria-selected="false">아카이브</button>
+        </div>
+
+        <section id="brandTabPanel" aria-live="polite"></section>
+      </div>
+    </div>
+
+    <!-- 모바일 390px 브랜드 시뮬레이터 -->
+    <aside class="mobile-shell" aria-label="모바일 브랜드 스토리 뷰">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <strong>BRAND STORY</strong>
+        <a href="./unixshop-category.html?view=mobile" class="icon-btn">제품 보기</a>
+      </div>
+      <img src="./img/unixshop-brand-hq.jpg" alt="AI 생성 — 모바일 R&D 사옥 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+      <div style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <span style="font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--accent-blue);">SINCE 1978 · AI 생성</span>
+        <h2 style="font-size:19px;font-weight:700;">매일에 새로운 숨결을 불어넣다</h2>
+        <p style="font-size:13px;color:var(--text-muted);">40여 년간 축적한 기류·모터 엔지니어링으로 모발 본연의 건강한 윤기를 지킵니다.</p>
+        <a href="./unixshop-compare.html?view=mobile" class="icon-btn" style="justify-content:center;">라인업 스펙 비교하기 ›</a>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      let activeTab = "story";
+
+      const viewBtns = document.querySelectorAll("[data-view-target]");
+      function applyView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        viewBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) applyView(params.get("view"));
+      viewBtns.forEach((b) => b.addEventListener("click", () => applyView(b.dataset.viewTarget)));
+
+      const modeToggleBtn = document.getElementById("modeToggleBtn");
+      modeToggleBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeToggleBtn.textContent = next === "dark" ? "라이트 전환" : "다크 전환";
+      });
+
+      const LABELS = { story: "스토리", heritage: "헤리티지", news: "뉴스", archive: "아카이브" };
+      const panel = document.getElementById("brandTabPanel");
+
+      function renderBrandTab() {
+        document.getElementById("bCrumb").textContent = LABELS[activeTab];
+        document.getElementById("bHeroTitle").textContent = LABELS[activeTab];
+
+        if (activeTab === "story") {
+          panel.innerHTML = `
+            <div class="manifesto-banner">
+              <span class="manifesto-en">THE NEW BREATH OF EVERYDAY</span>
+              <h2 class="manifesto-kr">매일에 새로운 숨결을 불어넣다</h2>
+              <p style="font-size:14px;color:#D4D4D8;max-width:600px;">1978년 헤어드라이어 바람 연구를 시작으로, 끊임없는 기술 혁신을 통해 일상 속 건강한 아름다움을 설계합니다.</p>
+            </div>
+            <div class="pillars-3grid">
+              <article class="pillar-card">
+                <span class="pillar-kicker">MISSION</span>
+                <h3 style="font-size:18px;font-weight:700;">지속적인 바람 기술 혁신</h3>
+                <p style="color:var(--text-muted);">초고속 저진동 BLDC 모터와 플라즈마 수분 밸런스로 모발 손상을 최소화하는 매일의 솔루션을 제안합니다.</p>
+              </article>
+              <article class="pillar-card">
+                <span class="pillar-kicker">VISION</span>
+                <h3 style="font-size:18px;font-weight:700;">글로벌 뷰티케어 아키텍처</h3>
+                <p style="color:var(--text-muted);">살롱 전문가의 정교한 기준과 홈 뷰티 공간에 어우러지는 절제된 산업 디자인을 결합합니다.</p>
+              </article>
+              <article class="pillar-card">
+                <span class="pillar-kicker">CORE VALUE</span>
+                <h3 style="font-size:18px;font-weight:700;">고유한 경험을 통한 신뢰</h3>
+                <p style="color:var(--text-muted);">설계·검증·24개월 공식 케어 서비스까지 제품 수명 주기 전반의 완성도를 책임집니다.</p>
+              </article>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeTab === "heritage") {
+          panel.innerHTML = `
+            <div class="timeline-list">
+              <div class="timeline-row"><span class="timeline-year">1978</span><div><strong>바람 연구의 시작</strong><p style="color:var(--text-muted);">국내 헤어드라이어 대중화와 내구성 표준 확립</p></div></div>
+              <div class="timeline-row"><span class="timeline-year">2010s</span><div><strong>살롱 프로페셔널 &amp; 테이크아웃 라인업 구축</strong><p style="color:var(--text-muted);">전문가용 고출력 모터와 휴대용 미니 스타일러 카테고리 개척</p></div></div>
+              <div class="timeline-row"><span class="timeline-year">2020s</span><div><strong>에어샷 플라즈마 &amp; 초고속 디지털 BLDC 플랫폼</strong><p style="color:var(--text-muted);">수분 코팅 플라즈마 시스템과 코안다 멀티 스타일러 라인업 완성</p></div></div>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeTab === "news") {
+          panel.innerHTML = `
+            <div class="pillars-3grid">
+              <article class="pillar-card"><img src="./img/discover-editorial.jpg" alt="AI 생성 — 홀리데이 기프트 캠페인 화보" style="aspect-ratio:4/3;object-fit:cover;margin-bottom:8px;" /><span class="ai-caption">캠페인 소식 · AI 생성</span><strong>홀리데이 기프트 큐레이션 쇼룸 오픈</strong></article>
+              <article class="pillar-card"><img src="./img/detail-dark-hero.jpg" alt="AI 생성 — BLDC 엔지니어링 리포트 화보" style="aspect-ratio:4/3;object-fit:cover;margin-bottom:8px;" /><span class="ai-caption">R&amp;D 리포트 · AI 생성</span><strong>차세대 저소음 중공 링 기류 설계 공개</strong></article>
+              <article class="pillar-card"><img src="./img/cat-bathroom-hero.jpg" alt="AI 생성 — 리빙 공간 디자인 화보" style="aspect-ratio:4/3;object-fit:cover;margin-bottom:8px;" /><span class="ai-caption">디자인 노트 · AI 생성</span><strong>욕실·파우더룸에 스며드는 미니멀 거치 시스템</strong></article>
+            </div>
+          `;
+          return;
+        }
+
+        panel.innerHTML = `
+          <div class="pillars-3grid">
+            <a href="./unixshop-detail.html?id=un-w3971" class="pillar-card"><img src="./img/prd-styler-kit.jpg" alt="AI 생성 — 에어샷 아카이브" style="aspect-ratio:1/1;object-fit:cover;" /><strong>에어샷 랩모션 UN-W3971</strong><span class="ai-caption">상세 사양 보기 · AI 생성 ›</span></a>
+            <a href="./unixshop-detail.html?id=un-a7300n" class="pillar-card"><img src="./img/prd-ring-dryer.jpg" alt="AI 생성 — 디오 링 드라이어 아카이브" style="aspect-ratio:1/1;object-fit:cover;" /><strong>디오 BLDC UN-A7300N</strong><span class="ai-caption">상세 사양 보기 · AI 생성 ›</span></a>
+            <a href="./unixshop-detail.html?id=uci-a2020n" class="pillar-card"><img src="./img/prd-cordless-iron.jpg" alt="AI 생성 — 무선 고데기 아카이브" style="aspect-ratio:1/1;object-fit:cover;" /><strong>테이크아웃 무선 UCI-A2020N</strong><span class="ai-caption">상세 사양 보기 · AI 생성 ›</span></a>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll(".brand-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.dataset.btab;
+          document.querySelectorAll(".brand-tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+          renderBrandTab();
+        });
+      });
+
+      renderBrandTab();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

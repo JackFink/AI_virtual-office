@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>노드 · 스트림 카탈로그 — STRATUM LABS (terminal-lab)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="dark"] {
+      --bg-base: #0B1120; --bg-subtle: #131C31; --text-main: #F8FAFC; --text-muted: #A3B3C9;
+      --border: #26334D; --amber: #F59E0B; --primary-btn: #B45309; --primary-btn-text: #FFFFFF;
+      --up: #34D399; --down: #F87171;
+    }
+    html[data-mode="light"] {
+      --bg-base: #F8FAFC; --bg-subtle: #F1F5F9; --text-main: #0F172A; --text-muted: #475569;
+      --border: #CBD5E1; --amber: #B45309; --primary-btn: #B45309; --primary-btn-text: #FFFFFF;
+      --up: #15803D; --down: #B91C1C;
+    }
+    :root { --font-mono: "JetBrains Mono", monospace; --font-body: "Pretendard", -apple-system, sans-serif; --radius: 4px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.5; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; font-size: inherit; color: inherit; }
+    a { text-decoration: none; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background-color: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 8px 24px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-id { font-family: var(--font-mono); font-size: 17px; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+    .amber-dot { width: 8px; height: 8px; border-radius: 2px; background-color: var(--amber); display: inline-block; }
+
+    .tl-group { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 2px; background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); }
+    .tl-pill { min-height: 44px; padding: 0 12px; border-radius: 2px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    .tl-pill[aria-current="page"], .tl-pill[aria-pressed="true"] { background-color: var(--bg-base); color: var(--text-main); border-color: var(--border); }
+
+    .tl-btn { min-height: 44px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--text-main); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .tl-btn-primary { background-color: var(--primary-btn); color: var(--primary-btn-text); border-color: var(--primary-btn); }
+
+    .stage-wrap { max-width: 1440px; margin: 0 auto; padding: 20px 24px 56px; }
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
+    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+
+    .web-col { display: flex; flex-direction: column; gap: 16px; }
+    .panel { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .tl-input { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-mono); }
+
+    .node-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .node-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .sk { height: 16px; background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 2px; width: 100%; }
+    .mobile-shell { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+
+    @media (max-width: 960px) {
+      .topbar { position: relative; }
+      .node-grid, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .stage-wrap { padding: 16px 16px 48px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="./terminal-lab.html" class="brand-id"><span class="amber-dot" aria-hidden="true"></span>STRATUM_LABS</a>
+        <nav class="tl-group" aria-label="터미널 랩 화면 이동">
+          <a href="./terminal-lab.html" class="tl-pill">관제 터미널 홈</a>
+          <a href="./terminal-lab-category.html" class="tl-pill" aria-current="page">노드·스트림 카탈로그</a>
+          <a href="./terminal-lab-detail.html?id=krx-tick-v4" class="tl-pill">파이프라인 상세</a>
+          <a href="./terminal-lab-company.html" class="tl-pill">회사소개</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="tl-group" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="tl-pill" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="tl-pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="tl-pill" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="tl-btn" id="modeToggleBtn">라이트 모드</button>
+        <a href="../../../index.html" id="dashBackBtn" class="tl-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="web-col">
+      <section class="panel" style="display:flex;flex-direction:column;gap:14px;" aria-label="스트림 검색 및 필터">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h1 style="font-size:22px;font-weight:700;">노드 · 텔레메트리 스트림 카탈로그</h1>
+          <span class="mono" style="font-size:12px;color:var(--amber);">CATALOG_REV: 2026.12 · 6 STREAMS</span>
+        </div>
+        <div>
+          <label for="qInput" class="mono" style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px;">QUERY_FILTER (STREAM_ID / PROTOCOL / DOMAIN)</label>
+          <input id="qInput" type="search" class="tl-input" placeholder="예: krx, fpga, risk, multicast" />
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div class="tl-group" role="group" aria-label="도메인 필터">
+            <button type="button" class="tl-pill f-btn" data-cat="all" aria-pressed="true">ALL_STREAMS</button>
+            <button type="button" class="tl-pill f-btn" data-cat="market" aria-pressed="false">MARKET_FEED</button>
+            <button type="button" class="tl-pill f-btn" data-cat="infra" aria-pressed="false">INFRA_PTP</button>
+            <button type="button" class="tl-pill f-btn" data-cat="risk" aria-pressed="false">RISK_ENGINE</button>
+          </div>
+          <div class="tl-group" role="group" aria-label="4가지 UI 상태 점검">
+            <button type="button" class="tl-pill st-btn" data-st="ready" aria-pressed="true">정상</button>
+            <button type="button" class="tl-pill st-btn" data-st="loading" aria-pressed="false">스켈레톤</button>
+            <button type="button" class="tl-pill st-btn" data-st="empty" aria-pressed="false">빈 결과</button>
+            <button type="button" class="tl-pill st-btn" data-st="error" aria-pressed="false">오류</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="nodeMount" aria-live="polite"></section>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 스트림 목록">
+      <div style="padding:10px 16px;background-color:var(--bg-base);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;" class="mono">
+        <span>STREAM_INDEX</span>
+        <span>6 ONLINE</span>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <div style="padding:12px;background-color:var(--bg-base);border:1px solid var(--border);border-radius:4px;">
+          <span class="mono" style="font-size:11px;color:var(--up);">ONLINE · 184 μs</span>
+          <strong class="mono" style="display:block;font-size:15px;margin-top:4px;">krx-tick-v4</strong>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">초저지연 호가·체결 멀티캐스트 스트림</p>
+          <a href="./terminal-lab-detail.html?view=mobile&id=krx-tick-v4" class="tl-btn tl-btn-primary" style="width:100%;margin-top:10px;">스펙 열기</a>
+        </div>
+        <a href="./terminal-lab-company.html?view=mobile" class="tl-btn" style="width:100%;">회사소개 이동</a>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function setView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) setView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+
+      const NODES = [
+        { id: "krx-tick-v4", cat: "market", proto: "UDP MULTICAST", lat: "184 μs", title: "국내 파생·현물 L3 체결 피드", desc: "커널 바이패스 NIC 기반 나노초 타임스탬프 원시 패킷 스트림" },
+        { id: "fpga-ptp-09", cat: "infra", proto: "IEEE 1588v2 PTP", lat: "19 ns", title: "FPGA 그랜드마스터 클럭 동기화", desc: "GPS 루비듐 오실레이터 연동 하드웨어 시각 동기화 피드" },
+        { id: "risk-var-rt", cat: "risk", proto: "gRPC STREAM", lat: "1.12 ms", title: "실시간 포트폴리오 VaR 엔진", desc: "틱 변동성 기반 증거금 및 한도 초과 사전 차단 파이프라인" },
+        { id: "krx-tick-v4", cat: "market", proto: "FIX 5.0 SP2", lat: "310 μs", title: "글로벌 선물 오더북 정규화 피드", desc: "도쿄·싱가포르·프랑크푸르트 거래소 통합 스냅샷 스트림" },
+        { id: "fpga-ptp-09", cat: "infra", proto: "SNMP / eBPF", lat: "420 μs", title: "광케이블 트랜시버 감쇠 텔레메트리", desc: "25GbE SFP28 광신호 수신 감도(dBm) 및 온도 실시간 수집" },
+        { id: "risk-var-rt", cat: "risk", proto: "ARROW FLIGHT", lat: "2.40 ms", title: "백테스트 리플레이 스토리지 노드", desc: "일일 18TB 틱 아카이브 무손실 컬럼형 고속 스트리밍" }
+      ];
+
+      let curCat = "all", curQ = "", curSt = "ready";
+      const mount = document.getElementById("nodeMount");
+      const qInput = document.getElementById("qInput");
+
+      function render() {
+        if (curSt === "loading") {
+          mount.innerHTML = `<div class="node-grid">${[1,2,3].map(() => `<div class="node-card"><div class="sk" style="width:45%"></div><div class="sk" style="height:22px;width:80%"></div><div class="sk"></div></div>`).join("")}</div>`;
+          return;
+        }
+        if (curSt === "error") {
+          mount.innerHTML = `<div class="panel" role="alert"><strong class="mono" style="color:var(--down);font-size:16px;">ERR_TELEMETRY_TIMEOUT · 스트림 목록 조회 실패</strong><p style="color:var(--text-muted);margin:8px 0 14px;">관제 게이트웨이 응답이 지연되었습니다. 재연결을 실행해 주세요.</p><button type="button" class="tl-btn" id="retryBtn">재연결 시도</button></div>`;
+          document.getElementById("retryBtn").addEventListener("click", () => { curSt = "ready"; render(); });
+          return;
+        }
+        const list = curSt === "empty" ? [] : NODES.filter((n) => (curCat === "all" || n.cat === curCat) && (!curQ || n.id.includes(curQ) || n.title.toLowerCase().includes(curQ) || n.proto.toLowerCase().includes(curQ)));
+        if (!list.length) {
+          mount.innerHTML = `<div class="panel"><strong class="mono" style="font-size:16px;">0 MATCHING STREAMS · 일치하는 스트림 없음</strong><p style="color:var(--text-muted);margin:8px 0 14px;">검색 조건을 초기화하여 전체 6개 스트림 노드를 표시합니다.</p><button type="button" class="tl-btn tl-btn-primary" id="resetBtn">조건 초기화</button></div>`;
+          document.getElementById("resetBtn").addEventListener("click", () => { curCat = "all"; curQ = ""; curSt = "ready"; qInput.value = ""; render(); });
+          return;
+        }
+        mount.innerHTML = `<div class="node-grid">${list.map((n) => `
+          <article class="node-card">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;" class="mono">
+                <span style="color:var(--amber);">${n.id}</span>
+                <span style="color:var(--up);">P99 ${n.lat}</span>
+              </div>
+              <h2 style="font-size:17px;font-weight:700;">${n.title}</h2>
+              <p style="font-size:13px;color:var(--text-muted);">${n.desc}</p>
+            </div>
+            <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+              <span class="mono" style="font-size:11px;color:var(--text-muted);">${n.proto}</span>
+              <a href="./terminal-lab-detail.html?id=${n.id}" class="tl-btn tl-btn-primary" style="padding:0 12px;">INSPECT ›</a>
+            </div>
+          </article>
+        `).join("")}</div>`;
+      }
+
+      document.querySelectorAll(".f-btn").forEach((b) => b.addEventListener("click", () => {
+        curCat = b.dataset.cat; curSt = "ready";
+        document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        render();
+      }));
+      document.querySelectorAll(".st-btn").forEach((b) => b.addEventListener("click", () => {
+        curSt = b.dataset.st;
+        document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        render();
+      }));
+      qInput.addEventListener("input", (e) => { curQ = e.target.value.trim().toLowerCase(); curSt = "ready"; render(); });
+      render();
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

@@ -24,9 +24,17 @@ WORKSPACE_SETTINGS_SAMPLE_FILE = CLI_CONFIG_DIR / "workspace_settings.sample.jso
 GDRIVE_OAUTH_CLIENT_FILE = CLI_CONFIG_DIR / "gdrive_oauth_client.json"
 GDRIVE_OAUTH_CLIENT_SAMPLE_FILE = CLI_CONFIG_DIR / "gdrive_oauth_client.sample.json"
 GDRIVE_TOKEN_FILE = CLI_CONFIG_DIR / "gdrive_token.json"
+GITHUB_CONFIG_FILE = CLI_CONFIG_DIR / "github_config.json"
+FIGMA_CONFIG_FILE = CLI_CONFIG_DIR / "figma_config.json"
+DESIGN_CATALOG_CONFIG_FILE = CLI_CONFIG_DIR / "design_catalog_config.json"
+KB_CONFIG_FILE = CLI_CONFIG_DIR / "knowledge_base_config.json"
+REA_CONFIG_FILE = CLI_CONFIG_DIR / "rea_config.json"
 TEAMS_CONFIG_FILE = CLI_CONFIG_DIR / "teams.json"
 TEAMS_CONFIG_SAMPLE_FILE = CLI_CONFIG_DIR / "teams.sample.json"
 PART_ROLES_FILE = CLI_CONFIG_DIR / "part_roles.json"
+VOICE_SETTINGS_FILE = CLI_CONFIG_DIR / "voice_settings.json"
+BOT_CHANNELS_FILE = CLI_CONFIG_DIR / "bot_channels.json"
+LOCAL_LLM_CONFIG_FILE = CLI_CONFIG_DIR / "local_llm_config.json"
 
 # [2] 캐릭터 시뮬레이터 코디 · 페르소나 · 스킬 전용 폴더 (config/characters/)
 CHAR_CONFIG_DIR = ROOT / "config" / "characters"
@@ -36,8 +44,22 @@ CHARACTER_CONFIGS_SAMPLE_FILE = CHAR_CONFIG_DIR / "character_configs.sample.json
 # [3] 아바타 파츠, 런타임 체크포인트 및 산출물 폴더
 PARTS_DIR = ROOT / "avatar" / "data" / "parts"
 DELIVERABLES_DIR = ROOT / "deliverables"
+DESIGN_CATALOG_DIR = ROOT / "design-catalog"
+KNOWLEDGE_DIR = ROOT / "knowledge"
+TOOLS_DIR = ROOT / "tools"
+REA_NODE_EXE = TOOLS_DIR / "node" / "node.exe"
+REA_DIR = TOOLS_DIR / "rea"
+BOTS_DIR = ROOT / "config" / "bots"
+BOT_ROUTINES_DIR = BOTS_DIR / "routines"
+BOT_SCHEDULES_FILE = BOTS_DIR / "schedules.json"
+BOT_APPROVALS_FILE = BOTS_DIR / "approvals.json"
 RUNTIME_STATE_DIR = ROOT / "config" / "runtime"
 ORCHESTRATOR_STATE_FILE = RUNTIME_STATE_DIR / "orchestrator_state.json"
+FIGMA_CACHE_DIR = RUNTIME_STATE_DIR / "figma_cache"
+REA_CACHE_DIR = RUNTIME_STATE_DIR / "rea_cache"
+BOT_PROFILES_DIR = RUNTIME_STATE_DIR / "bot_profiles"
+VOICE_MODELS_DIR = ROOT / "models" / "voice"
+VOICE_CACHE_DIR = RUNTIME_STATE_DIR / "voice_cache"
 
 
 def ensure_config_directories() -> None:
@@ -47,7 +69,16 @@ def ensure_config_directories() -> None:
     LOGIN_SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
     CHAR_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     DELIVERABLES_DIR.mkdir(parents=True, exist_ok=True)
+    DESIGN_CATALOG_DIR.mkdir(parents=True, exist_ok=True)
+    KNOWLEDGE_DIR.mkdir(parents=True, exist_ok=True)
+    BOTS_DIR.mkdir(parents=True, exist_ok=True)
+    BOT_ROUTINES_DIR.mkdir(parents=True, exist_ok=True)
     RUNTIME_STATE_DIR.mkdir(parents=True, exist_ok=True)
+    FIGMA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    REA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    BOT_PROFILES_DIR.mkdir(parents=True, exist_ok=True)
+    VOICE_MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    VOICE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     for target, sample in (
         (ROLE_SETTINGS_PATH, ROLE_SETTINGS_SAMPLE_PATH),

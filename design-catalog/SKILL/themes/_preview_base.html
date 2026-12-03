@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="__DEFAULT_MODE__" data-view="split">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theme Preview — __THEME_NAME__ (Web &amp; Mobile View)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+KR:wght@600;700&family=Playfair+Display:wght@700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    /* =========================================================
+       2층 테마 주입 토큰 (라이트 / 다크 모두 지원)
+       ========================================================= */
+    :root,
+    html[data-mode="light"] {
+      --bg-base: __LIGHT_BG_BASE__;
+      --bg-subtle: __LIGHT_BG_SUBTLE__;
+      --text-main: __LIGHT_TEXT_MAIN__;
+      --text-muted: __LIGHT_TEXT_MUTED__;
+      --border: __LIGHT_BORDER__;
+      --primary: __LIGHT_PRIMARY__;
+      --primary-text: __LIGHT_PRIMARY_TEXT__;
+      --shadow-card: __LIGHT_SHADOW__;
+      --success: #15803D;
+      --danger: #B91C1C;
+    }
+
+    html[data-mode="dark"] {
+      --bg-base: __DARK_BG_BASE__;
+      --bg-subtle: __DARK_BG_SUBTLE__;
+      --text-main: __DARK_TEXT_MAIN__;
+      --text-muted: __DARK_TEXT_MUTED__;
+      --border: __DARK_BORDER__;
+      --primary: __DARK_PRIMARY__;
+      --primary-text: __DARK_PRIMARY_TEXT__;
+      --shadow-card: __DARK_SHADOW__;
+      --success: #34D399;
+      --danger: #F87171;
+    }
+
+    :root {
+      --font-display: __FONT_DISPLAY__;
+      --font-body: __FONT_BODY__;
+      --radius-card: __RADIUS_CARD__;
+      --radius-btn: __RADIUS_BTN__;
+      --border-w: __BORDER_W__;
+      --press-transform: __PRESS_TRANSFORM__;
+      --motion-speed: __MOTION_SPEED__;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: -0.02em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+    }
+
+    /* =========================================================
+       1. Top Preview Control & Web Global Bar
+       ========================================================= */
+    .web-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-base);
+      border-bottom: var(--border-w) solid var(--border);
+    }
+
+    .web-topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .accent-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-btn);
+      background-color: var(--primary);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .web-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .web-nav-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      border: var(--border-w) solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--motion-speed) ease-out, color var(--motion-speed) ease-out;
+    }
+
+    .web-nav-btn[aria-current="page"] {
+      background-color: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    /* Viewport Mode Switcher (웹 보기 / 모바일 보기 / 분할 보기) */
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-btn);
+      border: var(--border-w) solid var(--border);
+      background-color: var(--bg-subtle);
+    }
+
+    .view-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--motion-speed) ease-out, color var(--motion-speed) ease-out;
+    }
+
+    .view-btn[aria-pressed="true"] {
+      background-color: var(--bg-base);
+      border-color: var(--border);
+      color: var(--text-main);
+      box-shadow: var(--shadow-card);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-search {
+      width: 176px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      border: var(--border-w) solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      outline: none;
+    }
+    .top-search::placeholder { color: var(--text-muted); }
+    .top-search:focus { border-color: var(--primary); }
+
+    /* =========================================================
+       Common Buttons & Badges (44px+ Touch Target)
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-btn);
+      border: var(--border-w) solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--motion-speed) ease-out, background-color var(--motion-speed) ease-out;
+    }
+
+    .btn:active { transform: var(--press-transform); }
+    .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* 뷰포트 당 단일 Primary CTA */
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+    }
+
+    /* 모바일 단독 보기일 때만 모바일 주요 버튼을 Primary로 강조 (분할 보기 시 중복 방지) */
+    html[data-view="mobile"] .mobile-primary-cta {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--border);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--border);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--success);
+      flex-shrink: 0;
+    }
+    .status-dot.is-warn { background-color: var(--primary); }
+    .status-dot.is-err { background-color: var(--danger); }
+
+    /* =========================================================
+       2. Workspace Layouts: Split / Web Only / Mobile Only
+       ========================================================= */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 24px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* 웹 보기 모드: 웹 영역 전폭 확장, 모바일 프레임 숨김 */
+    html[data-view="web"] .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    html[data-view="web"] .mobile-shell {
+      display: none;
+    }
+
+    /* 모바일 보기 모드: 웹 영역·웹 전용 메뉴 숨김, 중앙 390px 스마트폰 앱 시뮬레이터 */
+    html[data-view="mobile"] .web-col,
+    html[data-view="mobile"] .web-nav,
+    html[data-view="mobile"] .top-search {
+      display: none;
+    }
+    html[data-view="mobile"] .workspace {
+      grid-template-columns: minmax(0, 390px);
+      justify-content: center;
+      padding-top: 24px;
+      padding-bottom: 32px;
+    }
+    html[data-view="mobile"] .mobile-shell {
+      min-height: 760px;
+      justify-content: space-between;
+    }
+    html[data-view="mobile"] .mobile-body {
+      flex: 1;
+    }
+
+    .web-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card {
+      background-color: var(--bg-subtle);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 16px 20px;
+    }
+
+    .hero-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 560px;
+    }
+
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .action-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* KPI + Progress Row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background-color: var(--bg-base);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.15;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-btn);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: width var(--motion-speed) ease-out;
+    }
+
+    /* Form & Interactive Controls Grid */
+    .forms-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr 1.1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      border: var(--border-w) solid var(--border);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      outline: none;
+    }
+    .text-input::placeholder { color: var(--text-muted); }
+    .text-input:focus, .select-input:focus { border-color: var(--primary); }
+    .text-input.is-invalid { border-color: var(--danger); }
+
+    .field-msg {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .field-msg.is-err { color: var(--danger); font-weight: 600; }
+
+    .toggles-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--border);
+      background-color: var(--bg-base);
+      gap: 8px;
+    }
+
+    .switch-btn {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      min-height: 28px;
+      border-radius: 9999px;
+      border: var(--border-w) solid var(--border);
+      background-color: var(--bg-subtle);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .switch-btn[aria-checked="true"] { background-color: var(--primary); }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border);
+      transition: transform var(--motion-speed) ease-out;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb { transform: translateX(20px); }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 44px;
+    }
+
+    .check-input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Web Data Table + Required Edge-Case States */
+    .table-head-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .state-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip-tab {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--border);
+      background-color: var(--bg-base);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-tab[aria-pressed="true"] {
+      border-color: var(--primary);
+      color: var(--text-main);
+      background-color: var(--bg-subtle);
+    }
+
+    .data-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-base);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-btn);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+      font-size: 12px;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      font-weight: 600;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .state-box {
+      padding: 20px;
+      background-color: var(--bg-base);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-btn);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .state-box.is-error { border-color: var(--danger); }
+
+    .sk-bar {
+      height: 14px;
+      border-radius: var(--radius-btn);
+      background-color: var(--border);
+    }
+
+    /* =========================================================
+       3. Right Column / Mobile View: Mobile App Device Shell
+       ========================================================= */
+    .mobile-shell {
+      background-color: var(--bg-base);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mobile-appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin: 12px 16px 0;
+      padding: 4px;
+      border-radius: var(--radius-btn);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .seg-item {
+      min-height: 44px;
+      border: none;
+      border-radius: var(--radius-btn);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-item[aria-selected="true"] {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .mobile-body {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 모바일 단독 보기 전용 확장 요소(검색창·설정 컨트롤) */
+    .mobile-only-extra {
+      display: none;
+    }
+    html[data-view="mobile"] .mobile-only-extra {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .app-card {
+      background-color: var(--bg-subtle);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .app-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      padding: 8px 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+    }
+
+    .mobile-tabbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+      background-color: var(--bg-subtle);
+      border-top: var(--border-w) solid var(--border);
+    }
+
+    .m-tab {
+      min-height: 48px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-btn);
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .m-tab[aria-current="page"] {
+      background-color: var(--bg-base);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    /* =========================================================
+       4. Overlays: Modal, Bottom Sheet, Toast
+       ========================================================= */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay-backdrop.is-open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-base);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.is-open { display: flex; }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-base);
+      border-top: var(--border-w) solid var(--border);
+      border-left: var(--border-w) solid var(--border);
+      border-right: var(--border-w) solid var(--border);
+      border-radius: var(--radius-card) var(--radius-card) 0 0;
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: var(--border);
+      align-self: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 70;
+      padding: 12px 20px;
+      border-radius: var(--radius-btn);
+      border: var(--border-w) solid var(--border);
+      background-color: var(--text-main);
+      color: var(--bg-base);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      white-space: nowrap;
+    }
+    .toast.is-show { display: inline-flex; }
+
+    /* =========================================================
+       Responsive (Mobile 390px Viewport)
+       ========================================================= */
+    @media (max-width: 1180px) {
+      .web-nav, .top-search {
+        display: none;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .forms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .web-topbar-inner {
+        padding: 8px 16px;
+        flex-wrap: wrap;
+      }
+      .workspace {
+        padding: 16px 20px 24px;
+      }
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+      .view-btn {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <!-- 1. TOP CONTROL BAR: BRAND + WEB NAV + [분할 / 웹 보기 / 모바일 보기] + MODE SWITCH -->
+  <header class="web-topbar">
+    <div class="web-topbar-inner">
+      <div class="brand-cluster">
+        <a href="#top" class="brand-logo">
+          <span class="accent-dot" aria-hidden="true"></span>
+          <span>__THEME_ID_UPPER__</span>
+        </a>
+        <nav class="web-nav" aria-label="웹 주요 메뉴">
+          <button type="button" class="web-nav-btn" aria-current="page">대시보드</button>
+          <button type="button" class="web-nav-btn">프로젝트</button>
+          <button type="button" class="web-nav-btn">리포트</button>
+          <button type="button" class="web-nav-btn">설정</button>
+        </nav>
+      </div>
+
+      <!-- VIEWPORT MODE SWITCHER -->
+      <div class="view-switcher" role="group" aria-label="프리뷰 화면 보기 전환">
+        <button type="button" class="view-btn" data-view-target="split" aria-pressed="true">분할 보기</button>
+        <button type="button" class="view-btn" data-view-target="web" aria-pressed="false">웹 보기</button>
+        <button type="button" class="view-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+      </div>
+
+      <div class="topbar-actions">
+        <input
+          type="search"
+          id="globalSearch"
+          class="top-search"
+          placeholder="항목 검색..."
+          aria-label="테이블 항목 검색"
+        />
+        <button type="button" id="modeToggleBtn" class="btn btn-secondary" aria-label="라이트 다크 모드 전환">
+          모드 전환
+        </button>
+        <a href="../../../index.html" id="dashBackBtn" class="btn btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. WORKSPACE: WEB KIT + MOBILE APP SIMULATOR -->
+  <main id="top" class="workspace">
+    <!-- LEFT: WEB APPLICATION UI KIT -->
+    <div class="web-col">
+      <!-- Hero & Action Hierarchy -->
+      <section class="card hero-card" aria-label="테마 개요 및 주요 버튼">
+        <div class="hero-copy">
+          <div class="kicker-row">
+            <span class="badge"><span class="accent-dot" aria-hidden="true"></span><span>__MODE_LABEL__</span></span>
+            <span class="badge">모서리 __RADIUS_CARD__ · 테두리 __BORDER_W__</span>
+            <span class="badge">__DOMAINS__</span>
+          </div>
+          <h1 class="hero-title">__THEME_NAME__</h1>
+          <p class="hero-desc">__THEME_TAGLINE__</p>
+        </div>
+
+        <div class="action-cluster">
+          <button type="button" id="openModalBtn" class="btn btn-primary">새 작업 생성</button>
+          <button type="button" id="triggerToastBtn" class="btn btn-secondary">토스트 알림</button>
+          <button type="button" id="openSheetBtn" class="btn btn-secondary">모바일 시트</button>
+        </div>
+      </section>
+
+      <!-- KPI Cards & Live Progress -->
+      <section class="kpi-row" aria-label="핵심 상태 지표">
+        <div class="kpi-box">
+          <span class="kpi-label">웹·앱 공통 컴포넌트</span>
+          <span class="kpi-val">14종</span>
+          <span class="kpi-label">네비·폼·테이블·시트·모달</span>
+        </div>
+        <div class="kpi-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="kpi-label">목표 달성률 (슬라이더 연동)</span>
+            <span class="kpi-val" id="kpiProgressVal" style="font-size:18px;">72%</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="kpiProgressBar" style="width:72%;"></div>
+          </div>
+          <span class="kpi-label">실시간 진행률 바</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">뷰포트 전환 지원</span>
+          <span class="kpi-val">3모드</span>
+          <span class="kpi-label">분할 · 웹 단독 · 모바일 단독</span>
+        </div>
+      </section>
+
+      <!-- Form Inputs, Validation, Select, Switch, Checkbox, Slider -->
+      <section class="card forms-grid" aria-label="폼 입력 및 인터랙션 컨트롤">
+        <div class="field">
+          <label for="emailInput" class="field-label">작업자 이메일 (유효성 검증)</label>
+          <div class="input-row">
+            <input
+              type="email"
+              id="emailInput"
+              class="text-input"
+              placeholder="name@domain.com"
+              value="designer@workspace.kr"
+            />
+            <button type="button" id="validateBtn" class="btn btn-secondary">검증</button>
+          </div>
+          <span id="emailMsg" class="field-msg">이메일 형식을 비우면 오류 상태를 확인할 수 있습니다.</span>
+        </div>
+
+        <div class="field">
+          <label for="statusSelect" class="field-label">상태 필터 (테이블 연동)</label>
+          <select id="statusSelect" class="select-input">
+            <option value="all">전체 상태</option>
+            <option value="정상">정상</option>
+            <option value="대기">대기</option>
+            <option value="주의">주의</option>
+          </select>
+          <label for="progressRange" class="field-label" style="margin-top:4px;">진행률 조절</label>
+          <input type="range" id="progressRange" min="10" max="100" value="72" style="width:100%;accent-color:var(--primary);" />
+        </div>
+
+        <div class="toggles-stack">
+          <div class="control-line">
+            <span style="font-size:13px;font-weight:600;">실시간 푸시 알림</span>
+            <button type="button" id="pushSwitch" class="switch-btn" role="switch" aria-checked="true" aria-label="실시간 푸시 알림 토글">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="control-line">
+            <label class="check-label">
+              <input type="checkbox" id="autoSaveCheck" class="check-input" checked />
+              <span>변경 사항 자동 저장</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Web Data Table + Ready / Skeleton / Empty / Error Switcher -->
+      <section class="card" aria-label="데이터 목록 및 예외 상태">
+        <div class="table-head-bar">
+          <div>
+            <h2 style="font-size:16px;font-weight:700;">웹 데이터 테이블 &amp; 상태 검증</h2>
+            <p style="font-size:12px;color:var(--text-muted);">검색·드롭다운 필터 및 4가지 필수 화면 상태를 즉시 전환합니다.</p>
+          </div>
+          <div class="state-tabs" role="group" aria-label="데이터 화면 상태 선택">
+            <button type="button" class="chip-tab state-btn" data-state="ready" aria-pressed="true">정상</button>
+            <button type="button" class="chip-tab state-btn" data-state="loading" aria-pressed="false">스켈레톤</button>
+            <button type="button" class="chip-tab state-btn" data-state="empty" aria-pressed="false">빈 화면</button>
+            <button type="button" class="chip-tab state-btn" data-state="error" aria-pressed="false">오류</button>
+          </div>
+        </div>
+
+        <div id="tableRegion" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT / MOBILE VIEW: MOBILE APP DEVICE SIMULATOR (390px) -->
+    <aside class="mobile-shell" aria-label="모바일 앱 화면 프리뷰">
+      <div>
+        <div class="mobile-statusbar" aria-hidden="true">
+          <span>09:41</span>
+          <span>5G · 100%</span>
+        </div>
+
+        <div class="mobile-appbar">
+          <span class="mobile-title" id="mobileScreenTitle">모바일 앱 뷰</span>
+          <button type="button" id="mobileBookmarkBtn" class="btn btn-ghost" aria-label="북마크 토글" style="padding:0 10px;">
+            저장됨
+          </button>
+        </div>
+
+        <div class="seg-control" role="tablist" aria-label="모바일 상단 세그먼트 탭">
+          <button type="button" class="seg-item" role="tab" aria-selected="true" data-seg="추천">추천</button>
+          <button type="button" class="seg-item" role="tab" aria-selected="false" data-seg="보관함">보관함</button>
+          <button type="button" class="seg-item" role="tab" aria-selected="false" data-seg="일정">일정</button>
+        </div>
+      </div>
+
+      <div class="mobile-body" id="mobileBody">
+        <!-- 모바일 단독 보기에서만 추가로 노출되는 앱 내 검색창 -->
+        <div class="mobile-only-extra">
+          <input
+            type="search"
+            id="mobileSearchInput"
+            class="text-input"
+            placeholder="앱 내 빠른 검색..."
+            aria-label="모바일 앱 내 검색"
+          />
+        </div>
+
+        <article class="app-card">
+          <div class="app-card-head">
+            <span class="badge"><span class="status-dot" aria-hidden="true"></span><span id="mobileSegBadge">추천 피드</span></span>
+            <span style="font-size:12px;color:var(--text-muted);">방금 전</span>
+          </div>
+          <h3 style="font-size:15px;font-weight:700;" id="mobileCardTitle">오늘의 주요 브리핑 카드</h3>
+          <p style="font-size:13px;color:var(--text-muted);" id="mobileCardDesc">모바일 카드 패딩, 모서리, 터치 버튼 규격과 바텀시트 호출을 점검합니다.</p>
+          <button type="button" id="mobileOpenSheetBtn" class="btn btn-secondary mobile-primary-cta" style="width:100%;">
+            필터 바텀시트 열기
+          </button>
+        </article>
+
+        <div class="app-list-item">
+          <div>
+            <div style="font-size:13px;font-weight:600;" id="mobileItem1Title">오프라인 캐시 동기화</div>
+            <div style="font-size:12px;color:var(--text-muted);">모바일 리스트 셀 (52px)</div>
+          </div>
+          <span class="badge">활성</span>
+        </div>
+
+        <div class="app-list-item">
+          <div>
+            <div style="font-size:13px;font-weight:600;" id="mobileItem2Title">알림 요약 리포트</div>
+            <div style="font-size:12px;color:var(--text-muted);">스와이프·탭 액션 대응</div>
+          </div>
+          <button type="button" class="btn btn-secondary mobile-toast-trigger" style="padding:0 12px;">확인</button>
+        </div>
+
+        <!-- 모바일 단독 보기에서만 노출되는 앱 설정 토글 & 새 항목 모달 호출 -->
+        <div class="mobile-only-extra">
+          <div class="control-line">
+            <span style="font-size:13px;font-weight:600;">앱 생체 인증 잠금</span>
+            <button type="button" id="mobileBioSwitch" class="switch-btn" role="switch" aria-checked="true" aria-label="앱 생체 인증 잠금 토글">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+          <button type="button" id="mobileModalBtn" class="btn btn-secondary" style="width:100%;">
+            새 작업 모달 열기
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-tabbar" aria-label="모바일 앱 하단 탭 바">
+        <button type="button" class="m-tab" data-mtab="홈" aria-current="page">
+          <span>홈</span>
+        </button>
+        <button type="button" class="m-tab" data-mtab="탐색">
+          <span>탐색</span>
+        </button>
+        <button type="button" class="m-tab" data-mtab="알림">
+          <span>알림 (2)</span>
+        </button>
+        <button type="button" class="m-tab" data-mtab="내 정보">
+          <span>내 정보</span>
+        </button>
+      </nav>
+    </aside>
+  </main>
+
+  <!-- 3. MODAL DIALOG -->
+  <div id="previewModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 id="modalTitle" style="font-size:18px;font-weight:700;">새 작업 생성 (모달 다이얼로그)</h2>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost">닫기</button>
+      </div>
+      <p style="font-size:14px;color:var(--text-muted);">
+        웹·앱 공통 확인 모달입니다. 테마의 테두리 두께, 모서리 규격, 그림자 토큰이 동일하게 적용됩니다.
+      </p>
+      <div class="field">
+        <label for="modalTaskInput" class="field-label">작업 제목</label>
+        <input type="text" id="modalTaskInput" class="text-input" value="신규 릴리스 UI 점검" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="cancelModalBtn" class="btn btn-secondary">취소</button>
+        <button type="button" id="confirmModalBtn" class="btn btn-secondary">저장 후 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MOBILE BOTTOM SHEET -->
+  <div id="previewSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 id="sheetTitle" style="font-size:16px;font-weight:700;">모바일 바텀시트 옵션</h2>
+        <button type="button" id="closeSheetBtn" class="btn btn-ghost">닫기</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);">현재 화면 맥락을 유지하면서 필터나 공유 옵션을 선택하는 모바일 표준 시트입니다.</p>
+      <button type="button" class="btn btn-secondary sheet-opt" data-opt="최신순 정렬">최신순 정렬 적용</button>
+      <button type="button" class="btn btn-secondary sheet-opt" data-opt="중요 항목만 보기">중요 항목만 보기</button>
+    </div>
+  </div>
+
+  <!-- 5. NON-BLOCKING TOAST -->
+  <div id="previewToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const htmlEl = document.documentElement;
+      const toastEl = document.getElementById("previewToast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2400);
+      }
+
+      /* 0. Viewport Switcher: 분할 보기 / 웹 보기 / 모바일 보기 (+ URL ?view= 연동) */
+      function setViewMode(view, silent) {
+        const valid = ["split", "web", "mobile"].includes(view) ? view : "split";
+        htmlEl.setAttribute("data-view", valid);
+        document.querySelectorAll(".view-btn").forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.viewTarget === valid ? "true" : "false");
+        });
+        if (!silent) {
+          const names = { split: "분할 보기 (웹 + 모바일)", web: "웹 보기 (데스크톱 전폭)", mobile: "모바일 보기 (390px 앱)" };
+          showToast(names[valid]);
+        }
+      }
+
+      document.querySelectorAll(".view-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setViewMode(btn.dataset.viewTarget, false));
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("view")) {
+        setViewMode(params.get("view"), true);
+      }
+
+      /* 1. Light / Dark Mode Switch */
+      document.getElementById("modeToggleBtn").addEventListener("click", () => {
+        const next = htmlEl.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        htmlEl.setAttribute("data-mode", next);
+        showToast(next === "dark" ? "다크 모드로 전환되었습니다" : "라이트 모드로 전환되었습니다");
+      });
+
+      /* 2. Web Top Nav Tabs */
+      document.querySelectorAll(".web-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".web-nav-btn").forEach((b) => {
+            if (b === btn) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          showToast(`웹 메뉴 이동: ${btn.textContent}`);
+        });
+      });
+
+      /* 3. Form Controls: Validation, Switch, Slider */
+      const emailInput = document.getElementById("emailInput");
+      const emailMsg = document.getElementById("emailMsg");
+      document.getElementById("validateBtn").addEventListener("click", () => {
+        const val = emailInput.value.trim();
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        emailInput.classList.toggle("is-invalid", !ok);
+        emailMsg.classList.toggle("is-err", !ok);
+        emailMsg.textContent = ok
+          ? "유효한 이메일 형식입니다."
+          : "올바른 이메일 주소를 입력해 주세요 (예: name@domain.com).";
+      });
+
+      function bindSwitch(id, label) {
+        const sw = document.getElementById(id);
+        if (!sw) return;
+        sw.addEventListener("click", () => {
+          const next = sw.getAttribute("aria-checked") !== "true";
+          sw.setAttribute("aria-checked", String(next));
+          showToast(`${label} ${next ? "켜짐" : "꺼짐"}`);
+        });
+      }
+      bindSwitch("pushSwitch", "푸시 알림");
+      bindSwitch("mobileBioSwitch", "생체 인증 잠금");
+
+      const progressRange = document.getElementById("progressRange");
+      const kpiProgressVal = document.getElementById("kpiProgressVal");
+      const kpiProgressBar = document.getElementById("kpiProgressBar");
+      progressRange.addEventListener("input", () => {
+        const v = progressRange.value + "%";
+        kpiProgressVal.textContent = v;
+        kpiProgressBar.style.width = v;
+      });
+
+      /* 4. Web Data Table + Search + Filter + 4 States */
+      const ROWS = [
+        { name: "디자인 토큰 시스템 동기화", owner: "프론트엔드", progress: "100%", status: "정상", dot: "" },
+        { name: "모바일 앱 하단 탭 접근성 점검", owner: "모바일팀", progress: "72%", status: "대기", dot: "is-warn" },
+        { name: "결제 웹훅 응답 지연 모니터링", owner: "플랫폼팀", progress: "38%", status: "주의", dot: "is-err" }
+      ];
+
+      let tableState = "ready";
+      let searchQ = "";
+      let statusFilter = "all";
+      const tableRegion = document.getElementById("tableRegion");
+
+      function renderTable() {
+        if (tableState === "loading") {
+          tableRegion.innerHTML = `
+            <div class="state-box" aria-hidden="true">
+              <div style="width:100%;display:flex;flex-direction:column;gap:10px;">
+                <div class="sk-bar" style="width:45%;"></div>
+                <div class="sk-bar" style="width:100%;"></div>
+                <div class="sk-bar" style="width:80%;"></div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+        if (tableState === "error") {
+          tableRegion.innerHTML = `
+            <div class="state-box is-error" role="alert">
+              <div>
+                <div style="font-weight:700;color:var(--danger);">데이터 요청에 실패했습니다</div>
+                <div style="font-size:12px;color:var(--text-muted);">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</div>
+              </div>
+              <button type="button" id="retryTableBtn" class="btn btn-secondary">다시 시도</button>
+            </div>
+          `;
+          document.getElementById("retryTableBtn").addEventListener("click", () => setTableState("ready"));
+          return;
+        }
+
+        const filtered = tableState === "empty" ? [] : ROWS.filter((r) => {
+          const matchS = statusFilter === "all" || r.status === statusFilter;
+          const matchQ = !searchQ || r.name.toLowerCase().includes(searchQ) || r.owner.toLowerCase().includes(searchQ);
+          return matchS && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          tableRegion.innerHTML = `
+            <div class="state-box">
+              <div>
+                <div style="font-weight:700;">표시할 항목이 없습니다 (빈 화면)</div>
+                <div style="font-size:12px;color:var(--text-muted);">검색어나 상태 필터를 초기화해 전체 목록을 불러오세요.</div>
+              </div>
+              <button type="button" id="resetTableBtn" class="btn btn-secondary">필터 초기화</button>
+            </div>
+          `;
+          document.getElementById("resetTableBtn").addEventListener("click", () => {
+            searchQ = "";
+            statusFilter = "all";
+            document.getElementById("globalSearch").value = "";
+            document.getElementById("statusSelect").value = "all";
+            setTableState("ready");
+          });
+          return;
+        }
+
+        tableRegion.innerHTML = `
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>작업 항목</th>
+                  <th>담당</th>
+                  <th>진행률</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map((r) => `
+                  <tr>
+                    <td style="font-weight:600;">${r.name}</td>
+                    <td style="color:var(--text-muted);">${r.owner}</td>
+                    <td style="font-variant-numeric:tabular-nums;">${r.progress}</td>
+                    <td><span class="badge"><span class="status-dot ${r.dot}" aria-hidden="true"></span><span>${r.status}</span></span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function setTableState(st) {
+        tableState = st;
+        document.querySelectorAll(".state-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", b.dataset.state === st ? "true" : "false");
+        });
+        renderTable();
+      }
+
+      document.querySelectorAll(".state-btn").forEach((b) => {
+        b.addEventListener("click", () => setTableState(b.dataset.state));
+      });
+      document.getElementById("globalSearch").addEventListener("input", (e) => {
+        searchQ = e.target.value.trim().toLowerCase();
+        if (tableState === "empty") tableState = "ready";
+        renderTable();
+      });
+      document.getElementById("statusSelect").addEventListener("change", (e) => {
+        statusFilter = e.target.value;
+        if (tableState === "empty") tableState = "ready";
+        renderTable();
+      });
+      renderTable();
+
+      /* 5. Mobile App Segmented Control, Search & 4-Screen Bottom Tab Bar */
+      const mobileScreenTitle = document.getElementById("mobileScreenTitle");
+      const mobileSegBadge = document.getElementById("mobileSegBadge");
+      const mobileCardTitle = document.getElementById("mobileCardTitle");
+      const mobileCardDesc = document.getElementById("mobileCardDesc");
+
+      document.querySelectorAll(".seg-item").forEach((seg) => {
+        seg.addEventListener("click", () => {
+          document.querySelectorAll(".seg-item").forEach((s) => {
+            s.setAttribute("aria-selected", s === seg ? "true" : "false");
+          });
+          const label = seg.dataset.seg;
+          mobileSegBadge.textContent = `${label} 피드`;
+          mobileCardTitle.textContent = `${label} 탭 주요 브리핑 카드`;
+        });
+      });
+
+      const MOBILE_SCREENS = {
+        "홈": {
+          title: "모바일 앱 뷰",
+          badge: "추천 피드",
+          cardTitle: "오늘의 주요 브리핑 카드",
+          desc: "모바일 카드 패딩, 모서리, 터치 버튼 규격과 바텀시트 호출을 점검합니다."
+        },
+        "탐색": {
+          title: "탐색 · 카테고리",
+          badge: "인기 탐색",
+          cardTitle: "실시간 트렌드 컬렉션",
+          desc: "모바일 검색창과 카테고리 필터 시트를 연동해 원하는 항목을 빠르게 탐색합니다."
+        },
+        "알림": {
+          title: "알림 센터 (2)",
+          badge: "읽지 않음 2건",
+          cardTitle: "디자인 리뷰 승인 요청 도착",
+          desc: "방금 도착한 팀 멘션과 배포 상태 알림을 확인하고 즉시 응답할 수 있습니다."
+        },
+        "내 정보": {
+          title: "내 정보 · 설정",
+          badge: "프로필 활성",
+          cardTitle: "워크스페이스 동기화 계정",
+          desc: "푸시 알림, 생체 인증 잠금, 오프라인 캐시 용량과 테마 모드를 관리합니다."
+        }
+      };
+
+      document.querySelectorAll(".m-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".m-tab").forEach((t) => {
+            if (t === tab) t.setAttribute("aria-current", "page");
+            else t.removeAttribute("aria-current");
+          });
+          const key = tab.dataset.mtab;
+          const sc = MOBILE_SCREENS[key];
+          if (sc) {
+            mobileScreenTitle.textContent = sc.title;
+            mobileSegBadge.textContent = sc.badge;
+            mobileCardTitle.textContent = sc.cardTitle;
+            mobileCardDesc.textContent = sc.desc;
+          }
+          showToast(`모바일 탭 전환: ${key}`);
+        });
+      });
+
+      const mobileSearchInput = document.getElementById("mobileSearchInput");
+      if (mobileSearchInput) {
+        mobileSearchInput.addEventListener("input", (e) => {
+          const q = e.target.value.trim();
+          mobileCardTitle.textContent = q ? `'${q}' 모바일 검색 결과` : "오늘의 주요 브리핑 카드";
+        });
+      }
+
+      document.getElementById("mobileBookmarkBtn").addEventListener("click", (e) => {
+        const saved = e.currentTarget.textContent.trim() === "저장됨";
+        e.currentTarget.textContent = saved ? "저장" : "저장됨";
+        showToast(saved ? "보관함에서 해제됨" : "보관함에 저장됨");
+      });
+
+      document.querySelectorAll(".mobile-toast-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => showToast("모바일 알림 항목을 확인했습니다"));
+      });
+
+      /* 6. Modal, Bottom Sheet & Toast Triggers */
+      const modal = document.getElementById("previewModal");
+      const sheet = document.getElementById("previewSheet");
+
+      document.getElementById("openModalBtn").addEventListener("click", () => modal.classList.add("is-open"));
+      const mobileModalBtn = document.getElementById("mobileModalBtn");
+      if (mobileModalBtn) mobileModalBtn.addEventListener("click", () => modal.classList.add("is-open"));
+      document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("is-open"));
+      document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("is-open"));
+      document.getElementById("confirmModalBtn").addEventListener("click", () => {
+        const title = document.getElementById("modalTaskInput").value.trim() || "새 작업";
+        modal.classList.remove("is-open");
+        ROWS.unshift({ name: title, owner: "디자인팀", progress: "0%", status: "대기", dot: "is-warn" });
+        setTableState("ready");
+        showToast(`'${title}' 항목이 추가되었습니다`);
+      });
+
+      document.getElementById("openSheetBtn").addEventListener("click", () => sheet.classList.add("is-open"));
+      document.getElementById("mobileOpenSheetBtn").addEventListener("click", () => sheet.classList.add("is-open"));
+      document.getElementById("closeSheetBtn").addEventListener("click", () => sheet.classList.remove("is-open"));
+      document.querySelectorAll(".sheet-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sheet.classList.remove("is-open");
+          showToast(`바텀시트 적용: ${btn.dataset.opt}`);
+        });
+      });
+
+      document.getElementById("triggerToastBtn").addEventListener("click", () => {
+        showToast("비차단 토스트 알림이 정상 표시되었습니다");
+      });
+
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("is-open"); });
+      sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.classList.remove("is-open"); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          modal.classList.remove("is-open");
+          sheet.classList.remove("is-open");
+        }
+      });
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./previews/_preview-dock.js?v=triad4"></script>
+</body>
+</html>

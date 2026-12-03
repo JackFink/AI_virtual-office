@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light" data-view="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회사소개 — 주식회사 유닉스 (유닉스 쇼룸 커머스)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF; --bg-subtle: #F4F4F4; --text-main: #151515; --text-muted: #545454;
+      --border: #E5E5E5; --primary: #151515; --primary-text: #FFFFFF; --accent-blue: #0369A1;
+      --promo-bg: #151515; --promo-text: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #151515; --bg-subtle: #222222; --text-main: #F4F4F4; --text-muted: #B8B8B8;
+      --border: #333333; --primary: #0CA4F9; --primary-text: #0F172A; --accent-blue: #38BDF8;
+      --promo-bg: #0A0A0A; --promo-text: #F4F4F4;
+    }
+    :root {
+      --font-display: "Poppins", "Pretendard", sans-serif;
+      --font-body: "Pretendard", -apple-system, sans-serif;
+      --radius-btn: 2px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.55; letter-spacing: -0.03em; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; letter-spacing: inherit; color: inherit; text-decoration: none; }
+
+    .promo-topbar { background-color: var(--promo-bg); color: var(--promo-text); min-height: 44px; padding: 0 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; }
+    .gnb-header { position: sticky; top: 0; z-index: 40; background-color: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .gnb-inner { max-width: 1440px; margin: 0 auto; padding: 6px 24px; min-height: 60px; flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-wordmark { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: 0.04em; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+    .brand-slash { width: 4px; height: 18px; background-color: var(--accent-blue); transform: skewX(-18deg); display: inline-block; }
+
+    .page-route-pills, .view-switcher { display: inline-flex; flex-wrap: wrap; max-width: 100%; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 2px; padding: 2px; background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-btn); }
+    .route-pill, .view-btn { min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-muted); background: transparent; border: 1px solid transparent; border-radius: var(--radius-btn); cursor: pointer; white-space: nowrap; }
+    .route-pill[aria-current="page"], .view-btn[aria-pressed="true"] { background-color: var(--bg-base); color: var(--text-main); border-color: var(--border); }
+    .gnb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .icon-btn { min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-btn); background-color: var(--bg-base); color: var(--text-main); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .btn-dark { background-color: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    html[data-view="web"] .mobile-shell { display: none; }
+    html[data-view="mobile"] .web-col { display: none; }
+    html[data-view="mobile"] .stage-shell { max-width: 430px; margin: 0 auto; padding: 20px 16px 48px; }
+    html[data-view="split"] .stage-shell { max-width: 1440px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+    html[data-view="split"] .web-col { border: 1px solid var(--border); overflow: hidden; }
+
+    .body-wrap { max-width: 1240px; margin: 0 auto; padding: 36px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .hero-band { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 28px; align-items: center; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; border-top: 2px solid var(--text-main); }
+    .corp-table th, .corp-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+    .corp-table th { width: 185px; background-color: var(--bg-subtle); font-weight: 700; }
+
+    .div-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .div-card { background-color: var(--bg-subtle); border: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+    .loc-2grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #151515; color: #FFFFFF; padding: 12px 18px; font-size: 13px; display: none; }
+    .toast.is-show { display: block; }
+
+    @media (max-width: 960px) {
+      .gnb-header { position: relative; }
+      .gnb-inner { padding: 8px 16px; }
+      .hero-band, .div-3grid, .loc-2grid, html[data-view="split"] .stage-shell { grid-template-columns: 1fr; }
+      .corp-table th { width: 120px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+</head>
+<body>
+  <div class="promo-topbar">CORPORATE PROFILE — 1978년 설립 대한민국 이미용·생활가전 전문 기업 (주)유닉스</div>
+
+  <header class="gnb-header">
+    <div class="gnb-inner">
+      <div class="brand-cluster">
+        <a href="./unixshop.html" class="brand-wordmark">UNIX<span class="brand-slash" aria-hidden="true"></span></a>
+        <nav class="page-route-pills" aria-label="쇼룸 전체 페이지 이동">
+          <a href="./unixshop.html" class="route-pill">메인 쇼룸</a>
+          <a href="./unixshop-category.html" class="route-pill">카테고리</a>
+          <a href="./unixshop-detail.html?id=un-w3971" class="route-pill">상품 상세</a>
+          <a href="./unixshop-compare.html" class="route-pill">비교하기</a>
+          <a href="./unixshop-brand.html" class="route-pill">브랜드</a>
+          <a href="./unixshop-company.html" class="route-pill" aria-current="page">회사소개</a>
+          <a href="./unixshop-checkout.html" class="route-pill">장바구니·결제</a>
+        </nav>
+      </div>
+      <div class="gnb-right">
+        <div class="view-switcher" role="group" aria-label="화면 보기 모드 전환">
+          <button type="button" class="view-btn" data-view-target="web" aria-pressed="true">웹 보기</button>
+          <button type="button" class="view-btn" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
+          <button type="button" class="view-btn" data-view-target="split" aria-pressed="false">분할 보기</button>
+        </div>
+        <button type="button" class="icon-btn" id="modeToggleBtn">다크 전환</button>
+        <a href="../../../index.html" id="dashBackBtn" class="icon-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-shell">
+    <div class="web-col">
+      <div class="body-wrap">
+        <section class="hero-band" aria-label="기업 개요 헤더">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <span style="font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--accent-blue);letter-spacing:0.08em;">CORPORATE INFORMATION · SINCE 1978</span>
+            <h1 style="font-size:28px;font-weight:700;line-height:1.3;">40여 년간 축적한 정밀 모터·기류 엔지니어링으로 일상의 헤어 케어 기준을 세웁니다</h1>
+            <p style="color:var(--text-muted);">
+              주식회사 유닉스(UNIX)는 1978년 창립 이래 헤어드라이어, 고데기, 에어샷 BLDC 프리미엄 라인업까지 독자적인 연구개발과 품질 관리 역량을 이어오고 있는 대한민국 대표 이미용 기기 전문 기업입니다.
+            </p>
+          </div>
+          <figure style="border:1px solid var(--border);background-color:var(--bg-subtle);">
+            <img src="./img/unixshop-brand-hq.jpg" alt="AI 생성 — 모던 글라스 R&D 디자인 사옥 건축 외관 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+            <figcaption style="padding:8px 12px;font-size:11px;color:var(--text-muted);border-top:1px solid var(--border);">R&amp;D 센터 건축 외관 콘셉트 화보 (AI 생성)</figcaption>
+          </figure>
+        </section>
+
+        <section aria-label="주식회사 유닉스 기본 회사정보">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+            <h2 style="font-size:20px;font-weight:700;">기본 회사정보</h2>
+            <span style="font-size:12px;color:var(--text-muted);">공개 기업 공시·공식몰 확인 기준</span>
+          </div>
+          <table class="corp-table">
+            <tbody>
+              <tr><th scope="row">상호 (법인명)</th><td>주식회사 유닉스 (UNIX Electronics Co., Ltd.)</td></tr>
+              <tr><th scope="row">대표이사</th><td>이충구</td></tr>
+              <tr><th scope="row">창립 · 법인설립</th><td>1978년 창립 (법인설립일 1979년 10월 1일)</td></tr>
+              <tr><th scope="row">주요 사업 영역</th><td>헤어드라이어·스타일러·고데기 등 이미용 기기 및 소형 생활가전 연구개발·제조·유통</td></tr>
+              <tr><th scope="row">김포 본사 소재지</th><td>경기도 김포시 양촌읍 황금로89번길 80</td></tr>
+              <tr><th scope="row">서울 사무소</th><td>서울특별시 용산구 원효로 252 유닉스빌딩</td></tr>
+              <tr><th scope="row">공식 온라인몰</th><td>https://unixshop.co.kr</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="div-3grid" aria-label="핵심 사업 역량">
+          <article class="div-card">
+            <span style="font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--accent-blue);">01 · AIRFLOW R&amp;D</span>
+            <h3 style="font-size:17px;font-weight:700;">초고속 BLDC · 플라즈마 연구</h3>
+            <p style="font-size:13px;color:var(--text-muted);">모발 수분 손실을 최소화하는 플라즈마 수분 코팅과 정밀 온도 제어 알고리즘을 독자 개발합니다.</p>
+          </article>
+          <article class="div-card">
+            <span style="font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--accent-blue);">02 · SALON &amp; HOME</span>
+            <h3 style="font-size:17px;font-weight:700;">프로페셔널 &amp; 홈 뷰티 라인업</h3>
+            <p style="font-size:13px;color:var(--text-muted);">전문 헤어 살롱용 고내구 기기부터 휴대용 무선 고데기(테이크아웃)까지 폭넓은 제품군을 공급합니다.</p>
+          </article>
+          <article class="div-card">
+            <span style="font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--accent-blue);">03 · QUALITY &amp; A/S</span>
+            <h3 style="font-size:17px;font-weight:700;">엄격한 안전 인증 및 전국 A/S</h3>
+            <p style="font-size:13px;color:var(--text-muted);">전수 절연·발열 신뢰성 시험과 체계적인 사후 서비스망으로 오랜 제품 수명을 지원합니다.</p>
+          </article>
+        </section>
+
+        <section class="loc-2grid" aria-label="본사 및 서울 사무소 안내">
+          <div class="div-card" style="background-color:var(--bg-base);">
+            <h2 style="font-size:18px;font-weight:700;">오시는 길 · 거점 안내</h2>
+            <svg viewBox="0 0 520 180" role="img" aria-label="김포 본사 및 서울 용산 사무소 거점 약도" style="width:100%;border:1px solid var(--border);background-color:var(--bg-subtle);margin-top:8px;">
+              <line x1="80" y1="90" x2="440" y2="90" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 4" />
+              <rect x="44" y="56" width="180" height="68" fill="#151515" />
+              <text x="134" y="86" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">김포 본사 · R&amp;D</text>
+              <text x="134" y="106" fill="#E5E5E5" font-size="11" text-anchor="middle">김포시 양촌읍 황금로89번길 80</text>
+              <rect x="296" y="56" width="180" height="68" fill="#0369A1" />
+              <text x="386" y="86" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">서울 용산 사무소</text>
+              <text x="386" y="106" fill="#FFFFFF" font-size="11" text-anchor="middle">용산구 원효로 252 유닉스빌딩</text>
+            </svg>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">김포 본사(제조·품질·물류) 및 서울 용산 사무소(마케팅·디자인·유통) 이원 운영</p>
+          </div>
+          <div class="div-card" style="justify-content:space-between;">
+            <div>
+              <h2 style="font-size:18px;font-weight:700;">주요 연혁</h2>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:13px;color:var(--text-muted);">
+                <li><strong style="color:var(--text-main);">2020s</strong> — 프리미엄 ‘에어샷(AIRSHOT)’ BLDC 헤어케어 라인업 전개</li>
+                <li><strong style="color:var(--text-main);">2010s</strong> — 무선 미니 고데기 ‘테이크아웃’ 시리즈 누적 밀리언셀러 달성</li>
+                <li><strong style="color:var(--text-main);">1990s–2000s</strong> — 글로벌 디자인 어워드 수상 및 해외 수출 확대</li>
+                <li><strong style="color:var(--text-main);">1978–1979</strong> — 유닉스 창립 및 법인 설립</li>
+              </ul>
+            </div>
+            <button type="button" class="icon-btn btn-dark" id="b2bBtn" style="width:100%;">B2B 특판 · 기업 제휴 안내 확인</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="mobile-shell" aria-label="모바일 회사소개 뷰">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <strong>COMPANY INFO</strong>
+        <a href="./unixshop-brand.html?view=mobile" class="icon-btn">브랜드관</a>
+      </div>
+      <img src="./img/unixshop-brand-hq.jpg" alt="AI 생성 — 모바일 사옥 외관 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <div style="padding:18px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <span style="font-size:11px;color:var(--text-muted);">R&amp;D 사옥 화보 (AI 생성)</span>
+        <strong style="font-size:18px;">주식회사 유닉스 (UNIX)</strong>
+        <p style="color:var(--text-muted);">대표이사 이충구 · 1978년 창립<br/>본사: 경기 김포시 양촌읍 황금로89번길 80<br/>서울: 용산구 원효로 252 유닉스빌딩</p>
+        <a href="./unixshop.html?view=mobile" class="icon-btn btn-dark" style="width:100%;">공식 쇼룸 홈으로 이동</a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="uToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const vBtns = document.querySelectorAll("[data-view-target]");
+      function applyView(v) {
+        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
+        root.setAttribute("data-view", mode);
+        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      }
+      if (params.get("view")) applyView(params.get("view"));
+      vBtns.forEach((b) => b.addEventListener("click", () => applyView(b.dataset.viewTarget)));
+
+      const modeToggleBtn = document.getElementById("modeToggleBtn");
+      modeToggleBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        modeToggleBtn.textContent = next === "dark" ? "라이트 전환" : "다크 전환";
+      });
+
+      const toast = document.getElementById("uToast");
+      document.getElementById("b2bBtn").addEventListener("click", () => {
+        toast.textContent = "공식 온라인몰(unixshop.co.kr) 고객센터를 통해 B2B·특판 문의가 가능합니다.";
+        toast.classList.add("is-show");
+        setTimeout(() => toast.classList.remove("is-show"), 2400);
+      });
+    })();
+  </script>
+  <script id="viewPersistScript">
+    (function () {
+      const root = document.documentElement;
+      const VALID_VIEWS = ["web", "mobile", "split"];
+      const VALID_MODES = ["light", "dark"];
+      const MODE_ATTR = root.hasAttribute("data-theme") ? "data-theme" : "data-mode";
+      const modeBtn =
+        document.getElementById("modeToggleBtn") ||
+        document.getElementById("modeBtn") ||
+        document.getElementById("themeToggle");
+
+      function syncModeButtonLabel(mode) {
+        if (!modeBtn) return;
+        const curTxt = modeBtn.textContent || "";
+        if (curTxt.includes("지면")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 지면" : "다크 지면";
+        } else if (curTxt.includes("전환")) {
+          modeBtn.textContent = mode === "dark" ? "라이트 전환" : "다크 전환";
+        } else {
+          modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+        }
+      }
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qMode = initParams.get("mode");
+      if (VALID_MODES.includes(qMode)) {
+        root.setAttribute(MODE_ATTR, qMode);
+        syncModeButtonLabel(qMode);
+      }
+
+      function currentView() {
+        const v = root.getAttribute("data-view");
+        return VALID_VIEWS.includes(v) ? v : "web";
+      }
+
+      function currentMode() {
+        const m = root.getAttribute(MODE_ATTR);
+        return VALID_MODES.includes(m) ? m : "light";
+      }
+
+      function rewriteHref(rawHref, viewMode, colorMode) {
+        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
+        const hashIdx = rawHref.indexOf("#");
+        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        const qIdx = noHash.indexOf("?");
+        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
+        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+        sp.set("view", viewMode);
+        sp.set("mode", colorMode);
+        const qs = sp.toString();
+        return basePath + (qs ? "?" + qs : "") + hash;
+      }
+
+      function syncAllLinks() {
+        const vMode = currentView();
+        const cMode = currentMode();
+        document.querySelectorAll("a[href]").forEach((a) => {
+          const prev = a.getAttribute("href");
+          const next = rewriteHref(prev, vMode, cMode);
+          if (next !== prev) a.setAttribute("href", next);
+        });
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
+            url.searchParams.set("view", vMode);
+            url.searchParams.set("mode", cMode);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncAllLinks();
+
+      const obs = new MutationObserver((list) => {
+        for (const m of list) {
+          if (
+            m.type === "attributes" &&
+            (m.attributeName === "data-view" || m.attributeName === "data-mode" || m.attributeName === "data-theme")
+          ) {
+            syncAllLinks();
+            break;
+          }
+        }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode", "data-theme"] });
+
+      function ensureAnchorState(e) {
+        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        const prev = a.getAttribute("href");
+        const next = rewriteHref(prev, currentView(), currentMode());
+        if (next !== prev) a.setAttribute("href", next);
+      }
+
+      document.addEventListener("pointerdown", ensureAnchorState, true);
+      document.addEventListener("focusin", ensureAnchorState, true);
+      document.addEventListener("click", ensureAnchorState, true);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad4"></script>
+</body>
+</html>

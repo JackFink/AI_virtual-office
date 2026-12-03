@@ -1,0 +1,2062 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VINCO · 내부 지식베이스 &amp; 마크다운 그래프</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6848'/%3E%3Cpath d='M9 9.5L16 23l7-13.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=triad94">
+  <style>
+    /* ========================================================================
+       VINCO Knowledge Base & Force-Directed Markdown Graph (.kb-*)
+       ======================================================================== */
+    body[data-page="knowledge-base"] {
+      background: var(--bg, #f8fafc);
+      color: var(--ink, #0f172a);
+    }
+
+    .kb-main {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-width: 0;
+      width: auto;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1025px) {
+      .kb-main {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    .kb-topbar {
+      height: auto;
+      min-height: 54px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 8px 18px;
+      gap: 8px 14px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom: 1px solid var(--line, #e2e8f0);
+    }
+
+    .kb-topbar-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    .kb-topbar-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-subtle, #64748b);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kb-topbar-eyebrow strong {
+      color: var(--accent, #0f6848);
+      font-weight: 700;
+    }
+
+    .kb-topbar-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink, #0f172a);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kb-topbar-sub {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted, #475569);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kb-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .kb-topbar-actions .btn.small {
+      min-height: 28px;
+      height: 28px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .kb-layout-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 7px;
+      background: var(--surface-raised, #f1f5f9);
+      border: 1px solid var(--line, #e2e8f0);
+    }
+
+    .kb-layout-btn {
+      height: 24px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted, #475569);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .kb-layout-btn.active {
+      background: #ffffff;
+      color: var(--accent, #0f6848);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 3-Region Studio Workspace */
+    .kb-workspace {
+      flex: 1 1 0;
+      display: grid;
+      grid-template-columns: 232px minmax(420px, 1.38fr) minmax(350px, 0.94fr);
+      grid-template-rows: minmax(0, 1fr);
+      min-height: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      background: var(--bg, #f8fafc);
+    }
+
+    .kb-workspace[data-kb-layout="graph"] {
+      grid-template-columns: 218px minmax(0, 1fr) 310px;
+    }
+
+    .kb-workspace[data-kb-layout="reader"] {
+      grid-template-columns: 214px minmax(280px, 0.65fr) minmax(420px, 1.4fr);
+    }
+
+    .kb-workspace.is-rail-collapsed {
+      grid-template-columns: 0px minmax(0, 1.45fr) minmax(360px, 0.92fr);
+    }
+
+    .kb-workspace.is-rail-collapsed[data-kb-layout="graph"] {
+      grid-template-columns: 0px minmax(0, 1fr) 310px;
+    }
+
+    .kb-workspace.is-rail-collapsed[data-kb-layout="reader"] {
+      grid-template-columns: 0px minmax(320px, 0.65fr) minmax(500px, 1.45fr);
+    }
+
+    /* Region 1: Left Control Rail */
+    .kb-rail {
+      background: var(--panel, #ffffff);
+      border-right: 1px solid var(--line, #e2e8f0);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 11px 12px 16px;
+      gap: 10px;
+    }
+
+    .kb-workspace.is-rail-collapsed .kb-rail {
+      padding: 0;
+      border-right: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .kb-rail-details {
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      padding-bottom: 9px;
+    }
+
+    .kb-rail-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted, #475569);
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    .kb-rail-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .kb-rail-details > summary::after {
+      content: '▾';
+      font-size: 10px;
+      color: var(--muted-subtle, #64748b);
+      transition: transform 0.14s ease;
+    }
+
+    .kb-rail-details:not([open]) > summary::after {
+      transform: rotate(-90deg);
+    }
+
+    .kb-rail-details-body {
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kb-rail-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line, #e2e8f0);
+    }
+
+    .kb-rail-section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+      flex: 1 0 auto;
+    }
+
+    .kb-rail-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted, #475569);
+      letter-spacing: 0.01em;
+    }
+
+    .kb-rail-reset {
+      border: 0;
+      background: transparent;
+      color: var(--accent, #0f6848);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .kb-rail-reset:hover {
+      background: var(--accent-tint, #ecfdf5);
+    }
+
+    .kb-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .kb-search-ico {
+      position: absolute;
+      left: 10px;
+      color: var(--muted-subtle, #64748b);
+      pointer-events: none;
+      width: 14px;
+      height: 14px;
+    }
+
+    .kb-search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 28px 0 30px;
+      border: 1px solid var(--line-strong, #cbd5e1);
+      border-radius: 8px;
+      background: var(--surface-subtle, #f8fafc);
+      font-size: 12px;
+      color: var(--ink, #0f172a);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .kb-search-input:focus {
+      outline: none;
+      border-color: var(--accent, #0f6848);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(15, 104, 72, 0.12);
+    }
+
+    .kb-search-clear {
+      position: absolute;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted-subtle, #64748b);
+      font-size: 12px;
+      display: none;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .kb-search-clear.is-visible {
+      display: grid;
+    }
+
+    .kb-search-clear:hover {
+      background: var(--surface-raised, #f1f5f9);
+      color: var(--ink, #0f172a);
+    }
+
+    .kb-filter-summary {
+      font-size: 11px;
+      color: var(--muted-subtle, #64748b);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kb-pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .kb-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 26px;
+      padding: 2px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line, #e2e8f0);
+      background: var(--surface-subtle, #f8fafc);
+      color: var(--ink-secondary, #334155);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .kb-pill-btn:hover {
+      border-color: var(--line-strong, #cbd5e1);
+      background: var(--surface-raised, #f1f5f9);
+      color: var(--ink, #0f172a);
+    }
+
+    .kb-pill-btn.active {
+      background: var(--accent, #0f6848);
+      border-color: var(--accent, #0f6848);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .kb-pill-count {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
+    .kb-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--surface-raised, #f1f5f9);
+      border: 1px solid var(--line, #e2e8f0);
+    }
+
+      .kb-mode-btn {
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted, #475569);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      word-break: keep-all;
+      transition: all 0.15s ease;
+    }
+
+    .kb-mode-btn.active {
+      background: #ffffff;
+      color: var(--accent, #0f6848);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .kb-physics-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface-subtle, #f8fafc);
+      border: 1px solid var(--line, #e2e8f0);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+
+    .kb-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kb-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--ink-secondary, #334155);
+      font-weight: 500;
+    }
+
+    .kb-slider-head span:last-child {
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      color: var(--muted-subtle, #64748b);
+    }
+
+    .kb-slider {
+      width: 100%;
+      accent-color: var(--accent, #0f6848);
+      cursor: pointer;
+      height: 4px;
+      margin: 2px 0;
+    }
+
+    .kb-physics-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .kb-physics-actions .btn {
+      flex: 1;
+      justify-content: center;
+      min-height: 26px;
+      font-size: 11px;
+      padding: 0 8px;
+    }
+
+    .kb-group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 146px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .kb-group-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary, #334155);
+      font-size: 11.5px;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .kb-group-item:hover {
+      background: var(--surface-subtle, #f8fafc);
+      border-color: var(--line, #e2e8f0);
+    }
+
+    .kb-group-item.is-active {
+      background: var(--accent-tint, #ecfdf5);
+      border-color: var(--accent-border, #a7f3d0);
+      color: var(--ink, #0f172a);
+      font-weight: 600;
+    }
+
+    .kb-group-item.is-off {
+      opacity: 0.48;
+    }
+
+    .kb-group-chk {
+      width: 13px;
+      height: 13px;
+      accent-color: var(--accent, #0f6848);
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .kb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .kb-group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kb-group-cnt {
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      color: var(--muted-subtle, #64748b);
+      flex-shrink: 0;
+    }
+
+    .kb-tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+
+    .kb-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line, #e2e8f0);
+      background: #ffffff;
+      color: var(--muted, #475569);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .kb-tag-pill:hover {
+      border-color: var(--accent-border, #a7f3d0);
+      color: var(--accent, #0f6848);
+      background: var(--accent-tint, #ecfdf5);
+    }
+
+    .kb-tag-pill.active {
+      background: var(--accent, #0f6848);
+      border-color: var(--accent, #0f6848);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .kb-index-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .kb-index-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line, #e2e8f0);
+      background: #ffffff;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      transition: border-color 0.13s ease, background-color 0.13s ease;
+    }
+
+    .kb-index-item:hover {
+      border-color: var(--line-strong, #cbd5e1);
+      background: var(--surface-subtle, #f8fafc);
+    }
+
+    .kb-index-item.active {
+      border-color: var(--accent, #0f6848);
+      background: var(--accent-tint, #ecfdf5);
+      box-shadow: inset 2px 0 0 var(--accent, #0f6848);
+    }
+
+    .kb-index-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .kb-index-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink, #0f172a);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kb-index-edit-dot {
+      font-size: 10px;
+      flex-shrink: 0;
+      color: var(--accent, #0f6848);
+    }
+
+    .kb-index-path {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      color: var(--muted-subtle, #64748b);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-left: 14px;
+    }
+
+    /* Region 2: Center Force-Directed Canvas Stage */
+    .kb-stage {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+      background-size: 20px 20px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .kb-stage.is-narrow-stage .kb-stage-hint {
+      display: none;
+    }
+
+    #kb-graph-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #kb-graph-canvas.is-panning {
+      cursor: grabbing;
+    }
+
+    .kb-stage-legend {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line, #e2e8f0);
+      backdrop-filter: blur(6px);
+      font-size: 11px;
+      color: var(--muted, #475569);
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .kb-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .kb-legend-line {
+      width: 16px;
+      height: 0;
+      border-top: 2px solid #94a3b8;
+      display: inline-block;
+    }
+
+    .kb-legend-line.is-wiki {
+      border-top: 2px dashed #2563eb;
+    }
+
+    .kb-legend-line.is-ref {
+      border-top: 2px dotted #94a3b8;
+    }
+
+    .kb-stage-focus-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-tint, #ecfdf5);
+      border: 1px solid var(--accent-border, #a7f3d0);
+      color: var(--accent, #0f6848);
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+
+    .kb-stage-focus-pill.is-on {
+      display: inline-flex;
+    }
+
+    .kb-stage-hud {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      max-width: calc(100% - 24px);
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line-strong, #cbd5e1);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      font-size: 11px;
+      color: var(--ink-secondary, #334155);
+    }
+
+    .kb-hud-stat {
+      font-family: var(--font-mono, monospace);
+      font-size: 11px;
+      color: var(--muted, #475569);
+      padding: 0 6px;
+      border-right: 1px solid var(--line, #e2e8f0);
+      white-space: nowrap;
+    }
+
+    .kb-hud-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid var(--line, #e2e8f0);
+      border-radius: 6px;
+      background: var(--surface-subtle, #f8fafc);
+      color: var(--ink-secondary, #334155);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.13s ease;
+    }
+
+    .kb-hud-btn:hover {
+      background: var(--accent-tint, #ecfdf5);
+      border-color: var(--accent-border, #a7f3d0);
+      color: var(--accent, #0f6848);
+    }
+
+    .kb-stage-hint {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 4;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line, #e2e8f0);
+      font-size: 10.5px;
+      color: var(--muted-subtle, #64748b);
+      pointer-events: none;
+    }
+
+    .kb-stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(248, 250, 252, 0.86);
+      backdrop-filter: blur(4px);
+    }
+
+    .kb-stage-overlay.is-visible {
+      display: flex;
+    }
+
+    .kb-overlay-card {
+      max-width: 380px;
+      padding: 20px 22px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--line, #e2e8f0);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .kb-overlay-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink, #0f172a);
+    }
+
+    .kb-overlay-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted, #475569);
+      line-height: 1.5;
+    }
+
+    /* Region 3: Right Obsidian-Free Markdown Viewer & Editor Pane */
+    .kb-reader {
+      background: var(--panel, #ffffff);
+      border-left: 1px solid var(--line, #e2e8f0);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .kb-reader-head {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      padding: 14px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kb-reader-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--line, #e2e8f0);
+      background: var(--surface-subtle, #f8fafc);
+      color: var(--ink-secondary, #334155);
+    }
+
+    .kb-badge.is-writable {
+      background: var(--accent-tint, #ecfdf5);
+      border-color: var(--accent-border, #a7f3d0);
+      color: var(--accent, #0f6848);
+    }
+
+    .kb-badge.is-readonly {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+
+    .kb-badge.is-path {
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      color: var(--muted, #475569);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kb-doc-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kb-doc-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink, #0f172a);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .kb-doc-meta {
+      font-size: 11.5px;
+      color: var(--muted-subtle, #64748b);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono, monospace);
+    }
+
+    .kb-doc-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kb-edit-tabs-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 18px;
+      background: var(--surface-subtle, #f8fafc);
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .kb-edit-tabs-bar.is-open {
+      display: flex;
+    }
+
+    .kb-edit-tabs {
+      display: inline-flex;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 7px;
+      background: var(--surface-raised, #f1f5f9);
+      border: 1px solid var(--line, #e2e8f0);
+    }
+
+    .kb-edit-tab {
+      height: 26px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted, #475569);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kb-edit-tab.active {
+      background: #ffffff;
+      color: var(--accent, #0f6848);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .kb-tag-adder-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: #f0fdf4;
+      border-bottom: 1px solid var(--accent-border, #a7f3d0);
+      flex-shrink: 0;
+    }
+
+    .kb-tag-adder-bar.is-open {
+      display: flex;
+    }
+
+    .kb-tag-adder-input {
+      flex: 1;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong, #cbd5e1);
+      border-radius: 7px;
+      background: #ffffff;
+      font-size: 12px;
+      color: var(--ink, #0f172a);
+    }
+
+    .kb-tag-adder-input:focus {
+      outline: none;
+      border-color: var(--accent, #0f6848);
+    }
+
+    .kb-reader-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 20px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Split / Markdown Editor Pane */
+    .kb-editor-split {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .kb-editor-split.is-open {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .kb-editor-split.is-split {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .kb-editor-textarea-wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      border-right: 1px solid var(--line, #e2e8f0);
+    }
+
+    .kb-editor-textarea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      border: 0;
+      padding: 16px 18px;
+      resize: none;
+      outline: none;
+      font-family: var(--font-mono, monospace);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink, #0f172a);
+      background: #fcfcfd;
+      tab-size: 2;
+    }
+
+    .kb-editor-preview-wrap {
+      display: none;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      background: #ffffff;
+    }
+
+    .kb-editor-split.is-split .kb-editor-preview-wrap {
+      display: block;
+    }
+
+    /* Frontmatter Card */
+    .kb-frontmatter {
+      border: 1px solid var(--line, #e2e8f0);
+      border-radius: 10px;
+      background: var(--surface-subtle, #f8fafc);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kb-fm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px 14px;
+      font-size: 11.5px;
+    }
+
+    .kb-fm-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .kb-fm-key {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted-subtle, #64748b);
+      text-transform: uppercase;
+    }
+
+    .kb-fm-val {
+      color: var(--ink-secondary, #334155);
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    .kb-fm-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line, #e2e8f0);
+    }
+
+    /* Interactive Table of Contents */
+    .kb-toc {
+      border: 1px solid var(--line, #e2e8f0);
+      border-radius: 9px;
+      background: #ffffff;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .kb-toc summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink-secondary, #334155);
+      font-size: 11.5px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kb-toc summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .kb-toc-list {
+      margin: 8px 0 2px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .kb-toc-link {
+      border: 0;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      padding: 3px 6px;
+      border-radius: 5px;
+      color: var(--muted, #475569);
+      font-size: 11.5px;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    .kb-toc-link:hover {
+      background: var(--accent-tint, #ecfdf5);
+      color: var(--accent, #0f6848);
+    }
+
+    .kb-toc-link.lvl-2 { padding-left: 14px; }
+    .kb-toc-link.lvl-3 { padding-left: 26px; font-size: 11px; }
+    .kb-toc-link.lvl-4 { padding-left: 36px; font-size: 10.5px; }
+
+    /* Rich Markdown Article Typography */
+    .kb-md-article {
+      max-width: 76ch;
+      color: var(--ink, #0f172a);
+      font-size: 13.5px;
+      line-height: 1.72;
+      word-break: keep-all;
+    }
+
+    .kb-md-article h1 {
+      margin: 4px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent, #0f6848);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .kb-md-article h2 {
+      margin: 22px 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink, #0f172a);
+      line-height: 1.35;
+    }
+
+    .kb-md-article h3 {
+      margin: 16px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-secondary, #334155);
+    }
+
+    .kb-md-article h4 {
+      margin: 12px 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted, #475569);
+    }
+
+    .kb-md-article p {
+      margin: 0 0 10px;
+      color: var(--ink-secondary, #334155);
+    }
+
+    .kb-md-article ul,
+    .kb-md-article ol {
+      margin: 6px 0 12px 20px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--ink-secondary, #334155);
+    }
+
+    .kb-md-article li > ul,
+    .kb-md-article li > ol {
+      margin: 4px 0 4px 18px;
+    }
+
+    .kb-task-item {
+      list-style: none;
+      margin-left: -18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .kb-task-box {
+      width: 14px;
+      height: 14px;
+      margin-top: 4px;
+      border-radius: 4px;
+      border: 1.5px solid var(--line-strong, #cbd5e1);
+      display: inline-grid;
+      place-items: center;
+      font-size: 10px;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
+    .kb-task-box.is-done {
+      background: var(--accent, #0f6848);
+      border-color: var(--accent, #0f6848);
+      color: #ffffff;
+    }
+
+    .kb-md-article hr {
+      border: 0;
+      border-top: 1px solid var(--line, #e2e8f0);
+      margin: 16px 0;
+    }
+
+    .kb-md-blockquote {
+      margin: 10px 0 12px;
+      padding: 9px 13px;
+      border-left: 3px solid var(--accent, #0f6848);
+      background: var(--surface-subtle, #f8fafc);
+      border-radius: 0 8px 8px 0;
+      color: var(--ink-secondary, #334155);
+      font-size: 13px;
+    }
+
+    .kb-md-blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .kb-callout {
+      margin: 10px 0 12px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      font-size: 12.5px;
+      color: #1e3a8a;
+    }
+
+    .kb-callout-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .kb-callout-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .kb-callout.is-tip { background: #ecfdf5; border-color: #a7f3d0; border-left-color: #0f6848; color: #064e3b; }
+    .kb-callout.is-important { background: #f5f3ff; border-color: #ddd6fe; border-left-color: #6d28d9; color: #4c1d95; }
+    .kb-callout.is-warning { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; color: #78350f; }
+    .kb-callout.is-caution { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; color: #7f1d1d; }
+
+    .kb-code-block {
+      margin: 10px 0 12px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: #0f172a;
+    }
+
+    .kb-code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+    }
+
+    .kb-code-copy {
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .kb-code-copy:hover {
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .kb-code-block pre {
+      margin: 0;
+      padding: 11px 13px;
+      overflow-x: auto;
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    .kb-inline-code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-raised, #f1f5f9);
+      border: 1px solid var(--line, #e2e8f0);
+      font-family: var(--font-mono, monospace);
+      font-size: 0.9em;
+      color: var(--accent, #0f6848);
+    }
+
+    .kb-md-table-wrap {
+      margin: 10px 0 14px;
+      overflow-x: auto;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong, #cbd5e1);
+    }
+
+    .kb-md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.48;
+    }
+
+    .kb-md-table th {
+      background: var(--surface-raised, #f1f5f9);
+      color: var(--ink, #0f172a);
+      font-weight: 700;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line-strong, #cbd5e1);
+      white-space: nowrap;
+    }
+
+    .kb-md-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      color: var(--ink-secondary, #334155);
+      vertical-align: top;
+    }
+
+    .kb-md-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .kb-md-table tbody tr:hover td {
+      background: var(--surface-subtle, #f8fafc);
+    }
+
+    .kb-wikilink,
+    .kb-internal-link {
+      display: inline;
+      border: 0;
+      background: transparent;
+      padding: 0 2px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--blue, #2563eb);
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .kb-wikilink:hover,
+    .kb-internal-link:hover {
+      color: var(--accent, #0f6848);
+      background: var(--accent-tint, #ecfdf5);
+      border-radius: 3px;
+    }
+
+    .kb-wikilink.is-unresolved,
+    .kb-internal-link.is-unresolved {
+      color: var(--muted-subtle, #64748b);
+      font-style: italic;
+      font-weight: 500;
+      text-decoration: dotted underline;
+      cursor: default;
+      background: transparent;
+    }
+
+    .kb-ext-link {
+      color: var(--accent, #0f6848);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+
+    .kb-ext-link:hover {
+      color: var(--accent-hover, #0b5239);
+    }
+
+    .kb-mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .kb-inline-tag {
+      display: inline-block;
+      border: 0;
+      background: var(--surface-raised, #f1f5f9);
+      color: var(--accent, #0f6848);
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.88em;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kb-inline-tag:hover {
+      background: var(--accent-tint, #ecfdf5);
+    }
+
+    /* Connections Footer */
+    .kb-connections {
+      border-top: 1px solid var(--line, #e2e8f0);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kb-conn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kb-conn-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted, #475569);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kb-conn-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kb-conn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line, #e2e8f0);
+      background: var(--surface-subtle, #f8fafc);
+      color: var(--ink-secondary, #334155);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      max-width: 100%;
+    }
+
+    .kb-conn-chip:hover {
+      border-color: var(--accent, #0f6848);
+      background: var(--accent-tint, #ecfdf5);
+      color: var(--accent, #0f6848);
+    }
+
+    .kb-conn-chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kb-conn-empty {
+      font-size: 11.5px;
+      color: var(--muted-subtle, #64748b);
+    }
+
+    /* Modals & Form Controls */
+    .kb-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kb-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary, #334155);
+    }
+
+    .kb-input,
+    .kb-textarea,
+    .kb-select {
+      width: 100%;
+      border: 1px solid var(--line-strong, #cbd5e1);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      color: var(--ink, #0f172a);
+      background: #ffffff;
+    }
+
+    .kb-input:focus,
+    .kb-textarea:focus,
+    .kb-select:focus {
+      outline: none;
+      border-color: var(--accent, #0f6848);
+      box-shadow: 0 0 0 2px rgba(15, 104, 72, 0.14);
+    }
+
+    .kb-textarea {
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      line-height: 1.6;
+      min-height: 200px;
+      resize: vertical;
+    }
+
+    .kb-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 10050;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .kb-toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1580px) {
+      .kb-topbar-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1379px) {
+      .kb-workspace {
+        grid-template-columns: 212px minmax(340px, 1.25fr) minmax(310px, 0.92fr);
+      }
+
+      .kb-workspace[data-kb-layout="reader"] {
+        grid-template-columns: 204px minmax(260px, 0.7fr) minmax(360px, 1.35fr);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .kb-main {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .kb-workspace {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+
+      .kb-rail {
+        order: 3;
+        height: auto;
+        border-right: 0;
+        border-top: 1px solid var(--line, #e2e8f0);
+        border-bottom: 1px solid var(--line, #e2e8f0);
+        max-height: none;
+      }
+
+      .kb-workspace.is-rail-collapsed .kb-rail {
+        display: none;
+      }
+
+      .kb-stage {
+        order: 1;
+        height: 460px;
+        min-height: 460px;
+      }
+
+      .kb-reader {
+        order: 2;
+        height: auto;
+        border-left: 0;
+        border-top: 1px solid var(--line, #e2e8f0);
+        min-height: 480px;
+      }
+
+      .kb-layout-switch {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kb-topbar {
+        padding: 10px 12px;
+      }
+      .kb-topbar-brand {
+        flex: 1 1 calc(100% - 54px);
+      }
+      .kb-topbar-actions .btn.small,
+      .kb-topbar-actions .vinco-voice-toggle-btn.compact,
+      .kb-reader-actions .btn.small,
+      .kb-mode-btn {
+        min-height: 44px;
+        height: auto;
+      }
+
+      .kb-stage {
+        height: 400px;
+        min-height: 400px;
+      }
+
+      .kb-stage-legend {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        max-width: calc(100% - 16px);
+        gap: 6px;
+        font-size: 10px;
+      }
+
+      .kb-stage-hud {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        max-width: calc(100% - 16px);
+        justify-content: center;
+      }
+
+      .kb-stage-hint {
+        display: none;
+      }
+
+      .kb-editor-split.is-split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body data-page="knowledge-base">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="/index.html">
+        <div class="brand-mark">V</div>
+        <div class="brand-copy">
+          <div class="brand-name">VINCO OFFICE</div>
+          <div class="brand-sub">AI 오케스트레이션 콘솔</div>
+        </div>
+      </a>
+      <div class="nav-label">작업공간</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="/index.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-text">현황판</span></a>
+        <a class="nav-link" href="/office.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/></svg></span><span class="nav-text">가상 사무실</span><span class="nav-pill">LIVE</span></a>
+        <a class="nav-link" href="/agents.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-text">직원 관리</span></a>
+        <a class="nav-link" href="/design-catalog.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="nav-text">디자인 카탈로그</span><span class="nav-pill">21</span></a>
+        <a href="/knowledge-base.html" class="nav-link active" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.6" y1="7.5" x2="15.2" y2="6.8"/><line x1="7.5" y1="8.6" x2="10.8" y2="15.4"/><line x1="16.5" y1="9.6" x2="13.2" y2="15.4"/></svg></span><span class="nav-text">지식베이스 · 그래프</span><span class="nav-pill" id="kbNavNodeBadge">-</span></a>
+        <a class="nav-link" href="/bots.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg></span><span class="nav-text">자율 AI 봇</span><span class="nav-pill">BOT</span></a>
+        <a class="nav-link" href="/settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
+        <a class="nav-link" href="/logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
+        <a class="nav-link" href="/qa-hub.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-text">개발·검증 허브</span><span class="nav-pill">QA</span></a>
+      </nav>
+      <div class="nav-label">운영 기록</div>
+      <nav class="nav-group">
+        <a class="nav-link" href="/logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span><span class="nav-text">실행 기록</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-card">
+          <div class="workspace-top"><span class="pulse"></span>내부 지식 볼트</div>
+          <div class="workspace-caption" id="kbSidebarCaption">Obsidian-Free 마크다운 엔진<br>vault · themes · skills · deliverables</div>
+          <div class="usage"><span>그래프 색인</span><strong id="kbSidebarStats">불러오는 중</strong></div>
+          <div class="usage-track"><span style="width:100%"></span></div>
+        </div>
+        <div class="profile">
+          <div class="avatar-sm">팀장</div>
+          <div class="profile-copy">
+            <div class="profile-name">프로젝트 관리자</div>
+            <div class="profile-role">로컬 구독 SDK · CLI</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main kb-main">
+      <header class="topbar kb-topbar">
+        <div class="kb-topbar-brand">
+          <div class="kb-topbar-eyebrow">
+            <span>작업공간</span>
+            <span style="color:#64748b" aria-hidden="true">/</span>
+            <strong>내부 지식베이스 &amp; 마크다운 그래프</strong>
+          </div>
+          <h1 class="kb-topbar-title">내부 지식베이스 &amp; 마크다운 그래프</h1>
+          <p class="kb-topbar-sub">Obsidian 없이 내부 볼트·디자인 시스템·AI 산출물·스킬 문서를 연결 탐색하고 직접 작성·편집합니다</p>
+        </div>
+        <div class="top-actions kb-topbar-actions">
+          <button type="button" class="btn small" id="kbToggleRailBtn" title="좌측 필터 패널 접기/펼치기"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg><span>필터 접기</span></button>
+          <div class="kb-layout-switch" id="kbLayoutSwitch" role="group" aria-label="화면 분할 비율 선택">
+            <button type="button" class="kb-layout-btn active" data-kb-layout="split" aria-pressed="true">3단 분할</button>
+            <button type="button" class="kb-layout-btn" data-kb-layout="graph" aria-pressed="false">그래프 넓게</button>
+            <button type="button" class="kb-layout-btn" data-kb-layout="reader" aria-pressed="false">문서 넓게</button>
+          </div>
+          <button type="button" class="btn small" id="kbSyncBtn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>볼트 동기화</span></button>
+          <button type="button" class="btn small primary" id="kbNewNoteBtn">+ 새 마크다운 노트</button>
+          <button type="button" class="btn small" id="kbFitTopBtn">Fit</button>
+        </div>
+      </header>
+
+      <div class="kb-workspace" id="kbWorkspace" data-kb-layout="split">
+        <!-- Region 1: Left Control Rail -->
+        <aside class="kb-rail" aria-label="지식 그래프 검색 및 필터 제어 패널">
+          <div class="kb-rail-section">
+            <div class="kb-rail-label">
+              <span>문서 검색</span>
+              <button type="button" class="kb-rail-reset" id="kbResetAllFiltersBtn">필터 초기화</button>
+            </div>
+            <div class="kb-search-wrap">
+              <svg class="kb-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="kbSearchInput" class="kb-search-input" placeholder="문서 제목 · 태그 · 본문 키워드 검색" autocomplete="off" aria-label="문서 제목 태그 본문 키워드 검색">
+              <button type="button" id="kbSearchClearBtn" class="kb-search-clear" title="검색어 지우기" aria-label="검색어 지우기">✕</button>
+            </div>
+            <div class="kb-filter-summary">
+              <span id="kbFilterSummaryText">색인 준비 중...</span>
+              <span id="kbSyncTimeText"></span>
+            </div>
+          </div>
+
+          <div class="kb-rail-section">
+            <div class="kb-rail-label"><span>소스 범위 (Source Scope)</span></div>
+            <div class="kb-pill-grid" id="kbScopePills" role="tablist" aria-label="소스 범위 필터"></div>
+          </div>
+
+          <div class="kb-rail-section">
+            <div class="kb-rail-label"><span>그래프 보기 모드</span></div>
+            <div class="kb-mode-switch" id="kbModeToggle" role="group" aria-label="그래프 보기 모드">
+              <button type="button" class="kb-mode-btn active" data-kb-mode="all" aria-pressed="true">전체 그래프</button>
+              <button type="button" class="kb-mode-btn" data-kb-mode="hop1" aria-pressed="false">선택 1-Hop 포커스</button>
+            </div>
+          </div>
+
+          <details class="kb-rail-details">
+            <summary><span>물리 시뮬레이션 (Force)</span></summary>
+            <div class="kb-rail-details-body">
+              <div class="kb-physics-box">
+                <div class="kb-slider-row">
+                  <div class="kb-slider-head"><span>척력</span><span id="kbValRepel">2400</span></div>
+                  <input type="range" id="kbSliderRepel" class="kb-slider" min="600" max="6000" step="100" value="2400" aria-label="노드 척력 조절">
+                </div>
+                <div class="kb-slider-row">
+                  <div class="kb-slider-head"><span>연결 거리</span><span id="kbValLinkDist">95px</span></div>
+                  <input type="range" id="kbSliderLinkDist" class="kb-slider" min="40" max="240" step="5" value="95" aria-label="연결 거리 조절">
+                </div>
+                <div class="kb-slider-row">
+                  <div class="kb-slider-head"><span>중력</span><span id="kbValGravity">4.2</span></div>
+                  <input type="range" id="kbSliderGravity" class="kb-slider" min="0.5" max="12.0" step="0.5" value="4.2" aria-label="중심 중력 조절">
+                </div>
+                <div class="kb-physics-actions">
+                  <button type="button" class="btn small" id="kbPhysicsToggleBtn">⏸ 물리 정지</button>
+                  <button type="button" class="btn small" id="kbPhysicsResetBtn">↺ 재배치</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="kb-rail-details" open>
+            <summary>
+              <span>카테고리 그룹</span>
+              <button type="button" class="kb-rail-reset" id="kbGroupsSelectAllBtn">모두 켜기</button>
+            </summary>
+            <div class="kb-rail-details-body">
+              <div class="kb-group-list" id="kbGroupList"></div>
+            </div>
+          </details>
+
+          <details class="kb-rail-details">
+            <summary>
+              <span>주요 태그 (#Tag)</span>
+              <button type="button" class="kb-rail-reset" id="kbTagClearBtn" style="display:none">선택 해제</button>
+            </summary>
+            <div class="kb-rail-details-body">
+              <div class="kb-tag-cloud" id="kbTagCloud"></div>
+            </div>
+          </details>
+
+          <div class="kb-rail-section">
+            <div class="kb-rail-label">
+              <span>빠른 문서 인덱스</span>
+              <span class="kb-pill-count" id="kbQuickIndexCount">0</span>
+            </div>
+            <div class="kb-index-list" id="kbQuickIndexList"></div>
+          </div>
+        </aside>
+
+        <!-- Region 2: Center Force-Directed Canvas 2D Graph -->
+        <section class="kb-stage" id="kbGraphStage" aria-label="인터랙티브 마크다운 지식 그래프">
+          <canvas id="kb-graph-canvas"></canvas>
+
+          <div class="kb-stage-legend">
+            <span class="kb-legend-item"><i class="kb-dot" style="background:#0f6848"></i>허브/선택</span>
+            <span class="kb-legend-item"><i class="kb-legend-line"></i>직접 연결</span>
+            <span class="kb-legend-item"><i class="kb-legend-line is-wiki"></i>[[위키링크]]</span>
+            <span class="kb-legend-item"><i class="kb-legend-line is-ref"></i>참조</span>
+            <span class="kb-stage-focus-pill" id="kbStageFocusPill">1-Hop 포커스 활성</span>
+          </div>
+
+          <div class="kb-stage-hint">드래그: 노드 이동 · 배경 드래그: 패닝 · 휠: 줌 · 더블클릭: 중심 이동</div>
+
+          <div class="kb-stage-hud" id="kbGraphHud">
+            <span class="kb-hud-stat" id="kbHudZoom">100%</span>
+            <span class="kb-hud-stat" id="kbHudCounts">0 노드 · 0 연결</span>
+            <button type="button" class="kb-hud-btn" id="kbHudZoomOutBtn" title="축소">-</button>
+            <button type="button" class="kb-hud-btn" id="kbHudZoomInBtn" title="확대">+</button>
+            <button type="button" class="kb-hud-btn" id="kbHudFitBtn" title="전체 노드 맞추기">Fit</button>
+            <button type="button" class="kb-hud-btn" id="kbHudRecenterBtn" title="선택 노드 중심으로 이동">Re-center</button>
+          </div>
+
+          <div class="kb-stage-overlay is-visible" id="kbStageOverlay">
+            <div class="kb-overlay-card" id="kbOverlayCard">
+              <h3>지식 그래프를 불러오는 중입니다</h3>
+              <p>내부 볼트와 디자인·스킬·산출물 마크다운 색인을 스캔하고 있습니다.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Region 3: Right Obsidian-Free Markdown Viewer & Editor Pane -->
+        <section class="kb-reader" id="kbReaderPane" aria-label="마크다운 문서 뷰어 및 편집기">
+          <div class="kb-reader-head">
+            <div class="kb-reader-badges">
+              <span class="kb-badge" id="kbDocGroupBadge"><i class="kb-dot" style="background:#0f6848"></i><span>미선택</span></span>
+              <span class="kb-badge is-readonly" id="kbDocAccessBadge"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>읽기 전용 레퍼런스</span></span>
+              <span class="kb-badge is-path" id="kbDocPathBadge">-</span>
+            </div>
+
+            <div class="kb-doc-title-row">
+              <div>
+                <h2 class="kb-doc-title" id="kbDocTitle">문서를 선택하세요</h2>
+                <div class="kb-doc-meta" id="kbDocMeta"></div>
+              </div>
+            </div>
+
+            <div class="kb-doc-actions">
+              <button type="button" class="btn small primary" id="kbEditBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>편집</span></button>
+              <button type="button" class="btn small mint" id="kbDispatchBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg><span>이 문서로 팀에 지시</span></button>
+              <button type="button" class="btn small" id="kbCopyLinkBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>링크 복사</span></button>
+              <button type="button" class="btn small" id="kbQuickTagBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>태그</span></button>
+            </div>
+          </div>
+
+          <div class="kb-edit-tabs-bar" id="kbEditTabsBar">
+            <div class="kb-edit-tabs" role="tablist" aria-label="문서 보기 전환">
+              <button type="button" class="kb-edit-tab active" data-edit-tab="view">뷰어</button>
+              <button type="button" class="kb-edit-tab" data-edit-tab="edit">마크다운 편집</button>
+              <button type="button" class="kb-edit-tab" data-edit-tab="split">분할 미리보기</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span id="kbEditDirtyBadge" style="font-size:11px;color:#b45309;font-weight:700;display:none">● 수정됨</span>
+              <button type="button" class="btn small primary" id="kbSaveBtn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>저장</span></button>
+              <button type="button" class="btn small" id="kbCancelEditBtn">닫기</button>
+            </div>
+          </div>
+
+          <div class="kb-tag-adder-bar" id="kbTagAdderBar">
+            <input type="text" id="kbNewTagInput" class="kb-tag-adder-input" placeholder="새 태그 입력 (예: design-token, 리서치) 후 Enter" autocomplete="off" aria-label="새 태그 입력">
+            <button type="button" class="btn small primary" id="kbAddTagSubmitBtn">추가</button>
+            <button type="button" class="btn small" id="kbTagAdderCloseBtn">닫기</button>
+          </div>
+
+          <div class="kb-reader-scroll" id="kbViewerScroll">
+            <div id="kbFrontmatterCard" class="kb-frontmatter" style="display:none"></div>
+            <details id="kbTocBox" class="kb-toc" style="display:none" open>
+              <summary>
+                <span style="display:inline-flex;align-items:center;gap:6px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>목차 (Table of Contents)</span></span>
+                <span id="kbTocCount" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted-subtle)"></span>
+              </summary>
+              <ul class="kb-toc-list" id="kbTocList"></ul>
+            </details>
+            <article class="kb-md-article" id="kbViewerBody">
+              <p style="color:var(--muted-subtle)">그래프 노드나 좌측 문서 인덱스를 클릭하면 Obsidian 없이 마크다운 원문과 연결 문서를 바로 탐색할 수 있습니다.</p>
+            </article>
+            <div class="kb-connections" id="kbConnectionsFooter" style="display:none"></div>
+          </div>
+
+          <div class="kb-editor-split" id="kbEditorSplit">
+            <div class="kb-editor-textarea-wrap">
+              <textarea id="kbMarkdownEditor" class="kb-editor-textarea" spellcheck="false" aria-label="마크다운 원문 편집기"></textarea>
+            </div>
+            <div class="kb-editor-preview-wrap">
+              <article class="kb-md-article" id="kbSplitPreviewBody"></article>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Markdown Note Modal -->
+  <div class="cli-modal-backdrop" id="kbNewNoteModal" role="dialog" aria-modal="true" aria-labelledby="kbNewNoteModalTitle">
+    <div class="cli-modal" style="max-width:660px">
+      <div class="cli-modal-head">
+        <div>
+          <div class="eyebrow">KNOWLEDGE VAULT · NEW NOTE</div>
+          <h2 id="kbNewNoteModalTitle">새 마크다운 노트 작성</h2>
+          <p><code>knowledge/notes/&lt;slug&gt;.md</code> 경로에 즉시 저장되고 그래프 색인에 자동 연결됩니다.</p>
+        </div>
+        <button type="button" class="cli-modal-close" id="kbCloseNewNoteModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="kbNewNoteForm" class="cli-modal-body" style="gap:12px">
+        <div class="kb-field">
+          <label for="kbNewNoteTitle">문서 제목</label>
+          <input type="text" id="kbNewNoteTitle" class="kb-input" placeholder="예: VINCO 디자인 시스템 토큰 정리" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="kb-field">
+            <label for="kbNewNoteSlug">파일 슬러그 (notes/&lt;slug&gt;.md)</label>
+            <input type="text" id="kbNewNoteSlug" class="kb-input" placeholder="예: design-system-tokens" required>
+          </div>
+          <div class="kb-field">
+            <label for="kbNewNoteTags">태그 (쉼표 구분)</label>
+            <input type="text" id="kbNewNoteTags" class="kb-input" placeholder="예: design, system, note">
+          </div>
+        </div>
+        <div class="kb-field">
+          <label for="kbNewNoteContent">마크다운 본문 ([[위키링크]], 콜아웃, 표 지원)</label>
+          <textarea id="kbNewNoteContent" class="kb-textarea" required></textarea>
+        </div>
+        <div id="kbNewNoteError" style="display:none;font-size:12px;color:#dc2626;font-weight:600"></div>
+      </form>
+      <div class="cli-modal-foot">
+        <span style="font-family:var(--font-mono);font-size:11px" id="kbNewNotePathPreview">knowledge/notes/untitled.md</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn small" id="kbCancelNewNoteBtn">취소</button>
+          <button type="submit" form="kbNewNoteForm" class="btn small primary" id="kbSubmitNewNoteBtn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>노트 생성 및 열기</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dispatch to Team Modal -->
+  <div class="cli-modal-backdrop" id="kbDispatchModal" role="dialog" aria-modal="true" aria-labelledby="kbDispatchModalTitle">
+    <div class="cli-modal" style="max-width:600px">
+      <div class="cli-modal-head">
+        <div>
+          <div class="eyebrow">AI TEAM HANDOFF</div>
+          <h2 id="kbDispatchModalTitle">이 문서로 AI 팀에 업무 지시</h2>
+          <p>문서 컨텍스트를 <code>sessionStorage</code>에 담아 현황판 팀 지시창으로 넘기거나 프롬프트를 복사합니다.</p>
+        </div>
+        <button type="button" class="cli-modal-close" id="kbCloseDispatchModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="cli-modal-body" style="gap:12px">
+        <div class="kb-field">
+          <label for="kbDispatchTeamSelect">대상 팀 선택</label>
+          <select id="kbDispatchTeamSelect" class="kb-select">
+            <option value="auto">자동 추천 · 현황판 기본 팀</option>
+            <option value="team-core">개발·코어팀 (team-core)</option>
+            <option value="team-design">디자인팀 (team-design)</option>
+            <option value="team-rnd">R&amp;D · 리서치팀 (team-rnd)</option>
+          </select>
+        </div>
+        <div class="kb-field">
+          <label for="kbDispatchPrompt">전달될 지시 컨텍스트</label>
+          <textarea id="kbDispatchPrompt" class="kb-textarea" style="min-height:140px"></textarea>
+        </div>
+      </div>
+      <div class="cli-modal-foot">
+        <span style="font-size:11px;color:var(--muted)"><code>vinco_kb_handoff</code> 저장 후 이동</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn small" id="kbDispatchCopyBtn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>프롬프트 복사</span></button>
+          <button type="button" class="btn small mint" id="kbDispatchSecretaryBtn" style="display:none"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span>비서에게 바로 제안</span></button>
+          <button type="button" class="btn small primary" id="kbDispatchGoBtn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>현황판 팀 지시로 이동 ↗</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="kbToast" class="kb-toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=triad123"></script>
+  <script src="knowledge-base.js?v=triad3"></script>
+</body>
+
+</html>
