@@ -1200,7 +1200,12 @@
 
   document.addEventListener('click', (ev) => {
     const menuEl = document.getElementById('officeActorContextMenu');
-    if (menuEl && menuEl.classList.contains('is-open') && !menuEl.contains(ev.target)) {
+    if (
+      menuEl &&
+      menuEl.classList.contains('is-open') &&
+      !menuEl.contains(ev.target) &&
+      !ev.target?.closest?.('#vincoCselectPortalMenu, .vinco-cselect-menu')
+    ) {
       menuEl.classList.remove('is-open');
     }
   });
@@ -2435,10 +2440,12 @@
     rebalanceOverflowCharacters();
     agentSpecs = buildAgentSpecsFromStudio();
     if (typeof populateSummonDropdown === 'function') populateSummonDropdown();
-    renderFloorSwitcher();
-    buildOffice();
-    renderFloorAgents();
-    centerSelectedFloorInView(false);
+    if (!applyOfficeQueryAgentFocus()) {
+      renderFloorSwitcher();
+      buildOffice();
+      renderFloorAgents();
+      centerSelectedFloorInView(false);
+    }
   });
 
   window.addEventListener('storage', (e) => {
@@ -2507,11 +2514,38 @@
     }, 9000);
   });
 
-  renderFloorSwitcher();
-  buildOffice();
-  renderFloorAgents();
-  centerSelectedFloorInView(false);
-  requestAnimationFrame(() => centerSelectedFloorInView(false));
+  const officeQueryAgentParam = (() => {
+    try {
+      return (new URLSearchParams(window.location.search).get('agent') || '').trim();
+    } catch (_) {
+      return '';
+    }
+  })();
+  let officeQueryAgentSyncedOnce = false;
+
+  function applyOfficeQueryAgentFocus(forceOpenBubble = true) {
+    if (!officeQueryAgentParam || officeQueryAgentSyncedOnce) return false;
+    const normAid = officeQueryAgentParam.padStart(2, '0');
+    const spec = agentSpecs.find(a => a.charId === normAid || a.id === officeQueryAgentParam);
+    if (!spec) return false;
+    officeQueryAgentSyncedOnce = true;
+    activeFloorId = spec.floorId || activeFloorId;
+    selectedAgentId = spec.id;
+    renderFloorSwitcher();
+    buildOffice();
+    renderFloorAgents();
+    selectAgent(spec.id, forceOpenBubble);
+    centerSelectedFloorInView(false);
+    return true;
+  }
+
+  if (!applyOfficeQueryAgentFocus(true)) {
+    renderFloorSwitcher();
+    buildOffice();
+    renderFloorAgents();
+    centerSelectedFloorInView(false);
+    requestAnimationFrame(() => centerSelectedFloorInView(false));
+  }
   window.addEventListener('load', () => centerSelectedFloorInView(false), { once: true });
   syncOfficeWithOrchestrator();
   setInterval(syncOfficeWithOrchestrator, 4000);

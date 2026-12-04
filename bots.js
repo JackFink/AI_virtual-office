@@ -816,8 +816,209 @@
     });
   }
 
+  function setupBotCustomSelects(rootEl) {
+    if (!rootEl) return;
+    if (typeof window.enhanceVincoCustomSelects === "function") {
+      window.enhanceVincoCustomSelects(rootEl);
+      return;
+    }
+    const ensurePortal = () => {
+      let m = document.getElementById("vincoCselectPortalMenu");
+      if (!m) {
+        m = document.createElement("div");
+        m.id = "vincoCselectPortalMenu";
+        m.className = "vinco-cselect-menu";
+        m.setAttribute("role", "listbox");
+        document.body.appendChild(m);
+      }
+      return m;
+    };
+    const closeAll = (exceptWrap = null) => {
+      document.querySelectorAll(".vinco-cselect.is-open").forEach((w) => {
+        if (w === exceptWrap) return;
+        w.classList.remove("is-open");
+        w.querySelector(".vinco-cselect-btn")?.setAttribute("aria-expanded", "false");
+      });
+      if (!exceptWrap) {
+        const m = document.getElementById("vincoCselectPortalMenu");
+        if (m) {
+          m.classList.remove("is-open");
+          m.innerHTML = "";
+        }
+        window.__vincoBotsCselectActive = null;
+      }
+    };
+    const syncTrig = (sel) => {
+      const wrap = sel?.closest(".vinco-cselect");
+      if (!wrap) return;
+      const btn = wrap.querySelector(".vinco-cselect-btn");
+      const lbl = wrap.querySelector(".vinco-cselect-label");
+      if (btn) btn.disabled = Boolean(sel.disabled);
+      if (!lbl) return;
+      const opt = (sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null) || sel.options[0];
+      lbl.textContent = opt ? (opt.textContent || "").trim() : "";
+    };
+    const reposition = () => {
+      const st = window.__vincoBotsCselectActive;
+      const m = document.getElementById("vincoCselectPortalMenu");
+      if (!st || !m) return;
+      const { btn, wrap } = st;
+      if (!btn || !document.body.contains(btn) || !wrap.classList.contains("is-open")) {
+        closeAll();
+        return;
+      }
+      const r = btn.getBoundingClientRect();
+      if (r.width < 2 || r.bottom < 0 || r.top > window.innerHeight) {
+        closeAll();
+        return;
+      }
+      m.style.minWidth = `${Math.round(r.width)}px`;
+      const mr = m.getBoundingClientRect();
+      const mw = Math.max(r.width, mr.width || r.width);
+      const mh = mr.height || 180;
+      const left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.left));
+      const sb = window.innerHeight - r.bottom - 8;
+      const sa = r.top - 8;
+      const top = (sb >= mh || sb >= sa)
+        ? Math.min(window.innerHeight - mh - 8, r.bottom + 4)
+        : Math.max(8, r.top - mh - 4);
+      m.style.left = `${Math.round(left)}px`;
+      m.style.top = `${Math.round(top)}px`;
+    };
+    if (!window.__vincoBotsCselectBound) {
+      window.__vincoBotsCselectBound = true;
+      document.addEventListener("click", (ev) => {
+        if (!ev.target?.closest?.(".vinco-cselect") && !ev.target?.closest?.("#vincoCselectPortalMenu")) {
+          closeAll();
+        }
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") closeAll();
+      });
+      window.addEventListener("scroll", (ev) => {
+        const m = document.getElementById("vincoCselectPortalMenu");
+        if (window.__vincoBotsCselectActive && (!m || (ev.target !== m && !m.contains(ev.target)))) {
+          reposition();
+        }
+      }, true);
+      window.addEventListener("resize", () => {
+        if (window.__vincoBotsCselectActive) reposition();
+      });
+    }
+    rootEl.querySelectorAll("select:not([multiple])").forEach((sel) => {
+      if (sel.multiple || Number(sel.size) > 1) return;
+      if (sel.dataset.vincoEnhanced === "1") {
+        syncTrig(sel);
+        return;
+      }
+      sel.dataset.vincoEnhanced = "1";
+      const inlineSt = sel.style || {};
+      const cs = window.getComputedStyle ? getComputedStyle(sel) : null;
+      const rawH = parseFloat(inlineSt.height || (cs ? cs.height : "") || "34") || 34;
+      const wrap = document.createElement("div");
+      wrap.className = "vinco-cselect is-block";
+      if (rawH <= 27) wrap.classList.add("is-xs");
+      else if (rawH <= 31) wrap.classList.add("is-sm");
+      else if (rawH >= 36) wrap.classList.add("is-lg");
+      if (inlineSt.flex) {
+        wrap.classList.remove("is-block");
+        wrap.style.flex = inlineSt.flex;
+      }
+      if (inlineSt.minWidth) wrap.style.minWidth = inlineSt.minWidth;
+      if (inlineSt.maxWidth) wrap.style.maxWidth = inlineSt.maxWidth;
+      if (inlineSt.width && inlineSt.width !== "100%") {
+        wrap.classList.remove("is-block");
+        wrap.style.width = inlineSt.width;
+      }
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add("vinco-cselect-native");
+      sel.tabIndex = -1;
+      sel.setAttribute("aria-hidden", "true");
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vinco-cselect-btn";
+      btn.disabled = Boolean(sel.disabled);
+      btn.setAttribute("aria-haspopup", "listbox");
+      btn.setAttribute("aria-expanded", "false");
+      btn.innerHTML = '<span class="vinco-cselect-label"></span><svg class="vinco-cselect-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+      wrap.appendChild(btn);
+      syncTrig(sel);
+
+      if (sel.dataset.vincoPropsHooked !== "1") {
+        sel.dataset.vincoPropsHooked = "1";
+        const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+        if (valDesc && valDesc.get && valDesc.set) {
+          Object.defineProperty(sel, "value", {
+            configurable: true,
+            get() { return valDesc.get.call(this); },
+            set(v) {
+              valDesc.set.call(this, v);
+              syncTrig(this);
+            },
+          });
+        }
+      }
+      if (!sel.__vincoObserver) {
+        sel.__vincoObserver = new MutationObserver(() => syncTrig(sel));
+        sel.__vincoObserver.observe(sel, { childList: true, subtree: true, attributes: true });
+      }
+      sel.addEventListener("change", () => syncTrig(sel));
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (sel.disabled) return;
+        const willOpen = !wrap.classList.contains("is-open");
+        closeAll(willOpen ? wrap : null);
+        if (!willOpen) {
+          wrap.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+          closeAll();
+          return;
+        }
+        const m = ensurePortal();
+        m.innerHTML = "";
+        m.classList.remove("is-dark");
+        const curVal = sel.value;
+        Array.from(sel.options).forEach((opt) => {
+          const isSel = opt.value === curVal;
+          const ob = document.createElement("button");
+          ob.type = "button";
+          ob.className = "vinco-cselect-opt" + (isSel ? " is-selected" : "") + (opt.disabled ? " is-disabled" : "");
+          ob.disabled = Boolean(opt.disabled);
+          ob.setAttribute("role", "option");
+          ob.setAttribute("aria-selected", isSel ? "true" : "false");
+          const s = document.createElement("span");
+          s.textContent = (opt.textContent || "").trim();
+          ob.appendChild(s);
+          if (isSel) {
+            const c = document.createElement("span");
+            c.className = "vinco-cselect-check";
+            c.textContent = "✓";
+            ob.appendChild(c);
+          }
+          ob.addEventListener("click", (oev) => {
+            oev.stopPropagation();
+            if (opt.disabled) return;
+            sel.value = opt.value;
+            syncTrig(sel);
+            closeAll();
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          });
+          m.appendChild(ob);
+        });
+        wrap.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        m.classList.add("is-open");
+        window.__vincoBotsCselectActive = { wrap, sel, btn };
+        reposition();
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
     setupMobileSidebarDrawer();
+    setupBotCustomSelects(document.body);
     bindEvents();
     await loadAllState();
     state.previewTimer = setInterval(() => {

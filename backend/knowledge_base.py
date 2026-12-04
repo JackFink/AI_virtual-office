@@ -744,7 +744,7 @@ def _collect_markdown_entries() -> List[_SourceEntry]:
                     abs_path=design_md,
                     group="theme",
                     source_kind="theme",
-                    editable=False,
+                    editable=True,
                     virtual_aliases=(
                         "catalog-skill/DESIGN.md",
                         "SKILL/DESIGN.md",
@@ -767,7 +767,7 @@ def _collect_markdown_entries() -> List[_SourceEntry]:
                         abs_path=full,
                         group="theme",
                         source_kind="theme",
-                        editable=False,
+                        editable=True,
                         virtual_aliases=(
                             f"catalog-skill/{rel_sub}",
                             f"SKILL/{rel_sub}",
@@ -798,7 +798,7 @@ def _collect_markdown_entries() -> List[_SourceEntry]:
                         abs_path=full,
                         group="archive",
                         source_kind="archive",
-                        editable=False,
+                        editable=True,
                         virtual_aliases=(
                             f"catalog-archive/{rel_sub}",
                             f"archive_projects/{rel_sub}",
@@ -825,7 +825,7 @@ def _collect_markdown_entries() -> List[_SourceEntry]:
                     abs_path=full,
                     group="skill",
                     source_kind="skill",
-                    editable=False,
+                    editable=True,
                     virtual_aliases=(
                         f"agent-skill/{rel_sub}",
                         f"SKILL/{rel_sub}",
@@ -873,7 +873,7 @@ def _collect_markdown_entries() -> List[_SourceEntry]:
                     abs_path=full,
                     group="deliverable",
                     source_kind="deliverable",
-                    editable=False,
+                    editable=True,
                     virtual_aliases=(
                         f"deliverables/{rel_sub}",
                         rel_sub,
@@ -1080,7 +1080,7 @@ def _matches_scope(node: Dict[str, Any], scope: str) -> bool:
     if not s or s == "all":
         return True
     if s == "vault":
-        return node["source_kind"] in ("vault", "notes") or bool(node["editable"])
+        return node["source_kind"] in ("vault", "notes")
     if s in ("notes", "theme", "archive", "skill", "deliverable"):
         return node["source_kind"] == s
     return str(node.get("group") or "").lower() == s
@@ -1135,6 +1135,7 @@ def _build_full_graph(cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         entry_map[entry.id] = entry
         raw_texts[entry.id] = raw_text
         bodies[entry.id] = body
+        is_deletable = entry.source_kind in ("vault", "notes") and entry.id.lower() != "vault/index.md"
         node_map[entry.id] = {
             "id": entry.id,
             "path": entry.id,
@@ -1146,6 +1147,7 @@ def _build_full_graph(cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
             "color": ginfo["color"],
             "source_kind": entry.source_kind,
             "editable": entry.editable,
+            "deletable": is_deletable,
             "tags": merged_tags,
             "frontmatter": fm,
             "summary": summary,
@@ -1224,7 +1226,7 @@ def scan_knowledge_graph(scope: str = "all") -> Dict[str, Any]:
     }
     for n in all_nodes_map.values():
         sk = n["source_kind"]
-        if sk in ("vault", "notes") or n["editable"]:
+        if sk in ("vault", "notes"):
             scope_counts["vault"] += 1
         elif sk in scope_counts:
             scope_counts[sk] += 1
@@ -1307,16 +1309,16 @@ def _resolve_fallback_note_path(note_id: str) -> Optional[_SourceEntry]:
     candidates: List[Tuple[Path, str, str, str, bool]] = []
     if norm.startswith("catalog-skill/"):
         sub = norm[len("catalog-skill/") :]
-        candidates.append((DESIGN_CATALOG_DIR / "SKILL" / sub, norm, "theme", "theme", False))
+        candidates.append((DESIGN_CATALOG_DIR / "SKILL" / sub, norm, "theme", "theme", True))
     elif norm.startswith("catalog-archive/"):
         sub = norm[len("catalog-archive/") :]
-        candidates.append((DESIGN_CATALOG_DIR / "archive_projects" / sub, norm, "archive", "archive", False))
+        candidates.append((DESIGN_CATALOG_DIR / "archive_projects" / sub, norm, "archive", "archive", True))
     elif norm.startswith("agent-skill/"):
         sub = norm[len("agent-skill/") :]
-        candidates.append((ROOT / ".agents" / "skills" / sub, norm, "skill", "skill", False))
+        candidates.append((ROOT / ".agents" / "skills" / sub, norm, "skill", "skill", True))
     elif norm.startswith("deliverables/"):
         sub = norm[len("deliverables/") :]
-        candidates.append((DELIVERABLES_DIR / sub, norm, "deliverable", "deliverable", False))
+        candidates.append((DELIVERABLES_DIR / sub, norm, "deliverable", "deliverable", True))
     else:
         group = parts[1] if (parts[0] == "vault" and len(parts) >= 3) else (parts[0] if len(parts) >= 2 else "notes")
         sk = "vault" if parts[0] == "vault" else "notes"
@@ -1483,6 +1485,7 @@ def get_kb_note(note_id: str) -> Optional[Dict[str, Any]]:
             "color": ginfo["color"],
             "source_kind": fb_entry.source_kind,
             "editable": fb_entry.editable,
+            "deletable": fb_entry.source_kind in ("vault", "notes") and fb_entry.id.lower() != "vault/index.md",
             "abs_path": str(fb_entry.abs_path),
             "frontmatter": fm,
             "tags": merged_tags,
@@ -1531,6 +1534,7 @@ def get_kb_note(note_id: str) -> Optional[Dict[str, Any]]:
         "color": node["color"],
         "source_kind": node["source_kind"],
         "editable": node["editable"],
+        "deletable": bool(node.get("deletable", False)),
         "abs_path": str(entry.abs_path),
         "frontmatter": node["frontmatter"],
         "tags": node["tags"],
@@ -1553,6 +1557,7 @@ def get_kb_note(note_id: str) -> Optional[Dict[str, Any]]:
 def _resolve_editable_note_path(
     rel_path: str,
     default_notes_dir: bool = True,
+    allow_external_existing: bool = True,
 ) -> Tuple[Optional[Path], str, Optional[str]]:
     raw = unquote(str(rel_path or "")).strip()
     if not raw or "\x00" in raw:
@@ -1567,9 +1572,6 @@ def _resolve_editable_note_path(
     if not norm or norm.endswith("/"):
         return None, "", "올바른 마크다운 파일 경로를 입력하세요."
 
-    if norm.lower().startswith(_READONLY_VIRTUAL_PREFIXES):
-        return None, "", "읽기 전용 문서(테마·아카이브·스킬·산출물)는 수정할 수 없습니다."
-
     parts = PurePosixPath(norm).parts
     if not parts or any(p in ("..", ".", "") for p in parts):
         return None, "", "허용되지 않은 경로 탐색(..)이 포함되어 있습니다."
@@ -1578,6 +1580,32 @@ def _resolve_editable_note_path(
 
     if not norm.lower().endswith(".md"):
         norm = f"{norm}.md"
+
+    low_norm = norm.lower()
+    if low_norm.startswith(_READONLY_VIRTUAL_PREFIXES):
+        if not allow_external_existing:
+            return None, "", "외부 레퍼런스 문서는 삭제할 수 없습니다 (knowledge/ 내부 노트만 이동 가능)."
+        external_roots = (
+            ("catalog-skill/", (DESIGN_CATALOG_DIR / "SKILL").resolve()),
+            ("catalog-archive/", (DESIGN_CATALOG_DIR / "archive_projects").resolve()),
+            ("agent-skill/", (ROOT / ".agents" / "skills").resolve()),
+            ("deliverables/", DELIVERABLES_DIR.resolve()),
+        )
+        for prefix, allowed_root in external_roots:
+            if low_norm.startswith(prefix):
+                sub = norm[len(prefix) :]
+                if not sub or not allowed_root.is_dir():
+                    return None, "", "대상 레퍼런스 디렉터리를 찾을 수 없습니다."
+                try:
+                    target = (allowed_root / sub).resolve()
+                except OSError:
+                    return None, "", "문서 경로를 해석할 수 없습니다."
+                if not target.is_relative_to(allowed_root) or target == allowed_root:
+                    return None, "", "허용된 레퍼런스 폴더 바깥 경로에는 접근할 수 없습니다."
+                if target.suffix.lower() != ".md" or not target.is_file():
+                    return None, "", "기존에 존재하는 마크다운(.md) 레퍼런스 파일만 수정할 수 있습니다."
+                canonical_id = f"{prefix}{target.relative_to(allowed_root).as_posix()}"
+                return target, canonical_id, None
 
     if "/" not in norm and default_notes_dir:
         norm = f"notes/{norm}"
@@ -1616,17 +1644,23 @@ def save_kb_note(
     raw_markdown: str,
     title: str = "",
     tags: Optional[List[str]] = None,
+    mode: str = "",
 ) -> Dict[str, Any]:
-    """knowledge/ 폴더 내부에 마크다운 노트를 생성하거나 수정 저장합니다."""
-    target, canonical_id, err = _resolve_editable_note_path(rel_path, default_notes_dir=True)
+    """워크스페이스 지식베이스 마크다운 문서를 생성(knowledge/ 전용)하거나 수정 저장합니다."""
+    target, canonical_id, err = _resolve_editable_note_path(
+        rel_path,
+        default_notes_dir=True,
+        allow_external_existing=True,
+    )
     if err or target is None:
         return {"ok": False, "error": err or "잘못된 노트 경로입니다."}
 
     content = "" if raw_markdown is None else str(raw_markdown)
     clean_title = str(title or "").strip()
     norm_tags = _normalize_tags(tags) if tags is not None else []
+    is_create = str(mode or "").strip().lower() == "create" or not target.is_file()
 
-    if not _has_frontmatter(content) and (clean_title or norm_tags):
+    if is_create and not _has_frontmatter(content) and (clean_title or norm_tags):
         fm_block = _build_frontmatter_block(
             title=clean_title,
             tags=norm_tags,
@@ -1759,7 +1793,11 @@ def add_kb_note_tag(rel_path: str, tag: str, action: str = "add") -> Dict[str, A
         if (KNOWLEDGE_DIR / cand_name).is_file():
             default_notes = False
 
-    target, canonical_id, err = _resolve_editable_note_path(rel_path, default_notes_dir=default_notes)
+    target, canonical_id, err = _resolve_editable_note_path(
+        rel_path,
+        default_notes_dir=default_notes,
+        allow_external_existing=True,
+    )
     if err or target is None:
         return {"ok": False, "error": err or "잘못된 노트 경로입니다."}
     if not target.is_file():
@@ -1783,6 +1821,49 @@ def add_kb_note_tag(rel_path: str, tag: str, action: str = "add") -> Dict[str, A
         "changed": changed,
         "tags": tags_out,
         "note": note,
+    }
+
+
+def delete_kb_note(rel_path: str) -> Dict[str, Any]:
+    """knowledge/ 내부 노트를 영구 삭제 대신 knowledge/.trash/ 폴더로 안전하게 이동합니다."""
+    raw_norm = str(rel_path or "").strip().replace("\\", "/").lstrip("/")
+    default_notes = True
+    if raw_norm and "/" not in raw_norm:
+        cand_name = raw_norm if raw_norm.lower().endswith(".md") else f"{raw_norm}.md"
+        if (KNOWLEDGE_DIR / cand_name).is_file():
+            default_notes = False
+
+    target, canonical_id, err = _resolve_editable_note_path(
+        rel_path,
+        default_notes_dir=default_notes,
+        allow_external_existing=False,
+    )
+    if err or target is None:
+        return {"ok": False, "error": err or "삭제할 수 없는 노트 경로입니다."}
+    if canonical_id.lower() == "vault/index.md":
+        return {"ok": False, "error": "루트 인덱스 문서(vault/INDEX.md)는 삭제할 수 없습니다."}
+    if not target.is_file():
+        return {"ok": False, "error": f"노트를 찾을 수 없습니다: {canonical_id}"}
+
+    trash_dir = (KNOWLEDGE_DIR / ".trash").resolve()
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_flat = canonical_id.replace("/", "__")
+    trash_dest = (trash_dir / f"{stamp}_{safe_flat}").resolve()
+    if not trash_dest.is_relative_to(trash_dir):
+        return {"ok": False, "error": "휴지통 경로가 올바르지 않습니다."}
+
+    with _NOTE_LOCK:
+        try:
+            trash_dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(target), str(trash_dest))
+        except OSError as exc:
+            return {"ok": False, "error": f"노트 휴지통 이동 실패: {exc}"}
+
+    return {
+        "ok": True,
+        "id": canonical_id,
+        "trashed_to": trash_dest.relative_to(KNOWLEDGE_DIR.resolve()).as_posix(),
+        "message": f"{canonical_id} 문서를 knowledge/.trash/ 로 이동했습니다.",
     }
 
 

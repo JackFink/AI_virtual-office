@@ -131,6 +131,7 @@ from backend.design_catalog import (
 )
 from backend.knowledge_base import (
     add_kb_note_tag,
+    delete_kb_note,
     get_kb_note,
     load_kb_config,
     query_kb_prompt_context,
@@ -11054,13 +11055,27 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
                     raw_md = payload.get("markdown") if payload.get("markdown") is not None else payload.get("content", "")
                 title = str(payload.get("title") or "").strip()
                 tags = payload.get("tags")
-                res = save_kb_note(rel_path=rel_p, raw_markdown=str(raw_md), title=title, tags=tags)
+                mode = str(payload.get("mode") or "").strip()
+                res = save_kb_note(rel_path=rel_p, raw_markdown=str(raw_md), title=title, tags=tags, mode=mode)
                 if not res.get("ok"):
                     return self._send_json(res, 400)
                 note_obj = res.get("note") or {}
                 if note_obj and "path" not in note_obj:
                     note_obj = {**note_obj, "path": note_obj.get("id") or rel_p}
                 return self._send_json({**res, "path": res.get("id") or rel_p, "doc": note_obj})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/kb/delete":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                rel_p = str(payload.get("rel_path") or payload.get("path") or payload.get("id") or "").strip()
+                res = delete_kb_note(rel_path=rel_p)
+                if not res.get("ok"):
+                    return self._send_json(res, 400)
+                return self._send_json(res)
             except Exception as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, 400)
 

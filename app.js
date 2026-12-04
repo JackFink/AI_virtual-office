@@ -101,6 +101,8 @@
   let initialQueryTeamApplied = false;
   let lastTeamsGridHash = '';
   let lastTeamsEventSig = '';
+  const expandedTeamCardIds = new Set();
+  let showEmptyApprovalHistory = false;
   let lastAppliedRolesSig = '';
   let lastCliDiagSig = '';
   let isPollingOrchestrator = false;
@@ -163,6 +165,281 @@
     const t = String(timeoutSec || 'auto').trim().toLowerCase();
     if (!t || t === 'auto') return 'AUTO (자동연장)';
     return `${t}초`;
+  }
+
+  let customSelectGlobalBound = false;
+  let customSelectPortalMenuEl = null;
+  let activeCustomSelectState = null;
+
+  function ensureCustomSelectPortalMenu() {
+    if (customSelectPortalMenuEl && document.body.contains(customSelectPortalMenuEl)) {
+      return customSelectPortalMenuEl;
+    }
+    const menu = document.createElement('div');
+    menu.id = 'vincoCselectPortalMenu';
+    menu.className = 'vinco-cselect-menu';
+    menu.setAttribute('role', 'listbox');
+    document.body.appendChild(menu);
+    customSelectPortalMenuEl = menu;
+    return menu;
+  }
+
+  function closeAllCustomSelects(exceptWrap = null) {
+    document.querySelectorAll('.vinco-cselect.is-open').forEach(w => {
+      if (w === exceptWrap) return;
+      w.classList.remove('is-open');
+      w.querySelector('.vinco-cselect-btn')?.setAttribute('aria-expanded', 'false');
+      w.closest('.team-ws-card')?.classList.remove('has-open-dropdown');
+    });
+    if (!exceptWrap && customSelectPortalMenuEl) {
+      customSelectPortalMenuEl.classList.remove('is-open');
+      customSelectPortalMenuEl.innerHTML = '';
+      activeCustomSelectState = null;
+    }
+  }
+
+  function repositionCustomSelectPortal() {
+    if (!activeCustomSelectState || !customSelectPortalMenuEl) return;
+    const { btn, wrap } = activeCustomSelectState;
+    if (!btn || !document.body.contains(btn) || !wrap.classList.contains('is-open')) {
+      closeAllCustomSelects();
+      return;
+    }
+    const btnRect = btn.getBoundingClientRect();
+    if (btnRect.width < 2 || btnRect.height < 2 || btnRect.bottom < 0 || btnRect.top > window.innerHeight) {
+      closeAllCustomSelects();
+      return;
+    }
+    const menu = customSelectPortalMenuEl;
+    menu.style.minWidth = `${Math.round(btnRect.width)}px`;
+    const menuRect = menu.getBoundingClientRect();
+    const menuW = Math.max(btnRect.width, menuRect.width || btnRect.width);
+    const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, btnRect.left));
+    const spaceBelow = window.innerHeight - btnRect.bottom - 8;
+    const spaceAbove = btnRect.top - 8;
+    const menuH = menuRect.height || 180;
+    const top = (spaceBelow >= menuH || spaceBelow >= spaceAbove)
+      ? Math.min(window.innerHeight - menuH - 8, btnRect.bottom + 4)
+      : Math.max(8, btnRect.top - menuH - 4);
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+  }
+
+  function syncCustomSelectTrigger(sel) {
+    if (!sel) return;
+    const wrap = sel.closest('.vinco-cselect');
+    if (!wrap) return;
+    const btn = wrap.querySelector('.vinco-cselect-btn');
+    const lblEl = wrap.querySelector('.vinco-cselect-label');
+    if (btn) btn.disabled = Boolean(sel.disabled);
+    if (!lblEl) return;
+    const opt = (sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null) || sel.options[0];
+    lblEl.textContent = opt ? (opt.textContent || '').trim() : '';
+  }
+
+  function enhanceCustomSelects(rootEl) {
+    if (!rootEl) return;
+    if (!customSelectGlobalBound) {
+      customSelectGlobalBound = true;
+      document.addEventListener('click', (ev) => {
+        if (!ev.target?.closest?.('.vinco-cselect') && !ev.target?.closest?.('#vincoCselectPortalMenu')) {
+          closeAllCustomSelects();
+        }
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') closeAllCustomSelects();
+      });
+      window.addEventListener('scroll', (ev) => {
+        if (!activeCustomSelectState) return;
+        const menu = customSelectPortalMenuEl;
+        if (menu && (ev.target === menu || menu.contains(ev.target))) return;
+        repositionCustomSelectPortal();
+      }, true);
+      window.addEventListener('resize', () => {
+        if (activeCustomSelectState) repositionCustomSelectPortal();
+      });
+    }
+
+    const targets = rootEl.matches?.('select:not([multiple])')
+      ? [rootEl]
+      : Array.from(rootEl.querySelectorAll('select:not([multiple])'));
+
+    targets.forEach(sel => {
+      if (sel.multiple || Number(sel.size) > 1) return;
+      if (sel.dataset.vincoEnhanced === '1') {
+        syncCustomSelectTrigger(sel);
+        return;
+      }
+      sel.dataset.vincoEnhanced = '1';
+
+      const inlineSt = sel.style || {};
+      const cs = window.getComputedStyle ? getComputedStyle(sel) : null;
+      const rawH = parseFloat(inlineSt.height || (cs ? cs.height : '') || '34') || 34;
+      const parentEl = sel.parentElement;
+      const parentDisp = (parentEl && window.getComputedStyle) ? getComputedStyle(parentEl).display : '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'vinco-cselect';
+      if (sel.classList.contains('dispatch-recent-folder-select')) wrap.classList.add('is-folder-select');
+      if (sel.classList.contains('sec-dock-select')) wrap.classList.add('is-dark');
+      if (rawH <= 27) wrap.classList.add('is-xs');
+      else if (rawH <= 31) wrap.classList.add('is-sm');
+      else if (rawH >= 36) wrap.classList.add('is-lg');
+
+      if (inlineSt.flex) wrap.style.flex = inlineSt.flex;
+      if (inlineSt.minWidth) wrap.style.minWidth = inlineSt.minWidth;
+      if (inlineSt.maxWidth) wrap.style.maxWidth = inlineSt.maxWidth;
+      if (
+        inlineSt.width === '100%' ||
+        sel.classList.contains('cli-plan-override-select') ||
+        sel.classList.contains('kb-select') ||
+        sel.closest('.settings-select-field, .studio-field, .floor-insert-field, .ctx-menu-field, .kb-field') ||
+        parentDisp === 'grid' ||
+        parentDisp === 'inline-grid'
+      ) {
+        wrap.classList.add('is-block');
+      } else if (inlineSt.width) {
+        wrap.style.width = inlineSt.width;
+      }
+
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add('vinco-cselect-native');
+      sel.tabIndex = -1;
+      sel.setAttribute('aria-hidden', 'true');
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vinco-cselect-btn';
+      btn.disabled = Boolean(sel.disabled);
+      btn.setAttribute('aria-haspopup', 'listbox');
+      btn.setAttribute('aria-expanded', 'false');
+      const ariaLbl = sel.getAttribute('aria-label');
+      if (ariaLbl) btn.setAttribute('aria-label', ariaLbl);
+      btn.innerHTML = `<span class="vinco-cselect-label"></span><svg class="vinco-cselect-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>`;
+
+      wrap.appendChild(btn);
+      syncCustomSelectTrigger(sel);
+
+      if (sel.dataset.vincoPropsHooked !== '1') {
+        sel.dataset.vincoPropsHooked = '1';
+        const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        if (valDesc && valDesc.get && valDesc.set) {
+          Object.defineProperty(sel, 'value', {
+            configurable: true,
+            get() { return valDesc.get.call(this); },
+            set(v) {
+              valDesc.set.call(this, v);
+              syncCustomSelectTrigger(this);
+            }
+          });
+        }
+        const idxDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+        if (idxDesc && idxDesc.get && idxDesc.set) {
+          Object.defineProperty(sel, 'selectedIndex', {
+            configurable: true,
+            get() { return idxDesc.get.call(this); },
+            set(v) {
+              idxDesc.set.call(this, v);
+              syncCustomSelectTrigger(this);
+            }
+          });
+        }
+      }
+
+      if (!sel.__vincoObserver) {
+        sel.__vincoObserver = new MutationObserver(() => syncCustomSelectTrigger(sel));
+        sel.__vincoObserver.observe(sel, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['disabled', 'selected', 'label']
+        });
+      }
+
+      sel.addEventListener('change', () => syncCustomSelectTrigger(sel));
+
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (sel.disabled) return;
+        const willOpen = !wrap.classList.contains('is-open');
+        closeAllCustomSelects(willOpen ? wrap : null);
+        if (!willOpen) {
+          wrap.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+          wrap.closest('.team-ws-card')?.classList.remove('has-open-dropdown');
+          if (customSelectPortalMenuEl) {
+            customSelectPortalMenuEl.classList.remove('is-open');
+            customSelectPortalMenuEl.innerHTML = '';
+          }
+          activeCustomSelectState = null;
+          return;
+        }
+
+        const menu = ensureCustomSelectPortalMenu();
+        menu.innerHTML = '';
+        menu.classList.toggle('is-dark', wrap.classList.contains('is-dark'));
+        const curVal = sel.value;
+        let selectedOptEl = null;
+
+        const appendOpt = (opt) => {
+          const isSel = opt.value === curVal && (!opt.disabled || opt.selected);
+          const ob = document.createElement('button');
+          ob.type = 'button';
+          ob.className = 'vinco-cselect-opt' + (isSel ? ' is-selected' : '') + (opt.disabled ? ' is-disabled' : '');
+          ob.disabled = Boolean(opt.disabled);
+          ob.setAttribute('role', 'option');
+          ob.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          ob.dataset.value = opt.value;
+          const txtSpan = document.createElement('span');
+          txtSpan.textContent = (opt.textContent || '').trim();
+          ob.appendChild(txtSpan);
+          if (isSel) {
+            const chk = document.createElement('span');
+            chk.className = 'vinco-cselect-check';
+            chk.textContent = '✓';
+            ob.appendChild(chk);
+            selectedOptEl = ob;
+          }
+          ob.addEventListener('click', (oev) => {
+            oev.stopPropagation();
+            if (opt.disabled) return;
+            sel.value = opt.value;
+            syncCustomSelectTrigger(sel);
+            closeAllCustomSelects();
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+          menu.appendChild(ob);
+        };
+
+        Array.from(sel.children).forEach(child => {
+          if (child.tagName === 'OPTGROUP') {
+            const grpLbl = (child.label || '').trim();
+            if (grpLbl) {
+              const gEl = document.createElement('div');
+              gEl.className = 'vinco-cselect-group-label';
+              gEl.textContent = grpLbl;
+              menu.appendChild(gEl);
+            }
+            Array.from(child.children).forEach(subOpt => {
+              if (subOpt.tagName === 'OPTION') appendOpt(subOpt);
+            });
+          } else if (child.tagName === 'OPTION') {
+            appendOpt(child);
+          }
+        });
+
+        wrap.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        wrap.closest('.team-ws-card')?.classList.add('has-open-dropdown');
+        menu.classList.add('is-open');
+        activeCustomSelectState = { wrap, sel, btn };
+        repositionCustomSelectPortal();
+        if (selectedOptEl) {
+          try { selectedOptEl.scrollIntoView({ block: 'nearest' }); } catch (_) { }
+        }
+      });
+    });
   }
 
   var currentPartRoles = null;
@@ -1146,6 +1423,21 @@
         document.getElementById('characters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
+
+    const initialAgentsQueryAid = (() => {
+      try {
+        if (document.body?.dataset?.page !== 'agents') return '';
+        const q = new URLSearchParams(window.location.search).get('agent');
+        return q ? String(q).trim().padStart(2, '0') : '';
+      } catch (_) {
+        return '';
+      }
+    })();
+    let initialAgentsQueryApplied = false;
+    if (initialAgentsQueryAid && modularAgents.some(a => a.id === initialAgentsQueryAid)) {
+      initialAgentsQueryApplied = true;
+      requestAnimationFrame(() => studioSelectAgentFn(initialAgentsQueryAid, true));
+    }
 
     document.getElementById('btnAddStudioCharacter')?.addEventListener('click', () => {
       if (modularAgents.length >= ALL_AGENT_PRESETS.length) {
@@ -2379,6 +2671,11 @@
     });
 
     window.addEventListener('nexus:character-configs-updated', () => {
+      if (initialAgentsQueryAid && !initialAgentsQueryApplied && modularAgents.some(a => a.id === initialAgentsQueryAid)) {
+        initialAgentsQueryApplied = true;
+        studioSelectAgentFn(initialAgentsQueryAid, true);
+        return;
+      }
       const agent = modularAgents.find(a => a.id === selectedId);
       if (agent) {
         currentStance = agent.mapleAnim || 'stand1';
@@ -3140,7 +3437,7 @@
     const statGuardSub = document.getElementById('statDashGuardSub');
 
     if (statTotal) {
-      statTotal.innerHTML = `${String(modularAgents.length).padStart(2, '0')}<span style="font-size:13px;color:#475569;font-weight:700;margin-left:3px">명</span>`;
+      statTotal.innerHTML = `${String(modularAgents.length).padStart(2, '0')}<span class="dash-kpi-unit">명</span>`;
     }
     const primaryProv = provMap[provKeys[0]] || {};
     const tierUp = String(primaryProv.orchestrator_tier || '').toUpperCase();
@@ -3161,10 +3458,7 @@
         : (engineSummaryTxt || 'Antigravity SDK ($0)');
     }
     if (heroSub) {
-      const teamNamesTxt = teamsArr.length
-        ? teamsArr.map(t => `${t.name}(${(t.member_ids || []).length}명)`).join(', ')
-        : `등록 에이전트 ${modularAgents.length}명`;
-      heroSub.textContent = `연동된 AI 엔진 ${provKeys.length}개(${engineSummaryTxt || 'Antigravity SDK'})와 ${teamsArr.length || 2}개 전담 팀[${teamNamesTxt}] 총 ${modularAgents.length}명의 AI 에이전트가 실시간 연동되어 있습니다.`;
+      heroSub.textContent = `연동 엔진 ${provKeys.length}개(${engineSummaryTxt || 'Antigravity SDK'}) · ${teamsArr.length || 2}개 전담 팀 · 총 ${modularAgents.length}명 실시간 연동${workingMap.size ? ` · 현재 ${workingMap.size}명 수행 중` : ''}`;
     }
     if (statRevCnt || statRevFoot) {
       const awaitingCnt = missionsArr.filter(m => m && m.status === 'AWAITING_APPROVAL').length;
@@ -3185,14 +3479,14 @@
       if (statGuardSub) statGuardSub.textContent = `스트림 활동 자동 연장 (${modularAgents.length}명 연동)`;
     }
 
-    // 2. Sync Bottom Dashboard Agent Table (#dashboardAgentTableBody)
-    const tbody = document.getElementById('dashboardAgentTableBody');
+    // 2. Sync Bottom Dashboard Agent Thumb Grid (#dashboardAgentThumbGrid)
+    const rosterGrid = document.getElementById('dashboardAgentThumbGrid') || document.getElementById('dashboardAgentTableBody');
     const filtersWrap = document.getElementById('dashboardAgentTeamFilters');
     const subCap = document.getElementById('dashboardAgentsSubCaption');
-    if (!tbody) return;
+    if (!rosterGrid) return;
 
     if (subCap) {
-      subCap.textContent = `연결 엔진: ${engineSummaryTxt || 'Antigravity SDK'} · 총 ${teamsArr.length}개 팀 · 등록 에이전트 ${modularAgents.length}명${workingMap.size ? ` (실시간 작업 ${workingMap.size}명)` : ''}`;
+      subCap.textContent = `총 ${teamsArr.length}개 팀 · 등록 에이전트 ${modularAgents.length}명`;
     }
 
     const sig = JSON.stringify([
@@ -3202,7 +3496,7 @@
       modularAgents.map(a => [a.id, a.name, a.triadRole, a.orgRank, a.cliProvider, a.cliModel, a.timeoutSec, a.floor]),
       Array.from(workingMap.entries())
     ]);
-    if (!forceRender && sig === lastDashboardAgentsSig && tbody.querySelector('tr[data-dash-aid]')) {
+    if (!forceRender && sig === lastDashboardAgentsSig && rosterGrid.querySelector('[data-dash-aid]')) {
       return;
     }
     lastDashboardAgentsSig = sig;
@@ -3217,7 +3511,7 @@
       ];
       filtersWrap.innerHTML = chipItems.map(c => {
         const isOn = c.key === activeDashboardTeamFilter;
-        return `<button type="button" class="btn small dash-agent-filter-btn" data-dfilter="${escHtml(c.key)}" style="height:25px;padding:0 9px;font-size:10px;${isOn ? 'background:#0f6848;color:#fff;border-color:#0f6848;font-weight:800' : 'background:#fff;color:#334155'}">${escHtml(c.label)}</button>`;
+        return `<button type="button" class="btn small dash-agent-filter-btn${isOn ? ' is-active' : ''}" data-dfilter="${escHtml(c.key)}" aria-pressed="${isOn ? 'true' : 'false'}">${escHtml(c.label)}</button>`;
       }).join('');
       filtersWrap.querySelectorAll('.dash-agent-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3247,69 +3541,40 @@
       .sort((a, b) => (parseInt(a.id, 10) || 99) - (parseInt(b.id, 10) || 99));
 
     if (!filteredAgents.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="padding:18px;text-align:center;color:#94a3b8;font-size:11.5px">선택한 조건에 해당하는 AI 에이전트가 없습니다.</td></tr>`;
+      rosterGrid.innerHTML = `<div style="padding:24px;text-align:center;color:#475569;font-size:12.5px;grid-column:1/-1">선택한 조건에 해당하는 AI 에이전트가 없습니다.</div>`;
       return;
     }
 
-    tbody.innerHTML = filteredAgents.map(ag => {
+    rosterGrid.innerHTML = filteredAgents.map(ag => {
       const canonRole = normalizeAgentPartRoleId(ag.triadRole);
       const effRank = resolveCanonicalOrgRank(ag.orgRank, canonRole);
       const rankLbl = formatOrgRankBadge(effRank, canonRole);
-      const partLbl = getPartRoleDisplayLabel(canonRole);
-      const cliKey = (ag.cliProvider && provMap[ag.cliProvider]) ? ag.cliProvider : (provKeys[0] || 'antigravity_sdk');
-      const provInfo = provMap[cliKey] || {};
-      const cliLbl = provInfo.label || CLI_BADGE_LABELS[cliKey] || cliKey;
-      const isLogged = (provInfo.auth_state || 'LOGGED_IN') === 'LOGGED_IN';
-      const modStr = ag.cliModel || provInfo.selected_model || '기본 모델';
-      const toStr = formatAgentTimeoutBadge(ag.timeoutSec);
-      const plc = getAgentOfficePlacement(ag.id, ag.floor || '1F');
       const belongTeams = teamsArr.filter(t => Array.isArray(t.member_ids) && t.member_ids.includes(ag.id));
+      const rawPartLbl = getPartRoleDisplayLabel(canonRole, belongTeams[0]?.id);
+      const partLbl = String(rawPartLbl || '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '').trim() || rawPartLbl;
       const teamBadges = belongTeams.length
-        ? belongTeams.map(t => `<span style="display:inline-flex;align-items:center;gap:4px;padding:1.5px 7px;border-radius:999px;background:${escHtml(t.color || '#0f6848')}15;color:${escHtml(wcagSafeAccent(t.color || '#0f6848'))};border:1px solid ${escHtml(t.color || '#0f6848')}40;font-size:10px;font-weight:800">${uiSvg('building', 10)} ${escHtml(t.name)}</span>`).join(' ')
+        ? belongTeams.map(t => `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:${escHtml(t.color || '#0f6848')}15;color:${escHtml(wcagSafeAccent(t.color || '#0f6848'))};border:1px solid ${escHtml(t.color || '#0f6848')}40;font-size:10.5px;font-weight:700">${escHtml(t.name)}</span>`).join(' ')
         : effRank === 'SECRETARY'
-          ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:1.5px 7px;border-radius:999px;background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:10px;font-weight:800">${uiSvg('clipboard', 10)} 대표 직속 · 전사 지휘</span>`
-          : `<span style="font-size:10px;color:#475569">미배정</span>`;
-      const workInfo = workingMap.get(ag.id) || null;
-      const statusHtml = workInfo
-        ? `<span class="status running" title="${escHtml(workInfo.task || workInfo.stage || '')}">수행 중 · ${escHtml((workInfo.stage || 'ACTIVE').slice(0, 18))}</span>`
-        : `<span class="status review" style="background:${isLogged ? '#ecfdf5' : '#fef2f2'};color:${isLogged ? '#0f6848' : '#b91c1c'}">${isLogged ? '연동 대기' : '미로그인'}</span>`;
+          ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:10.5px;font-weight:700">대표 직속</span>`
+          : `<span style="font-size:10.5px;color:#475569">미배정</span>`;
+
+      const rkBg = effRank === 'SECRETARY' ? '#f3e8ff' : effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9');
+      const rkFg = effRank === 'SECRETARY' ? '#6d28d9' : effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155');
 
       return `
-        <tr data-dash-aid="${escHtml(ag.id)}">
-          <td>
-            <div class="agent-cell">
-              <div class="agent-avatar" style="overflow:hidden;padding:1px;background:#f8fafc;border:1px solid #e2e8f0">${CharacterEngine.render(ag, { stance: ag.mapleAnim || 'stand1', animated: false })}</div>
-              <div>
-                <div class="agent-name">#${escHtml(ag.id)} ${escHtml(ag.name)}</div>
-                <div class="agent-type">${Array.isArray(ag.skills) && ag.skills.length ? `${uiSvg('zap', 10)} ${escHtml(ag.skills.slice(0, 2).join(' · '))}` : escHtml(canonRole)}</div>
-              </div>
-            </div>
-          </td>
-          <td>
-            <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start">
-              ${teamBadges}
-              <span style="font-size:10px;color:#64748b">${escHtml(plc.floorStr)} · #${plc.seatIndex + 1}석</span>
-            </div>
-          </td>
-          <td>
-            <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start">
-              <span style="padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:800;background:${effRank === 'SECRETARY' ? '#f3e8ff' : effRank === 'LEAD' ? '#fef3c7' : (effRank === 'PART_LEAD' ? '#e0f2fe' : '#f1f5f9')};color:${effRank === 'SECRETARY' ? '#6d28d9' : effRank === 'LEAD' ? '#92400e' : (effRank === 'PART_LEAD' ? '#0369a1' : '#334155')}">${escHtml(rankLbl)}</span>
-              <span style="font-size:10.5px;font-weight:700;color:#0f6848">${escHtml(partLbl)}</span>
-            </div>
-          </td>
-          <td>
-            <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start">
-              <span class="cli-pill ${escHtml(cliKey)}" style="font-size:10px;padding:2px 7px">${escHtml(cliLbl)}</span>
-              <code style="font-size:10.5px;color:#0f172a;font-weight:800">${escHtml(modStr)}</code>
-            </div>
-          </td>
-          <td>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-size:10.5px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:2px 6px;border-radius:5px">${escHtml(toStr)}</span>
-              ${statusHtml}
-            </div>
-          </td>
-        </tr>
+        <a class="dash-agent-thumb-card" href="agents.html?agent=${encodeURIComponent(ag.id)}#characters" role="listitem" data-dash-aid="${escHtml(ag.id)}" title="${escHtml(ag.name)} 에이전트 편집 열기">
+          <div class="dash-agent-thumb-top">
+            <div class="dash-agent-thumb-teams">${teamBadges}</div>
+            <span class="dash-agent-thumb-rank" style="background:${rkBg};color:${rkFg}">${escHtml(rankLbl)}</span>
+          </div>
+          <div class="dash-agent-thumb-stage">
+            ${CharacterEngine.render(ag, { stance: ag.mapleAnim || 'stand1', animated: false })}
+          </div>
+          <div class="dash-agent-thumb-info">
+            <div class="dash-agent-thumb-name">${escHtml(ag.name)}</div>
+            <div class="dash-agent-thumb-part" title="${escHtml(partLbl)}">${escHtml(partLbl)}</div>
+          </div>
+        </a>
       `;
     }).join('');
   }
@@ -3404,7 +3669,7 @@
         : '';
 
       return `
-        <div data-mission-id="${escHtml(mid)}" style="padding:8px 11px;border-radius:9px;border:1px solid #d1fae5;background:#f8fefb;display:flex;flex-direction:column">
+        <div class="dash-deliv-row" data-mission-id="${escHtml(mid)}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap">
               ${teamTag}
@@ -4780,8 +5045,8 @@
     const topText = document.getElementById('topSystemText');
     if (topText) {
       topText.textContent = (phase === 'IDLE' && runningMissionsCnt === 0)
-        ? `STANDBY · ${activeEngineNames} (${teamsCnt}팀 · ${modularAgents.length}명 연동)`
-        : `LIVE · ${phase} 실행 중 (${activeEngineNames})`;
+        ? `대기 · ${activeEngineNames} (${teamsCnt}팀·${modularAgents.length}명)`
+        : `가동 중 · ${phase} (${runningMissionsCnt || 1}팀)`;
     }
 
     // Update dashboard activity feed if events provided (24-hour numeric creation timestamps)
@@ -4988,6 +5253,7 @@
         } else {
           sel.value = '';
         }
+        syncCustomSelectTrigger(sel);
       }
       if (pickBtn && normCur) {
         pickBtn.dataset.initDir = normCur;
@@ -8031,6 +8297,13 @@
 
     // 1) Render Team Cards Grid on index.html (hash-guarded so 3s polling never destroys unchanged DOM or active clicks)
     const gridEl = document.getElementById('dashboardTeamsGrid');
+    const syncAllTeamDetailsToggleLabel = () => {
+      const toggleAllBtn = document.getElementById('btnDashToggleAllTeamDetails');
+      if (!toggleAllBtn || !teams.length) return;
+      const allOpen = teams.every(t => expandedTeamCardIds.has(t.id));
+      toggleAllBtn.textContent = allOpen ? '전체 상세 접기' : '전체 상세 펼치기';
+      toggleAllBtn.setAttribute('aria-pressed', allOpen ? 'true' : 'false');
+    };
     const skipTeamGridRebuild = Boolean(
       gridEl &&
       !forceRender &&
@@ -8038,6 +8311,7 @@
       (
         teamsSig === lastTeamsGridHash ||
         gridEl.contains(document.activeElement) ||
+        Boolean(gridEl.querySelector('.vinco-cselect.is-open')) ||
         Array.from(gridEl.querySelectorAll('.team-dispatch-input')).some(inp => (inp.value || '').trim().length > 0) ||
         Array.from(gridEl.querySelectorAll('.team-dispatch-status')).some(st => st.dataset.pinned === '1')
       )
@@ -8050,44 +8324,48 @@
         const r = t.roles || {};
         const members = Array.isArray(t.member_details) ? t.member_details : [];
         const color = t.color || '#0f6848';
+        const isDetailsOpen = expandedTeamCardIds.has(t.id);
 
         const memberChipsHtml = members.slice(0, 6).map(m =>
-          `<span class="team-member-chip" title="${escHtml(m.role)} · ${escHtml(m.cli)}"><b style="color:${color}">#${escHtml(m.id)}</b> ${escHtml(m.name)}</span>`
+          `<span class="team-member-chip" title="${escHtml(m.role)} · ${escHtml(m.cli)}"><b style="color:${escHtml(wcagSafeAccent(color))}">#${escHtml(m.id)}</b> ${escHtml(m.name)}</span>`
         ).join('') + (members.length > 6 ? `<span class="team-member-chip">+${members.length - 6}명</span>` : '');
+
+        const previewMembersTxt = members.slice(0, 2).map(m => `#${escHtml(m.id)} ${escHtml(m.name)}`).join(', ')
+          + (members.length > 2 ? ` 외 ${members.length - 2}명` : (members.length === 0 ? '미배정' : ''));
 
         const isCloudPrimary = Boolean(ws.is_cloud_primary && gd.folder_url);
         const cloudWebUrl = gd.folder_url || 'https://drive.google.com/drive/my-drive';
         const nonAsciiWarn = (!isCloudPrimary && ws.has_non_ascii_or_space)
-          ? `<span style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:700" title="Flutter/RN 등 네이티브 앱 빌드 시 영문 전용 폴더 권장">한글/공백 포함</span>`
+          ? `<span class="dash-meta-warn-pill" title="Flutter/RN 등 네이티브 앱 빌드 시 영문 전용 폴더 권장">한글/공백 포함</span>`
           : '';
 
         const gh = ws.github || {};
         const fg = ws.figma || {};
         const ghLineHtml = gh.enabled
           ? `<div class="team-folder-row" style="border-top:1px dashed #cbd5e1;padding-top:5px;margin-top:2px">
-               <span style="color:#0f172a;font-weight:700">${uiSvg('git', 12)} GitHub: <b>${escHtml(gh.repo_url || '미지정')}</b> (${escHtml(gh.branch || 'main')}) · ${gh.auto_push ? '<span style="color:#15803d">자동푸시 ON</span>' : '<span style="color:#64748b">수동</span>'}</span>
+               <span style="color:#0f172a;font-weight:700">${uiSvg('git', 12)} GitHub: <b>${escHtml(gh.repo_url || '미지정')}</b> (${escHtml(gh.branch || 'main')}) · ${gh.auto_push ? '<span style="color:#065f46">자동푸시 ON</span>' : '<span style="color:#475569">수동</span>'}</span>
                <div style="display:flex;gap:7px;align-items:center">
-                 <button type="button" class="btn-team-git-pull" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">Pull</button>
-                 <button type="button" class="btn-team-git-push" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0f6848;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">Commit &amp; Push</button>
-                 <button type="button" class="btn-team-git-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-repo="${escHtml(gh.repo_url || '')}" data-branch="${escHtml(gh.branch || 'main')}" style="border:0;background:transparent;color:#475569;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">변경</button>
+                 <button type="button" class="btn-team-git-pull" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">Pull</button>
+                 <button type="button" class="btn-team-git-push" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0f6848;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">Commit &amp; Push</button>
+                 <button type="button" class="btn-team-git-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-repo="${escHtml(gh.repo_url || '')}" data-branch="${escHtml(gh.branch || 'main')}" style="border:0;background:transparent;color:#475569;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">변경</button>
                </div>
              </div>`
-          : `<div class="team-folder-row" style="border-top:1px dashed #e2e8f0;padding-top:4px;margin-top:2px;color:#64748b;font-size:10px">
+          : `<div class="team-folder-row" style="border-top:1px dashed #e2e8f0;padding-top:4px;margin-top:2px;color:#475569;font-size:10.5px">
                <span>${uiSvg('git', 12)} GitHub 저장소 미지정</span>
-               <button type="button" class="btn-team-git-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-repo="" data-branch="${escHtml(gh.branch || 'main')}" style="border:0;background:transparent;color:#0f172a;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">+ GitHub 저장소 연결</button>
+               <button type="button" class="btn-team-git-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-repo="" data-branch="${escHtml(gh.branch || 'main')}" style="border:0;background:transparent;color:#0f172a;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">+ GitHub 저장소 연결</button>
              </div>`;
 
         const fgLineHtml = fg.enabled
           ? `<div class="team-folder-row" style="border-top:1px dashed #e9d5ff;padding-top:5px;margin-top:2px">
                <span style="color:#6d28d9;font-weight:700">${uiSvg('palette', 12)} Figma: <b>${escHtml(fg.file_name || fg.file_key || '연결됨')}</b></span>
                <div style="display:flex;gap:7px;align-items:center">
-                 <button type="button" class="btn-team-figma-sync" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="${escHtml(fg.file_url || '')}" style="border:0;background:transparent;color:#6d28d9;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">동기화</button>
-                 <button type="button" class="btn-team-figma-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="${escHtml(fg.file_url || '')}" style="border:0;background:transparent;color:#475569;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">변경</button>
+                 <button type="button" class="btn-team-figma-sync" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="${escHtml(fg.file_url || '')}" style="border:0;background:transparent;color:#6d28d9;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">동기화</button>
+                 <button type="button" class="btn-team-figma-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="${escHtml(fg.file_url || '')}" style="border:0;background:transparent;color:#475569;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">변경</button>
                </div>
              </div>`
-          : `<div class="team-folder-row" style="border-top:1px dashed #e2e8f0;padding-top:4px;margin-top:2px;color:#64748b;font-size:10px">
+          : `<div class="team-folder-row" style="border-top:1px dashed #e2e8f0;padding-top:4px;margin-top:2px;color:#475569;font-size:10.5px">
                <span>${uiSvg('palette', 12)} Figma 시안 미연결</span>
-               <button type="button" class="btn-team-figma-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="" style="border:0;background:transparent;color:#6d28d9;font-weight:800;font-size:10px;cursor:pointer;padding:0;text-decoration:underline">+ Figma 시안 연결</button>
+               <button type="button" class="btn-team-figma-bind" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-url="" style="border:0;background:transparent;color:#6d28d9;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">+ Figma 시안 연결</button>
              </div>`;
 
         const dcSum = window.__NEXUS_DESIGN_CATALOG_SUMMARY || null;
@@ -8100,20 +8378,20 @@
           ? `<div class="team-folder-row" style="border-top:1px dashed #c4b5fd;padding-top:5px;margin-top:2px">
                <span id="teamDesignCatalogLabel" style="color:#5b21b6;font-weight:700">${uiSvg('layers', 12)} 디자인 카탈로그 (${escHtml(dcCountTxt)}) · 기준 테마: <b>${escHtml(dcThemeTitle)}</b></span>
                <div style="display:flex;gap:8px;align-items:center">
-                 <a href="design-catalog.html" style="color:#6d28d9;font-weight:800;font-size:10px;text-decoration:underline">카탈로그·포트폴리오 열기 ↗</a>
-                 <a href="knowledge-base.html" style="color:#0f6848;font-weight:800;font-size:10px;text-decoration:underline">지식 그래프 ↗</a>
+                 <a href="design-catalog.html" style="color:#6d28d9;font-weight:800;font-size:10.5px;text-decoration:underline">카탈로그·포트폴리오 열기 ↗</a>
+                 <a href="knowledge-base.html" style="color:#0f6848;font-weight:800;font-size:10.5px;text-decoration:underline">지식 그래프 ↗</a>
                </div>
              </div>`
           : (t.id === 'team-rnd'
             ? `<div class="team-folder-row" style="border-top:1px dashed #a7f3d0;padding-top:4px;margin-top:2px">
                  <span style="color:#065f46;font-weight:700">${uiSvg('book', 12)} 내부 마크다운 지식베이스 &amp; 리서치 볼트 연동</span>
-                 <a href="knowledge-base.html" style="color:#0f6848;font-weight:800;font-size:10px;text-decoration:underline">지식 그래프 열기 ↗</a>
+                 <a href="knowledge-base.html" style="color:#0f6848;font-weight:800;font-size:10.5px;text-decoration:underline">지식 그래프 열기 ↗</a>
                </div>`
             : '');
 
         const gdLineHtml = gd.configured_enabled
           ? `<div class="team-folder-row" style="border-top:1px dashed #cbd5e1;padding-top:5px;margin-top:2px">
-               <span style="color:#0369a1;font-weight:700">${uiSvg('cloud', 12)} 클라우드 폴더명: <b>${escHtml(gd.folder_name)}</b> ${gd.connected ? '<span style="color:#15803d">(자동 업로드 ON)</span>' : '<span style="color:#b45309">(로그인 대기)</span>'}</span>
+               <span style="color:#0369a1;font-weight:700">${uiSvg('cloud', 12)} 클라우드 폴더명: <b>${escHtml(gd.folder_name)}</b> ${gd.connected ? '<span style="color:#065f46">(자동 업로드 ON)</span>' : '<span style="color:#92400e">(로그인 대기)</span>'}</span>
                <div style="display:flex;gap:8px;align-items:center">
                  <button type="button" class="btn-change-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">다른 웹 폴더 선택</button>
                  <a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;font-size:10.5px;text-decoration:underline">웹 열기 ↗</a>
@@ -8124,62 +8402,55 @@
                <button type="button" class="btn-quick-team-gdrive" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="border:0;background:transparent;color:#0369a1;font-weight:800;font-size:10.5px;cursor:pointer;padding:0;text-decoration:underline">${gdGlobal.connected ? '+ 클라우드 전용폴더 자동생성' : '구글 계정 연결하기'}</button>
              </div>`;
 
+        const headEngine = CLI_SHORT[r.head] || r.head || 'AGY SDK';
+        const builderEngine = CLI_SHORT[r.builder] || r.builder || headEngine;
+        const reviewerEngine = CLI_SHORT[r.reviewer] || r.reviewer || headEngine;
+        const enginesUniform = headEngine === builderEngine && builderEngine === reviewerEngine;
+        const roleMiniHtml = enginesUniform
+          ? `전 파트 엔진: <b>${escHtml(headEngine)}</b>`
+          : `HEAD: <b>${escHtml(headEngine)}</b> · BUILDER: <b>${escHtml(builderEngine)}</b> · REVIEWER: <b>${escHtml(reviewerEngine)}</b>`;
+
+        const modePillHtml = t.orchestrator_mode === 'carbon'
+          ? `<span class="orch-tier-pill ultra">${uiSvg('sparkles', 11)} Carbon</span>`
+          : t.orchestrator_mode === 'argon'
+            ? `<span class="orch-tier-pill pro">${uiSvg('layers', 11)} Argon</span>`
+            : `<span class="orch-tier-pill free">${uiSvg('zap', 11)} Standard/전역</span>`;
+
+        const shortFolderName = isCloudPrimary
+          ? (gd.folder_name || 'Google Drive')
+          : formatShortFolderLabel(ws.display_path || ws.effective_dir || 'deliverables/');
+
+        const connectedMetaBadges = [
+          gd.configured_enabled ? `<span class="dash-meta-conn-chip">${uiSvg('cloud', 11)} Drive</span>` : '',
+          gh.enabled ? `<span class="dash-meta-conn-chip">${uiSvg('git', 11)} GitHub</span>` : '',
+          fg.enabled ? `<span class="dash-meta-conn-chip">${uiSvg('palette', 11)} Figma</span>` : '',
+          nonAsciiWarn
+        ].filter(Boolean).join('');
+
         return `
-          <div class="team-ws-card ${t.is_active ? 'is-active-team' : ''}" style="border-left-color:${escHtml(color)}">
+          <div class="team-ws-card ${t.is_active ? 'is-active-team' : ''} ${isDetailsOpen ? 'is-details-open' : ''}" data-card-tid="${escHtml(t.id)}">
             <div class="team-ws-head">
-              <div>
+              <div class="team-ws-head-main">
                 <div class="team-ws-title-row">
                   <span class="team-floor-pill" style="border-color:${escHtml(color)}44;color:${escHtml(wcagSafeAccent(color))}">${uiSvg('building', 12)} ${escHtml(t.floor)}</span>
                   <span class="team-ws-name">${escHtml(t.name)}</span>
+                  <span class="dash-team-count-chip">${members.length}명</span>
                   ${t.is_active
-            ? `<span class="team-active-pill">${uiSvg('check', 11)} 현재 기본 작업팀</span>`
-            : `<button type="button" class="btn small btn-set-active-team" data-tid="${escHtml(t.id)}" style="min-height:24px;padding:0 8px;font-size:10.5px">기본 팀으로 전환</button>`}
-                  ${t.orchestrator_mode === 'carbon'
-            ? `<span class="orch-tier-pill ultra">${uiSvg('sparkles', 11)} Carbon</span>`
-            : t.orchestrator_mode === 'argon'
-              ? `<span class="orch-tier-pill pro">${uiSvg('layers', 11)} Argon</span>`
-              : `<span class="orch-tier-pill free">${uiSvg('zap', 11)} Standard/전역</span>`}
+            ? `<span class="team-active-pill">${uiSvg('check', 11)} 기본팀</span>`
+            : `<button type="button" class="btn small btn-set-active-team" data-tid="${escHtml(t.id)}">기본팀 전환</button>`}
                 </div>
-                ${t.description ? `<div class="team-ws-desc">${escHtml(t.description)}</div>` : ''}
+                ${t.description ? `<div class="team-ws-desc" title="${escHtml(t.description)}">${escHtml(t.description)}</div>` : ''}
               </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                <span data-team-status-pill="${escHtml(t.id)}" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#15803d;background:#dcfce7;padding:3px 8px;border-radius:999px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a"></span>대기 중</span>
-                <button type="button" class="btn small btn-stop-team-mission" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="display:none;min-height:26px;padding:0 8px;font-size:10px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">■ 이 팀 정지</button>
-                <span data-team-active-count="${escHtml(t.id)}" style="font-size:10px;font-weight:800;color:${Number(t.active_mission_count || 0) > 0 ? '#1d4ed8' : '#475569'};background:${Number(t.active_mission_count || 0) > 0 ? '#dbeafe' : '#f1f5f9'};padding:3px 8px;border-radius:6px">진행 중 ${Number(t.active_mission_count || 0)}건</span>
+              <div class="team-ws-head-status">
+                <span data-team-status-pill="${escHtml(t.id)}" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#065f46;background:#dcfce7;padding:3px 8px;border-radius:999px"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981"></span>대기 중</span>
+                <button type="button" class="btn small btn-stop-team-mission" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" style="display:none;min-height:26px;padding:0 8px;font-size:11px;color:#b91c1c;border-color:#fecaca;background:#fef2f2">■ 정지</button>
+                <span data-team-active-count="${escHtml(t.id)}" style="font-size:11px;font-weight:700;color:${Number(t.active_mission_count || 0) > 0 ? '#1d4ed8' : '#475569'};background:${Number(t.active_mission_count || 0) > 0 ? '#dbeafe' : '#f1f5f9'};padding:3px 8px;border-radius:6px">진행 ${Number(t.active_mission_count || 0)}건</span>
               </div>
-            </div>
-
-            <div class="team-members-strip">
-              <div class="team-member-chips">${memberChipsHtml}</div>
-              <div class="team-role-mini">HEAD: <b>${escHtml(CLI_SHORT[r.head] || r.head)}</b> · BUILDER: <b>${escHtml(CLI_SHORT[r.builder] || r.builder)}</b> · REVIEWER: <b>${escHtml(CLI_SHORT[r.reviewer] || r.reviewer)}</b></div>
-            </div>
-
-            <div class="team-folder-box">
-              <div class="team-folder-row">
-                <span style="font-weight:800;color:${(isCloudPrimary || ws.is_google_drive_local) ? '#0369a1' : '#0f172a'}">${isCloudPrimary ? `${uiSvg('cloud', 12)} Google Drive 클라우드 전용 폴더` : (ws.is_google_drive_local ? `${uiSvg('cloud', 12)} 로컬 마운트 드라이브 폴더` : (ws.is_default ? (ws.active_project_dir ? `${uiSvg('folder', 12)} 프로젝트 기반 작업 폴더 (자동 명명)` : `${uiSvg('folder', 12)} 프로젝트 기반 자동 폴더 (별도 미지정)`) : `${uiSvg('folder', 12)} 팀 전용 작업 폴더`))}</span>
-                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                  ${nonAsciiWarn}
-                  <span style="background:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#dcfce7' : '#fee2e2'};color:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#15803d' : '#b91c1c'};padding:1.5px 6px;border-radius:5px;font-size:10px;font-weight:800">${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '✓ 연결됨' : '확인 필요'}</span>
-                  <span style="font-size:10.5px;color:#475569;font-weight:700">프로젝트 ${ws.project_count || 0} · 리포트 ${ws.report_count || 0} · 파일 ${ws.file_count || 0}</span>
-                </div>
-              </div>
-              <div class="team-folder-path">${isCloudPrimary ? `<a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline;word-break:break-all">${escHtml(cloudWebUrl)}</a>` : escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}${(!isCloudPrimary && ws.is_default && !ws.active_project_dir) ? ` <span style="color:#475569;font-size:10px">(시작 시 YYYYMMDD_프로젝트명으로 자동 생성)</span>` : ''}</div>
-              ${gdLineHtml}
-              ${ghLineHtml}
-              ${fgLineHtml}
-              ${dcLineHtml}
-            </div>
-
-            <div class="team-ws-actions">
-              <button type="button" class="btn small btn-team-open-exp" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloudPrimary ? escHtml(cloudWebUrl) : ''}" style="height:28px;padding:0 9px;font-size:10px">${isCloudPrimary ? `${uiSvg('cloud', 12)} 웹 폴더 열기 ↗` : `${uiSvg('folder', 12)} 폴더 열기`}</button>
-              <button type="button" class="btn small btn-team-browse-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}" style="height:28px;padding:0 9px;font-size:10px">${uiSvg('folderOpen', 12)} 작업 폴더 변경</button>
-              <button type="button" class="btn small btn-team-edit" data-tid="${escHtml(t.id)}" style="height:28px;padding:0 10px;font-size:10px">${uiSvg('edit', 12)} 팀 &amp; 폴더 상세편집</button>
-              <a href="settings.html?team=${encodeURIComponent(t.id)}#triadGoalForm" class="btn small" style="min-height:28px;padding:0 10px;font-size:10.5px;margin-left:auto;color:${escHtml(wcagSafeAccent(color))};border-color:${escHtml(color)}55;background:${escHtml(color)}0d">${uiSvg('sliders', 12)} 상세 설정 ↗</a>
             </div>
 
             <div class="team-dispatch-box">
               <div class="team-dispatch-head-row">
-                <span style="font-size:10.5px;font-weight:800;color:${escHtml(wcagSafeAccent(color))}">${uiSvg('send', 12)} [${escHtml(t.name)}] 전용 프로젝트 지시창 (타 팀 프로젝트와 동시 가동 가능)</span>
+                <span class="team-dispatch-label">${uiSvg('send', 12)} 프로젝트 지시</span>
                 ${buildDispatchFolderSwitchButtonsHtml(t.id)}
               </div>
               ${buildDispatchContinueBarHtml(t.id, t.name, ws.effective_dir || '', ws.recent_project_folders || [])}
@@ -8190,19 +8461,80 @@
                   <option value="deep">Deep (심층)</option>
                   <option value="ask">간단 질문 (즉답)</option>
                 </select>
-                <input type="text" class="team-dispatch-input" placeholder="[${escHtml(t.name)}]에 맡길 프로젝트 목표(Goal) 입력..." aria-label="${escHtml(t.name)} 업무지시 입력" required>
+                <input type="text" class="team-dispatch-input" placeholder="${escHtml(t.name)}에 지시할 목표(Goal) 입력..." aria-label="${escHtml(t.name)} 업무지시 입력" required>
                 <button type="button" class="vinco-mic-btn btn-team-dispatch-mic" title="마이크로 음성 지시 입력 (클릭 시 녹음 시작·종료)" aria-label="${escHtml(t.name)} 음성 지시 입력"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg><span>음성</span></button>
-                <button type="submit" class="team-dispatch-btn" style="background:${escHtml(wcagSafeAccent(color))}">프로젝트 시작 ↗</button>
+                <button type="submit" class="team-dispatch-btn">실행 ↗</button>
               </form>
-              <div class="team-live-progress-strip" data-team-live-strip="${escHtml(t.id)}" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;font-size:10.5px;line-height:1.5"></div>
+              <div class="team-live-progress-strip" data-team-live-strip="${escHtml(t.id)}" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;font-size:11px;line-height:1.5"></div>
               <div class="team-dispatch-status" data-status-tid="${escHtml(t.id)}"></div>
+            </div>
+
+            <div class="team-ws-meta-bar">
+              <div class="team-ws-meta-info">
+                <span class="team-ws-meta-members" title="${escHtml(members.map(m => `#${m.id} ${m.name}`).join(', '))}">${uiSvg('users', 12)} ${previewMembersTxt}</span>
+                <span class="team-ws-meta-folder" title="${escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}">${uiSvg(isCloudPrimary ? 'cloud' : 'folder', 12)} ${escHtml(shortFolderName)}</span>
+                ${connectedMetaBadges}
+              </div>
+              <div class="team-ws-meta-actions">
+                <button type="button" class="btn small btn-team-open-exp" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.active_project_dir || ws.effective_dir || '')}" data-cloud-url="${isCloudPrimary ? escHtml(cloudWebUrl) : ''}">${isCloudPrimary ? `${uiSvg('cloud', 12)} Drive ↗` : `${uiSvg('folder', 12)} 폴더`}</button>
+                <button type="button" class="btn small btn-toggle-team-card-details" data-tid="${escHtml(t.id)}" aria-expanded="${isDetailsOpen ? 'true' : 'false'}">폴더 · 연동 · 팀원 ${isDetailsOpen ? '▴' : '▾'}</button>
+              </div>
+            </div>
+
+            <div class="team-ws-drawer">
+              <div class="team-members-strip">
+                <div class="team-member-chips">${memberChipsHtml}</div>
+                <div class="team-drawer-engine-meta">
+                  <div class="team-role-mini">${roleMiniHtml}</div>
+                  ${modePillHtml}
+                </div>
+              </div>
+
+              <div class="team-folder-box">
+                <div class="team-folder-row">
+                  <span style="font-weight:700;color:${(isCloudPrimary || ws.is_google_drive_local) ? '#0369a1' : '#0f172a'}">${isCloudPrimary ? `${uiSvg('cloud', 12)} Google Drive 클라우드 전용 폴더` : (ws.is_google_drive_local ? `${uiSvg('cloud', 12)} 로컬 마운트 드라이브 폴더` : (ws.is_default ? (ws.active_project_dir ? `${uiSvg('folder', 12)} 프로젝트 기반 작업 폴더 (자동 명명)` : `${uiSvg('folder', 12)} 프로젝트 기반 자동 폴더 (별도 미지정)`) : `${uiSvg('folder', 12)} 팀 전용 작업 폴더`))}</span>
+                  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                    <span style="background:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#dcfce7' : '#fee2e2'};color:${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '#065f46' : '#b91c1c'};padding:2px 6px;border-radius:5px;font-size:10.5px;font-weight:700">${(isCloudPrimary ? gd.connected : ws.is_accessible) ? '✓ 연결됨' : '확인 필요'}</span>
+                    <span style="font-size:11px;color:#475569;font-weight:600">프로젝트 ${ws.project_count || 0} · 리포트 ${ws.report_count || 0} · 파일 ${ws.file_count || 0}</span>
+                  </div>
+                </div>
+                <div class="team-folder-path">${isCloudPrimary ? `<a href="${escHtml(cloudWebUrl)}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline;word-break:break-all">${escHtml(cloudWebUrl)}</a>` : escHtml(ws.display_path || ws.effective_dir || 'deliverables/')}${(!isCloudPrimary && ws.is_default && !ws.active_project_dir) ? ` <span style="color:#475569;font-size:10.5px">(시작 시 YYYYMMDD_프로젝트명으로 자동 생성)</span>` : ''}</div>
+                ${gdLineHtml}
+                ${ghLineHtml}
+                ${fgLineHtml}
+                ${dcLineHtml}
+              </div>
+
+              <div class="team-ws-actions">
+                <button type="button" class="btn small btn-team-browse-dir" data-tid="${escHtml(t.id)}" data-tname="${escHtml(t.name)}" data-dir="${escHtml(ws.effective_dir || '')}">${uiSvg('folderOpen', 12)} 작업 폴더 변경</button>
+                <button type="button" class="btn small btn-team-edit" data-tid="${escHtml(t.id)}">${uiSvg('edit', 12)} 팀 &amp; 폴더 상세편집</button>
+                <a href="settings.html?team=${encodeURIComponent(t.id)}#triadGoalForm" class="btn small" style="margin-left:auto">${uiSvg('sliders', 12)} 상세 설정 ↗</a>
+              </div>
             </div>
           </div>
         `;
       }).join('');
 
+      syncAllTeamDetailsToggleLabel();
+
+      gridEl.querySelectorAll('.btn-toggle-team-card-details').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tid = btn.dataset.tid;
+          if (!tid) return;
+          const card = btn.closest('.team-ws-card');
+          const willOpen = !expandedTeamCardIds.has(tid);
+          if (willOpen) expandedTeamCardIds.add(tid);
+          else expandedTeamCardIds.delete(tid);
+          card?.classList.toggle('is-details-open', willOpen);
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          btn.textContent = `폴더 · 연동 · 팀원 ${willOpen ? '▴' : '▾'}`;
+          syncAllTeamDetailsToggleLabel();
+        });
+      });
+
       bindDispatchFolderConnectControls(gridEl);
       teams.forEach(t => syncDispatchContinueUiForKey(gridEl, t.id));
+      enhanceCustomSelects(gridEl);
 
       gridEl.querySelectorAll('.btn-team-dispatch-mic').forEach(micBtn => {
         micBtn.addEventListener('click', () => {
@@ -8621,6 +8953,7 @@
   function bindTeamDispatchFormsInContainer(containerEl) {
     if (!containerEl) return;
     bindDispatchFolderConnectControls(containerEl);
+    enhanceCustomSelects(containerEl);
     containerEl.querySelectorAll('.per-team-project-form').forEach(form => {
       const fKey = form.dataset.fstateKey || form.dataset.tid;
       if (fKey) syncDispatchContinueUiForKey(containerEl, fKey);
@@ -9002,6 +9335,9 @@
   }
 
   function renderDashboardApprovalCenter(data) {
+    const approvalSec = document.getElementById('dashboardMyAiOfficeSection');
+    const inlineHintEl = document.getElementById('dashboardApprovalInlineHint');
+    const histToggleBtn = document.getElementById('btnToggleApprovalHistory');
     const listBox = document.getElementById('dashboardApprovalCardsList');
     const cntBadge = document.getElementById('dashboardApprovalCountBadge');
     const approveAllBtn = document.getElementById('btnApproveAllPendingMissions');
@@ -9010,6 +9346,15 @@
     const pendingList = data.missions.filter(m => m && m.status === 'AWAITING_APPROVAL');
     const runningList = data.missions.filter(m => m && m.status === 'RUNNING');
     const recentApproved = data.missions.filter(m => m && m.status === 'DONE' && m.approved_by_user).slice(0, 2);
+
+    if (histToggleBtn && !histToggleBtn.dataset.bound) {
+      histToggleBtn.dataset.bound = '1';
+      histToggleBtn.addEventListener('click', () => {
+        showEmptyApprovalHistory = !showEmptyApprovalHistory;
+        lastApprovalCenterStamp = '';
+        renderDashboardApprovalCenter(latestActivitySnapshot);
+      });
+    }
 
     if (cntBadge) {
       if (pendingList.length > 0) {
@@ -9049,7 +9394,26 @@
       }
     }
 
+    const isEmptyQuiet = pendingList.length === 0 && runningList.length === 0;
+    if (histToggleBtn) {
+      if (isEmptyQuiet && recentApproved.length > 0) {
+        histToggleBtn.style.display = 'inline-flex';
+        histToggleBtn.textContent = `최근 승인 ${recentApproved.length}건 ${showEmptyApprovalHistory ? '접기 ▴' : '보기 ▾'}`;
+      } else {
+        histToggleBtn.style.display = 'none';
+      }
+    }
+    if (approvalSec) {
+      approvalSec.classList.toggle('is-empty-approval', isEmptyQuiet && !showEmptyApprovalHistory);
+    }
+    if (inlineHintEl) {
+      inlineHintEl.textContent = recentApproved.length
+        ? '현재 결재 대기 0건'
+        : '현재 결재 대기 항목 없음 · 팀 프로젝트 완료 시 이곳에 결재 카드가 자동 표시됩니다';
+    }
+
     const stamp = JSON.stringify({
+      h: showEmptyApprovalHistory,
       p: pendingList.map(m => [m.mission_id, m.updated_at]),
       r: runningList.map(m => [m.mission_id, (m.steps || []).length]),
       d: recentApproved.map(m => [m.mission_id, m.approved_at])
@@ -9061,15 +9425,15 @@
 
     if (pendingList.length === 0) {
       const runningNoticeHtml = runningList.length
-        ? `<div style="padding:10px 13px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:11px;font-weight:700">${uiSvg('zap', 12)} 현재 <b>${runningList.length}개 팀</b>에서 프로젝트를 수행 중입니다 (${runningList.map(rm => `[${escHtml(rm.team_name || '팀')} · ${escHtml(rm.mission_id)}]`).join(', ')}). 파트 상호검토 후 통합보고가 도착하면 즉시 이곳에 결재 카드가 생성됩니다.</div>`
+        ? `<div style="padding:10px 13px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:11.5px;font-weight:700">${uiSvg('zap', 12)} 현재 <b>${runningList.length}개 팀</b>에서 프로젝트를 수행 중입니다 (${runningList.map(rm => `[${escHtml(rm.team_name || '팀')} · ${escHtml(rm.mission_id)}]`).join(', ')}). 파트 상호검토 후 통합보고가 도착하면 즉시 이곳에 결재 카드가 생성됩니다.</div>`
         : '';
       const recentHtml = recentApproved.length
-        ? `<div style="display:flex;flex-direction:column;gap:5px;margin-top:4px"><span style="font-size:10px;font-weight:800;color:#64748b">최근 대표 최종 승인 완료 내역</span>${recentApproved.map(am => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:10.5px"><span>${uiSvg('checkCircle', 12)} <b>[${escHtml(am.team_name || '기본팀')} · ${escHtml(am.mission_id)}]</b> ${escHtml(am.goal || '')}</span>${am.deliverable_file ? `<a href="${escHtml(am.deliverable_file)}" target="_blank" style="color:#0f6848;font-weight:800;white-space:nowrap">통합보고서 ↗</a>` : ''}</div>`).join('')}</div>`
+        ? `<div style="display:flex;flex-direction:column;gap:5px;margin-top:4px"><span style="font-size:11px;font-weight:700;color:#475569">최근 대표 최종 승인 완료 내역</span>${recentApproved.map(am => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11.5px"><span>${uiSvg('checkCircle', 12)} <b>[${escHtml(am.team_name || '기본팀')} · ${escHtml(am.mission_id)}]</b> ${escHtml(am.goal || '')}</span>${am.deliverable_file ? `<a href="${escHtml(am.deliverable_file)}" target="_blank" style="color:#0f6848;font-weight:800;white-space:nowrap">통합보고서 ↗</a>` : ''}</div>`).join('')}</div>`
         : '';
       listBox.innerHTML = `
         ${runningNoticeHtml}
-        <div style="padding:16px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;text-align:center;color:#475569;font-size:11.5px">
-          현재 대표님의 최종 결재를 기다리는 미결 항목이 없습니다. 상단 <b>팀별 프로젝트 지시창</b>에서 팀마다 원하는 프로젝트를 실행해 보세요!
+        <div style="padding:14px;border-radius:9px;background:#f8fafc;border:1px dashed #cbd5e1;text-align:center;color:#475569;font-size:12px">
+          현재 대표님의 최종 결재를 기다리는 미결 항목이 없습니다. 아래 <b>팀별 프로젝트 지시창</b>에서 팀마다 원하는 프로젝트를 실행해 보세요.
         </div>
         ${recentHtml}
       `;
@@ -9923,6 +10287,27 @@
         const d = await res.json().catch(() => ({}));
         if (d.teams_summary) renderTeamsAndWorkspacesDashboard(d.teams_summary);
       } catch (_) { }
+    });
+    document.getElementById('btnDashToggleAllTeamDetails')?.addEventListener('click', (ev) => {
+      const btn = ev.currentTarget;
+      const cards = Array.from(document.querySelectorAll('#dashboardTeamsGrid .team-ws-card'));
+      if (!cards.length) return;
+      const shouldOpenAll = !cards.every(c => c.classList.contains('is-details-open'));
+      cards.forEach(c => {
+        const tid = c.dataset.cardTid;
+        if (tid) {
+          if (shouldOpenAll) expandedTeamCardIds.add(tid);
+          else expandedTeamCardIds.delete(tid);
+        }
+        c.classList.toggle('is-details-open', shouldOpenAll);
+        const cardToggleBtn = c.querySelector('.btn-toggle-team-card-details');
+        if (cardToggleBtn) {
+          cardToggleBtn.setAttribute('aria-expanded', shouldOpenAll ? 'true' : 'false');
+          cardToggleBtn.textContent = `폴더 · 연동 · 팀원 ${shouldOpenAll ? '▴' : '▾'}`;
+        }
+      });
+      btn.textContent = shouldOpenAll ? '전체 상세 접기' : '전체 상세 펼치기';
+      btn.setAttribute('aria-pressed', shouldOpenAll ? 'true' : 'false');
     });
     document.getElementById('btnRefreshTeamsDashboard')?.addEventListener('click', () => {
       apiFetch('/ops/teams?refresh=1', { cache: 'no-store' })
@@ -11600,10 +11985,10 @@
       wakeBtn.setAttribute('aria-pressed', String(hfRunning));
 
       let iconMode = 'mic';
-      let labelText = '호출어 대기 OFF';
+      let labelText = '호출어 OFF';
       if (!hfRunning) {
         iconMode = 'mic';
-        labelText = '호출어 대기 OFF';
+        labelText = '호출어 OFF';
       } else if (isConfirmedFlash) {
         iconMode = 'rec';
         labelText = `발화 수신 완료 (${hfActiveWakeWord || primaryWake})`;
@@ -11905,10 +12290,10 @@
       const wakeCfgBtn = document.createElement('button');
       wakeCfgBtn.type = 'button';
       wakeCfgBtn.id = 'topWakeConfigBtn';
-      wakeCfgBtn.className = 'vinco-voice-toggle-btn compact';
+      wakeCfgBtn.className = 'vinco-voice-toggle-btn compact icon-only';
       wakeCfgBtn.title = '호출어 및 발화 수신 시간 빠른 설정';
       wakeCfgBtn.setAttribute('aria-label', '호출어 및 발화 수신 시간 설정 열기');
-      wakeCfgBtn.innerHTML = `${ICONS.sliders}<span>호출어 설정</span>`;
+      wakeCfgBtn.innerHTML = ICONS.sliders;
       wakeCfgBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         const pop = ensureWakeSettingsPopover();
@@ -11930,15 +12315,19 @@
           { toastMessage: nextMuted ? 'AI 음성 출력을 음소거했습니다.' : 'AI 음성 출력이 활성화되었습니다.' }
         );
       });
+      const voiceGroup = document.createElement('div');
+      voiceGroup.className = 'vinco-topbar-voice-group';
+      voiceGroup.setAttribute('role', 'group');
+      voiceGroup.setAttribute('aria-label', '음성 및 호출어 제어');
+      voiceGroup.appendChild(wakeBtn);
+      voiceGroup.appendChild(wakeCfgBtn);
+      voiceGroup.appendChild(btn);
+
       const firstBtn = topActions.querySelector('.icon-button, .top-user');
       if (firstBtn) {
-        topActions.insertBefore(wakeBtn, firstBtn);
-        topActions.insertBefore(wakeCfgBtn, firstBtn);
-        topActions.insertBefore(btn, firstBtn);
+        topActions.insertBefore(voiceGroup, firstBtn);
       } else {
-        topActions.appendChild(wakeBtn);
-        topActions.appendChild(wakeCfgBtn);
-        topActions.appendChild(btn);
+        topActions.appendChild(voiceGroup);
       }
       syncTopbarAndPanels();
     }
@@ -13053,14 +13442,18 @@
       const effSec = getEffectiveSecretaryObj();
       const secs = state.secretaries.length ? state.secretaries : getDesignatedSecretariesLocal();
       const badgeCount = state.pending_proposals.length + state.awaiting_missions.length;
+      const cleanSecName = String(effSec.name || '').replace(/^전담\s*비서\s*/u, '').trim() || effSec.name || '서연';
 
       const topBtn = document.getElementById('topSecretaryOpenBtn');
       if (topBtn) {
-        topBtn.innerHTML = `${uiSvg('clipboard', 13)} 전담 비서${badgeCount > 0 ? ` <span class="sec-count-pill">${badgeCount}</span>` : ''}`;
+        topBtn.innerHTML = `${uiSvg('clipboard', 13)} 전담 비서 · ${escHtml(cleanSecName)}${badgeCount > 0 ? ` <span class="sec-count-pill">${badgeCount}</span>` : ''}`;
       }
       const fabBtn = document.getElementById('vincoSecretaryFab');
       if (fabBtn) {
-        fabBtn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px">${uiSvg('clipboard', 13)} 전담 비서 · ${escHtml(effSec.name)}</span>${badgeCount > 0 ? `<em class="sec-count-pill">${badgeCount}</em>` : ''}`;
+        const fabLabel = `전담 비서 · ${cleanSecName} 대화창 열기`;
+        fabBtn.title = fabLabel;
+        fabBtn.setAttribute('aria-label', fabLabel);
+        fabBtn.innerHTML = `${uiSvg('clipboard', 20)}${badgeCount > 0 ? `<em class="sec-count-pill">${badgeCount}</em>` : ''}`;
       }
 
       const modeTag = document.getElementById('secDockModeTag');
@@ -13141,7 +13534,8 @@
         fab.id = 'vincoSecretaryFab';
         fab.className = 'vinco-secretary-fab';
         fab.title = '전담 비서 전용 대화창 열기';
-        fab.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px">${uiSvg('clipboard', 13)} 전담 비서</span>`;
+        fab.setAttribute('aria-label', '전담 비서 전용 대화창 열기');
+        fab.innerHTML = uiSvg('clipboard', 20);
         fab.addEventListener('click', () => openDock(true));
         document.body.appendChild(fab);
 
@@ -13566,7 +13960,27 @@
   }
   setupMobileSidebarDrawer();
 
+  enhanceCustomSelects(document.body);
+  let pendingCselectEnhanceRaf = 0;
+  if (typeof MutationObserver === 'function' && document.body) {
+    const bodySelectObserver = new MutationObserver((mutations) => {
+      const hasAddedSelect = mutations.some(m => {
+        if (m.target?.id === 'vincoCselectPortalMenu' || m.target?.closest?.('.vinco-cselect')) return false;
+        return Array.from(m.addedNodes || []).some(n =>
+          n && n.nodeType === 1 && (n.tagName === 'SELECT' || (n.querySelector && n.querySelector('select:not([multiple])')))
+        );
+      });
+      if (!hasAddedSelect || pendingCselectEnhanceRaf) return;
+      pendingCselectEnhanceRaf = requestAnimationFrame(() => {
+        pendingCselectEnhanceRaf = 0;
+        enhanceCustomSelects(document.body);
+      });
+    });
+    bodySelectObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
   // 전역 참조 노출 (개발자 콘솔 또는 기타 스크립트 연동)
+  window.enhanceVincoCustomSelects = enhanceCustomSelects;
   window.CharacterEngine = CharacterEngine;
   window.modularAgents = modularAgents;
   window.openCliSettingsModal = openCliSettingsModal;

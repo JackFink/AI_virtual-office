@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VINCO · 멀티팀 프로젝트 운영 현황판</title>
-  <link rel="stylesheet" href="styles.css?v=triad94">
+  <link rel="stylesheet" href="styles.css?v=triad104">
 </head>
 
 <body data-page="dashboard">
@@ -26,38 +26,21 @@
         <a class="nav-link" href="design-catalog.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="nav-text">디자인 카탈로그</span><span class="nav-pill">30</span></a>
         <a class="nav-link" href="knowledge-base.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.1 7.2 15.8 7"/><path d="M7.3 8.1 10.7 15.8"/><path d="M16.7 9.1 13.3 15.8"/></svg></span><span class="nav-text">지식베이스 · 그래프</span></a>
         <a class="nav-link" href="bots.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg></span><span class="nav-text">자율 AI 봇</span><span class="nav-pill">BOT</span></a>
-        <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
-        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
         <a class="nav-link" href="qa-hub.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-text">개발·검증 허브</span><span class="nav-pill">QA</span></a>
-      </nav>
-      <div class="nav-label">운영 기록</div>
-      <nav class="nav-group">
-        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span><span class="nav-text">실행 기록</span></a>
+        <a class="nav-link" href="logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="workspace-card">
-          <div class="workspace-top"><span class="pulse"></span>구독 엔진 상태</div>
-          <div class="workspace-caption" id="sidebarTriadCaption">Antigravity SDK ($0 구독 공유)<br>LEAD · PART_RESEARCH · PART_STRUCTURE · PART_BUILD</div>
-          <div class="usage"><span>미션 단계 예산</span><strong id="sidebarStepUsage">7 / 7</strong></div>
-          <div class="usage-track"><span style="width:100%"></span></div>
-        </div>
-        <div class="profile">
-          <div class="avatar-sm">팀장</div>
-          <div class="profile-copy">
-            <div class="profile-name">프로젝트 관리자</div>
-            <div class="profile-role">로컬 구독 SDK · CLI</div>
-          </div>
-        </div>
+        <nav class="nav-group" aria-label="시스템 설정">
+          <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
+        </nav>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div class="crumbs">작업공간 <span style="padding:0 8px;color:#64748b" aria-hidden="true">/</span> <strong>멀티팀 운영 현황판</strong></div>
+        <div class="crumbs">작업공간 <span style="padding:0 8px;color:#64748b" aria-hidden="true">/</span> <strong>운영 현황판</strong></div>
         <div class="top-actions">
-          <div class="system-pill" id="topSystemPill"><span class="system-dot"></span> <span id="topSystemText">대기 중 · 구독 SDK/CLI 전용</span></div>
-          <button class="icon-button" type="button" aria-label="알림"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notify"></span></button>
-          <div class="top-user">팀장</div>
+          <div class="system-pill" id="topSystemPill"><span class="system-dot"></span> <span id="topSystemText">대기 · Antigravity SDK</span></div>
         </div>
       </header>
 
@@ -66,7 +49,7 @@
           <div>
             <div class="eyebrow">멀티팀 AI 오케스트레이션</div>
             <h1>멀티팀 프로젝트 운영 현황판</h1>
-            <p id="dashboardHeroSubtitle">활성 연결된 로컬 구독 AI 엔진과 팀별 전담 에이전트 편제를 기반으로 병렬 프로젝트 지시, 파트 상호검토, 최종 결재를 관리합니다.</p>
+            <p id="dashboardHeroSubtitle">연결된 로컬 구독 AI 엔진과 전담 에이전트 팀의 실시간 가동·결재 현황을 한눈에 관리합니다.</p>
           </div>
           <div class="heading-actions">
             <a class="btn" href="settings.html">프로젝트 지시 및 설정</a>
@@ -74,15 +57,58 @@
           </div>
         </div>
 
+        <!-- 4열 핵심 운영 지표(KPI) 요약 바 -->
+        <section class="stats-grid dash-kpi-strip" aria-label="실시간 운영 요약 지표">
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>파이프라인 상태</span>
+              <span class="stat-ico ico-mint" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+            </div>
+            <div class="stat-value" id="statActivePhase">STANDBY</div>
+            <div class="stat-foot"><span class="tiny-dot"></span><span id="statActiveSub">6개 팀 · 25명 대기</span></div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>전담 팀 · 에이전트</span>
+              <span class="dash-kpi-tag" id="statTotalAgentsBadge">1개 엔진 · 6개 팀</span>
+            </div>
+            <div class="stat-value" id="statTotalAgents">25<span class="dash-kpi-unit">명</span></div>
+            <div class="stat-foot" id="statTotalAgentsDesc">Antigravity SDK</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>결재 · 승인 산출물</span>
+              <span class="stat-ico ico-blue" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            </div>
+            <div class="stat-value" id="statReviewCount">완료 0건</div>
+            <div class="stat-foot" id="statReviewFoot">최종 승인 완료 · 상호검토 활성</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>실행 가드 · 비용</span>
+              <span class="dash-kpi-tag" id="statDashGuardBadge">$0 구독전용</span>
+            </div>
+            <div class="stat-value" id="statDashGuardValue">AUTO</div>
+            <div class="stat-foot" id="statDashGuardSub">스트림 활동 자동 연장</div>
+          </article>
+        </section>
+
         <!-- 총괄팀장 통합보고 · 대표 최종 결재함 -->
-        <section class="panel" id="dashboardMyAiOfficeSection" style="margin-bottom:20px" aria-label="총괄팀장 통합보고 및 대표 최종 결재함">
+        <section class="panel dash-approval-section is-empty-approval" id="dashboardMyAiOfficeSection" style="margin-bottom:20px" aria-label="총괄팀장 통합보고 및 대표 최종 결재함">
           <div class="panel-head settings-panel-head">
-            <div>
-              <div class="panel-title">총괄팀장 통합보고 · 최종 결재함</div>
+            <div class="dash-approval-head-copy">
+              <div class="dash-approval-title-row">
+                <div class="panel-title">총괄팀장 통합보고 · 최종 결재함</div>
+                <span id="dashboardApprovalInlineHint" class="dash-approval-inline-hint">현재 결재 대기 항목 없음 · 팀 프로젝트 완료 시 결재 카드가 자동 표시됩니다</span>
+              </div>
               <div class="panel-sub">팀별로 수행된 프로젝트 중 파트 실무와 파트장 상호검토가 완료되어 최종 결재가 필요한 항목입니다. 산출물을 확인한 뒤 승인하거나 보완 재지시를 내릴 수 있습니다.</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0">
               <span id="dashboardApprovalCountBadge" class="status review">결재 대기 0건</span>
+              <button type="button" class="btn small" id="btnToggleApprovalHistory" style="display:none">최근 승인 내역 ▾</button>
               <button type="button" class="btn small primary" id="btnApproveAllPendingMissions" style="display:none">대기 항목 일괄 승인</button>
               <a href="office.html" class="btn small">가상 사무실 확인 ↗</a>
             </div>
@@ -97,10 +123,11 @@
           <div class="panel-head settings-panel-head">
             <div>
               <div class="panel-title">팀별 독립 프로젝트 지시 · 작업 폴더</div>
-              <div class="panel-sub">각 팀 전용 입력창에서 여러 프로젝트를 동시에 실행하며, 팀별 로컬 저장 경로와 Google Drive 연결 폴더를 독립적으로 관리합니다.</div>
+              <div class="panel-sub">팀별 입력창에서 프로젝트를 바로 지시하고, 폴더·외부 연동·팀원 상세는 카드 하단에서 펼쳐 관리합니다.</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <span id="dashTeamsCountBadge" class="status running">팀 2개</span>
+              <span id="dashTeamsCountBadge" class="status running">팀 6개</span>
+              <button type="button" class="btn small" id="btnDashToggleAllTeamDetails">전체 상세 펼치기</button>
               <button type="button" class="btn small" id="btnRefreshTeamsDashboard">새로고침</button>
               <button type="button" class="btn small" id="btnDashOpenGdriveModal">Google Drive 연결</button>
               <button type="button" class="btn small primary" id="btnDashCreateTeam">새 팀 구성</button>
@@ -125,7 +152,7 @@
               </div>
               <a href="logs.html" class="text-link">전체 로그 ↗</a>
             </div>
-            <div class="activity-list" id="dashboardActivity">
+            <div class="activity-list dash-scroll-body" id="dashboardActivity">
               <div style="padding:20px;text-align:center;color:var(--muted-subtle);font-size:13px">실시간 파이프라인 실행 이벤트를 불러오는 중입니다</div>
             </div>
           </div>
@@ -141,47 +168,32 @@
                 <a href="logs.html" class="text-link">실행 기록 ↗</a>
               </div>
             </div>
-            <div class="settings-panel-body" id="deliverablesListBox" style="display:flex;flex-direction:column;gap:8px">
+            <div class="settings-panel-body dash-scroll-body" id="deliverablesListBox" style="display:flex;flex-direction:column;gap:8px">
               <div style="padding:20px;text-align:center;color:var(--muted-subtle);font-size:13px">완료된 프로젝트 산출물 요약 목록을 불러오는 중입니다</div>
             </div>
           </div>
         </section>
 
-        <!-- 연동된 AI CLI · SDK & 팀별 에이전트 실시간 현황 -->
-        <section class="panel" id="dashboardAgentsRosterSection" style="margin-bottom:20px" aria-label="연동된 AI CLI 및 에이전트 실시간 현황">
+        <!-- 전담 팀별 에이전트 실시간 현황 -->
+        <section class="panel" id="dashboardAgentsRosterSection" style="margin-bottom:20px" aria-label="에이전트 실시간 현황">
           <div class="panel-head settings-panel-head">
             <div>
-              <div class="panel-title">연동된 AI 엔진 · 에이전트 실시간 현황</div>
-              <div class="panel-sub" id="dashboardAgentsSubCaption">활성 연결 슬롯(<code>cli_slots.json</code>) · 팀(<code>teams.json</code>) · 에이전트 설정(<code>character_configs.json</code>) 실시간 연동</div>
+              <div class="panel-title">에이전트 실시간 현황</div>
+              <div class="panel-sub" id="dashboardAgentsSubCaption">전담 팀별 소속 에이전트 및 담당 파트 현황</div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <div id="dashboardAgentTeamFilters" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
-              <a href="agents.html" class="text-link" style="margin-left:4px">직원·팀 상세 관리 ↗</a>
-            </div>
+            <a href="agents.html" class="text-link" style="flex-shrink:0">직원·팀 상세 관리 ↗</a>
           </div>
-          <div class="table-wrap" style="max-height:380px;overflow-y:auto">
-            <table class="mini-table">
-              <thead>
-                <tr>
-                  <th>에이전트 (사번 · 이름)</th>
-                  <th>소속 팀 · 좌석</th>
-                  <th>직급 · 담당 파트</th>
-                  <th>연동 AI 엔진 · 세부 실행 모델</th>
-                  <th>타임아웃 · 실시간 상태</th>
-                </tr>
-              </thead>
-              <tbody id="dashboardAgentTableBody">
-                <tr>
-                  <td colspan="5" style="padding:20px;text-align:center;color:var(--muted-subtle);font-size:13px">연동된 AI 엔진 및 에이전트 현황을 동기화하는 중입니다</td>
-                </tr>
-              </tbody>
-            </table>
+          <div id="dashboardAgentTeamFilters" class="dash-roster-filter-bar" role="toolbar" aria-label="소속 팀별 에이전트 필터"></div>
+          <div class="dash-agent-thumb-wrap" id="dashboardAgentThumbWrap">
+            <div class="dash-agent-thumb-grid" id="dashboardAgentThumbGrid" role="list" aria-label="에이전트 실시간 현황 썸네일 목록">
+              <div style="padding:24px;text-align:center;color:var(--muted-subtle);font-size:13px;grid-column:1/-1">에이전트 현황을 불러오는 중입니다</div>
+            </div>
           </div>
         </section>
       </div>
     </main>
   </div>
-  <script src="app.js?v=triad123"></script>
+  <script src="app.js?v=triad129"></script>
 </body>
 
 </html>

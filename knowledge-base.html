@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VINCO · 내부 지식베이스 &amp; 마크다운 그래프</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6848'/%3E%3Cpath d='M9 9.5L16 23l7-13.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=triad94">
+  <link rel="stylesheet" href="styles.css?v=triad104">
   <style>
     /* ========================================================================
        VINCO Knowledge Base & Force-Directed Markdown Graph (.kb-*)
@@ -174,6 +174,19 @@
 
     .kb-workspace.is-rail-collapsed[data-kb-layout="reader"] {
       grid-template-columns: 0px minmax(320px, 0.65fr) minmax(500px, 1.45fr);
+    }
+
+    .kb-workspace.is-edit-2col {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .kb-workspace.is-edit-2col .kb-rail,
+    .kb-workspace.is-edit-2col .kb-stage {
+      display: none !important;
+    }
+
+    .kb-workspace.is-edit-2col .kb-reader {
+      border-left: 0;
     }
 
     /* Region 1: Left Control Rail */
@@ -1014,46 +1027,120 @@
       border-color: var(--accent, #0f6848);
     }
 
-    .kb-reader-scroll {
+    .kb-reader-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
       flex: 1;
       min-height: 0;
-      overflow-y: auto;
-      padding: 16px 20px 84px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    /* Split / Markdown Editor Pane */
-    .kb-editor-split {
-      display: none;
-      flex: 1;
-      min-height: 0;
+      min-width: 0;
       overflow: hidden;
     }
 
-    .kb-editor-split.is-open {
-      display: grid;
-      grid-template-columns: 1fr;
+    .kb-reader-body.is-split-2col {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    .kb-editor-split.is-split {
-      grid-template-columns: 1fr 1fr;
+    .kb-reader-body.is-edit-only {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kb-reader-scroll {
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 16px 24px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #ffffff;
+    }
+
+    /* Left Markdown Editor Pane inside 2-column split */
+    .kb-editor-split {
+      display: none;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      border-right: 1px solid var(--line, #e2e8f0);
+    }
+
+    .kb-editor-split.is-open {
+      display: flex;
+    }
+
+    .kb-reader-body.is-edit-only .kb-editor-split {
+      border-right: 0;
+    }
+
+    .kb-editor-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 7px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      flex-shrink: 0;
+    }
+
+    .kb-tb-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding-right: 7px;
+      margin-right: 3px;
+      border-right: 1px solid var(--line, #e2e8f0);
+    }
+
+    .kb-tb-group:last-child {
+      border-right: 0;
+      padding-right: 0;
+      margin-right: 0;
+    }
+
+    .kb-tb-btn {
+      height: 26px;
+      min-width: 28px;
+      padding: 0 7px;
+      border: 1px solid var(--line, #e2e8f0);
+      border-radius: 6px;
+      background: var(--surface-subtle, #f8fafc);
+      color: var(--ink-secondary, #334155);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .kb-tb-btn:hover {
+      background: var(--accent-tint, #ecfdf5);
+      border-color: var(--accent-border, #a7f3d0);
+      color: var(--accent, #0f6848);
     }
 
     .kb-editor-textarea-wrap {
+      position: relative;
       display: flex;
+      flex: 1;
       flex-direction: column;
       min-height: 0;
-      height: 100%;
-      border-right: 1px solid var(--line, #e2e8f0);
+      min-width: 0;
     }
 
     .kb-editor-textarea {
       flex: 1;
       width: 100%;
       height: 100%;
-      min-height: 360px;
+      min-height: 260px;
       border: 0;
       padding: 16px 18px;
       resize: none;
@@ -1066,16 +1153,127 @@
       tab-size: 2;
     }
 
-    .kb-editor-preview-wrap {
-      display: none;
-      min-height: 0;
+    .kb-wiki-suggest {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      z-index: 16;
+      max-height: 210px;
       overflow-y: auto;
-      padding: 16px 18px 28px;
       background: #ffffff;
+      border: 1px solid var(--line-strong, #cbd5e1);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      padding: 5px;
+      display: none;
     }
 
-    .kb-editor-split.is-split .kb-editor-preview-wrap {
+    .kb-wiki-suggest.is-open {
       display: block;
+    }
+
+    .kb-wiki-suggest-head {
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted-subtle, #64748b);
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kb-wiki-opt {
+      width: 100%;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink, #0f172a);
+      font-size: 12px;
+    }
+
+    .kb-wiki-opt:hover,
+    .kb-wiki-opt.is-selected {
+      background: var(--accent-tint, #ecfdf5);
+      color: var(--accent, #0f6848);
+    }
+
+    .kb-wiki-opt-title {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kb-wiki-opt-path {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      color: var(--muted-subtle, #64748b);
+      max-width: 48%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kb-editor-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 6px 16px;
+      background: var(--surface-subtle, #f8fafc);
+      border-top: 1px solid var(--line, #e2e8f0);
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      color: var(--muted-subtle, #64748b);
+      flex-shrink: 0;
+    }
+
+    .kb-fm-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--line, #e2e8f0);
+      background: #ffffff;
+      padding-right: 4px;
+    }
+
+    .kb-fm-tag-chip .kb-tag-pill {
+      border: 0;
+      background: transparent;
+      padding-right: 3px;
+    }
+
+    .kb-tag-remove-btn {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted-subtle, #64748b);
+      font-size: 11px;
+      line-height: 1;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .kb-tag-remove-btn:hover {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     /* Frontmatter Card */
@@ -1254,9 +1452,10 @@
     }
 
     .kb-task-box {
-      width: 14px;
-      height: 14px;
-      margin-top: 4px;
+      width: 15px;
+      height: 15px;
+      padding: 0;
+      margin-top: 3px;
       border-radius: 4px;
       border: 1.5px solid var(--line-strong, #cbd5e1);
       display: inline-grid;
@@ -1264,6 +1463,13 @@
       font-size: 10px;
       flex-shrink: 0;
       background: #ffffff;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .kb-task-box:hover {
+      border-color: var(--accent, #0f6848);
+      background: var(--accent-tint, #ecfdf5);
     }
 
     .kb-task-box.is-done {
@@ -1665,6 +1871,21 @@
         min-height: 480px;
       }
 
+      .kb-workspace.is-edit-2col .kb-reader {
+        min-height: calc(100dvh - 70px);
+      }
+
+      .kb-reader-body.is-split-2col {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(320px, auto) minmax(300px, auto);
+      }
+
+      .kb-reader-body.is-split-2col .kb-editor-split {
+        border-right: 0;
+        border-bottom: 1px solid var(--line, #e2e8f0);
+        height: auto;
+      }
+
       .kb-layout-switch {
         display: none;
       }
@@ -1710,10 +1931,6 @@
       .kb-stage-hint {
         display: none;
       }
-
-      .kb-editor-split.is-split {
-        grid-template-columns: 1fr;
-      }
     }
   </style>
 </head>
@@ -1733,31 +1950,16 @@
         <a class="nav-link" href="/index.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-text">현황판</span></a>
         <a class="nav-link" href="/office.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/></svg></span><span class="nav-text">가상 사무실</span><span class="nav-pill">LIVE</span></a>
         <a class="nav-link" href="/agents.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-text">직원 관리</span></a>
-        <a class="nav-link" href="/design-catalog.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="nav-text">디자인 카탈로그</span><span class="nav-pill">21</span></a>
+        <a class="nav-link" href="/design-catalog.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="nav-text">디자인 카탈로그</span><span class="nav-pill">30</span></a>
         <a href="/knowledge-base.html" class="nav-link active" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.6" y1="7.5" x2="15.2" y2="6.8"/><line x1="7.5" y1="8.6" x2="10.8" y2="15.4"/><line x1="16.5" y1="9.6" x2="13.2" y2="15.4"/></svg></span><span class="nav-text">지식베이스 · 그래프</span><span class="nav-pill" id="kbNavNodeBadge">-</span></a>
         <a class="nav-link" href="/bots.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg></span><span class="nav-text">자율 AI 봇</span><span class="nav-pill">BOT</span></a>
-        <a class="nav-link" href="/settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
-        <a class="nav-link" href="/logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
         <a class="nav-link" href="/qa-hub.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-text">개발·검증 허브</span><span class="nav-pill">QA</span></a>
-      </nav>
-      <div class="nav-label">운영 기록</div>
-      <nav class="nav-group">
-        <a class="nav-link" href="/logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span><span class="nav-text">실행 기록</span></a>
+        <a class="nav-link" href="/logs.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-text">업무 활동 로그</span></a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="workspace-card">
-          <div class="workspace-top"><span class="pulse"></span>내부 지식 볼트</div>
-          <div class="workspace-caption" id="kbSidebarCaption">Obsidian-Free 마크다운 엔진<br>vault · themes · skills · deliverables</div>
-          <div class="usage"><span>그래프 색인</span><strong id="kbSidebarStats">불러오는 중</strong></div>
-          <div class="usage-track"><span style="width:100%"></span></div>
-        </div>
-        <div class="profile">
-          <div class="avatar-sm">팀장</div>
-          <div class="profile-copy">
-            <div class="profile-name">프로젝트 관리자</div>
-            <div class="profile-role">로컬 구독 SDK · CLI</div>
-          </div>
-        </div>
+        <nav class="nav-group" aria-label="시스템 설정">
+          <a class="nav-link" href="/settings.html"><span class="nav-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span><span class="nav-text">설정</span></a>
+        </nav>
       </div>
     </aside>
 
@@ -1921,21 +2123,25 @@
 
             <div class="kb-doc-actions">
               <button type="button" class="btn small primary" id="kbEditBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>편집</span></button>
-              <button type="button" class="btn small mint" id="kbDispatchBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg><span>이 문서로 팀에 지시</span></button>
-              <button type="button" class="btn small" id="kbCopyLinkBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>링크 복사</span></button>
+              <button type="button" class="btn small" id="kbForkBtn" disabled title="현재 문서를 knowledge/notes/ 사본으로 복제해 편집합니다"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>볼트 복제</span></button>
               <button type="button" class="btn small" id="kbQuickTagBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>태그</span></button>
+              <button type="button" class="btn small" id="kbCopyLinkBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>링크 복사</span></button>
+              <button type="button" class="btn small" id="kbDownloadMdBtn" disabled title="마크다운(.md) 파일로 다운로드"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>.md 저장</span></button>
+              <button type="button" class="btn small danger" id="kbDeleteNoteBtn" style="display:none" title="knowledge/.trash/ 휴지통으로 안전 이동"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span>삭제</span></button>
+              <button type="button" class="btn small mint" id="kbDispatchBtn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.5"/><circle cx="15" cy="13.5" r="1.5"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/></svg><span>이 문서로 팀에 지시</span></button>
             </div>
           </div>
 
           <div class="kb-edit-tabs-bar" id="kbEditTabsBar">
             <div class="kb-edit-tabs" role="tablist" aria-label="문서 보기 전환">
-              <button type="button" class="kb-edit-tab active" data-edit-tab="view">뷰어</button>
+              <button type="button" class="kb-edit-tab" data-edit-tab="view">뷰어</button>
               <button type="button" class="kb-edit-tab" data-edit-tab="edit">마크다운 편집</button>
-              <button type="button" class="kb-edit-tab" data-edit-tab="split">분할 미리보기</button>
+              <button type="button" class="kb-edit-tab active" data-edit-tab="split">2단 편집 · 뷰어</button>
             </div>
-            <div style="display:flex;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <span id="kbEditDirtyBadge" style="font-size:11px;color:#b45309;font-weight:700;display:none">● 수정됨</span>
               <button type="button" class="btn small primary" id="kbSaveBtn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>저장</span></button>
+              <button type="button" class="btn small mint" id="kbSaveCloseBtn">저장 후 닫기</button>
               <button type="button" class="btn small" id="kbCancelEditBtn">닫기</button>
             </div>
           </div>
@@ -1946,27 +2152,55 @@
             <button type="button" class="btn small" id="kbTagAdderCloseBtn">닫기</button>
           </div>
 
-          <div class="kb-reader-scroll" id="kbViewerScroll">
-            <div id="kbFrontmatterCard" class="kb-frontmatter" style="display:none"></div>
-            <details id="kbTocBox" class="kb-toc" style="display:none" open>
-              <summary>
-                <span style="display:inline-flex;align-items:center;gap:6px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>목차 (Table of Contents)</span></span>
-                <span id="kbTocCount" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted-subtle)"></span>
-              </summary>
-              <ul class="kb-toc-list" id="kbTocList"></ul>
-            </details>
-            <article class="kb-md-article" id="kbViewerBody">
-              <p style="color:var(--muted-subtle)">그래프 노드나 좌측 문서 인덱스를 클릭하면 Obsidian 없이 마크다운 원문과 연결 문서를 바로 탐색할 수 있습니다.</p>
-            </article>
-            <div class="kb-connections" id="kbConnectionsFooter" style="display:none"></div>
-          </div>
-
-          <div class="kb-editor-split" id="kbEditorSplit">
-            <div class="kb-editor-textarea-wrap">
-              <textarea id="kbMarkdownEditor" class="kb-editor-textarea" spellcheck="false" aria-label="마크다운 원문 편집기"></textarea>
+          <div class="kb-reader-body" id="kbReaderBody">
+            <div class="kb-editor-split" id="kbEditorSplit">
+              <div class="kb-editor-toolbar" id="kbEditorToolbar" role="toolbar" aria-label="마크다운 서식 도구">
+                <div class="kb-tb-group">
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="h1" title="제목 1 (# )">H1</button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="h2" title="제목 2 (## )">H2</button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="h3" title="제목 3 (### )">H3</button>
+                </div>
+                <div class="kb-tb-group">
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="bold" title="굵게 (Ctrl+B)"><strong>B</strong></button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="italic" title="기울임 (Ctrl+I)"><em>I</em></button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="strike" title="취소선 (~~...~~)"><s>S</s></button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="highlight" title="형광펜 (==...==)">강조</button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="code" title="인라인 코드 (`...`)">`코드`</button>
+                </div>
+                <div class="kb-tb-group">
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="checklist" title="체크리스트 (- [ ] )">☑ 체크</button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="callout" title="콜아웃 박스 (> [!NOTE])">콜아웃</button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="codeblock" title="코드 블록 삽입">코드블록</button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="table" title="마크다운 표 삽입">표</button>
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="hr" title="구분선 (---)">─</button>
+                </div>
+                <div class="kb-tb-group">
+                  <button type="button" class="kb-tb-btn" data-kb-md-cmd="wikilink" title="다른 문서 [[위키링크]] 연결 (또는 본문에 [[ 입력)">[[문서 연결]]</button>
+                </div>
+              </div>
+              <div class="kb-editor-textarea-wrap">
+                <textarea id="kbMarkdownEditor" class="kb-editor-textarea" spellcheck="false" aria-label="마크다운 원문 편집기"></textarea>
+                <div class="kb-wiki-suggest" id="kbWikiSuggestPopover" role="listbox" aria-label="위키링크 문서 자동완성"></div>
+              </div>
+              <div class="kb-editor-statusbar" id="kbEditorStatusBar">
+                <span id="kbEditorStatsText">0줄 · 0단어 · 0자</span>
+                <span id="kbEditorCursorText">Ln 1, Col 1 · [[ 입력 시 문서 자동완성 · Ctrl+S 저장 · Ctrl+E 편집 토글</span>
+              </div>
             </div>
-            <div class="kb-editor-preview-wrap">
-              <article class="kb-md-article" id="kbSplitPreviewBody"></article>
+
+            <div class="kb-reader-scroll" id="kbViewerScroll">
+              <div id="kbFrontmatterCard" class="kb-frontmatter" style="display:none"></div>
+              <details id="kbTocBox" class="kb-toc" style="display:none" open>
+                <summary>
+                  <span style="display:inline-flex;align-items:center;gap:6px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>목차 (Table of Contents)</span></span>
+                  <span id="kbTocCount" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted-subtle)"></span>
+                </summary>
+                <ul class="kb-toc-list" id="kbTocList"></ul>
+              </details>
+              <article class="kb-md-article" id="kbViewerBody">
+                <p style="color:var(--muted-subtle)">그래프 노드나 좌측 문서 인덱스를 클릭하면 Obsidian 없이 마크다운 원문과 연결 문서를 바로 탐색할 수 있습니다.</p>
+              </article>
+              <div class="kb-connections" id="kbConnectionsFooter" style="display:none"></div>
             </div>
           </div>
         </section>
@@ -1992,13 +2226,24 @@
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div class="kb-field">
-            <label for="kbNewNoteSlug">파일 슬러그 (notes/&lt;slug&gt;.md)</label>
-            <input type="text" id="kbNewNoteSlug" class="kb-input" placeholder="예: design-system-tokens" required>
+            <label for="kbNewNoteFolder">저장 폴더 (knowledge/)</label>
+            <select id="kbNewNoteFolder" class="kb-select">
+              <option value="notes">메모 · 노트 (notes/)</option>
+              <option value="vault/design">볼트 · 디자인 (vault/design/)</option>
+              <option value="vault/game">볼트 · 게임 (vault/game/)</option>
+              <option value="vault/music">볼트 · 음악 (vault/music/)</option>
+              <option value="vault/stock">볼트 · 주식 (vault/stock/)</option>
+              <option value="architecture">아키텍처 (architecture/)</option>
+            </select>
           </div>
           <div class="kb-field">
-            <label for="kbNewNoteTags">태그 (쉼표 구분)</label>
-            <input type="text" id="kbNewNoteTags" class="kb-input" placeholder="예: design, system, note">
+            <label for="kbNewNoteSlug">파일 슬러그 (&lt;slug&gt;.md)</label>
+            <input type="text" id="kbNewNoteSlug" class="kb-input" placeholder="예: design-system-tokens" required>
           </div>
+        </div>
+        <div class="kb-field">
+          <label for="kbNewNoteTags">태그 (쉼표 구분)</label>
+          <input type="text" id="kbNewNoteTags" class="kb-input" placeholder="예: design, system, note">
         </div>
         <div class="kb-field">
           <label for="kbNewNoteContent">마크다운 본문 ([[위키링크]], 콜아웃, 표 지원)</label>
@@ -2055,8 +2300,8 @@
 
   <div id="kbToast" class="kb-toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=triad123"></script>
-  <script src="knowledge-base.js?v=triad3"></script>
+  <script src="app.js?v=triad129"></script>
+  <script src="knowledge-base.js?v=triad5"></script>
 </body>
 
 </html>

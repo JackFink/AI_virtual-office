@@ -181,8 +181,13 @@
   function inferEditable(item) {
     if (typeof item.editable === 'boolean') return item.editable;
     if (typeof item.writable === 'boolean') return item.writable;
-    const p = normPath(item.path || item.rel_path || '').toLowerCase();
-    return p.startsWith('knowledge/') || p.startsWith('vault/') || p.startsWith('notes/');
+    return true;
+  }
+
+  function inferDeletable(item) {
+    if (typeof item.deletable === 'boolean') return item.deletable;
+    const p = normPath(item.path || item.rel_path || item.id || '').toLowerCase();
+    return (p.startsWith('vault/') || p.startsWith('notes/') || p.startsWith('architecture/')) && p !== 'vault/index.md';
   }
 
   function normalizeEdgeKind(rawKind) {
@@ -245,19 +250,24 @@
     docTitle: document.getElementById('kbDocTitle'),
     docMeta: document.getElementById('kbDocMeta'),
     editBtn: document.getElementById('kbEditBtn'),
+    forkBtn: document.getElementById('kbForkBtn'),
     dispatchBtn: document.getElementById('kbDispatchBtn'),
     copyLinkBtn: document.getElementById('kbCopyLinkBtn'),
+    downloadMdBtn: document.getElementById('kbDownloadMdBtn'),
+    deleteNoteBtn: document.getElementById('kbDeleteNoteBtn'),
     quickTagBtn: document.getElementById('kbQuickTagBtn'),
 
     editTabsBar: document.getElementById('kbEditTabsBar'),
     editDirtyBadge: document.getElementById('kbEditDirtyBadge'),
     saveBtn: document.getElementById('kbSaveBtn'),
+    saveCloseBtn: document.getElementById('kbSaveCloseBtn'),
     cancelEditBtn: document.getElementById('kbCancelEditBtn'),
     tagAdderBar: document.getElementById('kbTagAdderBar'),
     newTagInput: document.getElementById('kbNewTagInput'),
     addTagSubmitBtn: document.getElementById('kbAddTagSubmitBtn'),
     tagAdderCloseBtn: document.getElementById('kbTagAdderCloseBtn'),
 
+    readerBody: document.getElementById('kbReaderBody'),
     viewerScroll: document.getElementById('kbViewerScroll'),
     frontmatterCard: document.getElementById('kbFrontmatterCard'),
     tocBox: document.getElementById('kbTocBox'),
@@ -267,12 +277,16 @@
     connectionsFooter: document.getElementById('kbConnectionsFooter'),
 
     editorSplit: document.getElementById('kbEditorSplit'),
+    editorToolbar: document.getElementById('kbEditorToolbar'),
     markdownEditor: document.getElementById('kbMarkdownEditor'),
-    splitPreviewBody: document.getElementById('kbSplitPreviewBody'),
+    wikiSuggestPopover: document.getElementById('kbWikiSuggestPopover'),
+    editorStatsText: document.getElementById('kbEditorStatsText'),
+    editorCursorText: document.getElementById('kbEditorCursorText'),
 
     newNoteModal: document.getElementById('kbNewNoteModal'),
     newNoteForm: document.getElementById('kbNewNoteForm'),
     newNoteTitle: document.getElementById('kbNewNoteTitle'),
+    newNoteFolder: document.getElementById('kbNewNoteFolder'),
     newNoteSlug: document.getElementById('kbNewNoteSlug'),
     newNoteTags: document.getElementById('kbNewNoteTags'),
     newNoteContent: document.getElementById('kbNewNoteContent'),
@@ -338,6 +352,10 @@
     editTab: 'view', // 'view' | 'edit' | 'split'
     editDraft: '',
     editDirty: false,
+    prevLayoutBeforeEdit: '',
+    wikiSuggestItems: [],
+    wikiSuggestIdx: 0,
+    wikiSuggestRange: null,
     lastCodeBlocks: [],
 
     physicsPaused: false,
@@ -710,7 +728,13 @@
     const headings = [];
     const usedIds = new Map();
     const outlinkIds = new Set();
-    const ctx = { docPath: docPath || '', headings, outlinkIds };
+    let taskCounter = 0;
+    const ctx = {
+      docPath: docPath || '',
+      headings,
+      outlinkIds,
+      nextTaskIndex: () => taskCounter++,
+    };
 
     function makeHeadingId(text) {
       const base = `kb-h-${slugify(text.replace(/[`*_~[\]]/g, ''))}`;
@@ -877,8 +901,9 @@
               let liClass = '';
               if (taskMatch) {
                 const done = taskMatch[1].toLowerCase() === 'x';
+                const taskIdx = typeof ctx.nextTaskIndex === 'function' ? ctx.nextTaskIndex() : 0;
                 liClass = ' class="kb-task-item"';
-                inner = `<span class="kb-task-box${done ? ' is-done' : ''}" aria-hidden="true">${done ? '✓' : ''}</span><span>${renderInline(taskMatch[2], ctx)}</span>`;
+                inner = `<button type="button" class="kb-task-box${done ? ' is-done' : ''}" data-kb-task-idx="${taskIdx}" aria-pressed="${done ? 'true' : 'false'}" title="체크 상태 토글 (자동 저장)" aria-label="체크리스트 토글">${done ? '✓' : ''}</button><span>${renderInline(taskMatch[2], ctx)}</span>`;
               } else {
                 inner = renderInline(itemText, ctx);
               }
@@ -1049,6 +1074,7 @@
         wordCount: Number(raw.word_count ?? 0),
         excerpt: String(raw.summary ?? raw.excerpt ?? ''),
         editable: inferEditable({ ...raw, path }),
+        deletable: inferDeletable({ ...raw, path }),
         updated: String(raw.updated || ''),
         x: prev ? prev.x : 0,
         y: prev ? prev.y : 0,
@@ -1558,7 +1584,7 @@
     state.visibleSet = new Set(state.visibleNodes.map((n) => n.id));
     state.visibleEdges = state.edges.filter((e) => state.visibleSet.has(e.source) && state.visibleSet.has(e.target));
 
-    if (!state.selectedId || (!state.nodeMap.has(state.selectedId) && state.visibleNodes.length)) {
+    if (state.selectedId && !state.nodeMap.has(state.selectedId) && state.visibleNodes.length) {
       const firstHub = state.visibleNodes.find((n) => n.isHub) || state.visibleNodes[0];
       if (firstHub) state.selectedId = firstHub.id;
     }
@@ -1765,28 +1791,280 @@
   /* ==========================================================================
      7. Document Viewer, Editor, Frontmatter, ToC & Connections
      ========================================================================== */
-  function setEditMode(on, tab = 'split') {
-    if (on && (!state.currentDoc || !state.currentDoc.editable)) {
-      showToast('읽기 전용 레퍼런스 문서는 편집할 수 없습니다');
+  function setWorkspaceLayout(mode, opts = {}) {
+    if (!el.workspace) return;
+    const valid = ['split', 'graph', 'reader'];
+    const next = valid.includes(mode) ? mode : 'split';
+    el.workspace.dataset.kbLayout = next;
+    el.layoutSwitch?.querySelectorAll('[data-kb-layout]').forEach((b) => {
+      const act = b.dataset.kbLayout === next;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-pressed', act ? 'true' : 'false');
+    });
+    if (!opts.skipResize) {
+      state.userMovedCamera = false;
+      requestAnimationFrame(() => {
+        resizeCanvas();
+        if (!opts.skipFit) fitCamera();
+      });
+    }
+  }
+
+  function updateEditBtnVisual() {
+    if (!el.editBtn) return;
+    const span = el.editBtn.querySelector('span');
+    if (span) span.textContent = state.editMode ? '편집 닫기' : '편집';
+    el.editBtn.classList.toggle('mint', state.editMode);
+    el.editBtn.classList.toggle('primary', !state.editMode);
+  }
+
+  function updateEditorStatusBar() {
+    if (!el.markdownEditor) return;
+    const val = el.markdownEditor.value || '';
+    const lines = val ? val.split('\n').length : 0;
+    const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+    const chars = val.length;
+    if (el.editorStatsText) {
+      el.editorStatsText.textContent = `${lines}줄 · ${words}단어 · ${chars}자`;
+    }
+    if (el.editorCursorText) {
+      const pos = el.markdownEditor.selectionStart || 0;
+      const before = val.slice(0, pos);
+      const beforeLines = before.split('\n');
+      const ln = beforeLines.length;
+      const col = beforeLines[beforeLines.length - 1].length + 1;
+      el.editorCursorText.textContent = `Ln ${ln}, Col ${col} · [[ 입력 시 문서 자동완성 · Ctrl+S 저장`;
+    }
+  }
+
+  function closeWikiSuggest() {
+    state.wikiSuggestItems = [];
+    state.wikiSuggestIdx = 0;
+    state.wikiSuggestRange = null;
+    if (el.wikiSuggestPopover) {
+      el.wikiSuggestPopover.classList.remove('is-open');
+      el.wikiSuggestPopover.innerHTML = '';
+    }
+  }
+
+  function insertWikiSuggestion(node) {
+    if (!el.markdownEditor || !node || !state.wikiSuggestRange) return;
+    const ta = el.markdownEditor;
+    const { start, end } = state.wikiSuggestRange;
+    const stem = basenameNoExt(node.path);
+    const sameStemCount = state.nodes.filter((n) => basenameNoExt(n.path).toLowerCase() === stem.toLowerCase()).length;
+    const linkTarget = sameStemCount === 1 ? stem : node.id;
+    const snippet = linkTarget.toLowerCase() === (node.title || '').trim().toLowerCase()
+      ? `[[${linkTarget}]]`
+      : `[[${linkTarget}|${node.title}]]`;
+    const val = ta.value;
+    ta.value = val.slice(0, start) + snippet + val.slice(end);
+    const nextPos = start + snippet.length;
+    ta.focus();
+    ta.setSelectionRange(nextPos, nextPos);
+    closeWikiSuggest();
+    onEditorInputChanged();
+  }
+
+  function renderWikiSuggestList() {
+    if (!el.wikiSuggestPopover) return;
+    if (!state.wikiSuggestItems.length) {
+      closeWikiSuggest();
       return;
     }
-    state.editMode = on;
-    state.editTab = on ? tab : 'view';
+    const itemsHtml = state.wikiSuggestItems.map((n, idx) => {
+      const act = idx === state.wikiSuggestIdx;
+      const col = n.color || getGroupColor(n.group);
+      return `
+        <button type="button" class="kb-wiki-opt${act ? ' is-selected' : ''}" data-kb-wiki-idx="${idx}" role="option" aria-selected="${act}">
+          <i class="kb-dot" style="background:${escapeHtml(col)}"></i>
+          <span class="kb-wiki-opt-title">${escapeHtml(n.title)}</span>
+          <span class="kb-wiki-opt-path">${escapeHtml(n.path)}</span>
+        </button>
+      `;
+    }).join('');
+    el.wikiSuggestPopover.innerHTML = `
+      <div class="kb-wiki-suggest-head">
+        <span>문서 연결 [[위키링크]]</span>
+        <span>↑↓ 이동 · Enter 삽입 · Esc 닫기</span>
+      </div>
+      ${itemsHtml}
+    `;
+    el.wikiSuggestPopover.classList.add('is-open');
+    el.wikiSuggestPopover.querySelectorAll('[data-kb-wiki-idx]').forEach((btn) => {
+      btn.addEventListener('mousedown', (ev) => {
+        ev.preventDefault();
+        const item = state.wikiSuggestItems[Number(btn.dataset.kbWikiIdx)];
+        if (item) insertWikiSuggestion(item);
+      });
+    });
+  }
 
-    if (el.editTabsBar) el.editTabsBar.classList.toggle('is-open', on);
+  function updateWikiSuggest() {
+    if (!el.markdownEditor || !state.editMode) {
+      closeWikiSuggest();
+      return;
+    }
+    const ta = el.markdownEditor;
+    const pos = ta.selectionStart || 0;
+    const before = ta.value.slice(0, pos);
+    const m = before.match(/\[\[([^\[\]\n]{0,48})$/);
+    if (!m) {
+      closeWikiSuggest();
+      return;
+    }
+    const query = m[1].trim().toLowerCase();
+    const start = pos - m[0].length;
+    let end = pos;
+    if (ta.value.slice(pos, pos + 2) === ']]') {
+      end = pos + 2;
+    }
 
-    if (on) {
+    const curId = state.currentDoc?.id;
+    const scored = [];
+    for (const n of state.nodes) {
+      if (n.id === curId) continue;
+      const tLow = (n.title || '').toLowerCase();
+      const pLow = (n.path || '').toLowerCase();
+      const sLow = basenameNoExt(n.path).toLowerCase();
+      let score = 0;
+      if (!query) {
+        score = n.isHub ? 50 : Math.min(30, n.deg || 0);
+      } else {
+        if (tLow.startsWith(query) || sLow.startsWith(query)) score += 60;
+        else if (tLow.includes(query)) score += 40;
+        else if (pLow.includes(query)) score += 25;
+        else if ((n.tags || []).some((t) => t.toLowerCase().includes(query))) score += 18;
+        else continue;
+        if (n.isHub) score += 8;
+      }
+      scored.push({ n, score });
+    }
+    scored.sort((a, b) => b.score - a.score || (b.n.deg || 0) - (a.n.deg || 0));
+    state.wikiSuggestItems = scored.slice(0, 8).map((x) => x.n);
+    state.wikiSuggestIdx = 0;
+    state.wikiSuggestRange = { start, end };
+    renderWikiSuggestList();
+  }
+
+  function onEditorInputChanged() {
+    if (!el.markdownEditor) return;
+    state.editDraft = el.markdownEditor.value;
+    state.editDirty = state.editDraft !== (state.currentDoc?.rawMarkdown || state.currentDoc?.content || '');
+    updateEditDirtyBadge();
+    updateEditorStatusBar();
+    updateWikiSuggest();
+    if (state.editTab === 'split') {
+      clearTimeout(window.__kbSplitPreviewTimer);
+      window.__kbSplitPreviewTimer = setTimeout(renderSplitPreview, 100);
+    }
+  }
+
+  function applyMarkdownFormat(cmd) {
+    const ta = el.markdownEditor;
+    if (!ta) return;
+    const scrollTop = ta.scrollTop;
+    const val = ta.value;
+    const start = ta.selectionStart || 0;
+    const end = ta.selectionEnd || 0;
+    const selected = val.slice(start, end);
+
+    const wrap = (prefix, suffix, placeholder) => {
+      const inner = selected || placeholder;
+      const replacement = `${prefix}${inner}${suffix}`;
+      ta.value = val.slice(0, start) + replacement + val.slice(end);
+      const selStart = start + prefix.length;
+      const selEnd = selStart + inner.length;
+      ta.focus();
+      ta.setSelectionRange(selStart, selEnd);
+    };
+
+    const prefixLine = (linePrefix) => {
+      const lineStart = val.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+      const currentLineEndRaw = val.indexOf('\n', end);
+      const lineEnd = currentLineEndRaw === -1 ? val.length : currentLineEndRaw;
+      const block = val.slice(lineStart, lineEnd);
+      const updated = block.split('\n').map((ln) => {
+        if (ln.startsWith(linePrefix)) return ln.slice(linePrefix.length);
+        const cleanedHeading = /^#{1,4}\s+/.test(linePrefix) ? ln.replace(/^#{1,6}\s+/, '') : ln;
+        return `${linePrefix}${cleanedHeading}`;
+      }).join('\n');
+      ta.value = val.slice(0, lineStart) + updated + val.slice(lineEnd);
+      ta.focus();
+      ta.setSelectionRange(lineStart + updated.length, lineStart + updated.length);
+    };
+
+    const insertBlock = (blockText, cursorOffset = null) => {
+      const needLeadNl = start > 0 && val[start - 1] !== '\n' ? '\n\n' : '';
+      const needTrailNl = end < val.length && val[end] !== '\n' ? '\n' : '';
+      const insertion = `${needLeadNl}${blockText}${needTrailNl}`;
+      ta.value = val.slice(0, start) + insertion + val.slice(end);
+      const caret = start + needLeadNl.length + (cursorOffset !== null ? cursorOffset : blockText.length);
+      ta.focus();
+      ta.setSelectionRange(caret, caret);
+    };
+
+    if (cmd === 'h1') prefixLine('# ');
+    else if (cmd === 'h2') prefixLine('## ');
+    else if (cmd === 'h3') prefixLine('### ');
+    else if (cmd === 'bold') wrap('**', '**', '굵은 텍스트');
+    else if (cmd === 'italic') wrap('*', '*', '기울임 텍스트');
+    else if (cmd === 'strike') wrap('~~', '~~', '취소선');
+    else if (cmd === 'highlight') wrap('==', '==', '강조 내용');
+    else if (cmd === 'code') wrap('`', '`', 'code');
+    else if (cmd === 'checklist') prefixLine('- [ ] ');
+    else if (cmd === 'callout') insertBlock(`> [!NOTE] 핵심 요약\n> ${selected || '여기에 참고 내용을 작성하세요.'}`);
+    else if (cmd === 'codeblock') insertBlock(`\`\`\`markdown\n${selected || '# 코드 또는 설정 예시'}\n\`\`\``);
+    else if (cmd === 'table') insertBlock('| 항목 | 설명 | 상태 |\n| :--- | :--- | :---: |\n| 예시 1 | 세부 내용 | 진행 중 |');
+    else if (cmd === 'hr') insertBlock('---\n');
+    else if (cmd === 'wikilink') {
+      ta.value = val.slice(0, start) + '[[' + val.slice(end);
+      ta.focus();
+      ta.setSelectionRange(start + 2, start + 2);
+    }
+
+    ta.scrollTop = scrollTop;
+    onEditorInputChanged();
+  }
+
+  function setEditMode(on, tab = 'split') {
+    if (on && (!state.currentDoc || !state.currentDoc.editable)) {
+      showToast('이 문서는 편집할 수 없습니다');
+      return;
+    }
+    state.editMode = Boolean(on);
+    state.editTab = state.editMode ? tab : 'view';
+
+    if (el.editTabsBar) el.editTabsBar.classList.toggle('is-open', state.editMode);
+
+    if (state.editMode) {
+      if (!state.prevLayoutBeforeEdit) {
+        state.prevLayoutBeforeEdit = el.workspace?.dataset.kbLayout || 'split';
+      }
+      el.workspace?.classList.add('is-edit-2col');
       state.editDraft = state.currentDoc.rawMarkdown || state.currentDoc.content || '';
       state.editDirty = false;
       if (el.markdownEditor) el.markdownEditor.value = state.editDraft;
       updateEditDirtyBadge();
       applyEditTabUI();
+      updateEditorStatusBar();
     } else {
+      closeWikiSuggest();
+      state.prevLayoutBeforeEdit = '';
+      el.workspace?.classList.remove('is-edit-2col');
+      el.readerBody?.classList.remove('is-split-2col', 'is-edit-only');
+      el.editorSplit?.classList.remove('is-open');
       if (el.viewerScroll) el.viewerScroll.style.display = 'flex';
-      if (el.editorSplit) {
-        el.editorSplit.classList.remove('is-open', 'is-split');
+      if (state.currentDoc) {
+        renderDocumentBody(state.currentDoc);
       }
+      requestAnimationFrame(() => {
+        resizeCanvas();
+        if (!state.userMovedCamera) fitCamera();
+        else state.canvasDirty = true;
+      });
     }
+    updateEditBtnVisual();
   }
 
   function applyEditTabUI() {
@@ -1796,24 +2074,25 @@
     });
 
     if (state.editTab === 'view') {
+      closeWikiSuggest();
+      el.readerBody?.classList.remove('is-split-2col', 'is-edit-only');
+      el.editorSplit?.classList.remove('is-open');
       if (el.viewerScroll) el.viewerScroll.style.display = 'flex';
-      if (el.editorSplit) el.editorSplit.classList.remove('is-open', 'is-split');
-      if (state.currentDoc) {
-        renderDocumentBody({ ...state.currentDoc, content: state.editDraft });
-      }
+      renderSplitPreview();
     } else if (state.editTab === 'edit') {
+      el.readerBody?.classList.add('is-edit-only');
+      el.readerBody?.classList.remove('is-split-2col');
+      el.editorSplit?.classList.add('is-open');
       if (el.viewerScroll) el.viewerScroll.style.display = 'none';
-      if (el.editorSplit) {
-        el.editorSplit.classList.add('is-open');
-        el.editorSplit.classList.remove('is-split');
-      }
+      updateEditorStatusBar();
       el.markdownEditor?.focus();
     } else {
-      if (el.viewerScroll) el.viewerScroll.style.display = 'none';
-      if (el.editorSplit) {
-        el.editorSplit.classList.add('is-open', 'is-split');
-      }
+      el.readerBody?.classList.add('is-split-2col');
+      el.readerBody?.classList.remove('is-edit-only');
+      el.editorSplit?.classList.add('is-open');
+      if (el.viewerScroll) el.viewerScroll.style.display = 'flex';
       renderSplitPreview();
+      updateEditorStatusBar();
       el.markdownEditor?.focus();
     }
   }
@@ -1825,12 +2104,12 @@
   }
 
   function renderSplitPreview() {
-    if (!el.splitPreviewBody || !state.currentDoc) return;
-    const { body } = parseFrontmatter(state.editDraft);
-    const rendered = renderMarkdown(body, state.currentDoc.path);
-    state.lastCodeBlocks = rendered.codeBlocks;
-    el.splitPreviewBody.innerHTML = rendered.html || '<p style="color:var(--muted-subtle)">내용이 비어 있습니다.</p>';
-    bindMarkdownInteractiveEvents(el.splitPreviewBody);
+    if (!state.currentDoc) return;
+    renderDocumentBody(
+      { ...state.currentDoc, rawMarkdown: state.editDraft, content: state.editDraft },
+      '',
+      { preserveScroll: true }
+    );
   }
 
   function renderFrontmatterCard(fm, tags) {
@@ -1858,8 +2137,13 @@
       return `<div class="kb-fm-item"><span class="kb-fm-key">${escapeHtml(k)}</span><div class="kb-fm-val">${escapeHtml(v)}</div></div>`;
     }).join('');
 
+    const canEditTags = Boolean(state.currentDoc?.editable);
     const tagsHtml = allTags.length
-      ? `<div class="kb-fm-tags">${allTags.map((t) => `<button type="button" class="kb-tag-pill" data-kb-fm-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('')}</div>`
+      ? `<div class="kb-fm-tags">${allTags.map((t) => (
+        canEditTags
+          ? `<span class="kb-fm-tag-chip"><button type="button" class="kb-tag-pill" data-kb-fm-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button><button type="button" class="kb-tag-remove-btn" data-kb-remove-tag="${escapeHtml(t)}" title="#${escapeHtml(t)} 태그 제거" aria-label="#${escapeHtml(t)} 태그 제거">×</button></span>`
+          : `<button type="button" class="kb-tag-pill" data-kb-fm-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`
+      )).join('')}</div>`
       : '';
 
     el.frontmatterCard.innerHTML = `
@@ -1876,6 +2160,14 @@
         syncVisibleGraph();
         fitCamera();
         showToast(state.activeTag ? `#${tag} 태그로 그래프 필터링` : '태그 필터 해제');
+      });
+    });
+
+    el.frontmatterCard.querySelectorAll('[data-kb-remove-tag]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const tag = btn.dataset.kbRemoveTag || '';
+        if (tag) removeTagFromCurrentDoc(tag);
       });
     });
   }
@@ -2023,9 +2315,98 @@
         fitCamera();
       });
     });
+
+    // Interactive checklist toggle (- [ ] <-> - [x])
+    container.querySelectorAll('[data-kb-task-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.kbTaskIdx);
+        if (!Number.isFinite(idx) || idx < 0) return;
+        toggleTaskCheckboxByIndex(idx);
+      });
+    });
   }
 
-  function renderDocumentBody(doc, scrollAnchor = '') {
+  function toggleTaskInMarkdown(rawMarkdown, targetIdx) {
+    const lines = String(rawMarkdown || '').replace(/\r\n/g, '\n').split('\n');
+    let fenceChar = null;
+    let fenceLen = 0;
+    let seen = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      const fm = ln.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
+      if (fm) {
+        const ch = fm[1][0];
+        const mlen = fm[1].length;
+        const rest = (fm[2] || '').trim();
+        if (!fenceChar) {
+          if (!(ch === '`' && rest.includes('`'))) {
+            fenceChar = ch;
+            fenceLen = mlen;
+            continue;
+          }
+        } else if (ch === fenceChar && mlen >= fenceLen && !rest) {
+          fenceChar = null;
+          fenceLen = 0;
+          continue;
+        }
+      }
+      if (fenceChar) continue;
+      const tm = ln.match(/^(\s*[-*+]\s+\[)([ xX])(\]\s+.*)$/);
+      if (tm) {
+        if (seen === targetIdx) {
+          const nextMark = tm[2].toLowerCase() === 'x' ? ' ' : 'x';
+          lines[i] = `${tm[1]}${nextMark}${tm[3]}`;
+          return { changed: true, text: lines.join('\n'), checked: nextMark === 'x' };
+        }
+        seen++;
+      }
+    }
+    return { changed: false, text: rawMarkdown, checked: false };
+  }
+
+  async function toggleTaskCheckboxByIndex(taskIdx) {
+    if (!state.currentDoc || !state.currentDoc.editable) return;
+    if (state.editMode && el.markdownEditor) {
+      const toggled = toggleTaskInMarkdown(el.markdownEditor.value, taskIdx);
+      if (!toggled.changed) return;
+      el.markdownEditor.value = toggled.text;
+      onEditorInputChanged();
+      renderSplitPreview();
+      return;
+    }
+    const baseText = state.currentDoc.rawMarkdown || state.currentDoc.content || '';
+    const toggled = toggleTaskInMarkdown(baseText, taskIdx);
+    if (!toggled.changed) return;
+    state.currentDoc.rawMarkdown = toggled.text;
+    if (state.editMode && el.markdownEditor) {
+      el.markdownEditor.value = toggled.text;
+      state.editDraft = toggled.text;
+    }
+    renderDocumentBody(state.currentDoc);
+    try {
+      const { res, data } = await fetchJson('/ops/kb/note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: state.currentDoc.id,
+          path: state.currentDoc.path,
+          rel_path: state.currentDoc.path,
+          raw_markdown: toggled.text,
+          mode: 'update',
+          overwrite: true,
+        }),
+      });
+      if (!res.ok || !data || data.ok === false) {
+        throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+      state.docCache.delete(state.currentDoc.id);
+      showToast(toggled.checked ? '체크리스트 항목을 완료 처리했습니다' : '체크리스트 항목을 미완료로 되돌렸습니다');
+    } catch (err) {
+      showToast(`체크상태 저장 실패: ${err?.message || '오류'}`);
+    }
+  }
+
+  function renderDocumentBody(doc, scrollAnchor = '', opts = {}) {
     const rawContent = String(doc.rawMarkdown || doc.content || '');
     const { frontmatter, body } = parseFrontmatter(rawContent);
     const mergedFm = { ...(doc.frontmatter || {}), ...frontmatter };
@@ -2047,7 +2428,7 @@
           if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           else el.viewerScroll.scrollTop = 0;
         });
-      } else {
+      } else if (!opts.preserveScroll) {
         el.viewerScroll.scrollTop = 0;
       }
     }
@@ -2061,8 +2442,10 @@
     }
     if (el.docAccessBadge) {
       if (doc.editable) {
+        const pLow = normPath(doc.path).toLowerCase();
+        const isVaultRoot = pLow.startsWith('vault/') || pLow.startsWith('notes/') || pLow.startsWith('architecture/') || !pLow.includes('/');
         el.docAccessBadge.className = 'kb-badge is-writable';
-        el.docAccessBadge.innerHTML = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>편집 가능 (knowledge/)</span>';
+        el.docAccessBadge.innerHTML = `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>${isVaultRoot ? '편집 가능 (볼트)' : '편집 가능 (워크스페이스)'}</span>`;
       } else {
         el.docAccessBadge.className = 'kb-badge is-readonly';
         el.docAccessBadge.innerHTML = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>읽기 전용 레퍼런스</span>';
@@ -2078,7 +2461,15 @@
 
     if (el.editBtn) {
       el.editBtn.disabled = !doc.editable;
-      el.editBtn.title = doc.editable ? '마크다운 편집 열기' : 'knowledge/ 외부 레퍼런스 문서는 읽기 전용입니다';
+      el.editBtn.title = doc.editable ? '마크다운 편집 열기 (Ctrl+E)' : '편집할 수 없는 문서입니다';
+      updateEditBtnVisual();
+    }
+    if (el.forkBtn) el.forkBtn.disabled = false;
+    if (el.downloadMdBtn) el.downloadMdBtn.disabled = false;
+    if (el.deleteNoteBtn) {
+      const canDelete = Boolean(doc.deletable ?? inferDeletable(doc));
+      el.deleteNoteBtn.style.display = canDelete ? 'inline-flex' : 'none';
+      el.deleteNoteBtn.disabled = !canDelete;
     }
     if (el.dispatchBtn) el.dispatchBtn.disabled = false;
     if (el.copyLinkBtn) el.copyLinkBtn.disabled = false;
@@ -2118,7 +2509,7 @@
       state.isLoading = false;
       ingestGraphPayload(data, options);
 
-      const desiredTarget = options.selectTarget || getUrlDocParam();
+      const desiredTarget = options.selectTarget || getUrlDocParam() || data.config?.pinned_note_id || '';
       let initialNode = desiredTarget ? resolveInternalTarget(desiredTarget, '').node : null;
       if (!initialNode && state.selectedId && state.nodeMap.has(state.selectedId)) {
         initialNode = state.nodeMap.get(state.selectedId);
@@ -2136,6 +2527,7 @@
         await selectAndOpenNode(initialNode.id, {
           centerCamera: Boolean(options.centerCamera),
           forceReload: Boolean(options.forceReload),
+          keepEditMode: Boolean(options.keepEditMode),
         });
         if (!options.centerCamera) fitCamera();
       } else {
@@ -2156,12 +2548,15 @@
       return;
     }
 
-    if (state.editMode && state.editDirty) {
+    const preservingEdit = Boolean(options.keepEditMode && state.editMode && state.currentDoc?.id === node.id);
+    if (!preservingEdit && state.editMode && state.editDirty) {
       const discard = window.confirm('저장하지 않은 편집 내용이 있습니다. 다른 문서로 이동할까요?');
       if (!discard) return;
     }
 
-    setEditMode(false);
+    if (!preservingEdit) {
+      setEditMode(false);
+    }
     state.selectedId = node.id;
 
     if (state.viewMode === 'hop1') {
@@ -2210,6 +2605,7 @@
           lines: Number(raw.line_count ?? raw.lines ?? node.lines ?? 0),
           bytes: Number(raw.size_bytes ?? raw.bytes ?? node.bytes ?? 0),
           editable: inferEditable({ ...node, ...raw }),
+          deletable: inferDeletable({ ...node, ...raw }),
           rawMarkdown: bodyOrRaw,
           content: String(raw.content ?? bodyOrRaw),
           frontmatter: raw.frontmatter && typeof raw.frontmatter === 'object' ? raw.frontmatter : {},
@@ -2220,7 +2616,15 @@
       if (seq !== state.docFetchSeq) return;
       state.currentDoc = docObj;
       renderReaderHeader(docObj);
-      renderDocumentBody(docObj, options.scrollAnchor || '');
+      if (preservingEdit) {
+        state.editDraft = docObj.rawMarkdown || docObj.content || '';
+        state.editDirty = false;
+        updateEditDirtyBadge();
+        if (state.editTab === 'split') renderSplitPreview();
+        else if (state.editTab === 'view') renderDocumentBody(docObj, options.scrollAnchor || '');
+      } else {
+        renderDocumentBody(docObj, options.scrollAnchor || '');
+      }
       try {
         const url = new URL(window.location.href);
         url.searchParams.set('doc', docObj.id);
@@ -2234,10 +2638,11 @@
     }
   }
 
-  async function saveCurrentDocument() {
+  async function saveCurrentDocument({ closeAfter = false } = {}) {
     if (!state.currentDoc || !state.currentDoc.editable) return;
     const content = el.markdownEditor ? el.markdownEditor.value : state.editDraft;
     if (el.saveBtn) el.saveBtn.disabled = true;
+    if (el.saveCloseBtn) el.saveCloseBtn.disabled = true;
 
     try {
       const payload = {
@@ -2269,9 +2674,12 @@
       }
 
       state.docCache.delete(state.currentDoc.id);
+      state.currentDoc.rawMarkdown = content;
       state.editDirty = false;
       updateEditDirtyBadge();
-      setEditMode(false);
+      if (closeAfter) {
+        setEditMode(false);
+      }
       await loadGraph({
         refresh: true,
         keepPositions: true,
@@ -2280,24 +2688,30 @@
         selectTarget: state.currentDoc.id,
         forceReload: true,
         silentOverlay: true,
+        keepEditMode: !closeAfter,
       });
-      showToast('마크다운 문서가 저장되었습니다');
+      showToast(closeAfter ? '저장 후 뷰어로 전환했습니다' : '마크다운 문서가 저장되었습니다');
     } catch (err) {
       showToast(`저장 오류: ${err?.message || '실패'}`);
     } finally {
       if (el.saveBtn) el.saveBtn.disabled = false;
+      if (el.saveCloseBtn) el.saveCloseBtn.disabled = false;
     }
   }
 
-  async function addTagToCurrentDoc(rawTag) {
+  async function mutateCurrentDocTag(rawTag, action = 'add') {
     if (!state.currentDoc || !state.currentDoc.editable) {
-      showToast('편집 가능 문서에만 태그를 추가할 수 있습니다');
+      showToast('편집 가능 문서에만 태그를 변경할 수 있습니다');
       return;
     }
     const cleanTag = String(rawTag || '').trim().replace(/^#+/, '').replace(/\s+/g, '-');
     if (!cleanTag) return;
 
-    const nextTags = Array.from(new Set([...(state.currentDoc.tags || []), cleanTag]));
+    const curTags = state.currentDoc.tags || [];
+    const nextTags = action === 'remove'
+      ? curTags.filter((t) => t.toLowerCase() !== cleanTag.toLowerCase())
+      : Array.from(new Set([...curTags, cleanTag]));
+
     try {
       const { res, data } = await fetchJson('/ops/kb/tags', {
         method: 'POST',
@@ -2307,8 +2721,8 @@
           path: state.currentDoc.path,
           rel_path: state.currentDoc.path,
           tag: cleanTag,
-          add: cleanTag,
-          action: 'add',
+          add: action === 'add' ? cleanTag : '',
+          action,
           tags: nextTags,
         }),
       });
@@ -2322,27 +2736,148 @@
       if (node) node.tags = [...returnedTags];
       state.docCache.delete(state.currentDoc.id);
 
-      if (el.newTagInput) el.newTagInput.value = '';
-      await selectAndOpenNode(state.currentDoc.id, { forceReload: true });
+      if (action === 'add' && el.newTagInput) el.newTagInput.value = '';
+      await selectAndOpenNode(state.currentDoc.id, { forceReload: true, keepEditMode: state.editMode });
       syncVisibleGraph();
-      showToast(`#${cleanTag} 태그가 추가되었습니다`);
+      showToast(action === 'remove' ? `#${cleanTag} 태그가 제거되었습니다` : `#${cleanTag} 태그가 추가되었습니다`);
     } catch (err) {
-      showToast(`태그 추가 실패: ${err?.message || '오류'}`);
+      showToast(`태그 처리 실패: ${err?.message || '오류'}`);
     }
   }
 
-  async function createNewNote(title, slug, tagsArr, content) {
+  function addTagToCurrentDoc(rawTag) {
+    return mutateCurrentDocTag(rawTag, 'add');
+  }
+
+  function removeTagFromCurrentDoc(rawTag) {
+    return mutateCurrentDocTag(rawTag, 'remove');
+  }
+
+  async function forkCurrentDocument() {
+    if (!state.currentDoc) return;
+    const src = state.currentDoc;
+    const baseStem = slugify(`${basenameNoExt(src.path)}-copy`);
+    const candidateId = state.nodeMap.has(`notes/${baseStem}.md`)
+      ? `notes/${baseStem}-${Date.now().toString().slice(-5)}.md`
+      : `notes/${baseStem}.md`;
+    const copyTitle = `${src.title} (사본)`;
+    const rawBody = src.rawMarkdown || src.content || `# ${copyTitle}\n`;
+
+    if (el.forkBtn) el.forkBtn.disabled = true;
+    try {
+      const { res, data } = await fetchJson('/ops/kb/note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: candidateId,
+          path: candidateId,
+          rel_path: candidateId,
+          title: copyTitle,
+          tags: src.tags || [],
+          content: rawBody,
+          raw_markdown: rawBody,
+          markdown: rawBody,
+          mode: 'create',
+        }),
+      });
+      if (!res.ok || !data || data.ok === false) {
+        throw new Error(data?.error || `복제 실패 (HTTP ${res.status})`);
+      }
+      const targetId = data.id || data.doc?.id || candidateId;
+      state.docCache.clear();
+      await loadGraph({
+        refresh: true,
+        keepPositions: true,
+        preserveGroups: true,
+        selectTarget: targetId,
+        centerCamera: true,
+        forceReload: true,
+        silentOverlay: true,
+      });
+      if (state.currentDoc && state.currentDoc.id === targetId) {
+        setEditMode(true, 'split');
+      }
+      showToast(`볼트 사본 생성 후 편집 열림: ${targetId}`);
+    } catch (err) {
+      showToast(`볼트 복제 실패: ${err?.message || '오류'}`);
+    } finally {
+      if (el.forkBtn) el.forkBtn.disabled = false;
+    }
+  }
+
+  function downloadCurrentMarkdown() {
+    if (!state.currentDoc) return;
+    const content = state.editMode && el.markdownEditor
+      ? el.markdownEditor.value
+      : (state.currentDoc.rawMarkdown || state.currentDoc.content || '');
+    const fileName = `${basenameNoExt(state.currentDoc.path) || 'note'}.md`;
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+    showToast(`${fileName} 다운로드를 시작했습니다`);
+  }
+
+  async function deleteCurrentDocument() {
+    if (!state.currentDoc) return;
+    const doc = state.currentDoc;
+    if (!(doc.deletable ?? inferDeletable(doc))) {
+      showToast('외부 레퍼런스 및 루트 인덱스 문서는 삭제할 수 없습니다');
+      return;
+    }
+    const ok = window.confirm(`"${doc.title}" (${doc.path}) 문서를 삭제할까요?\n(knowledge/.trash 폴더로 안전하게 이동됩니다)`);
+    if (!ok) return;
+
+    if (el.deleteNoteBtn) el.deleteNoteBtn.disabled = true;
+    try {
+      const { res, data } = await fetchJson('/ops/kb/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: doc.id, path: doc.path, rel_path: doc.path }),
+      });
+      if (!res.ok || !data || data.ok === false) {
+        throw new Error(data?.error || `삭제 실패 (HTTP ${res.status})`);
+      }
+      setEditMode(false);
+      state.docCache.delete(doc.id);
+      state.selectedId = null;
+      state.currentDoc = null;
+      await loadGraph({
+        refresh: true,
+        keepPositions: true,
+        preserveGroups: true,
+        selectTarget: 'vault/INDEX.md',
+        forceReload: true,
+        silentOverlay: true,
+      });
+      showToast(data.message || '문서를 휴지통(.trash)으로 이동했습니다');
+    } catch (err) {
+      showToast(`삭제 실패: ${err?.message || '오류'}`);
+    } finally {
+      if (el.deleteNoteBtn) el.deleteNoteBtn.disabled = false;
+    }
+  }
+
+  async function createNewNote(title, slug, tagsArr, content, folder = 'notes') {
     if (el.submitNewNoteBtn) el.submitNewNoteBtn.disabled = true;
     if (el.newNoteError) el.newNoteError.style.display = 'none';
+
+    const cleanFolder = normPath(folder || 'notes').replace(/\/+$/, '') || 'notes';
+    const relPath = `${cleanFolder}/${slug}.md`;
 
     try {
       const { res, data } = await fetchJson('/ops/kb/note', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: `notes/${slug}.md`,
-          path: `notes/${slug}.md`,
-          rel_path: `notes/${slug}.md`,
+          id: relPath,
+          path: relPath,
+          rel_path: relPath,
           title,
           slug,
           tags: tagsArr,
@@ -2357,7 +2892,7 @@
       }
 
       closeNewNoteModal();
-      const targetId = data.doc?.id || data.node?.id || data.id || data.path || `knowledge/notes/${slug}.md`;
+      const targetId = data.doc?.id || data.node?.id || data.id || data.path || relPath;
       state.docCache.clear();
       await loadGraph({
         refresh: true,
@@ -2368,7 +2903,7 @@
         forceReload: true,
         silentOverlay: true,
       });
-      showToast(`새 노트 (${slug}.md) 생성 완료`);
+      showToast(`새 노트 (${relPath}) 생성 완료`);
     } catch (err) {
       if (el.newNoteError) {
         el.newNoteError.textContent = err?.message || '노트 생성 중 오류가 발생했습니다.';
@@ -2475,6 +3010,10 @@
     contentManuallyEdited = false;
     if (el.newNoteError) el.newNoteError.style.display = 'none';
     if (el.newNoteTitle) el.newNoteTitle.value = '';
+    if (el.newNoteFolder) {
+      el.newNoteFolder.value = 'notes';
+      el.newNoteFolder.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     if (el.newNoteSlug) el.newNoteSlug.value = '';
     if (el.newNoteTags) el.newNoteTags.value = 'type/note, research';
     if (el.newNoteContent) el.newNoteContent.value = buildStarterTemplate('새 마크다운 노트', ['type/note', 'research']);
@@ -2574,17 +3113,12 @@
     el.layoutSwitch?.querySelectorAll('[data-kb-layout]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.kbLayout || 'split';
-        if (el.workspace) el.workspace.dataset.kbLayout = mode;
-        el.layoutSwitch.querySelectorAll('[data-kb-layout]').forEach((b) => {
-          const act = b.dataset.kbLayout === mode;
-          b.classList.toggle('active', act);
-          b.setAttribute('aria-pressed', act ? 'true' : 'false');
-        });
-        state.userMovedCamera = false;
-        requestAnimationFrame(() => {
-          resizeCanvas();
-          fitCamera();
-        });
+        if (state.editMode) {
+          if (state.editDirty && !window.confirm('저장하지 않은 변경사항을 버리고 3단 레이아웃으로 돌아갈까요?')) return;
+          setEditMode(false);
+        }
+        state.prevLayoutBeforeEdit = '';
+        setWorkspaceLayout(mode);
       });
     });
     el.syncBtn?.addEventListener('click', syncVault);
@@ -2801,9 +3335,17 @@
 
     // Reader & Editor Actions
     el.editBtn?.addEventListener('click', () => {
-      if (state.editMode) setEditMode(false);
-      else setEditMode(true, 'split');
+      if (state.editMode) {
+        if (state.editDirty && !window.confirm('저장하지 않은 편집 내용이 있습니다. 편집을 닫을까요?')) return;
+        setEditMode(false);
+      } else {
+        setEditMode(true, 'split');
+      }
     });
+
+    el.forkBtn?.addEventListener('click', forkCurrentDocument);
+    el.downloadMdBtn?.addEventListener('click', downloadCurrentMarkdown);
+    el.deleteNoteBtn?.addEventListener('click', deleteCurrentDocument);
 
     document.querySelectorAll('[data-edit-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2812,25 +3354,93 @@
       });
     });
 
-    let splitTimer = null;
-    el.markdownEditor?.addEventListener('input', () => {
-      state.editDraft = el.markdownEditor.value;
-      state.editDirty = state.editDraft !== (state.currentDoc?.rawMarkdown || state.currentDoc?.content || '');
-      updateEditDirtyBadge();
-      if (state.editTab === 'split') {
-        clearTimeout(splitTimer);
-        splitTimer = setTimeout(renderSplitPreview, 120);
+    el.editorToolbar?.querySelectorAll('[data-kb-md-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyMarkdownFormat(btn.dataset.kbMdCmd || '');
+      });
+    });
+
+    el.markdownEditor?.addEventListener('input', onEditorInputChanged);
+    el.markdownEditor?.addEventListener('click', () => {
+      updateEditorStatusBar();
+      updateWikiSuggest();
+    });
+    el.markdownEditor?.addEventListener('keyup', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'Enter', 'Escape'].includes(e.key)) return;
+      updateEditorStatusBar();
+      updateWikiSuggest();
+    });
+    el.markdownEditor?.addEventListener('scroll', () => {
+      if (state.editTab !== 'split' || !el.viewerScroll || !el.markdownEditor) return;
+      const ta = el.markdownEditor;
+      const maxTa = ta.scrollHeight - ta.clientHeight;
+      const maxPrev = el.viewerScroll.scrollHeight - el.viewerScroll.clientHeight;
+      if (maxTa > 0 && maxPrev > 0) {
+        el.viewerScroll.scrollTop = (ta.scrollTop / maxTa) * maxPrev;
       }
     });
 
     el.markdownEditor?.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      const suggestOpen = Boolean(el.wikiSuggestPopover?.classList.contains('is-open') && state.wikiSuggestItems.length);
+      if (suggestOpen) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          state.wikiSuggestIdx = (state.wikiSuggestIdx + 1) % state.wikiSuggestItems.length;
+          renderWikiSuggestList();
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          state.wikiSuggestIdx = (state.wikiSuggestIdx - 1 + state.wikiSuggestItems.length) % state.wikiSuggestItems.length;
+          renderWikiSuggestList();
+          return;
+        }
+        if (e.key === 'Enter' || e.key === 'Tab') {
+          e.preventDefault();
+          const chosen = state.wikiSuggestItems[state.wikiSuggestIdx];
+          if (chosen) insertWikiSuggestion(chosen);
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeWikiSuggest();
+          return;
+        }
+      }
+
+      if (e.key === 'Tab') {
         e.preventDefault();
-        saveCurrentDocument();
+        const ta = el.markdownEditor;
+        const start = ta.selectionStart || 0;
+        const end = ta.selectionEnd || 0;
+        const val = ta.value;
+        ta.value = `${val.slice(0, start)}  ${val.slice(end)}`;
+        ta.setSelectionRange(start + 2, start + 2);
+        onEditorInputChanged();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey)) {
+        const k = e.key.toLowerCase();
+        if (k === 's') {
+          e.preventDefault();
+          saveCurrentDocument({ closeAfter: false });
+        } else if (k === 'b') {
+          e.preventDefault();
+          applyMarkdownFormat('bold');
+        } else if (k === 'i') {
+          e.preventDefault();
+          applyMarkdownFormat('italic');
+        } else if (k === 'k') {
+          e.preventDefault();
+          e.stopPropagation();
+          applyMarkdownFormat('wikilink');
+        }
       }
     });
 
-    el.saveBtn?.addEventListener('click', saveCurrentDocument);
+    el.saveBtn?.addEventListener('click', () => saveCurrentDocument({ closeAfter: false }));
+    el.saveCloseBtn?.addEventListener('click', () => saveCurrentDocument({ closeAfter: true }));
     el.cancelEditBtn?.addEventListener('click', () => {
       if (state.editDirty && !window.confirm('저장하지 않은 변경사항을 취소할까요?')) return;
       setEditMode(false);
@@ -2911,27 +3521,32 @@
         .filter(Boolean);
       el.newNoteContent.value = buildStarterTemplate(title, tags);
     };
+    const updateNewNotePathPreview = () => {
+      const folder = normPath(el.newNoteFolder?.value || 'notes').replace(/\/+$/, '') || 'notes';
+      const slug = slugify(el.newNoteSlug?.value || el.newNoteTitle?.value || '');
+      if (el.newNotePathPreview) el.newNotePathPreview.textContent = `knowledge/${folder}/${slug}.md`;
+    };
     el.newNoteTitle?.addEventListener('input', () => {
       const title = el.newNoteTitle.value || '';
       if (!slugManuallyEdited && el.newNoteSlug) {
         el.newNoteSlug.value = slugify(title);
       }
-      const slug = slugify(el.newNoteSlug?.value || title);
-      if (el.newNotePathPreview) el.newNotePathPreview.textContent = `knowledge/notes/${slug}.md`;
+      updateNewNotePathPreview();
       syncStarterTemplate();
     });
+    el.newNoteFolder?.addEventListener('change', updateNewNotePathPreview);
     el.newNoteTags?.addEventListener('input', syncStarterTemplate);
     el.newNoteContent?.addEventListener('input', () => {
       contentManuallyEdited = true;
     });
     el.newNoteSlug?.addEventListener('input', () => {
       slugManuallyEdited = Boolean(el.newNoteSlug.value.trim());
-      const slug = slugify(el.newNoteSlug.value);
-      if (el.newNotePathPreview) el.newNotePathPreview.textContent = `knowledge/notes/${slug}.md`;
+      updateNewNotePathPreview();
     });
     el.newNoteForm?.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = (el.newNoteTitle?.value || '').trim();
+      const folder = normPath(el.newNoteFolder?.value || 'notes').replace(/\/+$/, '') || 'notes';
       const slug = slugify(el.newNoteSlug?.value || title);
       const tags = (el.newNoteTags?.value || '')
         .split(',')
@@ -2945,7 +3560,7 @@
         }
         return;
       }
-      createNewNote(title, slug, tags, content);
+      createNewNote(title, slug, tags, content, folder);
     });
     el.closeNewNoteModalBtn?.addEventListener('click', closeNewNoteModal);
     el.cancelNewNoteBtn?.addEventListener('click', closeNewNoteModal);
@@ -2953,12 +3568,24 @@
       if (e.target === el.newNoteModal) closeNewNoteModal();
     });
 
-    // Global shortcuts (Escape closes modals; / or Ctrl+K focuses search)
+    // Global shortcuts (Escape closes modals; Ctrl+E toggles editor; / or Ctrl+K focuses search)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (el.newNoteModal?.classList.contains('open')) closeNewNoteModal();
         if (el.dispatchModal?.classList.contains('open')) closeDispatchModal();
-      } else if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || ''))) {
+        closeWikiSuggest();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+        if (state.currentDoc?.editable && !el.newNoteModal?.classList.contains('open') && !el.dispatchModal?.classList.contains('open')) {
+          e.preventDefault();
+          if (state.editMode) {
+            if (!state.editDirty || window.confirm('저장하지 않은 편집 내용이 있습니다. 편집을 닫을까요?')) {
+              setEditMode(false);
+            }
+          } else {
+            setEditMode(true, 'split');
+          }
+        }
+      } else if ((e.key === 'k' && (e.ctrlKey || e.metaKey) && document.activeElement !== el.markdownEditor) || (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || ''))) {
         if (el.searchInput) {
           e.preventDefault();
           if (el.workspace?.classList.contains('is-rail-collapsed')) {
