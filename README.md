@@ -96,15 +96,20 @@ flowchart LR
 
 ## 4. 페이지 구성 (9개 화면)
 
-- **`index.html` (멀티팀 프로젝트 운영 현황판)**: 전체 6개 팀·25명 실시간 연동 현황 표, 총괄팀장 통합보고·최종 결재함, 팀별 독립 프로젝트 동시 지시창(`새 폴더 / 기존 폴더 이어하기`), 연결된 작업 폴더 대시보드 및 완료 산출물 요약 보기
-- **`office.html` (가상 사무실 · 전층 좌석 관제)**: 팀 구역별 연속 다층 타워(`1F`~`6F`+, 좌석 추가/제거 및 중간 구역 삽입), 드래그 앤 드롭 좌석 배치, 말풍선 1:1 대화·음성 브리핑·실시간 작업 상태 모니터링
+- **`index.html` (멀티팀 프로젝트 운영 현황판)**: 전체 6개 팀·25명 캐릭터 썸네일 카드 그리드(이름·소속팀·직급·담당파트 핵심 표시, 카드 클릭 시 `agents.html` 직원 편집 화면으로 바로 이동), 총괄팀장 통합보고·최종 결재함, 팀별 독립 프로젝트 동시 지시창(`새 폴더 / 기존 폴더 이어하기`), 연결된 작업 폴더 대시보드 및 완료 산출물 요약 보기
+- **`office.html` (가상 사무실 · 전층 좌석 관제)**: 팀 구역별 연속 다층 타워(`1F`~`6F`+, 좌석 추가/제거 및 중간 구역 삽입), 드래그 앤 드롭 좌석 배치, `?agent=` URL 쿼리 기반 자동 층 이동·캐릭터 포커스, 말풍선 1:1 대화·음성 브리핑·실시간 작업 상태 모니터링
 - **`agents.html` (직원 관리 · 팀·파트 편제 & 캐릭터 스튜디오)**: 팀 썸네일 디렉터리·드래그 팀 배치 보드, 직원별 AI 엔진·세부 모델·타임아웃(`auto`)·GitHub 스킬 일괄 장착, KMS v389 모듈형 아바타 커스터마이저
 - **`design-catalog.html` (디자인 카탈로그 · 테마 & 포트폴리오)**: 1층 품질 계약(`DESIGN.md`) + 2층 테마 21종(89종 멀티페이지 프리뷰) + 아카이브/팀 산출물 Design DNA 분석, CSS/Tailwind/W3C DTCG 토큰 내보내기 및 팀 프롬프트 자동 주입
-- **`knowledge-base.html` (내부 지식베이스 & 마크다운 그래프)**: Obsidian-free 3단 분할 지식 그래프(`knowledge/`, `design-catalog/`, `.agents/skills/`, `deliverables/` 통합 스캔), 인터랙티브 Canvas force 그래프, 마크다운/Callout/위키링크(`[[Target]]`) 편집기 및 AI 팀 업무 이관
+- **`knowledge-base.html` (내부 지식베이스 & 마크다운 그래프)**: Obsidian-free 3단 분할(`필터 | Canvas Force 그래프 | 문서 뷰어`) 지식 그래프(`knowledge/`, `design-catalog/`, `.agents/skills/`, `deliverables/` 통합 스캔, 초기 진입 시 `vault/INDEX.md` 자동 선택). `편집`(`Ctrl+E`) 클릭 시 좌측 **50% 마크다운 편집창 : 우측 50% 실시간 뷰어**의 **2단 반반(`50:50`) 스튜디오**(모바일·태블릿은 상하 2단)로 자동 전환되며, 마크다운 서식 툴바·`[[` 위키링크 실시간 자동완성·상태바·체크리스트 클릭 즉시 저장·프론트매터 태그(`×` 제거 포함)·볼트 사본 복제·`.md` 다운로드·안전 휴지통(`knowledge/.trash/`) 및 AI 팀 업무 이관 지원
 - **`bots.html` (자율 AI 봇 · 가상 워크스테이션 콘솔)**: 24시간 Cron 스케줄러, 봇별 장기 기억(`knowledge/notes/`), 브라우저 작업 시연 녹화(비밀번호·OTP 자동 마스킹) & 재생, Docker + noVNC / 로컬 Chrome CDP 격리 실행 및 로그인·2FA·CAPTCHA 인간 승인 게이트
 - **`settings.html` (설정 · AI 엔진·채널 브리지·로컬 LLM)**: `01`~`08` 섹션 통합 관리 — 연결 계정 쿼터, Antigravity SDK(`uv`) 격리 설치, CLI 슬롯·모델 진단, GitHub/Figma 연동, REA v7.0.0 역공학 점검, Telegram/Discord(Slash 명령어 포함)/Slack 채널 브리지, Ollama/LM Studio 24시간 로컬 LLM 설정
 - **`logs.html` (업무 활동 로그)**: 미션 파이프라인 실행 로그(최대 30건 캡) 및 생성된 산출물 리포트 히스토리 열람
 - **`qa-hub.html` (개발·검증 허브)**: 백엔드/프런트엔드 통합 상태 점검 및 QA/검증 허브
+
+### 4.1 전 페이지(9개 화면) 공통 UI · 네비게이션 규칙
+- **통일된 좌측 사이드바 및 간결한 상단바**: 상단 알림·팀장 배지와 좌측 구독 상태 상자·프로필·실행 기록을 제거하고, `업무 활동 로그`를 단일 `작업공간` 메뉴 그룹으로 통합했으며 `설정` 링크는 최하단에 호버·활성 강조 효과 없이 배치합니다.
+- **전 페이지 공통 원형 플로팅 비서 (`#vincoSecretaryFab`)**: `48×48px` 원형 아이콘 버튼으로 데스크톱·모바일 9개 전 페이지 우측 하단에 동일하게 노출합니다.
+- **포털 기반 정중앙 커스텀 드롭다운 (`.vinco-cselect`) & 버튼 상태 규격**: `<body>` 직속 포털 메뉴로 목록이 버튼 정중앙 하단에 열리도록 통일하고, 전역 비활성(`.btn:disabled`)·삭제(`.btn.danger`) 스타일 가드를 적용합니다.
 
 ---
 
@@ -200,9 +205,9 @@ python -m http.server 8080
 
 ```text
 ├── server.py                        # 통합 HTTP·오케스트레이터·체크포인트 자동 복구 서버
-├── app.js / styles.css              # 전 페이지 공통 UI, 상태 동기화, .ui-ico SVG, 모바일 드로어
-├── office.js / bots.js              # 다층 가상 오피스(6석/8석) 및 자율 AI 봇 워크스테이션 제어
-├── design-catalog.js / knowledge-base.js  # 디자인 DNA 카탈로그 및 3단 마크다운 지식 그래프(Canvas)
+├── app.js / styles.css              # 전 페이지 공통 UI, 원형 비서 FAB, .vinco-cselect 드롭다운, .ui-ico SVG
+├── office.js / bots.js              # 다층 가상 오피스(?agent= 포커스) 및 자율 AI 봇 워크스테이션 제어
+├── design-catalog.js / knowledge-base.js  # 디자인 DNA 카탈로그 및 3단 그래프·2단 반반(50:50) 마크다운 편집 스튜디오
 ├── backend/
 │   ├── agents.py · team_manager.py · part_roles.py · relationship_manager.py · secretary_manager.py
 │   ├── bot_runtime.py · bot_scheduler.py · bot_memory.py · routine_recorder.py
