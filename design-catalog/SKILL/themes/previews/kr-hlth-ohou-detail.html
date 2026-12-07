@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의집 (Ohouse) — 가구 · 공간 치수 &amp; 스타일 상세 (kr-hlth-ohou)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+      <style>
+    :root {
+      --ohou-cyan: #35C5F0;
+      --ohou-cyan-hover: #26AEE0;
+      --ohou-cyan-aa: #0277BD;
+      --ohou-cyan-tint: #EFFBFF;
+      --ohou-cyan-border: #BDEBF9;
+      --ohou-coral: #F77D60;
+      --ohou-coral-text: #B83B1D;
+      --bg-canvas: #FFFFFF;
+      --bg-subtle: #F7F8FA;
+      --bg-chip: #F0F2F5;
+      --ink: #2F3438;
+      --body: #42494F;
+      --muted: #656E75;
+      --caption: #828C94;
+      --divider: #EAEDEF;
+      --border-strong: #DADFE4;
+      --card-bg: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #121619;
+      --bg-subtle: #1A2025;
+      --bg-chip: #222A31;
+      --ink: #F2F6F8;
+      --body: #D6DFE5;
+      --muted: #9EB0BC;
+      --caption: #8798A4;
+      --divider: #2A343D;
+      --border-strong: #374450;
+      --card-bg: #1A2025;
+      --ohou-cyan-tint: rgba(53, 197, 240, 0.14);
+      --ohou-cyan-border: rgba(53, 197, 240, 0.4);
+      --ohou-cyan-aa: #38BDF8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--bg-canvas); color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; margin: 0; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; color: inherit; }
+    a { text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; padding: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .ohou-header { position: sticky; top: 0; z-index: 40; background: var(--bg-canvas); border-bottom: 1px solid var(--divider); }
+    .ohou-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .header-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+    .ohou-logo { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; flex-shrink: 0; }
+    .ohou-logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ohou-cyan); display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; }
+    .primary-nav { display: flex; align-items: center; gap: 20px; }
+    .primary-nav a { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; padding: 6px 2px; border-bottom: 2px solid transparent; }
+    .primary-nav a[aria-current="page"] { color: var(--ohou-cyan-aa); border-bottom-color: var(--ohou-cyan); }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .cart-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--divider); background: var(--bg-canvas); font-size: 13px; font-weight: 700; }
+    .cart-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 9999px; background: var(--ohou-cyan); color: #0C2D38; font-size: 11.5px; font-weight: 800; }
+    .write-cta { min-height: 44px; padding: 0 16px; border-radius: 6px; background: var(--ohou-cyan-aa); color: #FFFFFF; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; }
+    html[data-mode="dark"] .write-cta { color: #091722; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--divider); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 16px; border-top: 1px solid var(--divider); background: var(--bg-canvas); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-links a { min-height: 44px; padding: 0 14px; border-radius: 9999px; background: var(--bg-subtle); border: 1px solid var(--divider); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .crumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+
+    .pdp-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: start; }
+    .gallery-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .gallery-main { background: var(--bg-subtle); border: 1px solid var(--divider); border-radius: 12px; overflow: hidden; }
+    .gallery-main img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .gallery-cap { padding: 11px 16px; font-size: 12px; color: var(--muted); background: var(--card-bg); border-top: 1px solid var(--divider); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .thumb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .thumb-btn { border-radius: 8px; overflow: hidden; border: 2px solid var(--divider); background: var(--bg-subtle); min-height: 44px; }
+    .thumb-btn.is-active { border-color: var(--ohou-cyan); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .buy-box { background: var(--bg-subtle); border: 1px solid var(--divider); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .prod-tag { display: inline-block; width: fit-content; padding: 4px 10px; border-radius: 6px; background: var(--ohou-cyan-tint); color: var(--ohou-cyan-aa); font-size: 12px; font-weight: 700; }
+    .buy-box h1 { font-size: clamp(21px, 2.3vw, 27px); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+
+    .price-row { padding: 12px 0; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .discount-rate { font-size: 20px; font-weight: 800; color: var(--ohou-coral-text); }
+    html[data-mode="dark"] .discount-rate { color: #FF9A82; }
+    .final-price { font-size: 24px; font-weight: 800; }
+    .orig-price { font-size: 13.5px; color: var(--caption); text-decoration: line-through; }
+
+    .opt-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+    .opt-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+    .opt-btn { min-height: 44px; padding: 0 14px; border-radius: 9999px; border: 1px solid var(--divider); background: var(--card-bg); font-size: 13px; font-weight: 600; color: var(--body); }
+    .opt-btn[aria-pressed="true"] { background: var(--ohou-cyan-tint); border-color: var(--ohou-cyan); color: var(--ohou-cyan-aa); font-weight: 700; }
+
+    .dim-card { background: var(--card-bg); border: 1px solid var(--divider); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px; }
+    .dim-card span { display: block; font-size: 11.5px; color: var(--muted); }
+    .dim-card strong { font-weight: 700; }
+
+    .qty-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 8px; background: var(--card-bg); border: 1px solid var(--divider); }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 6px; }
+    .stepper button { width: 40px; height: 40px; font-size: 16px; font-weight: 700; }
+    .stepper span { min-width: 34px; text-align: center; font-weight: 700; }
+
+    .cta-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+    .btn-scrap { min-height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--card-bg); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-scrap.is-saved { border-color: var(--ohou-cyan); background: var(--ohou-cyan-tint); color: var(--ohou-cyan-aa); }
+    .btn-buy { min-height: 48px; padding: 0 18px; border-radius: 8px; background: var(--ohou-cyan-aa); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    html[data-mode="dark"] .btn-buy { color: #091722; }
+
+    .alt-list { display: flex; flex-direction: column; gap: 20px; }
+    .alt-block { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; background: var(--bg-subtle); border: 1px solid var(--divider); border-radius: 12px; padding: 24px; }
+    .alt-block.is-rev .alt-media { order: 2; }
+    .alt-media { border-radius: 8px; overflow: hidden; border: 1px solid var(--divider); background: var(--card-bg); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .alt-cap { padding: 8px 12px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--divider); background: var(--card-bg); }
+    .alt-copy { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .alt-copy h2 { font-size: 20px; font-weight: 800; }
+    .alt-copy p { font-size: 14.5px; color: var(--body); line-height: 1.65; }
+
+    .spec-wrap { background: var(--card-bg); border: 1px solid var(--divider); border-radius: 8px; padding: 24px; overflow-x: auto; }
+    .spec-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--divider); text-align: left; font-size: 13.5px; }
+    .spec-table th { width: 180px; background: var(--bg-subtle); color: var(--muted); font-weight: 700; }
+
+    .ohou-footer { border-top: 1px solid var(--divider); background: var(--bg-subtle); padding: 28px 24px; font-size: 13px; color: var(--muted); }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .pdp-hero, .alt-block { grid-template-columns: 1fr; }
+      .alt-block.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .ohou-header-inner { padding: 0 16px; }
+      .primary-nav, .write-cta { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .container { padding: 18px 16px 56px; gap: 24px; }
+      .buy-box, .alt-block { padding: 18px; }
+      .dim-card, .cta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ohou-header">
+    <div class="ohou-header-inner">
+      <div class="header-left">
+        <a href="./kr-hlth-ohou.html" class="ohou-logo">
+          <span class="ohou-logo-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          </span>
+          오늘의집 <span style="font-weight:500;font-size:13px;color:var(--muted);">Ohouse</span>
+        </a>
+        <nav class="primary-nav" aria-label="오늘의집 주요 메뉴">
+          <a href="./kr-hlth-ohou.html">홈 · 공간 핀</a>
+          <a href="./kr-hlth-ohou-category.html">집들이 · 스토어</a>
+          <a href="./kr-hlth-ohou-detail.html?item=sofa" aria-current="page">가구 · 공간 상세</a>
+          <a href="./kr-hlth-ohou-company.html">브랜드 · 쇼룸</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <div class="cart-pill">
+          <span>장바구니</span>
+          <span class="cart-count num" id="cartCount">0</span>
+        </div>
+        <a href="./kr-hlth-ohou-category.html" class="write-cta">공간 카탈로그</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="./kr-hlth-ohou.html">홈 · 공간 핀</a>
+        <a href="./kr-hlth-ohou-category.html">집들이 · 스토어</a>
+        <a href="./kr-hlth-ohou-detail.html?item=sofa" aria-current="page">가구 · 공간 상세</a>
+        <a href="./kr-hlth-ohou-company.html">브랜드 · 쇼룸</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="crumb" aria-label="브레드크럼">
+      <a href="./kr-hlth-ohou.html">오늘의집 홈</a>
+      <span>/</span>
+      <a href="./kr-hlth-ohou-category.html">집들이 · 스토어</a>
+      <span>/</span>
+      <strong id="crumbStyle" style="color:var(--ink);">30평대 모던</strong>
+      <span>/</span>
+      <span id="crumbTitle">클라우드 부클레 3인 모듈 소파 (오트밀)</span>
+    </nav>
+
+    <section class="pdp-hero" aria-label="가구 이미지 갤러리 및 평수 규격 선택">
+      <div class="gallery-col">
+        <figure class="gallery-main">
+          <img id="mainImg" src="./img/gen-scandi-living-interior.jpg" alt="AI 생성 이미지 — 오트밀 부클레 3인 모듈 소파와 자연광 거실 공간" />
+          <figcaption class="gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · 자연광 거실 모듈 배치 (01/03)</span>
+            <span class="num" style="font-weight:700;color:var(--ohou-cyan-aa);">예시 데이터</span>
+          </figcaption>
+        </figure>
+        <div class="thumb-grid" id="thumbGrid" role="group" aria-label="공간 및 가구 이미지 3종"></div>
+      </div>
+
+      <div class="buy-box">
+        <span class="prod-tag" id="prodTag">오늘의집 단독 · 무료 지정일 설치</span>
+        <div>
+          <p id="brandName" style="font-size:12.5px;font-weight:700;color:var(--ohou-cyan-aa);margin-bottom:4px;">오하우스 스튜디오 · 거실 소파</p>
+          <h1 id="prodTitle">클라우드 부클레 3인 모듈 소파 (오트밀)</h1>
+          <p id="prodDesc" style="font-size:13.5px;color:var(--muted);margin-top:6px;">
+            예시 데이터 · 발수 코팅 부클레 패브릭과 북미산 화이트 오크 레그가 조화를 이루는 30평대 거실 맞춤형 모듈 소파입니다.
+          </p>
+        </div>
+
+        <div class="price-row">
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+            <span class="discount-rate num" id="prodPct">24%</span>
+            <span class="final-price num" id="unitPrice">890,000원</span>
+            <span class="orig-price num" id="origPrice">1,170,000원</span>
+          </div>
+          <span class="num" style="font-size:12.5px;color:var(--muted);" id="ratingTxt">★ 4.9 (1,420 스크랩)</span>
+        </div>
+
+        <div>
+          <span class="opt-label">1. 우리 집 평수 · 모듈 규격 선택 (Space Sizing)</span>
+          <div class="opt-grid" id="sizePills" role="group" aria-label="평수별 모듈 규격 선택"></div>
+        </div>
+
+        <div class="dim-card num">
+          <div><span>권장 규격 (W × D × H)</span><strong id="dimSpec">2,140 × 940 × 720 mm</strong></div>
+          <div><span>거실 통로 여유 폭</span><strong id="clearSpec">최소 900 mm 확보 권장</strong></div>
+        </div>
+
+        <div>
+          <span class="opt-label">2. 소재 · 마감 컬러 선택 (Material Finish)</span>
+          <div class="opt-grid" id="matPills" role="group" aria-label="소재 마감 선택">
+            <button type="button" class="opt-btn" data-mat="오트밀 발수 부클레 + 오크" aria-pressed="true">오트밀 부클레</button>
+            <button type="button" class="opt-btn" data-mat="내추럴 린넨 + 애쉬" aria-pressed="false">내추럴 린넨</button>
+            <button type="button" class="opt-btn" data-mat="라이트 그레이 + 크롬" aria-pressed="false">그레이 · 크롬</button>
+          </div>
+        </div>
+
+        <div class="qty-bar">
+          <div class="stepper" aria-label="수량 조절">
+            <button type="button" id="qtyMinus" aria-label="수량 감소">-</button>
+            <span class="num" id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="수량 증가">+</button>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:11.5px;color:var(--muted);display:block;">선택 합계 (예시)</span>
+            <strong class="num" style="font-size:19px;" id="totalPrice">890,000원</strong>
+          </div>
+        </div>
+
+        <div class="cta-grid">
+          <button type="button" class="btn-scrap" id="scrapBtn" aria-pressed="false">스크랩 <span class="num" id="scrapNum">1,420</span></button>
+          <button type="button" class="btn-buy" id="addCartBtn">장바구니 담기</button>
+        </div>
+        <div id="toastMsg" style="font-size:12.5px;font-weight:700;color:var(--ohou-cyan-aa);min-height:18px;" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="alt-list" aria-label="공간 비례, 마감 소재 및 모듈 조립 가이드">
+      <article class="alt-block">
+        <figure class="alt-media">
+          <img src="./img/gen-scandi-living-interior.jpg" alt="AI 생성 이미지 — 자연광 32평 거실 동선과 3인 소파 비례 가이드" />
+          <figcaption class="alt-cap">AI 생성 이미지 · 01. 30평대 거실 동선과 자연광 색감 검증 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--ohou-cyan-aa);">01 · NATURAL LIGHT PROPORTION</span>
+          <h2>주거 평형에 맞춘 좌방석 깊이와 개방감 설계</h2>
+          <p>등받이 높이를 720mm로 낮춰 15평 원룸부터 30평대 거실까지 시야를 가리지 않으며, 실제 거주자 집들이 사진 속 자연광 톤을 그대로 재현합니다.</p>
+        </div>
+      </article>
+
+      <article class="alt-block is-rev">
+        <figure class="alt-media">
+          <img src="./img/gen-chrome-modular-joinery.jpg" alt="AI 생성 이미지 — 크롬 스틸 모듈 프레임과 정밀 조이너리 구조" />
+          <figcaption class="alt-cap">AI 생성 이미지 · 02. 확장형 모듈 체결 및 내구성 마감 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--ohou-cyan-aa);">02 · MODULAR JOINERY SYSTEM</span>
+          <h2>이사·구조 변경에도 유연하게 재배치하는 모듈 체결</h2>
+          <p>하단 히든 브래킷과 스테인리스 조이너리로 1인·코너·오토만 유닛을 손쉽게 분리하고 결합해 주거 공간 변화에 오래 대응합니다.</p>
+        </div>
+      </article>
+
+      <article class="alt-block">
+        <figure class="alt-media">
+          <img src="./img/cat-bathroom-hero.jpg" alt="생활 방수 마감과 클린 케어 기준을 보여주는 모던 인테리어 공간" />
+          <figcaption class="alt-cap">03. 발수 패브릭 및 오프라인 쇼룸 실측 검수 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--ohou-cyan-aa);">03 · WATER-REPELLENT &amp; DELIVERY</span>
+          <h2>이지클린 발수 코팅 &amp; 지정일 무료 설치 배송</h2>
+          <p>커피나 물방울이 스며들지 않고 톡톡 털어내는 발수 원단을 적용했으며, 주문 시 원하는 날짜에 전문 시공 기사가 배치까지 완료합니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="spec-wrap" aria-label="가구 규격 및 배송 기준표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:19px;font-weight:800;">제품 상세 규격 · 설치 배송 안내</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="spec-table num">
+        <tbody>
+          <tr><th scope="row">소재 구성</th><td>고밀도 발수 부클레 패브릭, 북미산 화이트 오크 프레임, E0 등급 합판</td></tr>
+          <tr><th scope="row">사이즈 옵션</th><td>15평 2인(1,680mm) / 25평 3인(2,140mm) / 32평 카우치(2,640mm)</td></tr>
+          <tr><th scope="row">설치 · 사다리차</th><td>지정일 무료 설치 배송 (엘리베이터 진입 불가 시 사전 안내)</td></tr>
+          <tr><th scope="row">품질 보증</th><td>오늘의집 파트너사 1년 무상 A/S 및 7일 내 반품 보장 (예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ohou-footer">
+    <div class="footer-inner">
+      <div><strong>오늘의집 (Ohouse)</strong> · 가구 및 공간 상세 · 예시 데이터 · Sample dataset</div>
+      <div class="num">Pretendard · #35C5F0 / #0277BD / #2F3438</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var CATALOG = {
+        sofa: {
+          style: '30평대 모던', tag: '오늘의집 단독 · 무료 지정일 설치',
+          brand: '오하우스 스튜디오 · 거실 소파', title: '클라우드 부클레 3인 모듈 소파 (오트밀)',
+          desc: '예시 데이터 · 발수 코팅 부클레 패브릭과 북미산 화이트 오크 레그가 조화를 이루는 거실 맞춤형 모듈 소파입니다.',
+          pct: '24%', orig: 1170000, scrap: 1420,
+          sizes: [
+            { label: '15평 원룸 · 2인 콤팩트', price: 690000, dim: '1,680 × 880 × 720 mm', clear: '최소 750 mm 확보 권장' },
+            { label: '25~32평 · 3인 표준', price: 890000, dim: '2,140 × 940 × 720 mm', clear: '최소 900 mm 확보 권장' },
+            { label: '34평+ · 카우치 확장', price: 1180000, dim: '2,640 × 1,520 × 720 mm', clear: '최소 1,050 mm 확보 권장' }
+          ],
+          thumbs: [
+            { img: './img/gen-scandi-living-interior.jpg', alt: 'AI 생성 이미지 — 오트밀 부클레 3인 모듈 소파 거실 컷', cap: 'AI 생성 이미지 · 자연광 거실 모듈 배치 (01/03)' },
+            { img: './img/hero-showroom.jpg', alt: '오하우스 리빙 쇼룸 내 원목과 패브릭 조합 디스플레이', cap: '쇼룸 실측 스타일링 컷 (02/03)' },
+            { img: './img/gen-chrome-modular-joinery.jpg', alt: 'AI 생성 이미지 — 모듈 결합 프레임 디테일', cap: 'AI 생성 이미지 · 모듈 조이너리 디테일 (03/03)' }
+          ]
+        },
+        shelf: {
+          style: '내추럴 우드', tag: '빠른 배송 · 지정일 설치',
+          brand: '무브먼트랩 · 거실 수납장', title: '화이트 오크 슬라이딩 사이드보드 1600',
+          desc: '예시 데이터 · 북미산 화이트 오크 원목의 결을 살린 슬라이딩 도어 수납장으로 다이닝·거실 어디에나 자연스럽게 어울립니다.',
+          pct: '18%', orig: 785000, scrap: 986,
+          sizes: [
+            { label: '15평 · 1200 슬림형', price: 520000, dim: '1,200 × 400 × 760 mm', clear: '복도 폭 700 mm 이상' },
+            { label: '28평 · 1600 표준형', price: 645000, dim: '1,600 × 440 × 760 mm', clear: '복도 폭 850 mm 이상' }
+          ],
+          thumbs: [
+            { img: './img/hero-showroom.jpg', alt: '오하우스 쇼룸의 화이트 오크 수납장 배치', cap: '쇼룸 원목 수납장 컷 (01/03)' },
+            { img: './img/gen-scandi-living-interior.jpg', alt: 'AI 생성 이미지 — 거실 벽면과 조화된 사이드보드', cap: 'AI 생성 이미지 · 거실 배치 컷 (02/03)' },
+            { img: './img/ed-tea-pavilion.jpg', alt: '내추럴 우드 다이닝 공간과 수납 조화', cap: '다이닝 스타일링 컷 (03/03)' }
+          ]
+        },
+        lamp: {
+          style: '내추럴 우드', tag: '오늘의딜 · 2700K 전구 포함',
+          brand: '루멘 아틀리에 · 펜던트 조명', title: '핸드메이드 한지 쉐이드 펜던트 Ø480',
+          desc: '예시 데이터 · 전주 한지 특유의 부드러운 빛 확산으로 식탁과 거실 라운지에 따뜻한 2700K 분위기를 더해줍니다.',
+          pct: '31%', orig: 245000, scrap: 2114,
+          sizes: [
+            { label: 'Ø 380 · 원룸/서재용', price: 139000, dim: 'Ø 380 × H 360 mm', clear: '천장고 2,300 mm 이상' },
+            { label: 'Ø 480 · 4~6인 식탁용', price: 169000, dim: 'Ø 480 × H 420 mm', clear: '식탁 상판 위 750 mm 설치' }
+          ],
+          thumbs: [
+            { img: './img/ed-tea-pavilion.jpg', alt: '한지 펜던트 조명과 원목 테이블의 내추럴 다이닝', cap: '다이닝 조명 연출 컷 (01/03)' },
+            { img: './img/gen-scandi-living-interior.jpg', alt: 'AI 생성 이미지 — 거실 천장 펜던트 조명 설치 모습', cap: 'AI 생성 이미지 · 거실 조명 컷 (02/03)' },
+            { img: './img/hero-showroom.jpg', alt: '쇼룸 내 조명과 가구 조합', cap: '쇼룸 조명 컷 (03/03)' }
+          ]
+        },
+        bath: {
+          style: '30평대 모던', tag: '오늘의집 시공 · 표준 견적',
+          brand: '아틀리에 배스 · 욕실 패키지', title: '호텔식 조적 욕조 & 600각 포세린 타일 욕실 패키지',
+          desc: '예시 데이터 · 무광 600각 포세린 타일과 간접 LED 라인 조명을 결합한 30평대 안방 욕실 토탈 리모델링 패키지입니다.',
+          pct: '19%', orig: 1530000, scrap: 942,
+          sizes: [
+            { label: '안방 욕실 표준 (1.8m)', price: 1240000, dim: '1,650 × 780 × 540 mm', clear: '방수 2중 시공 포함' },
+            { label: '공용 욕실 확장 (2.2m)', price: 1490000, dim: '2,100 × 850 × 540 mm', clear: '파티션 유리 포함' }
+          ],
+          thumbs: [
+            { img: './img/cat-bathroom-hero.jpg', alt: '조적 욕조와 600각 포세린 타일이 시공된 모던 욕실', cap: '시공 완료 욕실 컷 (01/03)' },
+            { img: './img/hero-showroom.jpg', alt: '쇼룸 내 욕실 타일 및 수전 마감 샘플', cap: '쇼룸 자재 디스플레이 (02/03)' },
+            { img: './img/gen-chrome-modular-joinery.jpg', alt: 'AI 생성 이미지 — 크롬 수전 및 모듈 선반 디테일', cap: 'AI 생성 이미지 · 크롬 마감 디테일 (03/03)' }
+          ]
+        },
+        joinery: {
+          style: '15평 원룸', tag: '빠른 배송 · 모듈 확장',
+          brand: '모듈러 홈 · 수납 시스템', title: '크롬 스틸 모듈 3단 오픈 선반 1200',
+          desc: '예시 데이터 · 15평 원룸에서도 시선이 막히지 않는 크롬 파이프와 강화 패널 조합의 모듈러 수납장입니다.',
+          pct: '22%', orig: 420000, scrap: 1180,
+          sizes: [
+            { label: '2단 1열 콤팩트 (800mm)', price: 248000, dim: '800 × 400 × 580 mm', clear: '원룸 침대 옆 추천' },
+            { label: '3단 2열 표준 (1200mm)', price: 328000, dim: '1,200 × 400 × 780 mm', clear: '파티션 겸용 추천' }
+          ],
+          thumbs: [
+            { img: './img/gen-chrome-modular-joinery.jpg', alt: 'AI 생성 이미지 — 크롬 스틸 모듈 선반 정면', cap: 'AI 생성 이미지 · 크롬 모듈 선반 (01/03)' },
+            { img: './img/style-library.jpg', alt: '서재 및 작업실에 배치된 모듈형 수납 공간', cap: '원룸 작업실 배치 예 (02/03)' },
+            { img: './img/gen-scandi-living-interior.jpg', alt: 'AI 생성 이미지 — 거실 가구와 어우러진 수납 공간', cap: 'AI 생성 이미지 · 거실 조화 컷 (03/03)' }
+          ]
+        }
+      };
+
+      var qItem = (new URLSearchParams(window.location.search).get('item') || 'sofa').toLowerCase();
+      var item = CATALOG[qItem] || CATALOG.sofa;
+
+      document.getElementById('crumbStyle').textContent = item.style;
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('prodTag').textContent = item.tag;
+      document.getElementById('brandName').textContent = item.brand;
+      document.getElementById('prodTitle').textContent = item.title;
+      document.getElementById('prodDesc').textContent = item.desc;
+      document.getElementById('prodPct').textContent = item.pct;
+      document.getElementById('origPrice').textContent = item.orig.toLocaleString('en-US') + '원';
+      document.getElementById('ratingTxt').textContent = '★ 4.9 (' + item.scrap.toLocaleString('en-US') + ' 스크랩)';
+      document.getElementById('scrapNum').textContent = item.scrap.toLocaleString('en-US');
+
+      var mainImg = document.getElementById('mainImg');
+      var mainCap = document.getElementById('mainCap');
+      var thumbGrid = document.getElementById('thumbGrid');
+
+      function setThumb(idx) {
+        var t = item.thumbs[idx] || item.thumbs[0];
+        mainImg.src = t.img;
+        mainImg.alt = t.alt;
+        mainCap.textContent = t.cap;
+        thumbGrid.querySelectorAll('.thumb-btn').forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
+      }
+      thumbGrid.innerHTML = item.thumbs.map(function (t, i) {
+        return '<button type="button" class="thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-ti="' + i + '" aria-label="공간 이미지 ' + (i + 1) + '"><img src="' + t.img + '" alt="' + t.alt + '" /></button>';
+      }).join('');
+      thumbGrid.querySelectorAll('[data-ti]').forEach(function (b) {
+        b.addEventListener('click', function () { setThumb(Number(b.dataset.ti)); });
+      });
+      setThumb(0);
+
+      var selSize = item.sizes[0];
+      var selMat = '오트밀 발수 부클레 + 오크';
+      var qty = 1;
+      var cartCnt = 0;
+      var saved = false;
+
+      var sizePills = document.getElementById('sizePills');
+      sizePills.innerHTML = item.sizes.map(function (s, i) {
+        return '<button type="button" class="opt-btn" data-si="' + i + '" aria-pressed="' + String(i === 0) + '">' + s.label + '</button>';
+      }).join('');
+
+      function refreshUI() {
+        document.getElementById('unitPrice').textContent = selSize.price.toLocaleString('en-US') + '원';
+        document.getElementById('dimSpec').textContent = selSize.dim;
+        document.getElementById('clearSpec').textContent = selSize.clear;
+        document.getElementById('qtyVal').textContent = String(qty);
+        document.getElementById('totalPrice').textContent = (selSize.price * qty).toLocaleString('en-US') + '원';
+      }
+
+      sizePills.querySelectorAll('[data-si]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selSize = item.sizes[Number(b.dataset.si)];
+          sizePills.querySelectorAll('[data-si]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          refreshUI();
+        });
+      });
+
+      document.querySelectorAll('[data-mat]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selMat = b.dataset.mat;
+          document.querySelectorAll('[data-mat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+      });
+
+      document.getElementById('qtyMinus').addEventListener('click', function () { if (qty > 1) { qty -= 1; refreshUI(); } });
+      document.getElementById('qtyPlus').addEventListener('click', function () { if (qty < 10) { qty += 1; refreshUI(); } });
+
+      document.getElementById('scrapBtn').addEventListener('click', function () {
+        saved = !saved;
+        this.classList.toggle('is-saved', saved);
+        this.setAttribute('aria-pressed', String(saved));
+        document.getElementById('scrapNum').textContent = (item.scrap + (saved ? 1 : 0)).toLocaleString('en-US');
+      });
+
+      document.getElementById('addCartBtn').addEventListener('click', function () {
+        cartCnt += qty;
+        document.getElementById('cartCount').textContent = String(cartCnt);
+        document.getElementById('toastMsg').textContent = '장바구니에 담겼습니다 · [' + selSize.label + '] / ' + selMat + ' (' + qty + '개)';
+      });
+
+      refreshUI();
+
+      function syncModeLinks() {
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

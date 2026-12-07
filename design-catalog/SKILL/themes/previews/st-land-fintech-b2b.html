@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고위드 | 성장하는 기업을 위한 금융 서비스</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-card: #F2F4F6;
+      --bg-elevated: #FFFFFF;
+      --ink-main: #191F28;
+      --ink-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #22733C;
+      --primary-on: #FFFFFF;
+      --green: #329451;
+      --green-tint: #F0FAF2;
+      --green-border: #BCE3C9;
+      --amber: #FFC53D;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0E1310;
+      --bg-card: #161E19;
+      --bg-elevated: #1D2821;
+      --ink-main: #F4F7F5;
+      --ink-muted: #A8B8AF;
+      --border: #243329;
+      --primary: #4ADE80;
+      --primary-on: #0F172A;
+      --green: #4ADE80;
+      --green-tint: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.34);
+      --amber: #FFC53D;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+      font-size: 15px; line-height: 1.58; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, figcaption, th, td { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .gw-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-base); border-bottom: 1px solid var(--border);
+    }
+    .gw-nav-inner {
+      max-width: 1200px; margin: 0 auto; min-height: 64px; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .gw-brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 19px; font-weight: 800; letter-spacing: -0.025em;
+      min-height: 44px; white-space: nowrap; flex-shrink: 0;
+    }
+    .gw-mark {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: var(--green); color: #0F172A;
+      display: grid; place-items: center; font-size: 14px; font-weight: 900;
+    }
+    .gw-links {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
+    .gw-links::-webkit-scrollbar { display: none; }
+    .gw-links a {
+      min-height: 44px; padding: 0 14px; border-radius: 10px;
+      display: inline-flex; align-items: center; font-size: 14px; font-weight: 600;
+      color: var(--ink-muted); white-space: nowrap;
+    }
+    .gw-links a:hover { background: var(--bg-card); color: var(--ink-main); }
+    .gw-links a[aria-current="page"] { background: var(--green-tint); color: var(--primary); font-weight: 700; }
+    .gw-badge {
+      padding: 6px 12px; border-radius: 100px;
+      background: var(--green-tint); color: var(--primary);
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+
+    /* Hero */
+    .gw-hero { padding: 48px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 32px; align-items: center; }
+    .hero-grid > * { min-width: 0; }
+    .amber-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 100px;
+      background: var(--amber); color: #191F28;
+      font-size: 12px; font-weight: 800;
+    }
+    .hero-title {
+      font-size: clamp(30px, 4vw, 44px); font-weight: 800;
+      line-height: 1.24; letter-spacing: -0.025em; margin: 14px 0 14px;
+    }
+    .hero-sub { font-size: 16.5px; color: var(--ink-muted); max-width: 48ch; margin-bottom: 24px; }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
+    .btn-primary {
+      min-height: 46px; padding: 0 22px; border-radius: 10px;
+      background: var(--primary); color: var(--primary-on);
+      font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-soft {
+      min-height: 46px; padding: 0 18px; border-radius: 10px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .trust-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .trust-cell strong { display: block; font-size: 20px; font-weight: 800; }
+    .trust-cell span { font-size: 12.5px; color: var(--ink-muted); }
+
+    .media-frame {
+      position: relative; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--bg-card);
+    }
+    .media-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-badge {
+      position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 6px;
+      background: rgba(14, 19, 16, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 700;
+    }
+    .media-cap {
+      padding: 10px 14px; font-size: 12.5px; color: var(--ink-muted);
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Simulator Band */
+    .band-cool {
+      background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 52px 0;
+    }
+    .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; margin-top: 22px; }
+    .sim-grid > * { min-width: 0; }
+    .sim-box {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .slider-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: #22733C; height: 8px; cursor: pointer; }
+    .sim-result {
+      background: var(--green-tint); border: 1px solid var(--green-border);
+      border-radius: 16px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    }
+    .res-num { font-size: clamp(30px, 3.6vw, 42px); font-weight: 800; color: var(--primary); line-height: 1.15; }
+    .res-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .res-mini {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .res-mini small { display: block; font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+    .res-mini strong { display: block; font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+    /* SaaS & IT Subscription Comparison */
+    .comp-sec { padding: 52px 0 64px; }
+    .tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 20px; }
+    .tab-btn {
+      min-height: 42px; padding: 0 16px; border-radius: 100px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--ink-muted); font-size: 13.5px; font-weight: 700;
+    }
+    .tab-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+    .card-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .sol-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+    }
+    .sol-cover { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); }
+    .sol-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .sol-body { padding: 20px; background: var(--bg-elevated); display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .sol-kpi { font-size: 14px; font-weight: 800; color: var(--primary); }
+
+    .gw-footer {
+      background: var(--bg-base); border-top: 1px solid var(--border);
+      padding: 30px 0 88px; font-size: 13px; color: var(--ink-muted);
+    }
+    .gw-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .gw-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .gw-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .sim-grid { grid-template-columns: 1fr; }
+      .card-3col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .container, .gw-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .sim-box, .sim-result { padding: 20px; }
+      .trust-grid, .res-mini-grid, .card-3col { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="gw-nav">
+    <div class="gw-nav-inner">
+      <a href="./st-land-fintech-b2b.html" class="gw-brand">
+        <span class="gw-mark">G</span>
+        <span>고위드 Gowid</span>
+      </a>
+      <nav class="gw-links" aria-label="고위드 주요 메뉴">
+        <a href="./st-land-fintech-b2b.html" aria-current="page">법인금융 홈</a>
+        <a href="./st-land-fintech-b2b-category.html">지출·IT구독 비교</a>
+        <a href="./st-land-fintech-b2b-detail.html?item=card">한도·구독 시뮬레이터</a>
+        <a href="./st-land-fintech-b2b-company.html">기업 소개</a>
+      </nav>
+      <span class="gw-badge">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="gw-hero container" aria-label="고위드 히어로">
+      <div class="hero-grid">
+        <div>
+          <span class="amber-tag">3,500+ 혁신 성장 기업이 선택한 B2B 금융</span>
+          <h1 class="hero-title">성장하는 기업을 위한 가장 완벽한 금융</h1>
+          <p class="hero-sub">
+            한국 경제를 움직이는 3,500개 혁신 성장 기업과 함께합니다. 스타트업의 실시간 현금 잔고와 런웨이를 반영한 법인카드 한도부터 지출관리 SaaS·IT장비 구독까지 한 번에 연결하세요.
+          </p>
+          <div class="cta-row">
+            <a href="#limit-sim" class="btn-primary">법인카드 한도 조회하기</a>
+            <a href="./st-land-fintech-b2b-category.html" class="btn-soft">지출관리 · IT구독 비교</a>
+          </div>
+          <div class="trust-grid tabular">
+            <div class="trust-cell">
+              <strong>3,500+</strong>
+              <span>혁신 성장 이용 기업 (실측)</span>
+            </div>
+            <div class="trust-cell">
+              <strong style="color:var(--primary);">최대 0.5%</strong>
+              <span>법인카드 페이백 (예시)</span>
+            </div>
+            <div class="trust-cell">
+              <strong>15분</strong>
+              <span>실시간 한도 심사 완료 (예시)</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="media-frame">
+          <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 고위드 스타트업 전용 메탈 법인카드" />
+          <span class="ai-badge">AI 생성 이미지</span>
+          <figcaption class="media-cap">
+            <span>스타트업 성장성 평가 기반 법인카드</span>
+            <span class="tabular">GOWID CORPORATE</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band-cool" id="limit-sim" aria-label="법인카드 한도 실시간 시뮬레이터">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span class="gw-badge">REAL-TIME CORPORATE LIMIT SIMULATOR</span>
+            <h2 style="font-size:clamp(24px,3vw,32px);font-weight:800;margin-top:8px;">우리 법인 한도는 얼마나 나올지 궁금하시다면?</h2>
+          </div>
+          <span style="font-size:12.5px;color:var(--ink-muted);">슬라이더 조작 시 즉시 계산 (예시 데이터)</span>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-box">
+            <div>
+              <div class="slider-row">
+                <label for="cashRange">보유 현금 및 예금 잔고</label>
+                <span class="tabular" id="cashVal" style="color:var(--primary);">15억원</span>
+              </div>
+              <input type="range" id="cashRange" min="1" max="50" step="1" value="15" />
+            </div>
+
+            <div>
+              <div class="slider-row">
+                <label for="runwayRange">목표 런웨이 기간</label>
+                <span class="tabular" id="runwayVal" style="color:var(--primary);">14개월</span>
+              </div>
+              <input type="range" id="runwayRange" min="3" max="36" step="1" value="14" />
+            </div>
+
+            <div>
+              <div class="slider-row">
+                <label for="spendRange">월평균 SaaS · 광고 · 운영 지출</label>
+                <span class="tabular" id="spendVal" style="color:var(--primary);">6,000만원</span>
+              </div>
+              <input type="range" id="spendRange" min="1000" max="30000" step="500" value="6000" />
+            </div>
+          </div>
+
+          <div class="sim-result">
+            <div>
+              <span style="font-size:13px;font-weight:700;color:var(--primary);">예상 법인카드 월 한도 (예시 데이터)</span>
+              <div class="res-num tabular" id="limitOut">4.6억원</div>
+              <p style="font-size:13.5px;color:var(--ink-muted);margin-top:6px;">
+                보유 현금 잔고와 런웨이 안정성을 함께 반영한 고위드 자체 한도 모델 예시입니다.
+              </p>
+            </div>
+            <div class="res-mini-grid tabular">
+              <div class="res-mini">
+                <small>연간 0.5% 페이백</small>
+                <strong id="paybackOut" style="color:var(--primary);">연 360만원</strong>
+              </div>
+              <div class="res-mini">
+                <small>월 경비정산 절감</small>
+                <strong id="hoursOut">월 28시간</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="comp-sec container" aria-label="지출관리 SaaS 및 IT장비 구독 비교">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:clamp(22px,2.8vw,30px);font-weight:800;">지출관리 SaaS · IT장비 구독으로 런웨이 연장</h2>
+          <p style="color:var(--ink-muted);margin-top:4px;">초기 현금 유출을 줄이고 전사 구독 지출을 투명하게 통제하세요.</p>
+        </div>
+        <a href="./st-land-fintech-b2b-detail.html?item=it" class="btn-soft">상세 비교 보기 ›</a>
+      </div>
+
+      <div class="tab-row" role="group" aria-label="비교 기준 전환">
+        <button type="button" class="tab-btn" data-mode="cashflow" aria-pressed="true">현금 유동성 · 런웨이 효과</button>
+        <button type="button" class="tab-btn" data-mode="ops" aria-pressed="false">재무팀 운영 자동화</button>
+      </div>
+
+      <div class="card-3col" id="compCards">
+        <article class="sol-card">
+          <div class="sol-cover">
+            <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 고위드 법인카드" />
+            <span class="ai-badge">AI 생성 이미지</span>
+          </div>
+          <div class="sol-body">
+            <span class="sol-kpi tabular" data-k="c1">보증금 없이 최대 10억+ 한도 (예시)</span>
+            <h3 style="font-size:18px;font-weight:800;">고위드 법인카드</h3>
+            <p style="font-size:14px;color:var(--ink-muted);">재무제표가 아닌 실시간 잔고와 성장 지표를 기반으로 넉넉한 한도를 부여합니다.</p>
+          </div>
+        </article>
+
+        <article class="sol-card">
+          <div class="sol-cover">
+            <img src="./img/soft-workspace-hero.jpg" alt="고위드 IT장비 구독으로 세팅된 스타트업 워크스페이스" />
+          </div>
+          <div class="sol-body">
+            <span class="sol-kpi tabular" data-k="c2">초기 구매 현금 유출 88% 절감 (예시)</span>
+            <h3 style="font-size:18px;font-weight:800;">IT장비 구독 (MacBook · 모니터)</h3>
+            <p style="font-size:14px;color:var(--ink-muted);">일시불 구매 대신 월 구독으로 최신 개발 장비를 도입해 핵심 런웨이를 지킵니다.</p>
+          </div>
+        </article>
+
+        <article class="sol-card">
+          <div class="sol-cover">
+            <img src="./img/fin-private-lounge.jpg" alt="고위드 지출관리 SaaS 재무 자동화 라운지" />
+          </div>
+          <div class="sol-body">
+            <span class="sol-kpi tabular" data-k="c3">중복 SaaS 결제 월 18% 절감 (예시)</span>
+            <h3 style="font-size:18px;font-weight:800;">지출관리 SaaS 트래커</h3>
+            <p style="font-size:14px;color:var(--ink-muted);">팀별 SaaS 구독 내역과 영수증 처리를 자동화하고 비정상 지출을 즉시 감지합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gw-footer">
+    <div class="container gw-footer-inner">
+      <div><strong>고위드 (Gowid)</strong> · 성장하는 기업을 위한 금융 서비스 · 예시 데이터(Sample dataset)</div>
+      <nav class="gw-footer-links" aria-label="푸터 이동">
+        <a href="./st-land-fintech-b2b.html">법인금융 홈</a>
+        <a href="./st-land-fintech-b2b-category.html">지출·IT구독 비교</a>
+        <a href="./st-land-fintech-b2b-detail.html?item=card">한도·구독 시뮬레이터</a>
+        <a href="./st-land-fintech-b2b-company.html">기업 소개</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      var cashR = document.getElementById('cashRange');
+      var runwayR = document.getElementById('runwayRange');
+      var spendR = document.getElementById('spendRange');
+
+      function updateSim() {
+        var cash = Number(cashR.value);
+        var runway = Number(runwayR.value);
+        var spend = Number(spendR.value);
+        document.getElementById('cashVal').textContent = cash + '억원';
+        document.getElementById('runwayVal').textContent = runway + '개월';
+        document.getElementById('spendVal').textContent = spend.toLocaleString('ko-KR') + '만원';
+
+        var estLimit = Math.max(0.5, cash * 0.22 + (spend / 10000) * 1.4 + runway * 0.03);
+        var payback = Math.round(spend * 12 * 0.005);
+        var hours = Math.max(8, Math.round((spend / 1000) * 4.5));
+
+        document.getElementById('limitOut').textContent = estLimit.toFixed(1) + '억원';
+        document.getElementById('paybackOut').textContent = '연 ' + payback.toLocaleString('ko-KR') + '만원';
+        document.getElementById('hoursOut').textContent = '월 ' + hours + '시간';
+      }
+
+      [cashR, runwayR, spendR].forEach(function (el) { el.addEventListener('input', updateSim); });
+      updateSim();
+
+      var KPIS = {
+        cashflow: {
+          c1: '보증금 없이 최대 10억+ 한도 (예시)',
+          c2: '초기 구매 현금 유출 88% 절감 (예시)',
+          c3: '중복 SaaS 결제 월 18% 절감 (예시)'
+        },
+        ops: {
+          c1: '부서·임직원별 카드 한도 10초 제어',
+          c2: '입사자 온보딩 IT장비 원클릭 배송',
+          c3: '영수증 · ERP 회계 전표 95% 자동화'
+        }
+      };
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var m = btn.dataset.mode;
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          document.querySelector('[data-k="c1"]').textContent = KPIS[m].c1;
+          document.querySelector('[data-k="c2"]').textContent = KPIS[m].c2;
+          document.querySelector('[data-k="c3"]').textContent = KPIS[m].c3;
+        });
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

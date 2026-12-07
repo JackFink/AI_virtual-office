@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hims &amp; Hers — Treatment Dossier &amp; Provider Intake (gl-hlth-hims)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --oat-cream: #F7F4EF;
+      --sand-surface: #EFEAE1;
+      --card-white: #FFFFFF;
+      --ink: #111111;
+      --body: #3A3733;
+      --muted: #645F59;
+      --hairline: #E3DDD3;
+      --terracotta: #C86D51;
+      --terracotta-aa: #9E472D;
+      --terracotta-wash: #F8ECE7;
+      --sage: #5B7A67;
+      --sage-deep: #3F5A4A;
+      --sage-wash: #EBF1ED;
+    }
+    html[data-mode="dark"] {
+      --oat-cream: #141210;
+      --sand-surface: #1E1B18;
+      --card-white: #221E1A;
+      --ink: #F7F4EF;
+      --body: #DCD5CB;
+      --muted: #B6ADA2;
+      --hairline: #3A342E;
+      --terracotta: #E08B6F;
+      --terracotta-aa: #F0A389;
+      --terracotta-wash: rgba(200, 109, 81, 0.16);
+      --sage: #87B097;
+      --sage-deep: #A5CEB5;
+      --sage-wash: rgba(91, 122, 103, 0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--oat-cream); color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .serif-accent { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+
+    .hh-header { position: sticky; top: 0; z-index: 40; background: var(--oat-cream); border-bottom: 1px solid var(--hairline); }
+    .hh-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 28px; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .hh-wordmark { font-size: 21px; font-weight: 700; letter-spacing: -0.035em; color: var(--ink); white-space: nowrap; flex-shrink: 0; min-height: 44px; display: inline-flex; align-items: center; }
+    .hh-wordmark span { color: var(--terracotta-aa); font-weight: 500; margin: 0 3px; }
+    .hh-nav { display: flex; align-items: center; gap: 24px; }
+    .hh-nav a { font-size: 14.5px; font-weight: 600; color: var(--body); white-space: nowrap; padding: 8px 0; border-bottom: 2px solid transparent; }
+    .hh-nav a:hover, .hh-nav a[aria-current="page"] { color: var(--terracotta-aa); border-bottom-color: var(--terracotta-aa); }
+    .hh-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-pill { min-height: 46px; padding: 0 22px; border-radius: 9999px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+    .btn-ink { background: var(--ink); color: var(--oat-cream); }
+    .btn-outline { border: 1px solid var(--hairline); background: var(--card-white); color: var(--ink); }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 9999px; border: 1px solid var(--hairline); background: var(--card-white); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--oat-cream); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 9999px; background: var(--card-white); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    /* Detail Hero */
+    .detail-shell { max-width: 1280px; margin: 0 auto; padding: 28px 28px 68px; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .breadcrumb a { border-bottom: 1px solid var(--hairline); }
+
+    .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 36px; align-items: start; }
+    .gallery-card { background: var(--card-white); border: 1px solid var(--hairline); border-radius: 24px; overflow: hidden; min-width: 0; }
+    .main-stage img { width: 100%; height: 400px; object-fit: cover; }
+    .stage-cap { padding: 12px 20px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--sand-surface); font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .thumb-btn { padding: 0; border-right: 1px solid var(--hairline); opacity: 0.72; }
+    .thumb-btn:last-child { border-right: 0; }
+    .thumb-btn.is-active { opacity: 1; outline: 2px solid var(--terracotta); outline-offset: -2px; }
+    .thumb-btn img { width: 100%; height: 90px; object-fit: cover; }
+
+    .info-card { background: var(--card-white); border: 1px solid var(--hairline); border-radius: 24px; padding: 28px; min-width: 0; }
+    .sage-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: var(--sage-wash); color: var(--sage-deep); font-size: 12.5px; font-weight: 700; }
+    .pdp-h1 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; margin-top: 12px; }
+    .pdp-lead { font-size: 15.5px; color: var(--body); margin-top: 10px; }
+
+    .opt-label { display: block; margin-top: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .opt-grid { margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .opt-btn { min-height: 52px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--hairline); background: var(--oat-cream); text-align: left; }
+    .opt-btn.is-active { background: var(--terracotta-wash); border-color: var(--terracotta); }
+    .opt-btn strong { display: block; font-size: 14px; }
+    .opt-btn span { font-size: 12px; color: var(--muted); }
+
+    .summary-box { margin-top: 22px; padding: 20px; border-radius: 20px; background: var(--sand-surface); border: 1px solid var(--hairline); }
+    .feedback-line { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--sage-deep); min-height: 20px; }
+
+    /* 3 Alternating Visual + Detailed Explanation Sections */
+    .alt-band { border-top: 1px solid var(--hairline); padding: 64px 28px; }
+    .alt-band--sand { background: var(--sand-surface); }
+    .alt-grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; }
+    .alt-grid.is-rev .alt-media { order: 2; }
+    .alt-media { border-radius: 24px; overflow: hidden; border: 1px solid var(--hairline); background: var(--card-white); min-width: 0; }
+    .alt-media img { width: 100%; height: 320px; object-fit: cover; }
+    .alt-cap { padding: 10px 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--hairline); }
+    .alt-copy h2 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; line-height: 1.2; margin: 10px 0 12px; }
+    .alt-copy p { font-size: 15px; color: var(--body); margin-bottom: 18px; }
+
+    /* Spec Table */
+    .spec-band { border-top: 1px solid var(--hairline); padding: 64px 28px; background: var(--card-white); }
+    .spec-inner { max-width: 980px; margin: 0 auto; }
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 20px; border-radius: 20px; overflow: hidden; border: 1px solid var(--hairline); }
+    .spec-table th, .spec-table td { padding: 15px 18px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .spec-table th { width: 220px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--sand-surface); }
+
+    .hh-footer { border-top: 1px solid var(--hairline); background: var(--oat-cream); padding: 36px 28px 52px; }
+    .hh-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; font-weight: 600; color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .hh-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .pdp-grid, .alt-grid { grid-template-columns: 1fr; }
+      .alt-grid.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .hh-header-inner, .detail-shell, .alt-band, .spec-band, .hh-footer { padding-left: 16px; padding-right: 16px; }
+      .main-stage img, .alt-media img { height: 250px; }
+      .opt-grid { grid-template-columns: 1fr; }
+      .spec-table th { width: 130px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hh-header">
+    <div class="hh-header-inner">
+      <a href="./gl-hlth-hims.html" class="hh-wordmark">hims<span>&amp;</span>hers</a>
+      <nav class="hh-nav" aria-label="Hims and Hers Navigation">
+        <a href="./gl-hlth-hims.html">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx" aria-current="page">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+      </nav>
+      <div class="hh-actions">
+        <a href="./gl-hlth-hims-category.html" class="btn-pill btn-ink">All Treatments</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-hims.html">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="detail-shell">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./gl-hlth-hims.html">hims &amp; hers</a>
+        <span>/</span>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <span>/</span>
+        <span id="crumbName">2-in-1 Hair Density Plan</span>
+      </nav>
+
+      <div class="pdp-grid">
+        <div class="gallery-card">
+          <div class="main-stage">
+            <img id="mainImg" src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — Calibrated botanical and clinical dropper vessel" />
+          </div>
+          <div class="stage-cap">
+            <span id="stageCap">AI 생성 이미지 · Calibrated Active Delivery Study</span>
+            <span class="num" id="stageCadence">Monthly Refill</span>
+          </div>
+          <div class="thumb-strip" role="group" aria-label="Treatment visual angles">
+            <button type="button" class="thumb-btn is-active" data-t="0">
+              <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — Dropper precision detail" />
+            </button>
+            <button type="button" class="thumb-btn" data-t="1">
+              <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — Apothecary vessel set" />
+            </button>
+            <button type="button" class="thumb-btn" data-t="2">
+              <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — Digital provider intake screen" />
+            </button>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="sage-pill" id="itemTag">Hair · Provider Review Included</span>
+          <h1 class="pdp-h1" id="itemTitle">2-in-1 Hair Density Plan</h1>
+          <p class="pdp-lead" id="itemDesc">
+            Clinician-evaluated daily routine combining targeted active support with unlimited follow-up messaging and discreet doorstep delivery.
+          </p>
+
+          <span class="opt-label">1. Select Routine Format</span>
+          <div class="opt-grid" role="radiogroup" aria-label="Routine Format">
+            <button type="button" class="opt-btn is-active" data-fmt="Daily Oral Chew / Tablet">
+              <strong>Daily Oral Regimen</strong>
+              <span>Once-a-day effortless habit</span>
+            </button>
+            <button type="button" class="opt-btn" data-fmt="Targeted Topical Dropper">
+              <strong>Targeted Topical Serum</strong>
+              <span>Direct follicle / skin application</span>
+            </button>
+          </div>
+
+          <span class="opt-label">2. Shipping &amp; Refill Cadence</span>
+          <div class="opt-grid" role="radiogroup" aria-label="Refill Cadence">
+            <button type="button" class="opt-btn is-active" data-cad="Monthly Refill" data-mult="1">
+              <strong>Monthly (Every 30 days)</strong>
+              <span class="num">Flexible · Pause anytime</span>
+            </button>
+            <button type="button" class="opt-btn" data-cad="Quarterly (Save 15%)" data-mult="0.85">
+              <strong>Quarterly (Every 90 days)</strong>
+              <span class="num">15% multi-month savings</span>
+            </button>
+          </div>
+
+          <div class="summary-box">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--muted);">ESTIMATED SUBSCRIPTION (SAMPLE)</div>
+                <strong id="planSummary" style="font-size:14.5px;">Daily Oral Regimen · Monthly Refill</strong>
+              </div>
+              <strong class="num" id="planPrice" style="font-size:26px;color:var(--terracotta-aa);">$35/mo</strong>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+              <button type="button" class="btn-pill btn-ink" id="startBtn">Submit Sample Intake →</button>
+              <a href="./gl-hlth-hims-category.html" class="btn-pill btn-outline">All Treatments</a>
+            </div>
+            <div class="feedback-line" id="feedbackLine" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Alternating Visual + Detailed Explanation Sections -->
+    <section class="alt-band alt-band--sand" aria-label="Asynchronous Provider Intake">
+      <div class="alt-grid">
+        <div class="alt-media">
+          <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — Digital telehealth intake questionnaire reviewed by licensed provider" />
+          <div class="alt-cap">01 · AI 생성 이미지 · 100% Online Intake &amp; Licensed Clinician Evaluation</div>
+        </div>
+        <div class="alt-copy">
+          <span class="sage-pill">01 · Online Medical Intake</span>
+          <h2>Reviewed by a board-certified clinician before shipping.</h2>
+          <p>
+            Answer focused health history questions in under 5 minutes. A licensed provider evaluates contraindications, dosage fit, and goals before authorizing any prescription (AI 생성 이미지).
+          </p>
+          <a href="./gl-hlth-hims.html#matcher" class="btn-pill btn-outline">Run 3-Step Matcher →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band" aria-label="Compounded Active Precision">
+      <div class="alt-grid is-rev">
+        <div class="alt-media">
+          <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — Calibrated dropper and active formulation study" />
+          <div class="alt-cap">02 · AI 생성 이미지 · Evidence-Based Active Concentrations</div>
+        </div>
+        <div class="alt-copy">
+          <span class="sage-pill">02 · Compounded Precision</span>
+          <h2>Calibrated strengths matched to your sensitivity.</h2>
+          <p>
+            Whether targeting crown density, skin cell turnover, or metabolic balance, affiliated pharmacies prepare clearly labeled regimens with plain-language dosing instructions (AI 생성 이미지).
+          </p>
+          <a href="./gl-hlth-hims-category.html?cat=skin" class="btn-pill btn-outline">Explore Skin Regimens →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band alt-band--sand" aria-label="Ongoing Portal Support">
+      <div class="alt-media-wrap"></div>
+      <div class="alt-grid">
+        <div class="alt-media">
+          <img src="./img/med-clinic-lobby.jpg" alt="Warm sunlit care space representing continuous clinician support" />
+          <div class="alt-cap">03 · Discreet Packaging &amp; Unlimited Portal Check-Ins</div>
+        </div>
+        <div class="alt-copy">
+          <span class="sage-pill">03 · Continuity &amp; Privacy</span>
+          <h2>Adjust formulas or pause cadence directly in your portal.</h2>
+          <p>
+            All subscriptions ship in unbranded, discreet packaging with zero surprise clinic co-pays. Message your care team anytime to adjust strength or ask side-effect questions.
+          </p>
+          <a href="./gl-hlth-hims-company.html" class="btn-pill btn-ink">Read Clinical Standards →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-band" aria-label="Treatment Protocol Specifications">
+      <div class="spec-inner">
+        <span class="sage-pill">Clinical Dossier · Sample dataset / 예시 데이터</span>
+        <h2 style="font-size:30px;font-weight:600;margin-top:10px;">Regimen &amp; Fulfillment Specifications</h2>
+        <table class="spec-table num">
+          <tbody>
+            <tr><th>Medical Review</th><td>100% Online Intake · Evaluated by state-licensed clinicians</td></tr>
+            <tr><th>Fulfillment</th><td>US-affiliated compounding &amp; dispensing pharmacies · Discreet box</td></tr>
+            <tr><th>Follow-Up Messaging</th><td>Unlimited asynchronous portal messaging included in subscription</td></tr>
+            <tr><th>Satisfaction Metric</th><td>94% reported adherence clarity (Sample dataset / 예시 데이터)</td></tr>
+            <tr><th>Billing Transparency</th><td>No separate clinic co-pay · Cancel or adjust cadence anytime</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hh-footer">
+    <div class="hh-footer-inner">
+      <div>
+        <strong style="color:var(--ink);">Hims &amp; Hers · Care Dossier (gl-hlth-hims)</strong>
+        <p style="margin-top:4px;">Sample dataset / 예시 데이터 · Illustrative telehealth plans and pricing.</p>
+      </div>
+      <div class="footer-links">
+        <a href="./gl-hlth-hims.html">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var CATALOG = {
+        'hair-density-rx': {
+          tag: 'Hair · Provider Review Included',
+          title: '2-in-1 Hair Density Plan',
+          desc: 'Clinician-evaluated daily routine combining targeted active support with unlimited follow-up messaging and discreet doorstep delivery.',
+          base: 35
+        },
+        'weight-metabolic-kit': {
+          tag: 'Weight Loss · Metabolic Support',
+          title: 'Personalized Weight Care Kit',
+          desc: 'Personalized oral metabolic support combined with high-protein habit tracking and licensed clinician oversight.',
+          base: 79
+        },
+        'mental-calm-rx': {
+          tag: 'Anxiety · Confidential Telehealth',
+          title: 'Mental Wellness & Calm Plan',
+          desc: 'Online psychiatric intake and personalized anxiety support with bi-weekly follow-up check-ins.',
+          base: 49
+        },
+        'custom-derma-cream': {
+          tag: 'Skin · Custom Compounded Rx',
+          title: 'Custom Dermatology Rx Cream',
+          desc: 'Personalized nighttime cream blending clinical actives matched to your acne or anti-aging sensitivity profile.',
+          base: 29
+        },
+        'scalp-topical-serum': {
+          tag: 'Hair · Targeted Topical Serum',
+          title: 'Targeted Scalp Density Serum',
+          desc: 'Precision dropper serum engineered for crown and hairline support without greasy residue.',
+          base: 39
+        },
+        'am-pm-skin-kit': {
+          tag: 'Skin · AM + PM Complete Kit',
+          title: 'AM + PM Barrier Renewal Kit',
+          desc: 'Morning barrier hydration paired with custom dermatologist-prescribed nighttime renewal.',
+          base: 44
+        }
+      };
+
+      var THUMBS = [
+        { src: './img/gen-serum-dropper-macro.jpg', alt: 'AI 생성 이미지 — Calibrated botanical and clinical dropper vessel', cap: 'AI 생성 이미지 · Calibrated Active Delivery Study' },
+        { src: './img/gen-botanical-skincare.jpg', alt: 'AI 생성 이미지 — Minimalist D2C apothecary bottle lineup', cap: 'AI 생성 이미지 · Custom Compounded Vessel Set' },
+        { src: './img/gen-telemed-tablet.jpg', alt: 'AI 생성 이미지 — Online telehealth intake and provider review tablet', cap: 'AI 생성 이미지 · Licensed Provider Intake Portal' }
+      ];
+
+      var p = new URLSearchParams(window.location.search || '');
+      var item = CATALOG[p.get('item')] || CATALOG['hair-density-rx'];
+      document.getElementById('crumbName').textContent = item.title;
+      document.getElementById('itemTag').textContent = item.tag;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemDesc').textContent = item.desc;
+
+      var state = { t: 0, fmt: 'Daily Oral Regimen', cad: 'Monthly Refill', mult: 1 };
+
+      function render() {
+        var th = THUMBS[state.t];
+        var mainImg = document.getElementById('mainImg');
+        mainImg.src = th.src;
+        mainImg.alt = th.alt;
+        document.getElementById('stageCap').textContent = th.cap;
+        document.getElementById('stageCadence').textContent = state.cad;
+        document.getElementById('planSummary').textContent = state.fmt + ' · ' + state.cad;
+        document.getElementById('planPrice').textContent = '$' + Math.round(item.base * state.mult) + '/mo';
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.t = Number(btn.dataset.t);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-fmt]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-fmt]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.fmt = btn.dataset.fmt;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-cad]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-cad]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.cad = btn.dataset.cad;
+          state.mult = Number(btn.dataset.mult);
+          render();
+        });
+      });
+
+      document.getElementById('startBtn').addEventListener('click', function () {
+        document.getElementById('feedbackLine').textContent = 'Sample intake queued for provider review: ' + item.title + ' (' + state.fmt + ', ' + state.cad + ').';
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

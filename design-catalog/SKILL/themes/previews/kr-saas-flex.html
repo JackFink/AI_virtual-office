@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>flex · 올인원 HR 피플 플랫폼 워크스페이스</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-1: #FDFDFD;
+      --surface-2: #F8F9F9;
+      --surface-3: #F6F6F7;
+      --ink: #242A30;
+      --ink-secondary: #3E4449;
+      --ink-muted: #61666A;
+      --ink-subtle: #787D82;
+      --hairline: #E5E7E9;
+      --hairline-strong: #CACCCD;
+      --brand-green: #09BB1B;
+      --primary: #068514;
+      --primary-hover: #056F11;
+      --primary-deep: #034C0B;
+      --primary-soft: #EBFBEF;
+      --blue: #4A94DC;
+      --blue-deep: #1E5F9E;
+      --blue-bg: #F0F6FF;
+      --orange: #F24B17;
+      --orange-deep: #C43408;
+      --orange-bg: #FFF2EE;
+      --payroll-bg: #FEFDE6;
+      --payroll-border: #E8E3A5;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #111111;
+      --surface-1: #171718;
+      --surface-2: #1E1F21;
+      --surface-3: #262627;
+      --ink: #FFFFFF;
+      --ink-secondary: #E2E4E6;
+      --ink-muted: #A4A4A5;
+      --ink-subtle: #89898A;
+      --hairline: #2E2F31;
+      --hairline-strong: #3F4043;
+      --primary: #09BB1B;
+      --primary-hover: #14D128;
+      --primary-deep: #86EFAC;
+      --primary-soft: rgba(9, 187, 27, 0.14);
+      --blue: #60A5FA;
+      --blue-deep: #93C5FD;
+      --blue-bg: rgba(74, 148, 220, 0.14);
+      --orange: #FF6523;
+      --orange-deep: #FCA58B;
+      --orange-bg: rgba(242, 75, 23, 0.16);
+      --payroll-bg: rgba(248, 205, 45, 0.12);
+      --payroll-border: rgba(248, 205, 45, 0.3);
+      --nav-bg: rgba(17, 17, 17, 0.9);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .fx-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 60px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .fx-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .fx-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+
+    .fx-brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .fx-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .fx-nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .fx-nav a:hover,
+    .fx-nav a.is-active {
+      color: var(--ink);
+    }
+
+    .fx-nav a.is-active {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .fx-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .fx-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+
+    .fx-mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .fx-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .fx-mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    .fx-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .fx-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .fx-btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+    }
+
+    .fx-btn-ghost:hover {
+      background: var(--surface-3);
+    }
+
+    .fx-btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .fx-btn-secondary:hover {
+      background: var(--surface-3);
+    }
+
+    .fx-btn-primary {
+      background: var(--primary);
+      border: 1px solid transparent;
+      color: #FFFFFF;
+    }
+
+    html[data-mode="dark"] .fx-btn-primary {
+      color: #052809;
+    }
+
+    .fx-btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .fx-btn:focus-visible,
+    .fx-mod-tab:focus-visible,
+    .fx-dept-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--primary);
+    }
+
+    /* Main Container */
+    .fx-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    .fx-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .fx-hero-media {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .fx-hero-media img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fx-media-caption {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface-2);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fx-showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .fx-showcase-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fx-showcase-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fx-showcase-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fx-showcase-body h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .fx-showcase-body p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .fx-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .fx-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.028em;
+    }
+
+    .fx-hero p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 580px;
+    }
+
+    .fx-sample-note {
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* 4-Module Switcher Bar */
+    .fx-module-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .fx-mod-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fx-mod-tab {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .fx-mod-tab[aria-selected="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--canvas);
+    }
+
+    .fx-mod-count {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      background: var(--surface-3);
+      color: var(--ink-secondary);
+    }
+
+    .fx-mod-tab[aria-selected="true"] .fx-mod-count {
+      background: var(--brand-green);
+      color: #032B07;
+    }
+
+    .fx-dept-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fx-dept-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .fx-dept-btn[aria-pressed="true"] {
+      background: var(--canvas);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* 2-Column HR Workspace */
+    .fx-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.62fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .fx-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .fx-card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fx-card-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .fx-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .fx-kpi-tile {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .fx-kpi-tile span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .fx-kpi-tile strong {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .fx-banner-cream {
+      margin: 16px 20px 0;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: var(--payroll-bg);
+      border: 1px solid var(--payroll-border);
+      font-size: 13px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fx-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fx-row {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: background 0.12s ease;
+    }
+
+    .fx-row:last-child {
+      border-bottom: none;
+    }
+
+    .fx-row:hover {
+      background: var(--surface-2);
+    }
+
+    .fx-person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .fx-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .fx-person-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .fx-person-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .fx-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .fx-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .fx-tag-green {
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+    }
+
+    .fx-tag-blue {
+      background: var(--blue-bg);
+      color: var(--blue-deep);
+    }
+
+    .fx-tag-orange {
+      background: var(--orange-bg);
+      color: var(--orange-deep);
+    }
+
+    /* Right Org Summary Sidebar */
+    .fx-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .fx-side-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .fx-org-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .fx-org-stat span {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .fx-org-stat strong {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .fx-bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fx-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+
+    .fx-bar-top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .fx-bar-track {
+      height: 7px;
+      border-radius: 4px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+
+    .fx-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--brand-green);
+    }
+
+    .fx-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .fx-grid,
+      .fx-hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .fx-nav,
+      .fx-btn-ghost {
+        display: none;
+      }
+      .fx-mobile-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .fx-header-inner {
+        padding: 0 16px;
+      }
+      .fx-wrap {
+        padding: 24px 16px 40px;
+      }
+      .fx-kpi-row,
+      .fx-showcase-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .fx-footer {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="fx-header">
+    <div class="fx-header-inner">
+      <a href="./kr-saas-flex.html" class="fx-brand">
+        <span class="fx-brand-dot" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>flex · CoreHR OS</span>
+      </a>
+
+      <nav class="fx-nav" aria-label="HR Modules">
+        <a href="./kr-saas-flex.html" class="is-active" aria-current="page">홈 · 워크스페이스</a>
+        <a href="./kr-saas-flex-category.html">HR 모듈</a>
+        <a href="./kr-saas-flex-detail.html">급여·근태 상세</a>
+        <a href="./kr-saas-flex-company.html">플렉스 팀 소개</a>
+      </nav>
+
+      <div class="fx-actions">
+        <a href="./kr-saas-flex-category.html" class="fx-btn fx-btn-ghost">모듈 카탈로그</a>
+        <a href="./kr-saas-flex-company.html" class="fx-btn fx-btn-secondary">보안 · 회사 소개</a>
+        <a href="./kr-saas-flex-detail.html" class="fx-btn fx-btn-primary">요금 시뮬레이터</a>
+        <button type="button" class="fx-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="fx-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-flex.html" aria-current="page">홈 · HR 워크스페이스</a>
+      <a href="./kr-saas-flex-category.html">HR 모듈 카탈로그</a>
+      <a href="./kr-saas-flex-detail.html">급여·근태 상세 스펙</a>
+      <a href="./kr-saas-flex-company.html">플렉스 팀 소개</a>
+    </div>
+  </header>
+
+  <main class="fx-wrap" id="top">
+    <section class="fx-hero">
+      <div>
+        <div class="fx-eyebrow">FLEX BENCHMARK · ALL-IN-ONE PEOPLE PLATFORM</div>
+        <h1>조직을 제대로 아는 HR 워크스페이스</h1>
+        <p style="margin-bottom:14px;">근태 기록부터 전자계약 서명, 4대 보험 급여 정산, 1:1 성과 리뷰까지 단일 구성원 원장 위에서 끊김 없이 연결합니다.</p>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <a href="./kr-saas-flex-category.html" class="fx-btn fx-btn-primary">전체 HR 모듈 보기 →</a>
+          <span class="fx-sample-note tabular">예시 데이터 · Sample dataset (142명 규모 가상 조직)</span>
+        </div>
+      </div>
+
+      <figure class="fx-hero-media" style="margin:0;">
+        <img
+          src="./img/gen-modern-hr-collaboration.jpg"
+          alt="플렉스 HR 워크스페이스 기반 피플팀 및 프로덕트 조직 협업 스튜디오 (AI 생성 이미지)"
+        />
+        <figcaption class="fx-media-caption">
+          <span>flex People &amp; Relations Collaboration</span>
+          <span>AI 생성 이미지 · 예시 데이터</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="workspace" aria-label="HR Module Workspace">
+      <div class="fx-module-bar">
+        <div class="fx-mod-tabs" role="tablist" aria-label="HR 핵심 모듈 전환">
+          <button type="button" class="fx-mod-tab" data-mod="attendance" role="tab" aria-selected="true">
+            <span>근태</span>
+            <span class="fx-mod-count tabular" id="cntAttendance">2</span>
+          </button>
+          <button type="button" class="fx-mod-tab" data-mod="contracts" role="tab" aria-selected="false">
+            <span>전자계약</span>
+            <span class="fx-mod-count tabular" id="cntContracts">2</span>
+          </button>
+          <button type="button" class="fx-mod-tab" data-mod="payroll" role="tab" aria-selected="false">
+            <span>급여정산</span>
+            <span class="fx-mod-count tabular">D-3</span>
+          </button>
+          <button type="button" class="fx-mod-tab" data-mod="review" role="tab" aria-selected="false">
+            <span>성과리뷰</span>
+            <span class="fx-mod-count tabular">86%</span>
+          </button>
+        </div>
+
+        <div class="fx-dept-filters" role="group" aria-label="부서별 필터">
+          <button type="button" class="fx-dept-btn" data-dept="all" aria-pressed="true">전체 조직</button>
+          <button type="button" class="fx-dept-btn" data-dept="product" aria-pressed="false">프로덕트 본부</button>
+          <button type="button" class="fx-dept-btn" data-dept="eng" aria-pressed="false">코어 엔지니어링</button>
+          <button type="button" class="fx-dept-btn" data-dept="people" aria-pressed="false">피플·오퍼레이션</button>
+        </div>
+      </div>
+
+      <div class="fx-grid">
+        <!-- Left Main Interactive Module Panel -->
+        <div class="fx-card">
+          <div class="fx-card-head">
+            <div>
+              <h2 id="moduleHeading">근태 · 휴가 승인 대기함</h2>
+              <span style="font-size:12.5px;color:var(--ink-muted);" id="moduleDesc">연차·리모트 근무·연장근무 결재 요청을 원클릭으로 처리합니다.</span>
+            </div>
+            <button type="button" class="fx-btn fx-btn-primary" id="bulkActionBtn">일괄 승인</button>
+          </div>
+
+          <div class="fx-kpi-row tabular" id="moduleKpis"></div>
+
+          <div id="moduleBannerWrap"></div>
+
+          <div class="fx-list" id="moduleList"></div>
+        </div>
+
+        <!-- Right Sticky Organization Summary -->
+        <aside class="fx-sidebar" id="orgSummary" aria-label="조직 요약 현황">
+          <div class="fx-card">
+            <div class="fx-card-head">
+              <h2>조직 현황 요약</h2>
+              <span class="fx-tag fx-tag-green tabular" id="deptBadgeLabel">전체 142명</span>
+            </div>
+            <div class="fx-side-body tabular">
+              <div class="fx-org-stat">
+                <span>재직 구성원</span>
+                <strong id="orgHeadcount">142명</strong>
+              </div>
+              <div class="fx-org-stat">
+                <span>오늘 출근 / 리모트</span>
+                <strong id="orgActive">135명 (95.1%)</strong>
+              </div>
+              <div class="fx-org-stat">
+                <span>평균 주간 실근무</span>
+                <strong id="orgHours">38.4h</strong>
+              </div>
+
+              <div class="fx-bar-group">
+                <div class="fx-bar-row">
+                  <div class="fx-bar-top">
+                    <span>프로덕트 본부</span>
+                    <span>48명</span>
+                  </div>
+                  <div class="fx-bar-track"><div class="fx-bar-fill" style="width:68%;"></div></div>
+                </div>
+                <div class="fx-bar-row">
+                  <div class="fx-bar-top">
+                    <span>코어 엔지니어링</span>
+                    <span>64명</span>
+                  </div>
+                  <div class="fx-bar-track"><div class="fx-bar-fill" style="width:88%;background:var(--blue);"></div></div>
+                </div>
+                <div class="fx-bar-row">
+                  <div class="fx-bar-top">
+                    <span>피플·오퍼레이션</span>
+                    <span>30명</span>
+                  </div>
+                  <div class="fx-bar-track"><div class="fx-bar-fill" style="width:45%;background:var(--orange);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fx-card">
+            <div class="fx-card-head">
+              <h2>12월 HR 컴플라이언스</h2>
+              <span class="fx-tag fx-tag-blue">자동 점검</span>
+            </div>
+            <div class="fx-side-body" style="font-size:13px;color:var(--ink-secondary);gap:10px;">
+              <div>• 주 52시간 초과 임박 구성원 <strong>0명</strong></div>
+              <div>• 연차 촉진 서명률 <strong class="tabular">98.6%</strong></div>
+              <div>• 급여 원천징수 신고 검증 <strong>완료</strong></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="fx-showcase-grid" aria-label="flex 워크스페이스 환경 스냅샷">
+      <article class="fx-showcase-card">
+        <img src="./img/soft-workspace-hero.jpg" alt="유연근무 및 하이브리드 오피스 근태 연동을 지원하는 플렉스 협업 라운지" />
+        <div class="fx-showcase-body">
+          <span class="fx-tag fx-tag-blue" style="width:fit-content;">근태 · 하이브리드 오피스</span>
+          <h3>실시간 출퇴근 체크인과 유연근무 스케줄링</h3>
+          <p>코어타임, 시차출퇴근, 리모트 근무 상태를 구성원 원장에 자동 기록해 주 52시간 컴플라이언스를 상시 점검합니다.</p>
+        </div>
+      </article>
+
+      <article class="fx-showcase-card">
+        <img src="./img/soft-modular-3d.jpg" alt="근태, 전자계약, 급여정산, 성과리뷰를 하나로 연결하는 플렉스 모듈형 아키텍처" />
+        <div class="fx-showcase-body">
+          <span class="fx-tag fx-tag-green" style="width:fit-content;">모듈형 HR 원장</span>
+          <h3>인사 데이터와 자동 연동되는 원천세·급여 정산</h3>
+          <p>입퇴사 변동과 연차 수당, 복리후생 정산 내역이 별도 엑셀 취합 없이 매월 급여 대장으로 직결됩니다.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="fx-footer">
+    <span>CoreHR OS · flex Benchmark (`kr-saas-flex`)</span>
+    <span class="tabular">예시 데이터 · Sample dataset · Pretendard Variable</span>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const deptSummary = {
+        all: { label: '전체 142명', count: '142명', active: '135명 (95.1%)', hours: '38.4h' },
+        product: { label: '프로덕트 48명', count: '48명', active: '45명 (93.8%)', hours: '38.1h' },
+        eng: { label: '엔지니어링 64명', count: '64명', active: '62명 (96.9%)', hours: '39.2h' },
+        people: { label: '피플·운영 30명', count: '30명', active: '28명 (93.3%)', hours: '37.5h' }
+      };
+
+      const state = {
+        mod: 'attendance',
+        dept: 'all',
+        payrollVerified: false,
+        attendance: [
+          { id: 'att1', initials: '도현', name: '이도현', dept: 'product', role: '프로덕트 디자인팀 · 리드', detail: '오전 반차 신청 · 12/08 (월) 09:00–13:00', tag: '승인 대기', tone: 'orange', approved: false },
+          { id: 'att2', initials: '민서', name: '강민서', dept: 'eng', role: '백엔드 코어팀 · 시니어', detail: '리모트 근무 전환 · 12/09 (화) 판교→재택', tag: '승인 대기', tone: 'blue', approved: false },
+          { id: 'att3', initials: '유진', name: '정유진', dept: 'people', role: '피플 파트너팀 · 매니저', detail: '정상 출근 기록 · 09:02 체크인', tag: '출근 완료', tone: 'green', approved: true }
+        ],
+        contracts: [
+          { id: 'ct1', initials: '서윤', name: '한서윤', dept: 'eng', role: 'AI 플랫폼팀 · 입사 예정', detail: '연봉 근로계약서 및 비밀유지서약서(NDA)', tag: '서명 대기', tone: 'orange', signed: false },
+          { id: 'ct2', initials: '준호', name: '최준호', dept: 'product', role: '그로스 PM · 재직중', detail: '2026 스톡옵션 부여 계약서', tag: '서명 대기', tone: 'blue', signed: false },
+          { id: 'ct3', initials: '하늘', name: '오하늘', dept: 'people', role: '총무·재무팀 · 매니저', detail: '개인정보 처리 위탁 동의서', tag: '서명 완료', tone: 'green', signed: true }
+        ],
+        payroll: [
+          { id: 'py1', initials: '지훈', name: '윤지훈', dept: 'eng', role: '인프라 SRE · 정규직', detail: '기본급 ₩5,800,000 + 식대 ₩200,000 - 공제 ₩742,100', tag: '₩5,257,900', tone: 'green' },
+          { id: 'py2', initials: '수빈', name: '박수빈', dept: 'product', role: 'UX 리서처 · 정규직', detail: '기본급 ₩4,600,000 + 식대 ₩200,000 - 공제 ₩561,400', tag: '₩4,238,600', tone: 'green' },
+          { id: 'py3', initials: '태현', name: '송태현', dept: 'people', role: '리크루터 · 정규직', detail: '기본급 ₩4,200,000 + 성과급 ₩500,000 - 공제 ₩594,800', tag: '₩4,105,200', tone: 'blue' }
+        ],
+        review: [
+          { id: 'rv1', initials: '예린', name: '권예린', dept: 'product', role: '디자인 시스템 파트 · 1:1 완료', detail: 'Q4 OKR 달성률 92% · 동료 피드백 4/4건 제출', tag: '리뷰 완료', tone: 'green' },
+          { id: 'rv2', initials: '현우', name: '장현우', dept: 'eng', role: '결제 API 파트 · 진행중', detail: 'Q4 OKR 달성률 84% · 자기평가 초안 작성중', tag: '작성 진행', tone: 'blue' },
+          { id: 'rv3', initials: '지민', name: '노지민', dept: 'people', role: '피플 애널리틱스 · 진행중', detail: 'Q4 OKR 달성률 79% · 12/10 1:1 미팅 예정', tag: '일정 확정', tone: 'orange' }
+        ]
+      };
+
+      function tagClass(tone) {
+        if (tone === 'green') return 'fx-tag fx-tag-green';
+        if (tone === 'blue') return 'fx-tag fx-tag-blue';
+        return 'fx-tag fx-tag-orange';
+      }
+
+      function render() {
+        const ds = deptSummary[state.dept];
+        document.getElementById('deptBadgeLabel').textContent = ds.label;
+        document.getElementById('orgHeadcount').textContent = ds.count;
+        document.getElementById('orgActive').textContent = ds.active;
+        document.getElementById('orgHours').textContent = ds.hours;
+
+        const pendingAtt = state.attendance.filter((x) => !x.approved).length;
+        const pendingCt = state.contracts.filter((x) => !x.signed).length;
+        document.getElementById('cntAttendance').textContent = pendingAtt;
+        document.getElementById('cntContracts').textContent = pendingCt;
+
+        const heading = document.getElementById('moduleHeading');
+        const desc = document.getElementById('moduleDesc');
+        const bulkBtn = document.getElementById('bulkActionBtn');
+        const kpis = document.getElementById('moduleKpis');
+        const bannerWrap = document.getElementById('moduleBannerWrap');
+        const listEl = document.getElementById('moduleList');
+
+        const filterDept = (arr) => state.dept === 'all' ? arr : arr.filter((x) => x.dept === state.dept);
+
+        if (state.mod === 'attendance') {
+          heading.textContent = '근태 · 휴가 승인 대기함';
+          desc.textContent = '연차·리모트 근무·연장근무 결재 요청을 원클릭으로 처리합니다.';
+          bulkBtn.textContent = pendingAtt > 0 ? `대기 ${pendingAtt}건 일괄 승인` : '모두 승인됨';
+          bulkBtn.disabled = pendingAtt === 0;
+          kpis.innerHTML = `
+            <div class="fx-kpi-tile"><span>오늘 정상 출근</span><strong>124명</strong></div>
+            <div class="fx-kpi-tile"><span>리모트 근무</span><strong style="color:var(--blue-deep);">11명</strong></div>
+            <div class="fx-kpi-tile"><span>승인 대기 건</span><strong style="color:var(--orange-deep);">${pendingAtt}건</strong></div>
+          `;
+          bannerWrap.innerHTML = '';
+          const rows = filterDept(state.attendance);
+          listEl.innerHTML = rows.map((r) => `
+            <div class="fx-row">
+              <div class="fx-person">
+                <div class="fx-avatar">${r.initials}</div>
+                <div>
+                  <div class="fx-person-title">${r.name} <span style="font-weight:400;color:var(--ink-muted);">· ${r.role}</span></div>
+                  <div class="fx-person-sub">${r.detail}</div>
+                </div>
+              </div>
+              <div class="fx-row-right">
+                <span class="${tagClass(r.approved ? 'green' : r.tone)}">${r.approved ? '승인 완료' : r.tag}</span>
+                ${r.approved ? '' : `<button type="button" class="fx-btn fx-btn-secondary" data-approve="${r.id}">승인</button>`}
+              </div>
+            </div>
+          `).join('');
+        } else if (state.mod === 'contracts') {
+          heading.textContent = '전자계약 · 서명 현황';
+          desc.textContent = '신규 입사자 근로계약·NDA·스톡옵션 계약 서명 상태를 추적합니다.';
+          bulkBtn.textContent = pendingCt > 0 ? `미서명 ${pendingCt}건 리마인드` : '서명 모두 완료';
+          bulkBtn.disabled = pendingCt === 0;
+          kpis.innerHTML = `
+            <div class="fx-kpi-tile"><span>진행중 계약</span><strong>14건</strong></div>
+            <div class="fx-kpi-tile"><span>서명 대기</span><strong style="color:var(--orange-deep);">${pendingCt}건</strong></div>
+            <div class="fx-kpi-tile"><span>평균 서명 완료</span><strong>1.8일</strong></div>
+          `;
+          bannerWrap.innerHTML = '';
+          const rows = filterDept(state.contracts);
+          listEl.innerHTML = rows.map((r) => `
+            <div class="fx-row">
+              <div class="fx-person">
+                <div class="fx-avatar">${r.initials}</div>
+                <div>
+                  <div class="fx-person-title">${r.name} <span style="font-weight:400;color:var(--ink-muted);">· ${r.role}</span></div>
+                  <div class="fx-person-sub">${r.detail}</div>
+                </div>
+              </div>
+              <div class="fx-row-right">
+                <span class="${tagClass(r.signed ? 'green' : r.tone)}">${r.signed ? '서명 완료' : r.tag}</span>
+                ${r.signed ? '' : `<button type="button" class="fx-btn fx-btn-secondary" data-sign="${r.id}">서명 처리</button>`}
+              </div>
+            </div>
+          `).join('');
+        } else if (state.mod === 'payroll') {
+          heading.textContent = '12월 급여정산 · 이체 검증';
+          desc.textContent = '근태 마감 데이터와 4대 보험 요율이 급여 대장에 자동 반영되었습니다.';
+          bulkBtn.textContent = state.payrollVerified ? '정산 검증 확정됨' : '급여 대장 최종 확정';
+          bulkBtn.disabled = state.payrollVerified;
+          kpis.innerHTML = `
+            <div class="fx-kpi-tile"><span>총 지급 예정액</span><strong>₩ 684.2M</strong></div>
+            <div class="fx-kpi-tile"><span>4대 보험·원천세</span><strong>₩ 91.4M</strong></div>
+            <div class="fx-kpi-tile"><span>정산 대상 인원</span><strong>142명</strong></div>
+          `;
+          bannerWrap.innerHTML = `
+            <div class="fx-banner-cream">
+              <span><strong>급여 이체 예정일: 2026년 12월 25일</strong> · 계좌 오류 및 퇴직자 정산 이상 없음 (예시 데이터)</span>
+              <span class="fx-tag fx-tag-green">${state.payrollVerified ? '최종 확정' : '검토 중'}</span>
+            </div>
+          `;
+          const rows = filterDept(state.payroll);
+          listEl.innerHTML = rows.map((r) => `
+            <div class="fx-row">
+              <div class="fx-person">
+                <div class="fx-avatar">${r.initials}</div>
+                <div>
+                  <div class="fx-person-title">${r.name} <span style="font-weight:400;color:var(--ink-muted);">· ${r.role}</span></div>
+                  <div class="fx-person-sub tabular">${r.detail}</div>
+                </div>
+              </div>
+              <div class="fx-row-right">
+                <span class="${tagClass(r.tone)} tabular">${r.tag}</span>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          heading.textContent = 'Q4 성과리뷰 · 1:1 체크인';
+          desc.textContent = '분기 OKR 달성도와 다면 피드백 제출 현황을 한눈에 관리합니다.';
+          bulkBtn.textContent = '리뷰 현황 내보내기';
+          bulkBtn.disabled = false;
+          kpis.innerHTML = `
+            <div class="fx-kpi-tile"><span>리뷰 제출률</span><strong style="color:var(--primary-deep);">86.4%</strong></div>
+            <div class="fx-kpi-tile"><span>평균 OKR 달성</span><strong>85.0%</strong></div>
+            <div class="fx-kpi-tile"><span>주간 1:1 완료</span><strong>118건</strong></div>
+          `;
+          bannerWrap.innerHTML = '';
+          const rows = filterDept(state.review);
+          listEl.innerHTML = rows.map((r) => `
+            <div class="fx-row">
+              <div class="fx-person">
+                <div class="fx-avatar">${r.initials}</div>
+                <div>
+                  <div class="fx-person-title">${r.name} <span style="font-weight:400;color:var(--ink-muted);">· ${r.role}</span></div>
+                  <div class="fx-person-sub">${r.detail}</div>
+                </div>
+              </div>
+              <div class="fx-row-right">
+                <span class="${tagClass(r.tone)}">${r.tag}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        listEl.querySelectorAll('[data-approve]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-approve');
+            const item = state.attendance.find((x) => x.id === id);
+            if (item) item.approved = true;
+            render();
+          });
+        });
+
+        listEl.querySelectorAll('[data-sign]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-sign');
+            const item = state.contracts.find((x) => x.id === id);
+            if (item) item.signed = true;
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-mod]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.mod = tab.getAttribute('data-mod');
+          document.querySelectorAll('[data-mod]').forEach((t) => {
+            t.setAttribute('aria-selected', String(t === tab));
+          });
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-navmod]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const m = link.getAttribute('data-navmod');
+          const tab = document.querySelector(`[data-mod="${m}"]`);
+          if (tab) tab.click();
+        });
+      });
+
+      document.querySelectorAll('[data-dept]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dept = btn.getAttribute('data-dept');
+          document.querySelectorAll('[data-dept]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      document.getElementById('bulkActionBtn').addEventListener('click', () => {
+        if (state.mod === 'attendance') {
+          state.attendance.forEach((x) => { x.approved = true; });
+        } else if (state.mod === 'contracts') {
+          state.contracts.forEach((x) => { x.signed = true; });
+        } else if (state.mod === 'payroll') {
+          state.payrollVerified = true;
+        } else {
+          const btn = document.getElementById('bulkActionBtn');
+          btn.textContent = 'CSV 추출 완료';
+          setTimeout(render, 1100);
+          return;
+        }
+        render();
+      });
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => {
+          const open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

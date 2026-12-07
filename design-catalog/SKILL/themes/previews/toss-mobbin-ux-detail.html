@@ -1,234 +1,398 @@
 <!DOCTYPE html>
-<html lang="ko" data-mode="light" data-view="web">
+<html lang="ko" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>과업 상세 — simplepay (toss-mobbin-ux)</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
-    :root, html[data-mode="light"] {
-      --bg-base: #F2F4F6;
-      --bg-subtle: #FFFFFF;
-      --bg-card: #E8EEF5;
-      --text-main: #191F28;
-      --text-muted: #4E5968;
-      --border: #E5E8EB;
-      --primary: #1B64DA;
-      --primary-text: #FFFFFF;
-      --danger: #B91C1C;
-    }
-    html[data-mode="dark"] {
-      --bg-base: #101216;
-      --bg-subtle: #1C2026;
-      --bg-card: #252B33;
-      --text-main: #F9FAFB;
-      --text-muted: #9CA3AF;
-      --border: #2C323B;
-      --primary: #60A5FA;
-      --primary-text: #0B0F17;
-      --danger: #F87171;
-    }
-    :root { --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif; }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
-    img { display: block; max-width: 100%; }
-    h1, h2, h3, p { word-break: keep-all; }
-    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
-
-    .topbar { position: relative; z-index: 40; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
-    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .logo-mark { width: 22px; height: 22px; border-radius: 7px; background: var(--primary); display: inline-block; }
-
-    .grp { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; background: var(--bg-base); border-radius: 12px; }
-    .pill { min-height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
-    .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--bg-subtle); color: var(--text-main); border-color: var(--border); }
-    .btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
-    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-
-    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 28px 24px 68px; }
-    html[data-view="web"] .mobile-shell { display: none; }
-    html[data-view="mobile"] .web-col { display: none; }
-    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
-    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
-    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col { grid-template-columns: 1fr; }
-
-    .web-col { display: flex; flex-direction: column; gap: 20px; }
-    .island { background: var(--bg-subtle); border-radius: 20px; border: 1px solid var(--border); padding: 26px; }
-    .hero-2col { display: grid; grid-template-columns: 1fr 1.05fr; gap: 26px; align-items: center; }
-    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .flow-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--bg-base); border-radius: 12px; font-size: 14px; font-weight: 600; min-height: 52px; }
-    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
-    .corp-table th { width: 170px; color: var(--text-muted); }
-    .inp { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-base); color: var(--text-main); }
-    .sk { height: 18px; background: var(--bg-card); border-radius: 8px; width: 100%; }
-    .mobile-shell { background: var(--bg-base); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; }
-
-    @media (max-width: 960px) {
-      .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
-    }
-  </style>
-  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <a href="./toss-mobbin-ux.html" class="logo"><span class="logo-mark" aria-hidden="true"></span>simplepay</a>
-        <nav class="grp" aria-label="클린 UX 화면 이동">
-          <a href="./toss-mobbin-ux.html" class="pill">홈 피드</a>
-          <a href="./toss-mobbin-ux-category.html" class="pill">플로우·패턴 목록</a>
-          <a href="./toss-mobbin-ux-detail.html?id=step-01" class="pill" aria-current="page">과업 상세</a>
-          <a href="./toss-mobbin-ux-company.html" class="pill">서비스 소개</a>
-        </nav>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div class="grp" role="group" aria-label="화면 보기 모드 전환">
-          <button type="button" class="pill" data-view-target="web" aria-pressed="true">웹 보기</button>
-          <button type="button" class="pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
-          <button type="button" class="pill" data-view-target="split" aria-pressed="false">분할 보기</button>
-        </div>
-        <button type="button" class="btn" id="modeToggleBtn">다크 모드</button>
-        <a href="../../../index.html" id="dashBackBtn" class="btn" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
-      </div>
-    </div>
-  </header>
-  <main class="stage-wrap">
-    <div class="web-col">
-      <section class="island hero-2col">
-        <figure style="border-radius:16px;overflow:hidden;border:1px solid var(--border);">
-          <img src="./img/bench-toss-clean.jpg" alt="AI 생성 — 미니멀 디바이스 클린 UX 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
-          <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);background:var(--bg-base);">디바이스 오브제 컷 (AI 생성)</figcaption>
-        </figure>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <span style="font-size:12px;font-weight:700;color:var(--primary);">UX PATTERN SPEC</span>
-          <h1 style="font-size:26px;font-weight:800;">원-포커스 스텝 흐름 가이드</h1>
-          <table class="corp-table">
-            <tbody>
-              <tr><th>카드 반경</th><td>20px 라운드 아일랜드 (무그림자)</td></tr>
-              <tr><th>대비 원칙</th><td>#1B64DA × #FFFFFF (WCAG AA 5.1:1)</td></tr>
-              <tr><th>카피 톤</th><td>해요체 기반 능동형 동작 버튼</td></tr>
-            </tbody>
-          </table>
-          <a href="./toss-mobbin-ux-category.html" class="btn btn-primary" style="width:fit-content;">패턴 목록으로 돌아가기</a>
-        </div>
-      </section>
-    </div>
-    <aside class="mobile-shell">
-      <div style="padding:14px 16px;background:var(--bg-subtle);border-bottom:1px solid var(--border);font-weight:800;">PATTERN DETAIL</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <img src="./img/bench-toss-clean.jpg" alt="AI 생성 — 모바일 패턴 상세 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;" />
-        <strong>원-포커스 스텝 흐름</strong>
-        <a href="./toss-mobbin-ux.html" class="btn btn-primary" style="width:100%;">홈 피드로 이동</a>
-      </div>
-    </aside>
-  </main>
-  <script>(function(){      const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const vBtns = document.querySelectorAll("[data-view-target]");
-      function setView(v) {
-        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
-        root.setAttribute("data-view", mode);
-        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
-      }
-      if (params.get("view")) setView(params.get("view"));
-      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
-
-      const modeBtn = document.getElementById("modeToggleBtn");
-      modeBtn.addEventListener("click", () => {
-        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
-        root.setAttribute("data-mode", next);
-        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
-      });})();</script>
-  <script id="viewPersistScript">
+  <title>토스페이·송금 상세 — 토스 (Toss)</title>
+  <script>
     (function () {
-      const root = document.documentElement;
-      const VALID_VIEWS = ["web", "mobile", "split"];
-      const VALID_MODES = ["light", "dark"];
-      const MODE_ATTR = "data-mode";
-      const modeBtn = document.getElementById("modeToggleBtn");
-
-      function syncModeButtonLabel(mode) {
-        if (!modeBtn) return;
-        modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
       }
-
-      const initParams = new URLSearchParams(window.location.search);
-      const qMode = initParams.get("mode");
-      if (VALID_MODES.includes(qMode)) {
-        root.setAttribute(MODE_ATTR, qMode);
-        syncModeButtonLabel(qMode);
-      }
-
-      function currentView() {
-        const v = root.getAttribute("data-view");
-        return VALID_VIEWS.includes(v) ? v : "web";
-      }
-
-      function currentMode() {
-        const m = root.getAttribute(MODE_ATTR);
-        return VALID_MODES.includes(m) ? m : "light";
-      }
-
-      function rewriteHref(rawHref, viewMode, colorMode) {
-        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
-        const hashIdx = rawHref.indexOf("#");
-        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
-        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
-        const qIdx = noHash.indexOf("?");
-        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
-        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
-        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
-        sp.set("view", viewMode);
-        sp.set("mode", colorMode);
-        const qs = sp.toString();
-        return basePath + (qs ? "?" + qs : "") + hash;
-      }
-
-      function syncAllLinks() {
-        const vMode = currentView();
-        const cMode = currentMode();
-        document.querySelectorAll("a[href]").forEach((a) => {
-          const prev = a.getAttribute("href");
-          const next = rewriteHref(prev, vMode, cMode);
-          if (next !== prev) a.setAttribute("href", next);
-        });
-        try {
-          const url = new URL(window.location.href);
-          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
-            url.searchParams.set("view", vMode);
-            url.searchParams.set("mode", cMode);
-            window.history.replaceState(null, "", url.toString());
-          }
-        } catch (_) {}
-      }
-
-      syncAllLinks();
-
-      const obs = new MutationObserver((list) => {
-        for (const m of list) {
-          if (m.type === "attributes" && (m.attributeName === "data-view" || m.attributeName === "data-mode")) {
-            syncAllLinks();
-            break;
-          }
-        }
-      });
-      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode"] });
-
-      function ensureAnchorState(e) {
-        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a) return;
-        const prev = a.getAttribute("href");
-        const next = rewriteHref(prev, currentView(), currentMode());
-        if (next !== prev) a.setAttribute("href", next);
-      }
-
-      document.addEventListener("pointerdown", ensureAnchorState, true);
-      document.addEventListener("focusin", ensureAnchorState, true);
-      document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --mist: #F2F4F6;
+      --subtle: #F9FAFB;
+      --ink: #191F28;
+      --ink-strong: #333D4B;
+      --body: #4E5968;
+      --muted: #6B7684;
+      --hairline: #E5E8EB;
+      --blue: #3182F6;
+      --blue-aa: #1B64DA;
+      --blue-soft: #E8F3FF;
+      --green: #029359;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #17171C;
+      --mist: #101216;
+      --subtle: #1C2026;
+      --ink: #F9FAFB;
+      --ink-strong: #F2F4F6;
+      --body: #D1D6DB;
+      --muted: #9CA3AF;
+      --hairline: #2C323B;
+      --blue: #3182F6;
+      --blue-aa: #60A5FA;
+      --blue-soft: #17253D;
+      --green: #34D399;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--mist);
+      color: var(--ink);
+      font-family: "Toss Product Sans", "Pretendard Variable", Pretendard, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; font-size: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    h1, h2, h3, p, td, th, span { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .toss-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    html[data-mode="dark"] .toss-header { background: rgba(23, 23, 28, 0.92); }
+    .toss-header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 8px 24px; min-height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .toss-brand {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 20px; font-weight: 800; letter-spacing: -0.03em; min-height: 44px; white-space: nowrap;
+    }
+    .toss-mark {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--blue);
+      display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 14px; font-weight: 800;
+    }
+    .toss-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .toss-nav::-webkit-scrollbar { display: none; }
+    .toss-nav-link {
+      min-height: 44px; padding: 0 14px; border-radius: 100px;
+      display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--body); white-space: nowrap;
+    }
+    .toss-nav-link[aria-current="page"] { background: var(--blue-soft); color: var(--blue-aa); font-weight: 700; }
+    .sample-chip { padding: 5px 12px; border-radius: 100px; background: var(--mist); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+    .toss-main {
+      max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .island { background: var(--canvas); border: 1px solid var(--hairline); border-radius: 20px; padding: 32px; }
+    .detail-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; align-items: start; }
+
+    /* Gallery */
+    .main-stage {
+      border-radius: 20px; overflow: hidden; border: 1px solid var(--hairline); background: var(--mist);
+    }
+    .main-stage img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .thumb-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .thumb-btn {
+      border-radius: 14px; overflow: hidden; border: 2px solid transparent;
+      background: var(--mist); padding: 0; min-height: 44px;
+    }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--blue); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    /* Selectors */
+    .toss-badge {
+      display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 100px;
+      background: var(--blue-soft); color: var(--blue-aa); font-size: 12px; font-weight: 700; width: fit-content;
+    }
+    .selector-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .sel-pill {
+      min-height: 44px; padding: 0 16px; border-radius: 100px;
+      border: 1px solid var(--hairline); background: var(--mist);
+      color: var(--body); font-size: 13px; font-weight: 700;
+    }
+    .sel-pill[aria-pressed="true"] { background: var(--blue-aa); color: #FFFFFF; border-color: var(--blue-aa); }
+    .pill-cta {
+      min-height: 48px; padding: 0 24px; border-radius: 100px;
+      background: var(--blue-aa); color: #FFFFFF; font-size: 15px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Alternating Explanation Blocks */
+    .alt-block {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;
+    }
+    .alt-block.is-reverse .alt-media { order: 2; }
+    .alt-media {
+      border-radius: 20px; overflow: hidden; border: 1px solid var(--hairline); background: var(--mist);
+    }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .alt-caption { padding: 10px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--hairline); background: var(--subtle); }
+
+    /* Spec Table */
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .spec-table th, .spec-table td {
+      padding: 14px 16px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px;
+    }
+    .spec-table th { width: 210px; color: var(--muted); font-weight: 600; background: var(--subtle); }
+
+    .toss-footer {
+      border-top: 1px solid var(--hairline); background: var(--canvas);
+      padding: 26px 24px; color: var(--muted); font-size: 13px;
+    }
+    .toss-footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .detail-hero, .alt-block { grid-template-columns: 1fr; }
+      .alt-block.is-reverse .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .toss-header-inner, .toss-main { padding-left: 16px; padding-right: 16px; }
+      .island { padding: 20px 18px; }
+      .spec-table th { width: 120px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="toss-header">
+    <div class="toss-header-inner">
+      <a href="./toss-mobbin-ux.html" class="toss-brand">
+        <span class="toss-mark" aria-hidden="true">t</span>
+        <span>토스 (Toss)</span>
+      </a>
+      <nav class="toss-nav" aria-label="토스 디자인 시스템 내비게이션">
+        <a href="./toss-mobbin-ux.html" class="toss-nav-link">홈</a>
+        <a href="./toss-mobbin-ux-category.html" class="toss-nav-link">상품·서비스 목록</a>
+        <a href="./toss-mobbin-ux-detail.html" class="toss-nav-link" aria-current="page">토스페이·송금 상세</a>
+        <a href="./toss-mobbin-ux-company.html" class="toss-nav-link">팀·회사 소개</a>
+      </nav>
+      <span class="sample-chip">예시 데이터 · 인터랙티브 스펙</span>
+    </div>
+  </header>
+
+  <main class="toss-main">
+    <section class="island detail-hero" aria-label="토스페이 및 송금 인터랙티브 상세">
+      <div>
+        <figure class="main-stage">
+          <img id="stageImg" src="./img/bench-toss-clean.jpg" alt="토스 원-포커스 송금 및 결제 화면 스튜디오 사진" />
+          <figcaption class="alt-caption" id="stageCaption">토스 앱 간편송금 스튜디오 뷰</figcaption>
+        </figure>
+        <div class="thumb-strip" role="group" aria-label="제품 이미지 갤러리 선택">
+          <button type="button" class="thumb-btn" data-src="./img/bench-toss-clean.jpg" data-cap="토스 앱 간편송금 스튜디오 뷰" data-alt="토스 앱 간편송금 모바일 스튜디오 사진" aria-pressed="true">
+            <img src="./img/bench-toss-clean.jpg" alt="토스 앱 썸네일 1" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/gen-pos-payment-terminal.jpg" data-cap="AI 생성 이미지 — 토스 프론트 오프라인 결제 단말기" data-alt="AI 생성 이미지 — 토스 프론트 결제 단말기" aria-pressed="false">
+            <img src="./img/gen-pos-payment-terminal.jpg" alt="AI 생성 이미지 — 토스 결제 단말 썸네일 2" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/gen-fintech-metal-card.jpg" data-cap="AI 생성 이미지 — 토스뱅크 모임/체크카드 오브제" data-alt="AI 생성 이미지 — 토스뱅크 메탈 카드" aria-pressed="false">
+            <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 토스 카드 썸네일 3" />
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <span class="toss-badge" id="flowBadge">TOSS PAY &amp; TRANSFER SPEC</span>
+        <h1 style="font-size:30px;font-weight:800;line-height:1.26;color:var(--ink-strong);" id="flowTitle">토스페이 · 1초 간편송금 UX 아키텍처</h1>
+        <p style="font-size:15px;color:var(--body);" id="flowLead">
+          사용자의 시선 이동을 최소화하기 위해 한 화면에 단일 질문과 단일 100px 필 CTA만 남긴 토스 표준 결제·송금 인터페이스입니다.
+        </p>
+
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--muted);">결제·송금 모드 선택</div>
+          <div class="selector-group" role="group" aria-label="결제 모드 선택">
+            <button type="button" class="sel-pill mode-sel" data-modekey="transfer" aria-pressed="true">간편송금 (0.8s)</button>
+            <button type="button" class="sel-pill mode-sel" data-modekey="widget" aria-pressed="false">토스페이 결제위젯</button>
+            <button type="button" class="sel-pill mode-sel" data-modekey="front" aria-pressed="false">토스 프론트 단말</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--muted);">시뮬레이션 금액 선택 (예시 데이터)</div>
+          <div class="selector-group" role="group" aria-label="금액 선택">
+            <button type="button" class="sel-pill amt-sel" data-amt="50000" aria-pressed="true">50,000원</button>
+            <button type="button" class="sel-pill amt-sel" data-amt="250000" aria-pressed="false">250,000원</button>
+            <button type="button" class="sel-pill amt-sel" data-amt="1000000" aria-pressed="false">1,000,000원</button>
+          </div>
+        </div>
+
+        <div style="padding:18px;border-radius:16px;background:var(--mist);border:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">예상 정산·수수료 (예시 데이터)</div>
+            <div style="font-size:24px;font-weight:800;color:var(--ink-strong);" class="num" id="simResult">50,000원 · 수수료 0원</div>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--green);" class="num" id="simLatency">0.8초 처리</span>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <a href="./toss-mobbin-ux-category.html" class="pill-cta">전체 서비스 목록 보기</a>
+          <a href="./toss-mobbin-ux-company.html" class="sel-pill" style="display:inline-flex;align-items:center;">팀·회사 소개 ›</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="island alt-block" aria-label="상세 설명 1 — 원-포커스 송금 엔진">
+      <figure class="alt-media">
+        <img src="./img/bench-toss-clean.jpg" alt="한 화면 한 과업 원칙이 반영된 토스 모바일 송금 스튜디오 뷰" />
+        <figcaption class="alt-caption">01 · One-Screen One-Task 송금 엔진 (예시 데이터)</figcaption>
+      </figure>
+      <div>
+        <span class="toss-badge">01 · ONE-FOCUS FLOW</span>
+        <h2 style="font-size:24px;font-weight:800;margin-top:10px;color:var(--ink-strong);">입력 폼을 쪼개 인지 부하를 60% 줄였습니다</h2>
+        <p style="margin-top:10px;color:var(--body);">
+          은행 선택, 계좌번호 입력, 금액, 메모를 한 페이지에 나열하지 않고 단계별로 1개 질문만 노출합니다.
+          하단 100px 필 CTA는 엄지 도달 영역(Thumb Zone)에 고정되어 오작동 없이 빠른 완결을 돕습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="island alt-block is-reverse" aria-label="상세 설명 2 — 토스페이먼츠 & 오프라인 단말">
+      <figure class="alt-media">
+        <img src="./img/gen-pos-payment-terminal.jpg" alt="AI 생성 이미지 — 토스 프론트 NFC/QR 결제 단말기" />
+        <figcaption class="alt-caption">02 · AI 생성 이미지 — 토스 프론트 단말 &amp; 브랜드페이 연동</figcaption>
+      </figure>
+      <div>
+        <span class="toss-badge">02 · OMNICHANNEL PAY</span>
+        <h2 style="font-size:24px;font-weight:800;margin-top:10px;color:var(--ink-strong);">온라인 결제위젯부터 오프라인 NFC 단말까지</h2>
+        <p style="margin-top:10px;color:var(--body);">
+          `tosspayments.com` 실측 기준 `--tds-t-f11~f17` 타이포 스케일을 공유하여 온라인 결제창과 오프라인 토스 프론트 단말 UI가 동일한 시각 일관성을 유지합니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="island alt-block" aria-label="상세 설명 3 — FDS 보안 및 안심보상">
+      <figure class="alt-media">
+        <img src="./img/fin-sculpture-vault.jpg" alt="토스 24시간 이상거래탐지(FDS) 보안 인프라 상징 이미지" />
+        <figcaption class="alt-caption">03 · 24시간 실시간 FDS 및 선제적 안심보상 체계</figcaption>
+      </figure>
+      <div>
+        <span class="toss-badge">03 · TRUST &amp; FDS</span>
+        <h2 style="font-size:24px;font-weight:800;margin-top:10px;color:var(--ink-strong);">송금 버튼을 누르기 전, 0.1초 만에 위험을 걸러냅니다</h2>
+        <p style="margin-top:10px;color:var(--body);">
+          이체 직전 사기 의심 계좌 여부와 비정상 접속 패턴을 실시간으로 대조해 #F04452 시맨틱 경고 카드 또는 #029359 안심 확인 배지로 즉각 안내합니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="island" aria-label="TDS 기술 및 텔레메트리 명세표">
+      <h2 style="font-size:22px;font-weight:800;color:var(--ink-strong);">TDS(Toss Design System) 실측 스펙 요약</h2>
+      <table class="spec-table">
+        <tbody>
+          <tr><th>주 브랜드 컬러</th><td class="num">#3182F6 (toss.im 54회 실측) · 접근성 버튼 #1B64DA (대비 5.14:1)</td></tr>
+          <tr><th>캔버스 / 바닥 분리</th><td class="num">#FFFFFF 순백 카드 아일랜드 + #F2F4F6 쿨 미스트 바닥 (21회 실측)</td></tr>
+          <tr><th>대표 곡률(Radius)</th><td class="num">100px 필 CTA (16회 실측) · 20px 카드 아일랜드 · 12px 리스트 행</td></tr>
+          <tr><th>서체 스택</th><td>Toss Product Sans OTF · Pretendard Variable (기본 15px / 행간 1.467)</td></tr>
+          <tr><th>목표 응답 속도</th><td class="num" id="specLatencyCell">0.8초 생체인증 · 0.1초 FDS 사전 검증 (예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="toss-footer">
+    <div class="toss-footer-inner">
+      <span>토스 (Toss) · 토스페이·송금 상세 아키텍처 · 예시 데이터</span>
+      <span class="num">Tabular Numerals · TDS Spec</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') root.setAttribute('data-mode', qMode);
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      const stageImg = document.getElementById('stageImg');
+      const stageCap = document.getElementById('stageCaption');
+      document.querySelectorAll('.thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          stageImg.src = btn.getAttribute('data-src');
+          stageImg.alt = btn.getAttribute('data-alt');
+          stageCap.textContent = btn.getAttribute('data-cap');
+        });
+      });
+
+      const modeSpecs = {
+        transfer: {
+          badge: 'TOSS TRANSFER · 1초 송금',
+          title: '토스페이 · 1초 간편송금 UX 아키텍처',
+          lead: '한 화면에 단일 질문과 100px 필 CTA만 남겨 생체인증 1회로 송금을 마치는 토스 대표 플로우입니다.',
+          feeText: '수수료 0원',
+          latency: '0.8초 처리'
+        },
+        widget: {
+          badge: 'TOSS PAYMENTS · 퀵오픈 위젯',
+          title: '토스페이먼츠 노코드 결제위젯 UX',
+          lead: '카드·간편결제·계좌이체를 가맹점 사이트 안에 일관된 TDS 12px/20px 카드로 즉시 임베딩합니다.',
+          feeText: '결제 전환 +18%',
+          latency: '1.1초 승인'
+        },
+        front: {
+          badge: 'TOSS PLACE · 오프라인 단말',
+          title: '토스 프론트 NFC·페이스페이 결제 단말',
+          lead: '듀얼 스크린 안내와 직관적인 서명 패드로 매장 계산대 대기 시간을 절반 이하로 줄입니다.',
+          feeText: 'Apple Pay 지원',
+          latency: '0.6초 태깅'
+        }
+      };
+
+      let curModeKey = 'transfer';
+      let curAmt = 50000;
+
+      function updateSim() {
+        const s = modeSpecs[curModeKey];
+        document.getElementById('flowBadge').textContent = s.badge;
+        document.getElementById('flowTitle').textContent = s.title;
+        document.getElementById('flowLead').textContent = s.lead;
+        document.getElementById('simResult').textContent = `${curAmt.toLocaleString('en-US')}원 · ${s.feeText}`;
+        document.getElementById('simLatency').textContent = s.latency;
+        document.getElementById('specLatencyCell').textContent = `${s.latency} · 0.1초 FDS 사전 검증 (예시 데이터)`;
+      }
+
+      document.querySelectorAll('.mode-sel').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curModeKey = btn.getAttribute('data-modekey');
+          document.querySelectorAll('.mode-sel').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          updateSim();
+        });
+      });
+
+      document.querySelectorAll('.amt-sel').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curAmt = Number(btn.getAttribute('data-amt'));
+          document.querySelectorAll('.amt-sel').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          updateSim();
+        });
+      });
+
+      updateSim();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

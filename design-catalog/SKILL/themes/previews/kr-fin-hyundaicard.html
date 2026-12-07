@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>현대카드 (Hyundai Card DIVE) — 모놀리식 메탈 카드 디자인 시스템 시안</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --bg-canvas: #000000;
+      --bg-elevated: #141417;
+      --bg-plate: #1C1C20;
+      --bg-stone: #EDE9E9;
+      --bg-light: #FFFFFF;
+      --ink-main: #FFFFFF;
+      --ink-mute: #A1A1AA;
+      --ink-on-stone: #000000;
+      --ink-stone-mute: #4A4A52;
+      --line-main: #27272A;
+      --line-stone: #D6D0D0;
+      --accent-crimson: #D92B2B;
+      --accent-silver: #E4E4E7;
+      --r-none: 0px;
+      --r-btn: 2px;
+      --r-card: 4px;
+      --font-display: "Space Grotesk", "Pretendard", -apple-system, sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-mode="light"] {
+      --bg-canvas: #FFFFFF;
+      --bg-elevated: #F4F4F5;
+      --bg-plate: #E4E4E7;
+      --ink-main: #000000;
+      --ink-mute: #52525B;
+      --line-main: #D4D4D8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-canvas);
+      color: var(--ink-main);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    /* Architectural Header */
+    .hc-nav {
+      min-height: 68px;
+      border-bottom: 1px solid var(--line-main);
+      background: var(--bg-canvas);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .hc-nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      min-height: 68px;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hc-wordmark {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+    }
+    .hc-plate-mark {
+      width: 14px;
+      height: 22px;
+      border: 1.5px solid var(--ink-main);
+      border-radius: 1px;
+    }
+    .hc-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .hc-links::-webkit-scrollbar { display: none; }
+    .hc-links a {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--r-btn);
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .hc-links a:hover { color: var(--ink-main); }
+    .hc-links a[aria-current="page"] { background: var(--ink-main); color: var(--bg-canvas); }
+    .hc-badge {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-btn);
+      color: var(--ink-mute);
+      white-space: nowrap;
+    }
+
+    /* Hero + Vertical Plate Showcase */
+    .hc-hero {
+      padding: 64px 0 80px;
+      border-bottom: 1px solid var(--line-main);
+    }
+    .hc-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .hc-code {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      margin-bottom: 16px;
+    }
+    .hc-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4.8vw, 62px);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      margin-bottom: 20px;
+    }
+    .hc-lead {
+      font-size: 16px;
+      color: var(--ink-mute);
+      max-width: 480px;
+      margin-bottom: 28px;
+    }
+
+    /* Tier Switcher */
+    .tier-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-btn);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .tier-btn {
+      min-height: 48px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-mute);
+      background: var(--bg-canvas);
+      border-right: 1px solid var(--line-main);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .tier-btn:last-child { border-right: 0; }
+    .tier-btn[aria-pressed="true"] {
+      background: var(--ink-main);
+      color: var(--bg-canvas);
+    }
+
+    /* Spec Matrix */
+    .spec-matrix {
+      border-top: 1px solid var(--line-main);
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line-main);
+    }
+    .spec-key {
+      font-size: 13px;
+      color: var(--ink-mute);
+      letter-spacing: 0.02em;
+    }
+    .spec-val {
+      font-size: 16px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .hc-cta-row {
+      margin-top: 28px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-mono-solid {
+      background: var(--ink-main);
+      color: var(--bg-canvas);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 13px 26px;
+      min-height: 46px;
+      border-radius: var(--r-btn);
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-mono-outline {
+      border: 1px solid var(--line-main);
+      color: var(--ink-main);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 22px;
+      min-height: 46px;
+      border-radius: var(--r-btn);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Vertical Plate + AI Metal Render */
+    .plate-stage {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .card-plate {
+      aspect-ratio: 1 / 1.58;
+      border-radius: var(--r-card);
+      border: 1px solid var(--line-main);
+      background: #111114;
+      color: #FFFFFF;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .card-plate[data-tier="ZERO"] {
+      background: #F4F4F5;
+      color: #09090B;
+      border-color: #D4D4D8;
+    }
+    .card-plate[data-tier="Summit"] {
+      background: #1B1B1F;
+      color: #FAFAFA;
+      border-color: #52525B;
+    }
+    .plate-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .plate-tier-mark {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .plate-accent-bar {
+      width: 24px;
+      height: 3px;
+      background: var(--accent-crimson);
+    }
+    .card-plate[data-tier="ZERO"] .plate-accent-bar { background: #000000; }
+    .card-plate[data-tier="Summit"] .plate-accent-bar { background: #9E8458; }
+    .plate-chip {
+      width: 34px;
+      height: 26px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      opacity: 0.65;
+    }
+    .plate-bottom {
+      display: grid;
+      gap: 6px;
+    }
+    .plate-serial {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      opacity: 0.72;
+    }
+    .plate-holder {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .metal-figure {
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+    }
+    .metal-figure img {
+      width: 100%;
+      flex: 1;
+      min-height: 240px;
+      object-fit: cover;
+    }
+    .metal-caption {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line-main);
+      font-size: 12px;
+      color: var(--ink-mute);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Warm Stone DIVE Culture Band */
+    .dive-band {
+      background: var(--bg-stone);
+      color: var(--ink-on-stone);
+      padding: 80px 0;
+      border-bottom: 1px solid var(--line-stone);
+    }
+    .dive-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .dive-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+    }
+    .dive-head p {
+      color: var(--ink-stone-mute);
+      max-width: 440px;
+    }
+    .dive-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      border: 1px solid var(--line-stone);
+      background: var(--bg-stone);
+    }
+    .dive-photo {
+      border-right: 1px solid var(--line-stone);
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+    .dive-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .dive-blocks {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+    }
+    .dive-item {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--line-stone);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    .dive-item:last-child { border-bottom: 0; }
+    .dive-tag {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-stone-mute);
+    }
+    .dive-item h3 { font-size: 18px; font-weight: 700; }
+    .dive-item p { font-size: 14px; color: var(--ink-stone-mute); }
+
+    /* Footer */
+    .hc-footer {
+      padding: 40px 0 88px;
+      background: var(--bg-canvas);
+      color: var(--ink-mute);
+      font-size: 12px;
+    }
+    .hc-footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hc-hero-grid, .dive-grid { grid-template-columns: 1fr; }
+      .dive-photo { border-right: 0; border-bottom: 1px solid var(--line-stone); }
+    }
+    @media (max-width: 640px) {
+      .container, .hc-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .plate-stage { grid-template-columns: 1fr; }
+      .card-plate { max-width: 240px; margin: 0 auto; width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hc-nav">
+    <div class="hc-nav-inner">
+      <a href="./kr-fin-hyundaicard.html" class="hc-wordmark">
+        <span class="hc-plate-mark" aria-hidden="true"></span>
+        <span>현대카드 · HYUNDAI CARD</span>
+      </a>
+      <nav class="hc-links" aria-label="Primary Navigation">
+        <a href="./kr-fin-hyundaicard.html" aria-current="page">Plates</a>
+        <a href="./kr-fin-hyundaicard-category.html">Catalog</a>
+        <a href="./kr-fin-hyundaicard-detail.html?item=m">Spec &amp; Calc</a>
+        <a href="./kr-fin-hyundaicard-company.html">DIVE &amp; Company</a>
+      </nav>
+      <span class="hc-badge">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hc-hero" id="plates">
+      <div class="container hc-hero-grid">
+        <div>
+          <div class="hc-code">ARCHITECTURAL GRID · 0PX~4PX · RATIO 1:1.58</div>
+          <h1>Designed as an<br />Architectural Plate</h1>
+          <p class="hc-lead">
+            순흑(#000000), 순백(#FFFFFF), 웜 스톤(#EDE9E9)의 무채색 건축 격자와
+            1:1.58 세로형 플레이트 비례로 카드의 물성과 혜택을 명료하게 비교합니다.
+          </p>
+
+          <div class="tier-bar" role="group" aria-label="카드 등급 선택">
+            <button type="button" class="tier-btn" data-tier="M" aria-pressed="true">M</button>
+            <button type="button" class="tier-btn" data-tier="ZERO" aria-pressed="false">ZERO</button>
+            <button type="button" class="tier-btn" data-tier="Summit" aria-pressed="false">Summit</button>
+          </div>
+
+          <div class="spec-matrix" id="benefits" aria-live="polite">
+            <div class="spec-row">
+              <span class="spec-key">선택 등급 · 플레이트 소재</span>
+              <span class="spec-val" id="specMaterial">M · 아노다이징 메탈 블랙 (예시)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">기본 적립 / 할인 구조</span>
+              <span class="spec-val num" id="specRate">국내외 가맹점 1.5% M포인트 적립</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">추가 우대 영역</span>
+              <span class="spec-val num" id="specBonus">외식·온라인몰·해외 5% 적립</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">연회비 (국내외겸용)</span>
+              <span class="spec-val num" id="specFee">30,000 KRW</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">컬처 · 라운지 특전</span>
+              <span class="spec-val" id="specCulture">DIVE 라이브러리 동반 1인 무료 입장</span>
+            </div>
+          </div>
+
+          <div class="hc-cta-row">
+            <a href="#dive" class="btn-mono-solid">DIVE 컬처 공간 보기</a>
+            <button type="button" class="btn-mono-outline" id="cycleTierBtn">다음 플레이트 비교</button>
+          </div>
+        </div>
+
+        <div class="plate-stage">
+          <div class="card-plate" id="cardPlate" data-tier="M">
+            <div class="plate-top">
+              <div>
+                <div class="plate-tier-mark" id="plateMark">M</div>
+                <div class="plate-accent-bar" style="margin-top:10px;"></div>
+              </div>
+              <div class="plate-chip" aria-hidden="true"></div>
+            </div>
+            <div class="plate-bottom">
+              <div class="plate-serial num" id="plateSerial">EDITION 01 · 1:1.58</div>
+              <div class="plate-holder" id="plateTagline">ALL-ROUND M POINT</div>
+            </div>
+          </div>
+
+          <figure class="metal-figure">
+            <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지: 브러시드 메탈 질감의 직각 모놀리스 금융 카드 스튜디오 클로즈업" />
+            <figcaption class="metal-caption">
+              <span>브러시드 메탈 플레이트 조형</span>
+              <span>AI 생성 이미지 · 예시 데이터</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="dive-band" id="dive">
+      <div class="container">
+        <div class="dive-head">
+          <div>
+            <div class="hc-code" style="color:#4A4A52;">WARM STONE #EDE9E9 · CULTURE BLOCK</div>
+            <h2>Hyundai Card DIVE Space</h2>
+          </div>
+          <p>
+            금융을 넘어 음악, 디자인, 쿠킹 라이브러리로 확장되는 오프라인 컬처 큐레이션 지면입니다.
+          </p>
+        </div>
+
+        <div class="dive-grid">
+          <div class="dive-photo">
+            <img src="./img/ths-listening-room.jpg" alt="어두운 우드 톤과 바이닐 아카이브가 배치된 DIVE 음악 감상실 내부" />
+          </div>
+          <div class="dive-blocks">
+            <article class="dive-item">
+              <span class="dive-tag">MUSIC LIBRARY · HANNAM</span>
+              <h3>바이닐 아카이브 &amp; 언더스테이지</h3>
+              <p>희귀 LP 1만여 종 청음과 인디·재즈 큐레이션 공연을 전용 앱 예약으로 경험합니다.</p>
+            </article>
+            <article class="dive-item">
+              <span class="dive-tag">DESIGN LIBRARY · BUKCHON</span>
+              <h3>절판 아트북 &amp; 건축 아카이브</h3>
+              <p>전 세계 19,000여 권의 디자인·포토그래피 장서를 한옥과 유리 파빌리온에서 열람합니다.</p>
+            </article>
+            <article class="dive-item">
+              <span class="dive-tag">COOKING LIBRARY · APGUJEONG</span>
+              <h3>레시피 아카이브 &amp; 셀프 쿠킹</h3>
+              <p>1만여 권의 미식 서적과 190여 종 향신료를 결합한 오감 체험형 컬처 공간입니다.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hc-footer">
+    <div class="container hc-footer-inner">
+      <div><strong>현대카드 (Hyundai Card DIVE)</strong> · DIVE 웹조사 기반 토큰(`#000000` / `#FFFFFF` / `#EDE9E9`, `0px~4px` 직각, `1:1.58` 플레이트) · 예시 데이터</div>
+      <nav style="display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-display);text-transform:uppercase;letter-spacing:0.04em;" aria-label="Footer Navigation">
+        <a href="./kr-fin-hyundaicard.html">Plates</a>
+        <a href="./kr-fin-hyundaicard-category.html">Catalog</a>
+        <a href="./kr-fin-hyundaicard-detail.html?item=m">Spec &amp; Calc</a>
+        <a href="./kr-fin-hyundaicard-company.html">DIVE &amp; Company</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const qMode = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+      if (qMode === "light" || qMode === "dark") root.setAttribute("data-mode", qMode);
+      rewriteLinks(root.getAttribute("data-mode") || "dark");
+
+      document.getElementById("modeToggleBtn")?.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("mode", next);
+          window.history.replaceState({}, "", u.toString());
+        } catch (_) {}
+      });
+
+      const TIERS = {
+        M: {
+          material: "M · 아노다이징 메탈 블랙 (예시)",
+          rate: "국내외 가맹점 1.5% M포인트 적립",
+          bonus: "외식·온라인몰·해외 5% 적립",
+          fee: "30,000 KRW",
+          culture: "DIVE 라이브러리 동반 1인 무료 입장",
+          serial: "EDITION 01 · 1:1.58",
+          tagline: "ALL-ROUND M POINT"
+        },
+        ZERO: {
+          material: "ZERO · 매트 초크 화이트 코폴리에스터 (예시)",
+          rate: "전 가맹점 조건 없는 0.8% 청구 할인",
+          bonus: "생활 필수 영역(마트·배달·교통) 1.5% 할인",
+          fee: "15,000 KRW",
+          culture: "DIVE 모바일 전시 사전 예매 우대",
+          serial: "EDITION 02 · 1:1.58",
+          tagline: "NO-LIMIT DISCOUNT"
+        },
+        Summit: {
+          material: "Summit · 브러시드 티타늄 다크 (예시)",
+          rate: "국내외 모든 결제 1.5% 적립 + 연간 20만 크레딧",
+          bonus: "항공·특급호텔·병원·골프 5% 우대 적립",
+          fee: "200,000 KRW",
+          culture: "전 세계 공항 라운지 연 4회 & 발렛파킹",
+          serial: "EDITION 03 · 1:1.58",
+          tagline: "PREMIUM CONCIERGE"
+        }
+      };
+
+      const order = ["M", "ZERO", "Summit"];
+      let current = "M";
+
+      function applyTier(tierKey) {
+        current = tierKey;
+        const d = TIERS[tierKey];
+        document.querySelectorAll("[data-tier].tier-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.tier === tierKey));
+        });
+        document.getElementById("cardPlate").setAttribute("data-tier", tierKey);
+        document.getElementById("plateMark").textContent = tierKey;
+        document.getElementById("plateSerial").textContent = d.serial;
+        document.getElementById("plateTagline").textContent = d.tagline;
+        document.getElementById("specMaterial").textContent = d.material;
+        document.getElementById("specRate").textContent = d.rate;
+        document.getElementById("specBonus").textContent = d.bonus;
+        document.getElementById("specFee").textContent = d.fee;
+        document.getElementById("specCulture").textContent = d.culture;
+      }
+
+      document.querySelectorAll(".tier-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyTier(btn.dataset.tier));
+      });
+
+      document.getElementById("cycleTierBtn")?.addEventListener("click", () => {
+        const nextIdx = (order.indexOf(current) + 1) % order.length;
+        applyTier(order[nextIdx]);
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

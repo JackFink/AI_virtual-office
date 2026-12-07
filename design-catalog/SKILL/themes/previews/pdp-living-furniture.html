@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USM Modular Furniture — USM Haller 모듈러 시스템 상세페이지 (pdp-living-furniture)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --grid-surface: #F4F5F7;
+      --hairline: #E5E7EB;
+      --hairline-strong: #CBD5E1;
+      --ink: #1A1A1A;
+      --ink-muted: #525866;
+      --primary: #1A1A1A;
+      --on-primary: #FFFFFF;
+      --gentian: #4272DB;
+      --blue-action: #1D4ED8;
+      --blue-soft: #EFF4FF;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #111317;
+      --grid-surface: #1A1D24;
+      --hairline: #2D323D;
+      --hairline-strong: #404756;
+      --ink: #F4F5F7;
+      --ink-muted: #9CA3AF;
+      --primary: #F4F5F7;
+      --on-primary: #111317;
+      --gentian: #60A5FA;
+      --blue-action: #60A5FA;
+      --blue-soft: #172542;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+
+    body { padding-bottom: 92px; }
+    h1, h2, h3, p, figcaption, span, a, button { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--blue-action); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .usm-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--canvas); border-bottom: 1px solid var(--hairline);
+    }
+    .header-top {
+      max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .usm-brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 16px; font-weight: 800; letter-spacing: 0.06em;
+      min-height: 44px; white-space: nowrap; flex-shrink: 0;
+    }
+    .swiss-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--gentian); display: inline-block; }
+    .page-nav {
+      display: flex; align-items: center; gap: 4px; list-style: none;
+      overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
+    .page-nav::-webkit-scrollbar { display: none; }
+    .page-nav a {
+      min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center;
+      font-size: 13.5px; font-weight: 500; color: var(--ink-muted); white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .page-nav a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--blue-action); }
+    .quote-btn-top {
+      min-height: 44px; padding: 0 14px; border-radius: 4px;
+      border: 1px solid var(--hairline-strong); background: var(--grid-surface);
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    .usm-subnav { border-top: 1px solid var(--hairline); background: var(--grid-surface); }
+    .usm-subnav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .usm-subnav-inner::-webkit-scrollbar { display: none; }
+    .sub-link {
+      min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center;
+      font-size: 13px; font-weight: 600; color: var(--ink-muted); white-space: nowrap;
+    }
+    .sub-link.is-active { color: var(--blue-action); }
+
+    /* Main PDP Split */
+    .usm-shell {
+      max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px;
+      display: flex; flex-direction: column; gap: 52px;
+    }
+    .pdp-split {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 36px; align-items: start;
+    }
+
+    .gallery-col {
+      position: sticky; top: 116px;
+      display: flex; flex-direction: column; gap: 14px; min-width: 0;
+    }
+    .gallery-frame {
+      border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--grid-surface); overflow: hidden;
+    }
+    .gallery-frame img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .gallery-cap {
+      padding: 10px 14px; border-top: 1px solid var(--hairline); background: var(--canvas);
+      font-size: 12px; color: var(--ink-muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .thumb-btn {
+      min-height: 44px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--grid-surface); overflow: hidden; padding: 0;
+    }
+    .thumb-btn.is-active { border: 2px solid var(--blue-action); }
+    .thumb-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+    /* Live SVG Haller Configurator Blueprint */
+    .svg-blueprint {
+      border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--grid-surface); padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .bp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+
+    /* Right Configurator Buybox */
+    .buybox {
+      border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--canvas); padding: 26px;
+      display: flex; flex-direction: column; gap: 18px; min-width: 0;
+    }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge-blue {
+      padding: 4px 10px; border-radius: 4px;
+      background: var(--blue-soft); color: var(--blue-action);
+      font-size: 12px; font-weight: 700;
+    }
+    .badge-neutral {
+      padding: 4px 10px; border-radius: 4px;
+      background: var(--grid-surface); border: 1px solid var(--hairline);
+      font-size: 12px; font-weight: 600; color: var(--ink-muted);
+    }
+    .pdp-h1 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; line-height: 1.28; letter-spacing: -0.02em; }
+    .opt-label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+
+    /* Swatches */
+    .swatch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .swatch-btn {
+      min-height: 46px; padding: 8px 12px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--grid-surface);
+      display: flex; align-items: center; gap: 10px; text-align: left; font-size: 13px; font-weight: 600;
+    }
+    .swatch-btn.is-active { border: 2px solid var(--blue-action); background: var(--canvas); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 9999px; border: 1px solid var(--hairline-strong); flex-shrink: 0; }
+
+    /* Module & Door Cards */
+    .mod-list { display: flex; flex-direction: column; gap: 8px; }
+    .mod-card {
+      min-height: 54px; padding: 11px 14px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--grid-surface);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left;
+    }
+    .mod-card.is-active { border: 2px solid var(--blue-action); background: var(--blue-soft); }
+
+    .door-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .door-btn {
+      min-height: 48px; padding: 8px 10px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--grid-surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 12.5px; font-weight: 600; text-align: center;
+    }
+    .door-btn.is-active { border: 2px solid var(--blue-action); background: var(--blue-soft); color: var(--blue-action); }
+
+    .quote-summary {
+      padding: 16px; border-radius: 4px;
+      background: var(--grid-surface); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .quote-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .cta-primary {
+      width: 100%; min-height: 48px; border-radius: 4px;
+      background: var(--primary); color: var(--on-primary);
+      font-size: 14.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Chrome Ball Joint mm Blueprint Section */
+    .joint-section {
+      border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--grid-surface); padding: 26px;
+      display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: center;
+    }
+    .spec-table { width: 100%; border-collapse: collapse; background: var(--canvas); border: 1px solid var(--hairline); margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 11px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13px; }
+    .spec-table th { width: 160px; background: var(--grid-surface); color: var(--ink-muted); font-weight: 700; }
+
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: var(--canvas); border-top: 1px solid var(--hairline);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .sticky-bar-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .usm-toast {
+      position: fixed; right: 24px; bottom: 84px; z-index: 50;
+      background: var(--primary); color: var(--on-primary);
+      padding: 12px 18px; border-radius: 4px; font-size: 13px; font-weight: 600; display: none;
+    }
+    .usm-toast.is-visible { display: block; }
+
+    .usm-footer { border-top: 1px solid var(--hairline); background: var(--grid-surface); padding: 24px; font-size: 12.5px; color: var(--ink-muted); }
+    .usm-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .pdp-split, .joint-section { grid-template-columns: 1fr; }
+      .gallery-col { position: static; }
+      .sticky-bar { display: block; }
+    }
+    @media (max-width: 640px) {
+      .header-top, .usm-subnav-inner, .usm-shell, .usm-footer { padding-left: 16px; padding-right: 16px; }
+      .header-top { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .page-nav { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .buybox, .joint-section { padding: 20px 16px; }
+      .swatch-grid, .door-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="usm-header">
+    <div class="header-top">
+      <a href="./pdp-living-furniture.html" class="usm-brand">
+        <span class="swiss-dot" aria-hidden="true"></span>
+        <span>USM MODULAR FURNITURE</span>
+      </a>
+      <nav aria-label="USM 페이지 이동">
+        <ul class="page-nav">
+          <li><a href="./pdp-living-furniture.html" aria-current="page">PDP 홈</a></li>
+          <li><a href="./pdp-living-furniture-category.html">솔루션 카탈로그</a></li>
+          <li><a href="./pdp-living-furniture-detail.html">볼 조인트 · mm 도면</a></li>
+          <li><a href="./pdp-living-furniture-company.html">스위스 브랜드 헤리티지</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="quote-btn-top" id="topQuoteBtn">
+        <span>견적함</span>
+        <span class="num" id="quoteCount">0</span>
+      </button>
+    </div>
+    <div class="usm-subnav" aria-label="USM 공식 카테고리">
+      <div class="usm-subnav-inner">
+        <a href="./pdp-living-furniture-category.html" class="sub-link is-active">Solutions</a>
+        <a href="./pdp-living-furniture-category.html" class="sub-link">Living Room</a>
+        <a href="./pdp-living-furniture-category.html" class="sub-link">Home Office</a>
+        <a href="./pdp-living-furniture-category.html" class="sub-link">Shelving</a>
+        <a href="./pdp-living-furniture-category.html" class="sub-link">Storage Space</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="usm-shell">
+    <section class="pdp-split" aria-label="USM Haller 갤러리 및 모듈 컨피규레이터">
+      <div class="gallery-col">
+        <figure class="gallery-frame">
+          <img id="mainUsmImg" src="./img/gen-chrome-modular-joinery.jpg" alt="AI 생성 이미지 — USM Haller 크롬 볼 조인트와 스틸 튜브 정밀 결합 디테일" />
+          <figcaption class="gallery-cap">
+            <span id="mainUsmCap">AI 생성 이미지 · USM Haller 크롬 볼 조인트 &amp; 파우더 코팅 패널</span>
+            <span>예시 데이터 · Sample dataset</span>
+          </figcaption>
+        </figure>
+
+        <div class="thumb-strip" role="group" aria-label="USM 이미지 썸네일">
+          <button type="button" class="thumb-btn is-active" data-src="./img/gen-chrome-modular-joinery.jpg" data-alt="AI 생성 이미지 — USM Haller 크롬 볼 조인트와 스틸 튜브 정밀 결합 디테일" data-cap="AI 생성 이미지 · USM Haller 크롬 볼 조인트 &amp; 파우더 코팅 패널" aria-label="크롬 볼 조인트 디테일">
+            <img src="./img/gen-chrome-modular-joinery.jpg" alt="AI 생성 이미지 — 크롬 볼 조인트 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/gen-scandi-living-interior.jpg" data-alt="AI 생성 이미지 — 거실 공간에 배치된 USM Haller 모듈러 사이드보드" data-cap="AI 생성 이미지 · Living Room 3×2 로우보드 연출" aria-label="거실 배치 컷">
+            <img src="./img/gen-scandi-living-interior.jpg" alt="AI 생성 이미지 — 거실 배치 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/hero-showroom.jpg" data-alt="USM Modular Furniture 쇼룸 전시 공간" data-cap="USM 아키텍처럴 쇼룸 · 스위스 모듈러 시스템" aria-label="쇼룸 공간 컷">
+            <img src="./img/hero-showroom.jpg" alt="쇼룸 전시 공간 썸네일" />
+          </button>
+        </div>
+
+        <!-- Live SVG Blueprint -->
+        <div class="svg-blueprint" aria-label="실시간 모듈 입면 도면">
+          <div class="bp-head">
+            <strong id="bpTitle">실시간 입면 도면 · 2×2 사이드보드</strong>
+            <span class="mono" id="bpDim" style="color:var(--ink-muted);">1520 × 373 × 740 mm</span>
+          </div>
+          <svg id="hallerSvg" viewBox="0 0 360 170" width="100%" height="150" role="img" aria-label="USM Haller 모듈 도면 프리뷰"></svg>
+          <div class="bp-head" style="font-size:12px;color:var(--ink-muted);">
+            <span id="bpParts" class="mono">볼 조인트 18ea · 튜브 44ea · 패널 10ea</span>
+            <span>단당 하중 50kg (예시 데이터)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="buybox">
+        <div class="badge-row">
+          <span class="badge-blue">USM HALLER SYSTEM</span>
+          <span class="badge-neutral">SWISS PRECISION · 예시 데이터</span>
+        </div>
+
+        <div>
+          <h1 class="pdp-h1">USM Haller 모듈러 사이드보드 &amp; 쉘빙 시스템</h1>
+          <p style="font-size:14px;color:var(--ink-muted);margin-top:6px;">
+            특허 크롬 볼 조인트와 파우더 코팅 스틸 패널을 조합해 단수(2×2, 3×2)와 플립도어 구성을 실시간으로 견적 산출합니다.
+          </p>
+        </div>
+
+        <div>
+          <div class="opt-label">
+            <span>모듈러 패널 컬러 (USM Powder-Coat)</span>
+            <span id="colorLabel" style="color:var(--blue-action);">퓨어화이트</span>
+          </div>
+          <div class="swatch-grid" role="radiogroup" aria-label="패널 컬러 선택">
+            <button type="button" class="swatch-btn is-active" data-cname="퓨어화이트" data-hex="#F5F5F3" aria-checked="true" role="radio">
+              <span class="swatch-dot" style="background:#F5F5F3;"></span>
+              <span>퓨어화이트</span>
+            </button>
+            <button type="button" class="swatch-btn" data-cname="젠티안블루" data-hex="#4272DB" aria-checked="false" role="radio">
+              <span class="swatch-dot" style="background:#4272DB;"></span>
+              <span>젠티안블루</span>
+            </button>
+            <button type="button" class="swatch-btn" data-cname="골든옐로우" data-hex="#E6B800" aria-checked="false" role="radio">
+              <span class="swatch-dot" style="background:#E6B800;"></span>
+              <span>골든옐로우</span>
+            </button>
+            <button type="button" class="swatch-btn" data-cname="안트라사이트" data-hex="#383E42" aria-checked="false" role="radio">
+              <span class="swatch-dot" style="background:#383E42;"></span>
+              <span>안트라사이트</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="opt-label">
+            <span>단수 · 모듈 배열 선택</span>
+            <span class="mono" style="font-size:12px;color:var(--ink-muted);">750mm × 350mm 피치</span>
+          </div>
+          <div class="mod-list" role="radiogroup" aria-label="단수 선택">
+            <button type="button" class="mod-card is-active" data-cols="2" data-rows="2" data-name="2×2 사이드보드" data-dim="1520 × 373 × 740 mm" data-base="2180000" data-joints="18" data-tubes="44" aria-checked="true" role="radio">
+              <div>
+                <strong style="font-size:14px;display:block;">2×2 사이드보드 (2열 2단)</strong>
+                <span class="mono" style="font-size:12px;color:var(--ink-muted);">1520 × 373 × 740 mm</span>
+              </div>
+              <strong class="num">2,180,000원</strong>
+            </button>
+            <button type="button" class="mod-card" data-cols="3" data-rows="2" data-name="3×2 로우보드" data-dim="2270 × 373 × 740 mm" data-base="3140000" data-joints="24" data-tubes="62" aria-checked="false" role="radio">
+              <div>
+                <strong style="font-size:14px;display:block;">3×2 로우보드 (3열 2단)</strong>
+                <span class="mono" style="font-size:12px;color:var(--ink-muted);">2270 × 373 × 740 mm</span>
+              </div>
+              <strong class="num">3,140,000원</strong>
+            </button>
+            <button type="button" class="mod-card" data-cols="3" data-rows="3" data-name="3×3 아카이브 월" data-dim="2270 × 373 × 1090 mm" data-base="4420000" data-joints="32" data-tubes="86" aria-checked="false" role="radio">
+              <div>
+                <strong style="font-size:14px;display:block;">3×3 아카이브 월 (3열 3단)</strong>
+                <span class="mono" style="font-size:12px;color:var(--ink-muted);">2270 × 373 × 1090 mm</span>
+              </div>
+              <strong class="num">4,420,000원</strong>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="opt-label">플립도어 (Drop-down Door) 옵션</span>
+          <div class="door-grid" role="radiogroup" aria-label="플립도어 선택">
+            <button type="button" class="door-btn is-active" data-door="none" data-doorname="오픈 베이" data-add="0" aria-checked="true" role="radio">
+              <span>오픈 베이</span>
+              <small class="num" style="color:var(--ink-muted);">+0원</small>
+            </button>
+            <button type="button" class="door-btn" data-door="bottom" data-doorname="하단 플립도어" data-add="360000" aria-checked="false" role="radio">
+              <span>하단 플립도어</span>
+              <small class="num" style="color:var(--ink-muted);">+360,000원</small>
+            </button>
+            <button type="button" class="door-btn" data-door="full" data-doorname="전체 플립도어" data-add="720000" aria-checked="false" role="radio">
+              <span>전체 플립도어</span>
+              <small class="num" style="color:var(--ink-muted);">+720,000원</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="quote-summary">
+          <div class="quote-row">
+            <span style="font-size:12.5px;color:var(--ink-muted);">실시간 합계 견적 (스위스 모듈 · 예시 데이터)</span>
+            <strong class="num" id="totalQuoteText" style="font-size:24px;">2,180,000원</strong>
+          </div>
+          <div class="quote-row" style="font-size:12.5px;color:var(--ink-muted);">
+            <span id="quoteSpecSummary">퓨어화이트 · 2×2 사이드보드 · 오픈 베이</span>
+            <span class="mono" id="quoteDimText">1520 × 373 × 740 mm</span>
+          </div>
+        </div>
+
+        <button type="button" class="cta-primary" id="addQuoteBtn">견적 장바구니 담기</button>
+      </div>
+    </section>
+
+    <!-- Chrome Ball Joint mm Blueprint Section -->
+    <section class="joint-section" aria-label="크롬 볼 조인트 mm 도면 및 제원">
+      <div>
+        <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;color:var(--blue-action);">CHROME BALL JOINT · mm SPECIFICATION</span>
+        <h2 style="font-size:21px;font-weight:700;margin-top:4px;">크롬 볼 조인트 6축 정밀 결합 도면 (예시 데이터)</h2>
+        <p style="font-size:14px;color:var(--ink-muted);margin-top:8px;">
+          USM Haller의 핵심은 6방향 나사산이 가공된 크롬 도금 브라스 볼 조인트(Ø 22 mm)와 18 mm 스틸 튜브의 결합입니다. 향후 공간 이전에 따라 분해·재조립이 가능합니다.
+        </p>
+        <svg viewBox="0 0 320 150" width="100%" height="150" style="margin-top:14px;background:var(--canvas);border:1px solid var(--hairline);border-radius:4px;" role="img" aria-label="크롬 볼 조인트 6축 mm 도면">
+          <line x1="160" y1="15" x2="160" y2="135" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 3" />
+          <line x1="30" y1="75" x2="290" y2="75" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 3" />
+          <rect x="65" y="66" width="80" height="18" fill="#E5E7EB" stroke="#1A1A1A" stroke-width="1.5" />
+          <rect x="175" y="66" width="80" height="18" fill="#E5E7EB" stroke="#1A1A1A" stroke-width="1.5" />
+          <rect x="151" y="25" width="18" height="35" fill="#E5E7EB" stroke="#1A1A1A" stroke-width="1.5" />
+          <circle cx="160" cy="75" r="16" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2" />
+          <circle cx="160" cy="75" r="5" fill="#1D4ED8" />
+          <text x="160" y="122" text-anchor="middle" font-size="11" font-family="monospace" fill="#1D4ED8">BALL JOINT Ø 22 mm · TUBE Ø 18 mm</text>
+        </svg>
+      </div>
+      <div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>커넥터 규격</th><td class="mono">크롬 도금 황동 볼 조인트 (Ø 22 mm · 6-Axis)</td></tr>
+            <tr><th>프레임 튜브</th><td class="mono">냉간 압연 크롬 스틸 튜브 (Ø 18 mm)</td></tr>
+            <tr><th>표준 모듈 피치</th><td class="mono">750 × 350 × 350 mm (단당 하중 50 kg)</td></tr>
+            <tr><th>패널 마감</th><td>친환경 파우더 코팅 스틸 (퓨어화이트 / 젠티안블루 / 골든옐로우 / 안트라사이트)</td></tr>
+            <tr><th>엘리베이터 반입</th><td class="mono">모듈 분해·완조립 출고 선택 가능 (최소 반입 폭 650 mm)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-bar" aria-label="하단 고정 견적 바">
+    <div class="sticky-bar-inner">
+      <div>
+        <span id="mobSummary" style="font-size:12px;color:var(--ink-muted);display:block;">퓨어화이트 · 2×2</span>
+        <strong class="num" id="mobTotal" style="font-size:16px;">2,180,000원</strong>
+      </div>
+      <button type="button" class="cta-primary" id="mobAddBtn" style="width:auto;padding:0 20px;min-height:44px;">견적 담기</button>
+    </div>
+  </div>
+
+  <div class="usm-toast" id="usmToast" role="status" aria-live="polite"></div>
+
+  <footer class="usm-footer">
+    <div class="usm-footer-inner">
+      <span>USM Modular Furniture (`pdp-living-furniture`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-living-furniture.html">PDP 홈</a>
+        <a href="./pdp-living-furniture-category.html">솔루션 카탈로그</a>
+        <a href="./pdp-living-furniture-detail.html">볼 조인트 · mm 도면</a>
+        <a href="./pdp-living-furniture-company.html">스위스 브랜드 헤리티지</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('modeToggleBtn').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      var state = {
+        cname: '퓨어화이트', hex: '#F5F5F3',
+        cols: 2, rows: 2, modName: '2×2 사이드보드', dim: '1520 × 373 × 740 mm', base: 2180000, joints: 18, tubes: 44,
+        door: 'none', doorName: '오픈 베이', doorAdd: 0,
+        quotes: 0
+      };
+
+      function fmt(n) { return n.toLocaleString('ko-KR') + '원'; }
+
+      function drawSvg() {
+        var svg = document.getElementById('hallerSvg');
+        var cellW = 76;
+        var cellH = 38;
+        var totalW = state.cols * cellW;
+        var totalH = state.rows * cellH;
+        var startX = (360 - totalW) / 2;
+        var startY = (152 - totalH) / 2 + 4;
+        var out = '';
+        for (var r = 0; r < state.rows; r++) {
+          for (var c = 0; c < state.cols; c++) {
+            var x = startX + c * cellW;
+            var y = startY + r * cellH;
+            var hasDoor = state.door === 'full' || (state.door === 'bottom' && r === state.rows - 1);
+            out += '<rect x="' + x + '" y="' + y + '" width="' + cellW + '" height="' + cellH + '" fill="' + state.hex + '" fill-opacity="' + (hasDoor ? '0.92' : '0.28') + '" stroke="#1A1A1A" stroke-width="2" />';
+            if (hasDoor) {
+              out += '<circle cx="' + (x + cellW / 2) + '" cy="' + (y + 11) + '" r="3" fill="#1A1A1A" />';
+            }
+          }
+        }
+        for (var ry = 0; ry <= state.rows; ry++) {
+          for (var cx = 0; cx <= state.cols; cx++) {
+            out += '<circle cx="' + (startX + cx * cellW) + '" cy="' + (startY + ry * cellH) + '" r="3.5" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5" />';
+          }
+        }
+        svg.innerHTML = out;
+      }
+
+      function renderAll() {
+        var total = state.base + state.doorAdd;
+        var panels = (state.cols * state.rows * 2) + (state.door === 'full' ? state.cols * state.rows : (state.door === 'bottom' ? state.cols : 0));
+        document.getElementById('colorLabel').textContent = state.cname;
+        document.getElementById('bpTitle').textContent = '실시간 입면 도면 · ' + state.modName;
+        document.getElementById('bpDim').textContent = state.dim;
+        document.getElementById('bpParts').textContent = '볼 조인트 ' + state.joints + 'ea · 튜브 ' + state.tubes + 'ea · 패널 ' + panels + 'ea';
+        document.getElementById('totalQuoteText').textContent = fmt(total);
+        document.getElementById('quoteSpecSummary').textContent = state.cname + ' · ' + state.modName + ' · ' + state.doorName;
+        document.getElementById('quoteDimText').textContent = state.dim;
+        document.getElementById('mobSummary').textContent = state.cname + ' · ' + state.modName;
+        document.getElementById('mobTotal').textContent = fmt(total);
+        drawSvg();
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var img = document.getElementById('mainUsmImg');
+          img.src = btn.getAttribute('data-src');
+          img.alt = btn.getAttribute('data-alt');
+          document.getElementById('mainUsmCap').textContent = btn.getAttribute('data-cap');
+        });
+      });
+
+      document.querySelectorAll('.swatch-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.swatch-btn').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-checked', 'false'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-checked', 'true');
+          state.cname = btn.getAttribute('data-cname');
+          state.hex = btn.getAttribute('data-hex');
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.mod-card').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.mod-card').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-checked', 'false'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-checked', 'true');
+          state.cols = Number(btn.getAttribute('data-cols'));
+          state.rows = Number(btn.getAttribute('data-rows'));
+          state.modName = btn.getAttribute('data-name');
+          state.dim = btn.getAttribute('data-dim');
+          state.base = Number(btn.getAttribute('data-base'));
+          state.joints = Number(btn.getAttribute('data-joints'));
+          state.tubes = Number(btn.getAttribute('data-tubes'));
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.door-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.door-btn').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-checked', 'false'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-checked', 'true');
+          state.door = btn.getAttribute('data-door');
+          state.doorName = btn.getAttribute('data-doorname');
+          state.doorAdd = Number(btn.getAttribute('data-add'));
+          renderAll();
+        });
+      });
+
+      var toastTimer;
+      function addQuote() {
+        state.quotes += 1;
+        document.getElementById('quoteCount').textContent = String(state.quotes);
+        var total = state.base + state.doorAdd;
+        var t = document.getElementById('usmToast');
+        t.textContent = '견적함에 추가됨: ' + state.cname + ' ' + state.modName + ' (' + fmt(total) + ')';
+        t.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('is-visible'); }, 3000);
+      }
+      document.getElementById('addQuoteBtn').addEventListener('click', addQuote);
+      document.getElementById('mobAddBtn').addEventListener('click', addQuote);
+
+      renderAll();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

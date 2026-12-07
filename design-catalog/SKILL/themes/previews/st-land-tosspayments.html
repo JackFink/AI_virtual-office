@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>토스페이먼츠 — 대기없이 퀵오픈 · 결제위젯 · 브랜드페이</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-card: #F2F4F6;
+      --bg-elevated: #FFFFFF;
+      --ink-main: #17171C;
+      --ink-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #1B64DA;
+      --primary-on: #FFFFFF;
+      --toss-blue: #3182F6;
+      --blue-soft: #F2F8FF;
+      --blue-border: #C9E2FF;
+      --console-bg: #17171C;
+      --console-deep: #101013;
+      --danger: #DC2E47;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #101013;
+      --bg-card: #17171C;
+      --bg-elevated: #202028;
+      --ink-main: #F9FAFB;
+      --ink-muted: #B3B8C2;
+      --border: #2A2D36;
+      --primary: #60A5FA;
+      --primary-on: #0F172A;
+      --toss-blue: #60A5FA;
+      --blue-soft: rgba(49, 130, 246, 0.14);
+      --blue-border: rgba(96, 165, 250, 0.34);
+      --console-bg: #0B0B0E;
+      --console-deep: #17171C;
+      --danger: #FB7185;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Toss Product Sans", "Pretendard", "Noto Sans KR", -apple-system, sans-serif;
+      font-size: 15px; line-height: 1.58; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, figcaption, th, td { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .tp-nav { position: sticky; top: 0; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .tp-nav-inner {
+      max-width: 1200px; margin: 0 auto; min-height: 64px; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .tp-brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 18px; font-weight: 800; letter-spacing: -0.025em;
+      min-height: 44px; white-space: nowrap; flex-shrink: 0;
+    }
+    .tp-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--toss-blue); }
+    .tp-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .tp-links::-webkit-scrollbar { display: none; }
+    .tp-links a { min-height: 44px; padding: 0 14px; border-radius: 100px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+    .tp-links a:hover { background: var(--bg-card); color: var(--ink-main); }
+    .tp-links a[aria-current="page"] { background: var(--blue-soft); color: var(--primary); font-weight: 700; }
+    .tp-badge { padding: 6px 12px; border-radius: 100px; background: var(--blue-soft); color: var(--primary); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    /* Sub-rail matching real measured nav */
+    .tp-rail-wrap { background: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .tp-rail { max-width: 1200px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .tp-rail::-webkit-scrollbar { display: none; }
+    .rail-chip {
+      min-height: 36px; padding: 6px 14px; border-radius: 100px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--ink-muted); font-size: 13px; font-weight: 600; white-space: nowrap;
+    }
+    .rail-chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    /* Hero */
+    .tp-hero { padding: 44px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 32px; align-items: center; }
+    .hero-grid > * { min-width: 0; }
+    .hero-title { font-size: clamp(30px, 4vw, 46px); font-weight: 800; line-height: 1.24; letter-spacing: -0.025em; margin: 14px 0; }
+    .hero-sub { font-size: 16.5px; color: var(--ink-muted); max-width: 48ch; margin-bottom: 24px; }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
+    .pill-primary {
+      min-height: 46px; padding: 0 24px; border-radius: 100px;
+      background: var(--primary); color: var(--primary-on);
+      font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pill-soft {
+      min-height: 46px; padding: 0 20px; border-radius: 100px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .kpi-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 18px; border-top: 1px solid var(--border); }
+    .kpi-3 strong { display: block; font-size: 20px; font-weight: 800; }
+    .kpi-3 span { font-size: 12.5px; color: var(--ink-muted); }
+
+    .media-frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-card); }
+    .media-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-badge { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 6px; background: rgba(16, 16, 19, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .media-cap { padding: 10px 14px; font-size: 12.5px; color: var(--ink-muted); background: var(--bg-card); border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* Widget + SDK Band */
+    .band-cool { background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 52px 0; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; margin-top: 22px; }
+    .dual-grid > * { min-width: 0; }
+    .widget-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+    .method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .m-btn { min-height: 44px; padding: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-card); font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+    .m-btn[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--primary); color: var(--primary); }
+    input[type="range"] { width: 100%; accent-color: #1B64DA; height: 8px; cursor: pointer; }
+    .fee-res { background: var(--blue-soft); border: 1px solid var(--blue-border); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    /* SDK Console */
+    .sdk-box { background: var(--console-bg); color: #F9FAFB; border: 1px solid #2A2D36; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .sdk-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sdk-tabs { display: flex; gap: 6px; }
+    .sdk-tab { min-height: 36px; padding: 0 14px; border-radius: 100px; background: rgba(255, 255, 255, 0.08); color: #B3B8C2; font-size: 13px; font-weight: 700; }
+    .sdk-tab[aria-selected="true"] { background: #3182F6; color: #FFFFFF; }
+    .copy-btn { min-height: 36px; padding: 0 14px; border-radius: 100px; border: 1px solid #3A3E4A; color: #F9FAFB; font-size: 12.5px; font-weight: 700; }
+    .sdk-pre {
+      background: var(--console-deep); border: 1px solid #2A2D36; border-radius: 12px;
+      padding: 16px; overflow-x: auto; font-family: Menlo, Consolas, Monaco, monospace;
+      font-size: 12.5px; line-height: 1.65; color: #E5E7EB;
+    }
+
+    /* QuickOpen Settlement Calendar */
+    .cal-sec { padding: 52px 0 64px; }
+    .cal-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 22px; align-items: center; }
+    .cal-grid > * { min-width: 0; }
+    .cal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: grid; gap: 14px; }
+    .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+    .cal-head { font-size: 12px; font-weight: 700; color: var(--ink-muted); padding: 4px 0; }
+    .cal-cell {
+      min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elevated);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700;
+    }
+    .cal-cell.is-pay { background: var(--blue-soft); border-color: var(--primary); color: var(--primary); }
+    .cal-cell.is-settle { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    .tp-footer { background: var(--bg-base); border-top: 1px solid var(--border); padding: 30px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .tp-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .tp-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .tp-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 960px) { .hero-grid, .dual-grid, .cal-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container, .tp-nav-inner, .tp-rail { padding-left: 16px; padding-right: 16px; }
+      .widget-box, .sdk-box, .cal-box { padding: 20px; }
+      .kpi-3, .method-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="tp-nav">
+    <div class="tp-nav-inner">
+      <a href="./st-land-tosspayments.html" class="tp-brand">
+        <span class="tp-dot" aria-hidden="true"></span>
+        <span>토스페이먼츠</span>
+      </a>
+      <nav class="tp-links" aria-label="토스페이먼츠 주요 메뉴">
+        <a href="./st-land-tosspayments.html" aria-current="page">홈 · 퀵오픈</a>
+        <a href="./st-land-tosspayments-category.html">모든 결제 서비스</a>
+        <a href="./st-land-tosspayments-detail.html?svc=widget">결제위젯 · 이용요금</a>
+        <a href="./st-land-tosspayments-company.html">이용문의 · 보안</a>
+      </nav>
+      <span class="tp-badge">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <div class="tp-rail-wrap">
+    <div class="tp-rail" role="group" aria-label="토스페이먼츠 공식 서비스 탐색">
+      <button type="button" class="rail-chip" data-topic="quickopen" aria-pressed="true">대기없이 퀵오픈</button>
+      <button type="button" class="rail-chip" data-topic="all" aria-pressed="false">모든 결제 서비스</button>
+      <button type="button" class="rail-chip" data-topic="widget" aria-pressed="false">결제위젯</button>
+      <button type="button" class="rail-chip" data-topic="brandpay" aria-pressed="false">브랜드페이</button>
+      <button type="button" class="rail-chip" data-topic="fee" aria-pressed="false">이용요금</button>
+      <button type="button" class="rail-chip" data-topic="contact" aria-pressed="false">이용문의</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="tp-hero container" aria-label="토스페이먼츠 히어로">
+      <div class="hero-grid">
+        <div>
+          <span class="tp-badge" id="topicTag">대기없이 퀵오픈 · 당일 연동</span>
+          <h1 class="hero-title" id="topicTitle">쉽고 빠른 PG 연동, 대기없이 바로 결제 시작</h1>
+          <p class="hero-sub" id="topicDesc">
+            복잡한 서류 대기 없이 퀵오픈으로 결제 테스트키를 즉시 발급받고, 노코드 결제위젯과 브랜드페이로 구매 전환율을 끌어올리세요.
+          </p>
+          <div class="cta-row">
+            <a href="#widget-demo" class="pill-primary">결제위젯 체험하기</a>
+            <a href="./st-land-tosspayments-category.html" class="pill-soft">모든 결제 서비스 보기</a>
+          </div>
+          <div class="kpi-3 tabular">
+            <div>
+              <strong>5분</strong>
+              <span>퀵오픈 연동 시작 (예시)</span>
+            </div>
+            <div>
+              <strong style="color:var(--primary);">99.99%</strong>
+              <span>결제 게이트웨이 가용성 (예시)</span>
+            </div>
+            <div>
+              <strong>D+2일</strong>
+              <span>표준 정산 주기 (예시)</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="media-frame">
+          <img src="./img/gen-pos-payment-terminal.jpg" alt="AI 생성 이미지 — 토스페이먼츠 간편결제·카드 통합 결제 단말기" />
+          <span class="ai-badge">AI 생성 이미지</span>
+          <figcaption class="media-cap">
+            <span>결제위젯 · 브랜드페이 · 단말기 통합 결제 경험</span>
+            <span class="tabular">TOSS PAYMENTS</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band-cool" id="widget-demo" aria-label="노코드 결제위젯 체험기 및 PG SDK 콘솔">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span class="tp-badge">NO-CODE PAYMENT WIDGET + SDK CONSOLE</span>
+            <h2 style="font-size:clamp(24px,3vw,32px);font-weight:800;margin-top:8px;">결제위젯 실시간 체험 &amp; PG API 연동</h2>
+          </div>
+          <span style="font-size:12.5px;color:var(--ink-muted);">수단 전환 시 수수료 · SDK 코드 동기화 (예시 데이터)</span>
+        </div>
+
+        <div class="dual-grid">
+          <!-- No-code Payment Widget Simulator -->
+          <div class="widget-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:16px;">결제위젯 프리뷰 &amp; 수수료 계산기</strong>
+              <span class="tabular" id="rateChip" style="font-size:12.5px;font-weight:700;color:var(--primary);">수수료율 3.2% (예시)</span>
+            </div>
+
+            <div class="method-grid" role="group" aria-label="결제수단 선택">
+              <button type="button" class="m-btn" data-m="EASY" data-rate="3.1" aria-pressed="true">간편결제</button>
+              <button type="button" class="m-btn" data-m="CARD" data-rate="3.3" aria-pressed="false">신용·체크카드</button>
+              <button type="button" class="m-btn" data-m="VBANK" data-rate="1.8" aria-pressed="false">가상계좌</button>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px;">
+                <label for="payAmt">주문 결제 금액</label>
+                <span class="tabular" id="payAmtVal" style="color:var(--primary);">100,000원</span>
+              </div>
+              <input type="range" id="payAmt" min="10000" max="2000000" step="10000" value="100000" />
+            </div>
+
+            <div class="fee-res">
+              <div>
+                <div style="font-size:12px;color:var(--ink-muted);font-weight:700;">예상 정산 예정액 (예시 데이터)</div>
+                <strong id="settleNet" class="tabular" style="font-size:26px;font-weight:800;color:var(--primary);">96,900원</strong>
+              </div>
+              <span id="feeVal" class="tabular" style="font-size:13px;font-weight:700;color:var(--ink-muted);">PG 수수료 3,100원</span>
+            </div>
+          </div>
+
+          <!-- PG API SDK Console -->
+          <div class="sdk-box">
+            <div class="sdk-top">
+              <div class="sdk-tabs" role="tablist" aria-label="SDK 언어 선택">
+                <button type="button" class="sdk-tab" role="tab" data-sdk="react" aria-selected="true">React (결제위젯)</button>
+                <button type="button" class="sdk-tab" role="tab" data-sdk="node" aria-selected="false">Node.js (승인 API)</button>
+              </div>
+              <button type="button" class="copy-btn" id="copyBtn">코드 복사</button>
+            </div>
+            <pre class="sdk-pre" id="sdkCode"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cal-sec container" aria-label="퀵오픈 정산 캘린더 및 인프라">
+      <div class="cal-grid">
+        <div class="cal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="tp-badge">QUICK-OPEN SETTLEMENT</span>
+              <h2 style="font-size:22px;font-weight:800;margin-top:8px;">대기없이 퀵오픈 · D+2 정산 캘린더 (예시)</h2>
+            </div>
+            <span style="font-size:12px;color:var(--ink-muted);">파랑: 결제일 · 진파랑: 정산 입금일</span>
+          </div>
+          <div class="cal-days tabular" aria-label="정산 일정표 예시">
+            <div class="cal-head">월</div><div class="cal-head">화</div><div class="cal-head">수</div><div class="cal-head">목</div><div class="cal-head">금</div><div class="cal-head">토</div><div class="cal-head">일</div>
+            <div class="cal-cell is-pay">1 · 결제</div>
+            <div class="cal-cell">2</div>
+            <div class="cal-cell is-settle">3 · 정산</div>
+            <div class="cal-cell is-pay">4 · 결제</div>
+            <div class="cal-cell">5</div>
+            <div class="cal-cell">6</div>
+            <div class="cal-cell">7</div>
+            <div class="cal-cell is-settle">8 · 정산</div>
+            <div class="cal-cell">9</div>
+            <div class="cal-cell is-pay">10 · 결제</div>
+            <div class="cal-cell">11</div>
+            <div class="cal-cell is-settle">12 · 정산</div>
+            <div class="cal-cell">13</div>
+            <div class="cal-cell">14</div>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:14px;">
+          <figure class="media-frame">
+            <img src="./img/bench-toss-clean.jpg" alt="토스페이먼츠 브랜드페이 및 클린 결제 UI 환경" />
+            <figcaption class="media-cap">
+              <span>브랜드페이 · 1초 원클릭 자체 간편결제</span>
+              <span>재구매 전환율 향상</span>
+            </figcaption>
+          </figure>
+          <figure class="media-frame">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="AI 생성 이미지 — 토스페이먼츠 PG API를 연동하는 개발자 워크스테이션" />
+            <span class="ai-badge">AI 생성 이미지</span>
+            <figcaption class="media-cap">
+              <span>개발자 친화형 PG REST API · 웹훅 모니터링</span>
+              <span>SDK v2 지원</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tp-footer">
+    <div class="container tp-footer-inner">
+      <div><strong>토스페이먼츠 (Toss Payments)</strong> · 대기없이 퀵오픈 · 결제위젯 · 브랜드페이 · 예시 데이터(Sample dataset)</div>
+      <nav class="tp-footer-links" aria-label="푸터 이동">
+        <a href="./st-land-tosspayments.html">홈 · 퀵오픈</a>
+        <a href="./st-land-tosspayments-category.html">모든 결제 서비스</a>
+        <a href="./st-land-tosspayments-detail.html?svc=widget">결제위젯 · 이용요금</a>
+        <a href="./st-land-tosspayments-company.html">이용문의 · 보안</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      var TOPICS = {
+        quickopen: {
+          tag: '대기없이 퀵오픈 · 당일 연동',
+          title: '쉽고 빠른 PG 연동, 대기없이 바로 결제 시작',
+          desc: '복잡한 서류 대기 없이 퀵오픈으로 결제 테스트키를 즉시 발급받고, 노코드 결제위젯과 브랜드페이로 구매 전환율을 끌어올리세요.'
+        },
+        all: {
+          tag: '모든 결제 서비스',
+          title: '카드·간편결제·가상계좌·정기결제까지 한 번에',
+          desc: '국내외 모든 주요 결제수단과 에스크로, 현금영수증, 세금계산서 연동까지 단일 API로 제공합니다.'
+        },
+        widget: {
+          tag: '결제위젯 · 노코드 UI',
+          title: '디자인 수정 없이 바로 붙이는 고전환 결제위젯',
+          desc: '어드민에서 결제수단 순서와 프로모션 배지를 실시간으로 제어해 개발 리소스 없이 결제 경험을 개선합니다.'
+        },
+        brandpay: {
+          tag: '브랜드페이 · 자체 간편결제',
+          title: '우리 서비스 로고로 1초 만에 끝나는 브랜드페이',
+          desc: '최초 1회 카드·계좌 등록 후 비밀번호나 생체인증만으로 재구매 결제를 완료할 수 있습니다.'
+        },
+        fee: {
+          tag: '이용요금 · 투명한 수수료',
+          title: '매출 규모에 맞춘 투명하고 합리적인 PG 이용요금',
+          desc: '초기 창업자부터 엔터프라이즈까지 숨겨진 비용 없는 정찰형 수수료 체계를 안내합니다.'
+        },
+        contact: {
+          tag: '이용문의 · 전담 온보딩',
+          title: '서비스 오픈 일정에 맞춘 전담 연동 컨설팅',
+          desc: '결제 심사, 보안 점검, 트래픽 증설까지 토스페이먼츠 전담 팀이 빠르게 지원합니다.'
+        }
+      };
+
+      document.querySelectorAll('.rail-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var t = TOPICS[btn.dataset.topic];
+          if (!t) return;
+          document.querySelectorAll('.rail-chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          document.getElementById('topicTag').textContent = t.tag;
+          document.getElementById('topicTitle').textContent = t.title;
+          document.getElementById('topicDesc').textContent = t.desc;
+        });
+      });
+
+      var curMethod = 'EASY';
+      var curRate = 3.1;
+      var curSdk = 'react';
+      var payAmt = document.getElementById('payAmt');
+
+      function updateWidget() {
+        var amt = Number(payAmt.value);
+        var fee = Math.round(amt * (curRate / 100));
+        var net = amt - fee;
+        document.getElementById('payAmtVal').textContent = amt.toLocaleString('ko-KR') + '원';
+        document.getElementById('rateChip').textContent = '수수료율 ' + curRate.toFixed(1) + '% (예시)';
+        document.getElementById('settleNet').textContent = net.toLocaleString('ko-KR') + '원';
+        document.getElementById('feeVal').textContent = 'PG 수수료 ' + fee.toLocaleString('ko-KR') + '원';
+
+        var codeEl = document.getElementById('sdkCode');
+        if (curSdk === 'react') {
+          codeEl.textContent =
+            'import { loadTossPayments } from "@tosspayments/tosspayments-sdk";\n\n' +
+            'const tossPayments = await loadTossPayments(clientKey);\n' +
+            'const widgets = tossPayments.widgets({ customerKey });\n' +
+            'await widgets.setAmount({ currency: "KRW", value: ' + amt + ' });\n' +
+            'await widgets.renderPaymentMethods({\n' +
+            '  selector: "#payment-method",\n' +
+            '  variantKey: "' + curMethod + '_WIDGET"\n' +
+            '});';
+        } else {
+          codeEl.textContent =
+            'const res = await fetch("https://api.tosspayments.com/v1/payments/confirm", {\n' +
+            '  method: "POST",\n' +
+            '  headers: { Authorization: "Basic " + encodedSecretKey },\n' +
+            '  body: JSON.stringify({\n' +
+            '    paymentKey,\n' +
+            '    orderId: "ORDER_2026_QUICKOPEN",\n' +
+            '    method: "' + curMethod + '",\n' +
+            '    amount: ' + amt + '\n' +
+            '  })\n' +
+            '});';
+        }
+      }
+
+      document.querySelectorAll('.m-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          curMethod = btn.dataset.m;
+          curRate = Number(btn.dataset.rate);
+          document.querySelectorAll('.m-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          updateWidget();
+        });
+      });
+
+      document.querySelectorAll('.sdk-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          curSdk = tab.dataset.sdk;
+          document.querySelectorAll('.sdk-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+          updateWidget();
+        });
+      });
+
+      payAmt.addEventListener('input', updateWidget);
+
+      document.getElementById('copyBtn').addEventListener('click', function () {
+        var txt = document.getElementById('sdkCode').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function () {});
+        }
+        var btn = this;
+        btn.textContent = '복사 완료';
+        setTimeout(function () { btn.textContent = '코드 복사'; }, 1600);
+      });
+
+      updateWidget();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

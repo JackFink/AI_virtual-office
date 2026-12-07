@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bang &amp; Olufsen — 어쿠스틱 레퍼런스 스피커 상세페이지 (pdp-tech-audio)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FCFAEE;
+      --pure: #FAFAFA;
+      --warm: #F4F1E7;
+      --hairline: #E5E5E5;
+      --ink: #191817;
+      --ink-muted: #555555;
+      --primary: #191817;
+      --on-primary: #FCFAEE;
+      --stage-bg: #191817;
+      --stage-card: #242220;
+      --stage-ink: #FCFAEE;
+      --stage-muted: #C8C2B8;
+      --acoustic-blue: #060DAA;
+      --crimson: #BF2839;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141312;
+      --pure: #1A1917;
+      --warm: #1E1D1B;
+      --hairline: #33312E;
+      --ink: #E5E0D5;
+      --ink-muted: #B0AAA0;
+      --primary: #E5E0D5;
+      --on-primary: #141312;
+      --stage-bg: #1E1D1B;
+      --stage-card: #272522;
+      --stage-ink: #E5E0D5;
+      --stage-muted: #B0AAA0;
+      --acoustic-blue: #93C5FD;
+      --crimson: #F87171;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+
+    body { padding-bottom: 92px; }
+    h1, h2, h3, p, figcaption, span, a, button { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--acoustic-blue); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .bo-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--canvas); border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .bo-brand {
+      font-size: 15.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 4px; list-style: none;
+      overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center;
+      font-size: 13.5px; font-weight: 500; color: var(--ink-muted); white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .bag-top {
+      min-height: 44px; padding: 0 14px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--warm);
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Main PDP */
+    .bo-shell {
+      max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px;
+      display: flex; flex-direction: column; gap: 56px;
+    }
+    .pdp-split {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 40px; align-items: start;
+    }
+
+    .gallery-col {
+      position: sticky; top: 82px;
+      display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    }
+    .gallery-stage {
+      border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--warm); overflow: hidden;
+    }
+    .gallery-stage img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .gallery-cap {
+      padding: 10px 14px; border-top: 1px solid var(--hairline); background: var(--pure);
+      font-size: 12px; color: var(--ink-muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .thumb-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .thumb-btn {
+      min-height: 44px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--warm); overflow: hidden; padding: 0;
+    }
+    .thumb-btn.is-active { border: 2px solid var(--ink); }
+    .thumb-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+    /* Right Buybox */
+    .buybox {
+      border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--pure); padding: 28px;
+      display: flex; flex-direction: column; gap: 18px; min-width: 0;
+    }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge-blue {
+      padding: 4px 10px; border-radius: 4px; border: 1px solid var(--acoustic-blue);
+      color: var(--acoustic-blue); font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .badge-crimson {
+      padding: 4px 10px; border-radius: 4px; border: 1px solid var(--crimson);
+      color: var(--crimson); font-size: 11.5px; font-weight: 700;
+    }
+    .pdp-h1 { font-size: clamp(24px, 2.8vw, 30px); font-weight: 600; line-height: 1.24; letter-spacing: -0.02em; }
+    .opt-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+
+    .finish-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .finish-btn {
+      min-height: 56px; padding: 8px 10px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--canvas);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      font-size: 12px; font-weight: 600; text-align: center;
+    }
+    .finish-btn.is-active { border: 2px solid var(--ink); background: var(--warm); }
+    .finish-dot { width: 22px; height: 22px; border-radius: 9999px; border: 1px solid var(--hairline); }
+
+    .stand-list { display: flex; flex-direction: column; gap: 8px; }
+    .stand-card {
+      min-height: 52px; padding: 11px 14px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--canvas);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left;
+    }
+    .stand-card.is-active { border: 2px solid var(--ink); background: var(--warm); }
+
+    .total-box {
+      padding: 16px; border-radius: 4px;
+      background: var(--warm); border: 1px solid var(--hairline);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--hairline); border-radius: 4px; background: var(--canvas); }
+    .stepper button { width: 44px; height: 44px; font-size: 18px; font-weight: 600; }
+    .stepper span { min-width: 34px; text-align: center; font-weight: 700; }
+
+    .cta-primary {
+      width: 100%; min-height: 48px; border-radius: 4px;
+      background: var(--primary); color: var(--on-primary);
+      font-size: 14.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* 3-Way Active Acoustic Driver Cutaway Stage */
+    .driver-stage {
+      background: var(--stage-bg); color: var(--stage-ink);
+      border-radius: 4px; padding: 36px 32px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .driver-top {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center;
+    }
+    .driver-media { border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
+    .driver-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .driver-media figcaption { padding: 9px 14px; font-size: 12px; color: var(--stage-muted); background: var(--stage-card); }
+    .driver-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .driver-card {
+      background: var(--stage-card); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px;
+      padding: 20px; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .spec-table-wrap { border: 1px solid var(--hairline); border-radius: 4px; background: var(--pure); padding: 24px; overflow-x: auto; }
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13.5px; }
+    .spec-table th { width: 190px; background: var(--warm); color: var(--ink-muted); font-weight: 700; }
+
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: var(--canvas); border-top: 1px solid var(--hairline);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .sticky-bar-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .bo-toast {
+      position: fixed; right: 24px; bottom: 84px; z-index: 50;
+      background: var(--primary); color: var(--on-primary);
+      padding: 12px 18px; border-radius: 4px; font-size: 13px; font-weight: 600; display: none;
+    }
+    .bo-toast.is-visible { display: block; }
+
+    .bo-footer { border-top: 1px solid var(--hairline); background: var(--warm); padding: 24px; font-size: 12.5px; color: var(--ink-muted); }
+    .bo-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .pdp-split, .driver-top, .driver-3grid { grid-template-columns: 1fr; }
+      .gallery-col { position: static; }
+      .sticky-bar { display: block; }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .bo-shell, .bo-footer { padding-left: 16px; padding-right: 16px; }
+      .header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .nav-links { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .buybox, .driver-stage { padding: 20px 16px; }
+      .finish-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="bo-header">
+    <div class="header-inner">
+      <a href="./pdp-tech-audio.html" class="bo-brand">BANG &amp; OLUFSEN</a>
+      <nav aria-label="Bang & Olufsen 페이지 이동">
+        <ul class="nav-links">
+          <li><a href="./pdp-tech-audio.html" aria-current="page">PDP 홈</a></li>
+          <li><a href="./pdp-tech-audio-category.html">오디오 라인업</a></li>
+          <li><a href="./pdp-tech-audio-detail.html">3웨이 드라이버 상세</a></li>
+          <li><a href="./pdp-tech-audio-company.html">The House of Bang &amp; Olufsen</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="bag-top" id="topBagBtn">
+        <span>쇼핑백</span>
+        <span class="num" id="bagCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="bo-shell">
+    <section class="pdp-split" aria-label="Bang & Olufsen 제품 갤러리 및 마감·스탠드 계산기">
+      <div class="gallery-col">
+        <figure class="gallery-stage">
+          <img id="mainBoImg" src="./img/gen-desk-acoustic-speaker.jpg" alt="AI 생성 이미지 — Bang & Olufsen 아노다이징 알루미늄 및 오크 레퍼런스 스피커" />
+          <figcaption class="gallery-cap">
+            <span id="mainBoCap">AI 생성 이미지 · Natural Aluminium &amp; Oak 어쿠스틱 스피커</span>
+            <span>예시 데이터 · Sample dataset</span>
+          </figcaption>
+        </figure>
+
+        <div class="thumb-row" role="group" aria-label="오디오 갤러리 썸네일">
+          <button type="button" class="thumb-btn is-active" data-src="./img/gen-desk-acoustic-speaker.jpg" data-alt="AI 생성 이미지 — Bang & Olufsen 아노다이징 알루미늄 및 오크 레퍼런스 스피커" data-cap="AI 생성 이미지 · Natural Aluminium &amp; Oak 어쿠스틱 스피커" aria-label="메인 외관 보기">
+            <img src="./img/gen-desk-acoustic-speaker.jpg" alt="AI 생성 이미지 — 스피커 외관 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/gen-acoustic-driver-cutaway.jpg" data-alt="AI 생성 이미지 — 3웨이 액티브 어쿠스틱 드라이버 단면 컷" data-cap="AI 생성 이미지 · 3-Way Active Driver 내부 단면 구조" aria-label="드라이버 단면 보기">
+            <img src="./img/gen-acoustic-driver-cutaway.jpg" alt="AI 생성 이미지 — 드라이버 단면 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/ths-listening-room.jpg" data-alt="The House of Bang & Olufsen 청음실 공간 컷" data-cap="The House of Bang &amp; Olufsen · 아키텍처럴 청음 공간" aria-label="청음실 공간 보기">
+            <img src="./img/ths-listening-room.jpg" alt="청음실 공간 썸네일" />
+          </button>
+        </div>
+      </div>
+
+      <div class="buybox">
+        <div class="badge-row">
+          <span class="badge-blue">3-WAY ACTIVE ACOUSTIC</span>
+          <span class="badge-crimson">STRUER ATELIER · 예시 데이터</span>
+        </div>
+
+        <div>
+          <h1 class="pdp-h1">Beosound Atelier Reference — 3웨이 액티브 스피커</h1>
+          <p style="font-size:14px;color:var(--ink-muted);margin-top:6px;">
+            정밀 아노다이징 알루미늄 캐비닛과 원목 라멜라, 3개의 독립 Class-D 앰프가 결합된 Bang &amp; Olufsen 레퍼런스 오디오 시스템입니다.
+          </p>
+        </div>
+
+        <div>
+          <div class="opt-label">
+            <span>마감 (Material Finish)</span>
+            <span id="finishNameText" style="color:var(--ink-muted);">Natural Aluminium</span>
+          </div>
+          <div class="finish-grid" role="radiogroup" aria-label="마감 선택">
+            <button type="button" class="finish-btn is-active" data-fname="Natural Aluminium" data-fprice="0" aria-checked="true" role="radio">
+              <span class="finish-dot" style="background:#C9C7C1;"></span>
+              <span>알루미늄</span>
+              <small class="num" style="color:var(--ink-muted);">+0원</small>
+            </button>
+            <button type="button" class="finish-btn" data-fname="Natural Oak" data-fprice="180000" aria-checked="false" role="radio">
+              <span class="finish-dot" style="background:#A8845A;"></span>
+              <span>내추럴 오크</span>
+              <small class="num" style="color:var(--ink-muted);">+180,000원</small>
+            </button>
+            <button type="button" class="finish-btn" data-fname="Black Anthracite" data-fprice="90000" aria-checked="false" role="radio">
+              <span class="finish-dot" style="background:#262523;"></span>
+              <span>블랙 안트라사이트</span>
+              <small class="num" style="color:var(--ink-muted);">+90,000원</small>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="opt-label">스탠드 · 설치 옵션</span>
+          <div class="stand-list" role="radiogroup" aria-label="스탠드 옵션 선택">
+            <button type="button" class="stand-card is-active" data-sname="Table Stand" data-sprice="0" aria-checked="true" role="radio">
+              <div>
+                <strong style="font-size:13.5px;display:block;">테이블 스탠드 기본 구성</strong>
+                <span style="font-size:12px;color:var(--ink-muted);">아노다이징 알루미늄 데스크 베이스</span>
+              </div>
+              <strong class="num">+0원</strong>
+            </button>
+            <button type="button" class="stand-card" data-sname="Floor Stand" data-sprice="420000" aria-checked="false" role="radio">
+              <div>
+                <strong style="font-size:13.5px;display:block;">플로어 스탠드 세트</strong>
+                <span style="font-size:12px;color:var(--ink-muted);">케이블 히든 채널 내장 스탠드</span>
+              </div>
+              <strong class="num">+420,000원</strong>
+            </button>
+            <button type="button" class="stand-card" data-sname="Wall Bracket" data-sprice="280000" aria-checked="false" role="radio">
+              <div>
+                <strong style="font-size:13.5px;display:block;">아키텍처럴 월 브래킷</strong>
+                <span style="font-size:12px;color:var(--ink-muted);">±15° 각도 조절 벽면 마운트</span>
+              </div>
+              <strong class="num">+280,000원</strong>
+            </button>
+          </div>
+        </div>
+
+        <div class="total-box">
+          <div>
+            <span style="font-size:12px;color:var(--ink-muted);display:block;">실시간 합계 금액 (예시 데이터)</span>
+            <strong class="num" id="totalPriceText" style="font-size:24px;">2,690,000원</strong>
+            <span class="num" id="installmentText" style="font-size:12px;color:var(--ink-muted);display:block;">월 224,167원 (12개월 무이자 기준)</span>
+          </div>
+          <div class="stepper" aria-label="수량 조절">
+            <button type="button" id="qtyMinus" aria-label="수량 감소">−</button>
+            <span class="num" id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="수량 증가">+</button>
+          </div>
+        </div>
+
+        <button type="button" class="cta-primary" id="addBagBtn">쇼핑백 담기</button>
+      </div>
+    </section>
+
+    <!-- 3-Way Active Acoustic Driver Section -->
+    <section class="driver-stage" aria-label="3웨이 액티브 어쿠스틱 드라이버 단면 스펙">
+      <div class="driver-top">
+        <div>
+          <span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--stage-muted);">3-WAY ACTIVE ACOUSTIC ARCHITECTURE · 예시 데이터</span>
+          <h2 style="font-size:26px;font-weight:600;line-height:1.25;margin-top:6px;">3웨이 액티브 어쿠스틱 드라이버 단면 스펙</h2>
+          <p style="font-size:14.5px;color:var(--stage-muted);margin-top:10px;">
+            고역·중역·저역 드라이버 각각에 전용 Class-D 앰프와 DSP 크로스오버를 배정해 실내 어느 위치에서도 왜곡 없는 음장을 형성합니다.
+          </p>
+        </div>
+        <figure class="driver-media">
+          <img src="./img/gen-acoustic-driver-cutaway.jpg" alt="AI 생성 이미지 — Bang & Olufsen 3웨이 액티브 어쿠스틱 드라이버 내부 단면" />
+          <figcaption>AI 생성 이미지 · 3웨이 독립 앰프 및 어쿠스틱 챔버 단면 (예시 데이터)</figcaption>
+        </figure>
+      </div>
+
+      <div class="driver-3grid">
+        <article class="driver-card">
+          <span class="mono" style="font-size:12px;color:var(--stage-muted);">01 · HIGH FREQUENCY</span>
+          <h3 style="font-size:18px;font-weight:600;">1" Titanium Tweeter</h3>
+          <p class="mono" style="font-size:14px;">120W Class-D · 2,800 – 24,000 Hz</p>
+          <p style="font-size:13.5px;color:var(--stage-muted);">어쿠스틱 렌즈 디퓨저로 수평 180° 균일한 고역 분산을 구현합니다.</p>
+        </article>
+        <article class="driver-card">
+          <span class="mono" style="font-size:12px;color:var(--stage-muted);">02 · MIDRANGE</span>
+          <h3 style="font-size:18px;font-weight:600;">4" Neodymium Midrange</h3>
+          <p class="mono" style="font-size:14px;">180W Class-D · 280 – 2,800 Hz</p>
+          <p style="font-size:13.5px;color:var(--stage-muted);">보컬과 어쿠스틱 악기의 질감을 왜곡 없이 정밀하게 재생합니다.</p>
+        </article>
+        <article class="driver-card">
+          <span class="mono" style="font-size:12px;color:var(--stage-muted);">03 · LOW FREQUENCY</span>
+          <h3 style="font-size:18px;font-weight:600;">8" Long-Stroke Woofer</h3>
+          <p class="mono" style="font-size:14px;">300W Class-D · 28 – 280 Hz</p>
+          <p style="font-size:13.5px;color:var(--stage-muted);">Active Room Compensation 기술로 벽면 근접 시 저역 부밍을 자동 보정합니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Technical Specification Matrix -->
+    <section class="spec-table-wrap" aria-label="음향 제원 명세표">
+      <h2 style="font-size:20px;font-weight:600;">전체 음향 제원 및 연결 규격 (예시 데이터)</h2>
+      <table class="spec-table">
+        <tbody>
+          <tr><th>총 출력 / 앰프</th><td class="mono">600W (3-Way Active Class-D: 120W + 180W + 300W)</td></tr>
+          <tr><th>주파수 응답 / 왜율</th><td class="mono">28 Hz – 24,000 Hz · THD &lt; 0.03% · 106 dB SPL</td></tr>
+          <tr><th>무선 및 유선 연결</th><td class="mono">Wi-Fi 6 · Lossless 24-bit / 192 kHz · Bluetooth 5.3 · USB-C / Optical</td></tr>
+          <tr><th>마감 소재</th><td>아노다이징 알루미늄 · 솔리드 내추럴 오크 · 블랙 안트라사이트 폴리머</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="sticky-bar" aria-label="하단 고정 구매 바">
+    <div class="sticky-bar-inner">
+      <div>
+        <span id="mobSummary" style="font-size:12px;color:var(--ink-muted);display:block;">알루미늄 · Table Stand</span>
+        <strong class="num" id="mobTotal" style="font-size:16px;">2,690,000원</strong>
+      </div>
+      <button type="button" class="cta-primary" id="mobAddBtn" style="width:auto;padding:0 22px;min-height:44px;">쇼핑백 담기</button>
+    </div>
+  </div>
+
+  <div class="bo-toast" id="boToast" role="status" aria-live="polite"></div>
+
+  <footer class="bo-footer">
+    <div class="bo-footer-inner">
+      <span>Bang &amp; Olufsen Acoustic PDP (`pdp-tech-audio`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-tech-audio.html">PDP 홈</a>
+        <a href="./pdp-tech-audio-category.html">오디오 라인업</a>
+        <a href="./pdp-tech-audio-detail.html">3웨이 드라이버 상세</a>
+        <a href="./pdp-tech-audio-company.html">The House of Bang &amp; Olufsen</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('modeToggleBtn').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      var state = { base: 2690000, fname: 'Natural Aluminium', fprice: 0, sname: 'Table Stand', sprice: 0, qty: 1, bag: 0 };
+      function fmt(n) { return n.toLocaleString('ko-KR') + '원'; }
+
+      function renderTotal() {
+        var unit = state.base + state.fprice + state.sprice;
+        var total = unit * state.qty;
+        var monthly = Math.round(total / 12);
+        document.getElementById('finishNameText').textContent = state.fname;
+        document.getElementById('totalPriceText').textContent = fmt(total);
+        document.getElementById('installmentText').textContent = '월 ' + monthly.toLocaleString('ko-KR') + '원 (12개월 무이자 기준)';
+        document.getElementById('qtyVal').textContent = String(state.qty);
+        document.getElementById('mobSummary').textContent = state.fname + ' · ' + state.sname;
+        document.getElementById('mobTotal').textContent = fmt(total);
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var img = document.getElementById('mainBoImg');
+          img.src = btn.getAttribute('data-src');
+          img.alt = btn.getAttribute('data-alt');
+          document.getElementById('mainBoCap').textContent = btn.getAttribute('data-cap');
+        });
+      });
+
+      document.querySelectorAll('.finish-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.finish-btn').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-checked', 'false'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-checked', 'true');
+          state.fname = btn.getAttribute('data-fname');
+          state.fprice = Number(btn.getAttribute('data-fprice'));
+          renderTotal();
+        });
+      });
+
+      document.querySelectorAll('.stand-card').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.stand-card').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-checked', 'false'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-checked', 'true');
+          state.sname = btn.getAttribute('data-sname');
+          state.sprice = Number(btn.getAttribute('data-sprice'));
+          renderTotal();
+        });
+      });
+
+      document.getElementById('qtyMinus').addEventListener('click', function () {
+        if (state.qty > 1) { state.qty -= 1; renderTotal(); }
+      });
+      document.getElementById('qtyPlus').addEventListener('click', function () {
+        if (state.qty < 8) { state.qty += 1; renderTotal(); }
+      });
+
+      var toastTimer;
+      function addBag() {
+        state.bag += state.qty;
+        document.getElementById('bagCount').textContent = String(state.bag);
+        var total = (state.base + state.fprice + state.sprice) * state.qty;
+        var t = document.getElementById('boToast');
+        t.textContent = '쇼핑백에 담겼습니다: ' + state.fname + ' + ' + state.sname + ' (' + fmt(total) + ')';
+        t.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('is-visible'); }, 3000);
+      }
+      document.getElementById('addBagBtn').addEventListener('click', addBag);
+      document.getElementById('mobAddBtn').addEventListener('click', addBag);
+
+      renderTotal();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uber — Go anywhere with Uber</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --canvas-soft: #efefef;
+      --canvas-softer: #f3f3f3;
+      --surface-pressed: #e2e2e2;
+      --ink: #000000;
+      --body: #5e5e5e;
+      --mute: #757575;
+      --hairline: #e2e2e2;
+      --on-dark: #ffffff;
+      --dark-elevated: #1f1f1f;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0d0d0d;
+      --canvas-soft: #1a1a1a;
+      --canvas-softer: #222222;
+      --surface-pressed: #2c2c2c;
+      --ink: #ffffff;
+      --body: #b5b5b5;
+      --mute: #8e8e8e;
+      --hairline: #2a2a2a;
+      --on-dark: #ffffff;
+      --dark-elevated: #141414;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Black Uber Top Header */
+    .ub-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: #000000;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ub-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .ub-left-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .ub-wordmark {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .ub-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ub-nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .ub-nav a:hover {
+      background: #282828;
+    }
+
+    .ub-auth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ub-pill-dark-ghost {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .ub-pill-dark-ghost:hover {
+      background: #282828;
+    }
+
+    .ub-pill-white {
+      background: #ffffff;
+      border: none;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 999px;
+    }
+
+    .ub-pill-white:hover {
+      background: #e2e2e2;
+    }
+
+    /* Stark #000000 Black Hero Band */
+    .ub-hero-band {
+      background: #000000;
+      color: #ffffff;
+      padding: 52px 28px 64px;
+    }
+
+    .ub-hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .ub-hero-left h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.15rem, 4.4vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .ub-hero-left p {
+      margin: 0 0 26px;
+      font-size: 16px;
+      color: #cfcfcf;
+      max-width: 460px;
+    }
+
+    /* Pill Ride-Request Widget Card */
+    .ub-request-card {
+      background: #ffffff;
+      color: #000000;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 470px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .ub-req-tabs {
+      display: inline-flex;
+      background: #efefef;
+      border-radius: 36px;
+      padding: 4px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+
+    .ub-req-tab {
+      border: none;
+      background: transparent;
+      color: #5e5e5e;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 36px;
+    }
+
+    .ub-req-tab[aria-pressed="true"] {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .ub-route-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ub-route-line {
+      position: absolute;
+      left: 20px;
+      top: 24px;
+      bottom: 24px;
+      width: 1.5px;
+      background: #000000;
+      pointer-events: none;
+    }
+
+    .ub-input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f3f3f3;
+      padding: 13px 14px;
+      border-radius: 10px;
+    }
+
+    .ub-marker-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #000000;
+      flex-shrink: 0;
+      margin-left: 3px;
+    }
+
+    .ub-marker-sq {
+      width: 8px;
+      height: 8px;
+      background: #000000;
+      flex-shrink: 0;
+      margin-left: 3px;
+    }
+
+    .ub-input-row input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #000000;
+      outline: none;
+      min-width: 0;
+    }
+
+    .ub-swap-btn {
+      border: none;
+      background: #ffffff;
+      color: #000000;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+
+    .ub-req-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ub-pill-black {
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .ub-pill-black:hover {
+      background: #282828;
+    }
+
+    .ub-pill-soft {
+      background: #efefef;
+      color: #000000;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Right Hero Visual Panel (Crisp Geometric Map + Vehicle) */
+    .ub-hero-map-card {
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .ub-map-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      color: #b5b5b5;
+    }
+
+    .ub-sample-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .ub-route-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0b0b0b;
+    }
+
+    .ub-map-footer {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: #d4d4d4;
+    }
+
+    /* Crisp #FFFFFF Split Comparison Panel */
+    .ub-split-band {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 64px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .ub-split-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .ub-split-head h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    /* Ride Tier Selector Cards */
+    .ub-tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ub-tier-card {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 2px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ub-tier-card:hover {
+      background: var(--canvas-softer);
+    }
+
+    .ub-tier-card[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--canvas-soft);
+    }
+
+    .ub-tier-icon {
+      width: 64px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--canvas-softer);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .ub-tier-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .ub-tier-name-row strong {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .ub-cap-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--canvas-softer);
+      color: var(--body);
+    }
+
+    .ub-tier-desc {
+      font-size: 13.5px;
+      color: var(--body);
+    }
+
+    .ub-tier-price {
+      text-align: right;
+    }
+
+    .ub-tier-price strong {
+      display: block;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .ub-tier-price span {
+      font-size: 12px;
+      color: var(--body);
+    }
+
+    /* Right Selected Ride Summary Panel */
+    .ub-summary-card {
+      background: var(--canvas-soft);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ub-summary-photo {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #141414;
+    }
+
+    .ub-summary-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ub-sum-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ub-sum-title h3 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ub-breakdown {
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .ub-bk-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--body);
+    }
+
+    .ub-bk-row.total {
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15.5px;
+      padding-top: 4px;
+    }
+
+    .ub-confirm-btn {
+      width: 100%;
+      background: var(--ink);
+      color: var(--canvas);
+      border: none;
+      border-radius: 999px;
+      padding: 15px 24px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .ub-confirm-btn:hover {
+      opacity: 0.88;
+    }
+
+    .ub-confirm-note {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    /* Footer */
+    .ub-footer {
+      background: #000000;
+      color: #ffffff;
+      padding: 40px 28px 64px;
+    }
+
+    .ub-footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: #afafaf;
+    }
+
+    @media (max-width: 960px) {
+      .ub-hero-inner,
+      .ub-split-band {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .ub-request-card {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .ub-header {
+        height: auto;
+      }
+      .ub-header-inner {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .ub-left-nav {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .ub-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .ub-nav a {
+        font-size: 12.5px;
+        padding: 6px 10px;
+      }
+      .ub-auth {
+        display: none;
+      }
+      .ub-hero-band,
+      .ub-split-band,
+      .ub-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .ub-hero-band {
+        padding-top: 32px;
+        padding-bottom: 44px;
+      }
+      .ub-split-band {
+        padding-top: 40px;
+        padding-bottom: 52px;
+      }
+      .ub-tier-card {
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        padding: 14px;
+        gap: 12px;
+      }
+      .ub-tier-icon {
+        width: 48px;
+        height: 36px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ub-header">
+    <div class="ub-header-inner">
+      <div class="ub-left-nav">
+        <a href="./gl-mob-uber.html" class="ub-wordmark">Uber</a>
+        <nav class="ub-nav" aria-label="Primary navigation">
+          <a href="./gl-mob-uber.html" aria-current="page">Ride</a>
+          <a href="./gl-mob-uber-category.html">Fleet &amp; Services</a>
+          <a href="./gl-mob-uber-detail.html?item=uberx">Service Detail</a>
+          <a href="./gl-mob-uber-company.html">About Uber</a>
+        </nav>
+      </div>
+      <div class="ub-auth">
+        <a href="./gl-mob-uber-category.html" class="ub-pill-dark-ghost">Explore fleet</a>
+        <a href="./gl-mob-uber-detail.html?item=uberx" class="ub-pill-white">Reserve ride</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="ub-hero-band" id="top">
+    <div class="ub-hero-inner" id="request">
+      <div class="ub-hero-left">
+        <h1>Go anywhere with Uber</h1>
+        <p>Request a ride, hop in, and go. Real-time dispatch across downtown corridors and airport terminals.</p>
+
+        <div class="ub-request-card" aria-label="Ride request widget">
+          <div class="ub-req-tabs" role="group" aria-label="Trip timing">
+            <button type="button" class="ub-req-tab" data-when="now" aria-pressed="true">Pickup now</button>
+            <button type="button" class="ub-req-tab" data-when="later" aria-pressed="false">Schedule later</button>
+          </div>
+
+          <div class="ub-route-stack">
+            <div class="ub-route-line" aria-hidden="true"></div>
+            <div class="ub-input-row">
+              <span class="ub-marker-dot" aria-hidden="true"></span>
+              <input id="pickupInput" type="text" value="Seoul Station Gate 2" aria-label="Pickup location" />
+            </div>
+            <div class="ub-input-row">
+              <span class="ub-marker-sq" aria-hidden="true"></span>
+              <input id="dropoffInput" type="text" value="Yeouido IFC Tower 1" aria-label="Dropoff location" />
+              <button type="button" class="ub-swap-btn" id="swapRouteBtn" title="Swap pickup and dropoff" aria-label="Swap pickup and dropoff">⇅</button>
+            </div>
+          </div>
+
+          <div class="ub-req-actions">
+            <button type="button" class="ub-pill-black" id="seePricesBtn">See prices</button>
+            <button type="button" class="ub-pill-soft tabular" id="etaQuickBadge">6.4 km · 14 min</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ub-hero-map-card" aria-label="City route vector telemetry">
+        <div class="ub-map-top">
+          <span class="tabular" id="mapRouteText">Seoul Station → Yeouido IFC</span>
+          <span class="ub-sample-badge">Sample dataset</span>
+        </div>
+        <svg class="ub-route-svg" viewBox="0 0 560 320" fill="none" aria-label="Geometric city corridor route">
+          <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+            <path d="M0 64H560M0 128H560M0 192H560M0 256H560"/>
+            <path d="M90 0V320M180 0V320M270 0V320M360 0V320M450 0V320"/>
+          </g>
+          <path d="M108 232 C170 218, 215 162, 278 144 C342 126, 385 110, 448 84" stroke="rgba(255,255,255,0.2)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M108 232 C170 218, 215 162, 278 144 C342 126, 385 110, 448 84" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="108" cy="232" r="9" fill="#FFFFFF"/>
+          <circle cx="108" cy="232" r="4" fill="#000000"/>
+          <rect x="440" y="76" width="16" height="16" rx="2" fill="#FFFFFF"/>
+          <rect x="445" y="81" width="6" height="6" fill="#000000"/>
+          <g transform="translate(262,130)">
+            <rect x="0" y="0" width="32" height="28" rx="14" fill="#FFFFFF"/>
+            <circle cx="16" cy="14" r="5" fill="#000000"/>
+          </g>
+          <text x="92" y="262" fill="#CFCFCF" font-size="11" font-family="Inter, sans-serif" font-weight="600">PICKUP</text>
+          <text x="424" y="64" fill="#CFCFCF" font-size="11" font-family="Inter, sans-serif" font-weight="600">DROPOFF</text>
+        </svg>
+        <div class="ub-map-footer tabular">
+          <span id="activeDispatchText">Nearest UberX: 3 min away</span>
+          <span>Corridor Traffic: Light</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ub-split-band" id="compare" aria-label="Ride tier fare and ETA comparison">
+    <div>
+      <div class="ub-split-head">
+        <h2>Choose a ride</h2>
+        <span style="font-size:13px;color:var(--body);" class="tabular">Sample dataset · 6.4 km est.</span>
+      </div>
+
+      <div class="ub-tier-list" role="group" aria-label="Select ride option">
+        <button type="button" class="ub-tier-card" data-ride="uberx" aria-pressed="true">
+          <div class="ub-tier-icon" aria-hidden="true">
+            <svg width="34" height="20" viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 14l4-7h18l6 7h4v4H4v-4Z" stroke-linejoin="round"/>
+              <circle cx="11" cy="18" r="2.5" fill="currentColor"/>
+              <circle cx="29" cy="18" r="2.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ub-tier-name-row">
+              <strong>UberX</strong>
+              <span class="ub-cap-chip tabular">4 seats</span>
+            </div>
+            <div class="ub-tier-desc">Affordable everyday rides · 3 min away</div>
+          </div>
+          <div class="ub-tier-price tabular">
+            <strong>$18.40</strong>
+            <span>14:18 arrival</span>
+          </div>
+        </button>
+
+        <button type="button" class="ub-tier-card" data-ride="black" aria-pressed="false">
+          <div class="ub-tier-icon" aria-hidden="true">
+            <svg width="34" height="20" viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 14l5-8h20l6 8h3v4H3v-4Z" fill="currentColor" fill-opacity="0.15" stroke-linejoin="round"/>
+              <circle cx="11" cy="18" r="2.5" fill="currentColor"/>
+              <circle cx="29" cy="18" r="2.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ub-tier-name-row">
+              <strong>Uber Black</strong>
+              <span class="ub-cap-chip tabular">4 seats</span>
+            </div>
+            <div class="ub-tier-desc">Premium sedans with top-rated drivers · 5 min away</div>
+          </div>
+          <div class="ub-tier-price tabular">
+            <strong>$36.20</strong>
+            <span>14:20 arrival</span>
+          </div>
+        </button>
+
+        <button type="button" class="ub-tier-card" data-ride="reserve" aria-pressed="false">
+          <div class="ub-tier-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ub-tier-name-row">
+              <strong>Uber Reserve</strong>
+              <span class="ub-cap-chip tabular">15 min wait</span>
+            </div>
+            <div class="ub-tier-desc">Locked-in pickup window up to 90 days ahead</div>
+          </div>
+          <div class="ub-tier-price tabular">
+            <strong>$42.00</strong>
+            <span>Guaranteed</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <aside class="ub-summary-card" aria-label="Selected ride fare breakdown">
+      <div class="ub-summary-photo">
+        <img src="./img/ev-cockpit-interior.jpg" alt="Modern electric sedan cabin interior" />
+      </div>
+
+      <div class="ub-sum-title">
+        <h3 id="sumRideName">UberX</h3>
+        <span class="tabular" id="sumEtaBadge" style="font-size:14px;font-weight:600;color:var(--body);">3 min away · 14:18</span>
+      </div>
+
+      <div class="ub-breakdown tabular">
+        <div class="ub-bk-row"><span>Base dispatch fare</span><span id="bkBase">$4.20</span></div>
+        <div class="ub-bk-row"><span>Distance &amp; time (6.4 km · 14 min)</span><span id="bkDist">$14.20</span></div>
+        <div class="ub-bk-row"><span>Wait-time inclusion</span><span id="bkWait">2 min free</span></div>
+        <div class="ub-bk-row total"><span>Estimated total</span><span id="bkTotal">$18.40</span></div>
+      </div>
+
+      <button type="button" class="ub-confirm-btn" id="confirmRideBtn">Request UberX</button>
+      <a href="./gl-mob-uber-detail.html?item=uberx" id="inspectRideLink" style="display:block;text-align:center;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;">Inspect dispatch &amp; cabin specs →</a>
+      <div class="ub-confirm-note" id="confirmNote" role="status" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <footer class="ub-footer">
+    <div class="ub-footer-inner">
+      <span style="color:#ffffff;font-weight:600;font-size:16px;">Uber</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;color:#ffffff;">
+        <a href="./gl-mob-uber.html">Ride</a>
+        <a href="./gl-mob-uber-category.html">Fleet &amp; Services</a>
+        <a href="./gl-mob-uber-detail.html?item=uberx">Service Detail</a>
+        <a href="./gl-mob-uber-company.html">About Uber</a>
+      </div>
+      <span>© 2026 Uber Technologies Preview · Geometric Black &amp; White Mobility · Sample dataset</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const rides = {
+        uberx: {
+          name: 'UberX',
+          eta: '3 min away · 14:18',
+          dispatch: 'Nearest UberX: 3 min away',
+          base: '$4.20',
+          dist: '$14.20',
+          wait: '2 min free',
+          total: '$18.40'
+        },
+        black: {
+          name: 'Uber Black',
+          eta: '5 min away · 14:20',
+          dispatch: 'Nearest Uber Black: 5 min away',
+          base: '$9.50',
+          dist: '$26.70',
+          wait: '5 min free · Quiet mode',
+          total: '$36.20'
+        },
+        reserve: {
+          name: 'Uber Reserve',
+          eta: 'Scheduled · Guaranteed',
+          dispatch: 'Driver assigned 60 min prior',
+          base: '$12.00',
+          dist: '$30.00',
+          wait: '15 min included',
+          total: '$42.00'
+        }
+      };
+
+      let selectedRide = 'uberx';
+      const tierBtns = document.querySelectorAll('.ub-tier-card');
+      const whenBtns = document.querySelectorAll('.ub-req-tab');
+      const pickupInput = document.getElementById('pickupInput');
+      const dropoffInput = document.getElementById('dropoffInput');
+      const confirmNote = document.getElementById('confirmNote');
+
+      function updateRouteText() {
+        const p = pickupInput.value.trim() || 'Origin';
+        const d = dropoffInput.value.trim() || 'Destination';
+        document.getElementById('mapRouteText').textContent = `${p} → ${d}`;
+      }
+
+      function renderRide() {
+        const r = rides[selectedRide];
+        document.getElementById('sumRideName').textContent = r.name;
+        document.getElementById('sumEtaBadge').textContent = r.eta;
+        document.getElementById('activeDispatchText').textContent = r.dispatch;
+        document.getElementById('bkBase').textContent = r.base;
+        document.getElementById('bkDist').textContent = r.dist;
+        document.getElementById('bkWait').textContent = r.wait;
+        document.getElementById('bkTotal').textContent = r.total;
+        document.getElementById('confirmRideBtn').textContent = `Request ${r.name}`;
+        const inspectLink = document.getElementById('inspectRideLink');
+        if (inspectLink) inspectLink.href = `./gl-mob-uber-detail.html?item=${selectedRide}`;
+        confirmNote.textContent = '';
+      }
+
+      tierBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedRide = btn.getAttribute('data-ride');
+          tierBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          renderRide();
+        });
+      });
+
+      whenBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          whenBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (btn.getAttribute('data-when') === 'later') {
+            selectedRide = 'reserve';
+            tierBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-ride') === 'reserve')));
+            renderRide();
+          }
+        });
+      });
+
+      document.getElementById('swapRouteBtn').addEventListener('click', () => {
+        const tmp = pickupInput.value;
+        pickupInput.value = dropoffInput.value;
+        dropoffInput.value = tmp;
+        updateRouteText();
+      });
+
+      pickupInput.addEventListener('input', updateRouteText);
+      dropoffInput.addEventListener('input', updateRouteText);
+
+      document.getElementById('seePricesBtn').addEventListener('click', () => {
+        updateRouteText();
+        document.getElementById('compare').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('confirmRideBtn').addEventListener('click', () => {
+        const r = rides[selectedRide];
+        const p = pickupInput.value.trim() || 'Pickup';
+        confirmNote.textContent = `Sample request queued: ${r.name} from ${p} (${r.total})`;
+      });
+
+      updateRouteText();
+      renderRide();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

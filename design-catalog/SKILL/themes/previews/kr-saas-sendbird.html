@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sendbird · PulseChat Enterprise AI Messaging Console</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #0D0D0D;
+      --canvas-navy: #0E1017;
+      --surface-1: #16161A;
+      --surface-2: #1E1F26;
+      --surface-3: #272832;
+      --ink: #FFFFFF;
+      --ink-muted: #E0E0E0;
+      --ink-subtle: #A6A6A6;
+      --ink-tertiary: #757575;
+      --hairline: #2B2C34;
+      --hairline-strong: #424242;
+      --primary: #6210CC;
+      --primary-hover: #7B39FE;
+      --primary-text: #B175FF;
+      --primary-glow: #C86AFF;
+      --sdk-blue: #3164FF;
+      --mint: #62EEAB;
+      --mint-bg: rgba(98, 238, 171, 0.12);
+      --contrast-bg: #F7F7F7;
+      --contrast-surface: #FFFFFF;
+      --contrast-surface-2: #F0F0F0;
+      --contrast-ink: #0D0D0D;
+      --contrast-muted: #424242;
+      --contrast-border: #E0E0E0;
+      --nav-bg: rgba(13, 13, 13, 0.86);
+      --font-display: "Gellix", "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      --font-body: "Helvetica Now Text", "Inter", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #F7F7F7;
+      --canvas-navy: #FFFFFF;
+      --surface-1: #FFFFFF;
+      --surface-2: #F2F3F7;
+      --surface-3: #E8EAF0;
+      --ink: #0D0D0D;
+      --ink-muted: #2B2B2B;
+      --ink-subtle: #424242;
+      --ink-tertiary: #757575;
+      --hairline: #E0E0E0;
+      --hairline-strong: #C6C9D4;
+      --primary: #6210CC;
+      --primary-hover: #4F0BA8;
+      --primary-text: #6210CC;
+      --primary-glow: #7B39FE;
+      --mint: #0B7A4B;
+      --mint-bg: #E6F8EF;
+      --contrast-bg: #0D0D0D;
+      --contrast-surface: #16161A;
+      --contrast-surface-2: #1E1F26;
+      --contrast-ink: #FFFFFF;
+      --contrast-muted: #D5D8E5;
+      --contrast-border: #2B2C34;
+      --nav-bg: rgba(247, 247, 247, 0.9);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Top Header */
+    .sb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .sb-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+
+    .sb-brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .sb-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .sb-nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-subtle);
+      transition: color 0.15s ease;
+    }
+
+    .sb-nav a:hover,
+    .sb-nav a.is-active {
+      color: var(--ink);
+    }
+
+    .sb-nav a.is-active {
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+    .sb-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-1);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .sb-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+
+    .sb-mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .sb-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .sb-mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    .sb-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sb-btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+    }
+
+    .sb-btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .sb-btn-secondary {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .sb-btn-secondary:hover {
+      background: var(--surface-2);
+    }
+
+    .sb-btn-primary {
+      background: var(--primary);
+      border: 1px solid transparent;
+      color: #FFFFFF;
+    }
+
+    .sb-btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .sb-btn:focus-visible,
+    .sb-tab:focus-visible,
+    .sb-chip:focus-visible,
+    .sb-input:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--primary-text);
+    }
+
+    /* Hero */
+    .sb-main-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+
+    .sb-hero-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 36px;
+    }
+
+    .sb-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(98, 16, 204, 0.18);
+      border: 1px solid rgba(177, 117, 255, 0.32);
+      color: var(--primary-text);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+    }
+
+    .sb-hero h1 {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .sb-hero-sub {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink-subtle);
+      max-width: 620px;
+    }
+
+    .sb-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sb-kpi-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .sb-kpi-label {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 6px;
+    }
+
+    .sb-kpi-val {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .sb-kpi-delta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--mint);
+    }
+
+    /* Interactive Workbench Grid */
+    .sb-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .sb-panel {
+      background: var(--canvas-navy);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sb-panel-head {
+      padding: 14px 18px;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sb-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sb-ws-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--mint-bg);
+      color: var(--mint);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .sb-ws-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+    }
+
+    .sb-scenario-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface-1);
+      flex-wrap: wrap;
+    }
+
+    .sb-tab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 5px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .sb-tab[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Live Chat Thread */
+    .sb-chat-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 360px;
+      max-height: 420px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .sb-msg {
+      display: flex;
+      gap: 10px;
+      max-width: 88%;
+    }
+
+    .sb-msg.is-user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .sb-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .sb-avatar.is-bot {
+      background: var(--primary);
+      border-color: var(--primary-text);
+      color: #FFFFFF;
+    }
+
+    .sb-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sb-msg-meta {
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sb-msg.is-user .sb-msg-meta {
+      justify-content: flex-end;
+    }
+
+    .sb-bubble {
+      padding: 12px 14px;
+      border-radius: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      color: var(--ink-muted);
+    }
+
+    .sb-msg.is-user .sb-bubble {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .sb-bot-card {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline-strong);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .sb-bot-card div span {
+      display: block;
+      color: var(--ink-tertiary);
+      font-size: 11px;
+    }
+
+    .sb-bot-card div strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .sb-quick-replies {
+      padding: 10px 18px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-1);
+    }
+
+    .sb-chip {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 5px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .sb-chip:hover {
+      border-color: var(--primary-text);
+      color: var(--ink);
+    }
+
+    .sb-composer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--hairline);
+      background: var(--surface-1);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sb-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas-navy);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    /* Right SDK & Telemetry Column */
+    .sb-sdk-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sb-code-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sb-code-area {
+      margin: 0;
+      padding: 18px;
+      background: var(--canvas);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .sb-noc-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+    }
+
+    .sb-noc-img {
+      width: 100%;
+      height: 100%;
+      min-height: 140px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sb-noc-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sb-noc-body h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .sb-noc-body p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    .sb-noc-meta {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Crisp #F7F7F7 Contrast Band */
+    .sb-contrast-band {
+      background: var(--contrast-bg);
+      color: var(--contrast-ink);
+      border-top: 1px solid var(--contrast-border);
+      border-bottom: 1px solid var(--contrast-border);
+      padding: 64px 24px;
+    }
+
+    .sb-contrast-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .sb-contrast-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .sb-contrast-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .sb-contrast-head p {
+      margin: 0;
+      color: var(--contrast-muted);
+      font-size: 15px;
+      max-width: 460px;
+    }
+
+    .sb-proof-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .sb-proof-card {
+      background: var(--contrast-surface);
+      border: 1px solid var(--contrast-border);
+      border-radius: 8px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sb-proof-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--contrast-surface-2);
+      color: var(--contrast-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sb-proof-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .sb-proof-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--contrast-muted);
+    }
+
+    .sb-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    @media (max-width: 1024px) {
+      .sb-hero-top,
+      .sb-workbench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sb-proof-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .sb-nav {
+        display: none;
+      }
+      .sb-mobile-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .sb-header-inner {
+        padding: 0 16px;
+      }
+      .sb-btn-ghost {
+        display: none;
+      }
+      .sb-main-wrap {
+        padding: 28px 16px 40px;
+      }
+      .sb-kpi-strip,
+      .sb-proof-grid,
+      .sb-noc-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sb-noc-img {
+        height: 160px;
+      }
+      .sb-contrast-band {
+        padding: 44px 16px;
+      }
+      .sb-footer {
+        padding: 24px 16px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="sb-header">
+    <div class="sb-header-inner">
+      <a href="./kr-saas-sendbird.html" class="sb-brand">
+        <span class="sb-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <span>Sendbird · PulseChat</span>
+      </a>
+
+      <nav class="sb-nav" aria-label="Primary navigation">
+        <a href="./kr-saas-sendbird.html" class="is-active" aria-current="page">Overview</a>
+        <a href="./kr-saas-sendbird-category.html">APIs &amp; SDKs</a>
+        <a href="./kr-saas-sendbird-detail.html">delight.ai Spec</a>
+        <a href="./kr-saas-sendbird-company.html">Infrastructure</a>
+      </nav>
+
+      <div class="sb-actions">
+        <a href="./kr-saas-sendbird-category.html" class="sb-btn sb-btn-ghost">Pricing</a>
+        <a href="./kr-saas-sendbird-company.html" class="sb-btn sb-btn-secondary">SLA &amp; Security</a>
+        <a href="./kr-saas-sendbird-detail.html" class="sb-btn sb-btn-primary">Contact sales</a>
+        <button type="button" class="sb-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="sb-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-sendbird.html" aria-current="page">Overview Console</a>
+      <a href="./kr-saas-sendbird-category.html">APIs &amp; SDK Catalog</a>
+      <a href="./kr-saas-sendbird-detail.html">delight.ai &amp; Chat Spec</a>
+      <a href="./kr-saas-sendbird-company.html">Global Infrastructure</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="sb-main-wrap sb-hero">
+      <div class="sb-hero-top">
+        <div>
+          <div class="sb-eyebrow mono">SENDBIRD BENCHMARK · DELIGHT.AI + CHAT SDK</div>
+          <h1>The AI customer experience platform built for enterprise scale</h1>
+          <p class="sb-hero-sub">초저지연 인앱 메시징 인프라와 자율형 AI 고객 지원 봇을 단일 API 콘솔에서 실시간으로 테스트하고 배포하세요.</p>
+        </div>
+
+        <div class="sb-kpi-strip" aria-label="실시간 메시징 지표">
+          <div class="sb-kpi-card">
+            <div class="sb-kpi-label">P95 WebSocket RTT</div>
+            <div class="sb-kpi-val tabular" id="kpiLatency">18 ms</div>
+            <div class="sb-kpi-delta mono">Seoul · Tokyo Edge</div>
+          </div>
+          <div class="sb-kpi-card">
+            <div class="sb-kpi-label">AI Auto-Resolution</div>
+            <div class="sb-kpi-val tabular" id="kpiResolve">84.2%</div>
+            <div class="sb-kpi-delta mono">delight.ai v4</div>
+          </div>
+          <div class="sb-kpi-card">
+            <div class="sb-kpi-label">Active Connections</div>
+            <div class="sb-kpi-val tabular">1.42M</div>
+            <div class="sb-kpi-delta mono">99.999% SLA</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="sb-workbench" id="console" aria-label="In-app Chat and SDK Workbench">
+        <!-- Left: Interactive In-app Chat + AI Support Bot -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">
+            <div class="sb-panel-title">
+              <span>In-App Support Thread</span>
+              <span class="mono" style="font-size:12px;color:var(--ink-subtle);">#ch_order_9042</span>
+            </div>
+            <div class="sb-ws-pill mono" id="wsStatusPill">
+              <span class="sb-ws-dot"></span>
+              <span>WS Connected · 18ms</span>
+            </div>
+          </div>
+
+          <div class="sb-scenario-bar" role="tablist" aria-label="상담 시나리오 전환">
+            <button type="button" class="sb-tab" data-scenario="refund" role="tab" aria-selected="true">주문 배송·환불 응대</button>
+            <button type="button" class="sb-tab" data-scenario="webhook" role="tab" aria-selected="false">결제 웹훅 장애 에스컬레이션</button>
+            <button type="button" class="sb-tab" id="handoffToggle" style="margin-left:auto;">상담원 전환: AI 활성</button>
+          </div>
+
+          <div class="sb-chat-body" id="chatThread" aria-live="polite"></div>
+
+          <div class="sb-quick-replies" aria-label="빠른 응답 시뮬레이션">
+            <button type="button" class="sb-chip" data-quick="부분 취소 후 카드 재결제 일정이 궁금합니다.">부분 취소 일정 문의</button>
+            <button type="button" class="sb-chip" data-quick="담당 엔지니어에게 로그 번들 전달해 주세요.">엔지니어 전달</button>
+            <button type="button" class="sb-chip" data-quick="SLA 리포트 PDF 링크 발급 부탁드립니다.">SLA 리포트 요청</button>
+          </div>
+
+          <form class="sb-composer" id="chatForm">
+            <input type="text" class="sb-input" id="chatInput" placeholder="고객 메시지를 입력해 AI 봇 응답을 테스트하세요..." aria-label="테스트 메시지 입력" />
+            <button type="submit" class="sb-btn sb-btn-primary">전송</button>
+          </form>
+        </div>
+
+        <!-- Right: SDK Snippet Switcher + Control Room Card -->
+        <div class="sb-sdk-wrap" id="sdkPanel">
+          <div class="sb-panel" style="flex:1;">
+            <div class="sb-panel-head">
+              <div class="sb-code-tabs" role="tablist" aria-label="SDK 언어 선택">
+                <button type="button" class="sb-tab" data-sdk="ts" role="tab" aria-selected="true">TypeScript</button>
+                <button type="button" class="sb-tab" data-sdk="react" role="tab" aria-selected="false">React UIKit</button>
+                <button type="button" class="sb-tab" data-sdk="swift" role="tab" aria-selected="false">iOS Swift</button>
+                <button type="button" class="sb-tab" data-sdk="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <button type="button" class="sb-btn sb-btn-secondary" id="copySdkBtn" style="min-height:44px;">Copy SDK</button>
+            </div>
+            <pre class="sb-code-area" id="sdkCodeBlock"></pre>
+            <div class="sb-panel-head" style="border-top:1px solid var(--hairline);border-bottom:none;">
+              <span class="mono" style="font-size:12px;color:var(--primary-text);" id="sdkEventNote">Event: ON_MESSAGE_RECEIVED · Ack 18ms</span>
+              <span class="mono" style="font-size:12px;color:var(--ink-tertiary);">예시 데이터 · Sample dataset</span>
+            </div>
+          </div>
+
+          <article class="sb-noc-card">
+            <img src="./img/term-control-room.jpg" alt="엔터프라이즈 메시징 인프라 실시간 관제 센터 모니터 화면" class="sb-noc-img" />
+            <div class="sb-noc-body">
+              <div>
+                <h3>Multi-Region Edge Relay</h3>
+                <p>서울·도쿄·프랑크푸르트·버지니아 멀티 리전 페일오버로 대규모 프로모션 트래픽 스파이크를 무중단 처리합니다.</p>
+              </div>
+              <div class="sb-noc-meta mono tabular">
+                <span>180K msg/sec</span>
+                <span>E2E TLS 1.3</span>
+                <span>SOC2 Type II</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- Crisp #F7F7F7 Contrast Band -->
+    <section class="sb-contrast-band" id="enterpriseProof" aria-label="Enterprise Reliability Highlights">
+      <div class="sb-contrast-inner">
+        <div class="sb-contrast-head">
+          <div>
+            <span class="mono" style="font-size:12px;font-weight:600;color:#6210CC;letter-spacing:0.04em;">CRISP CONTRAST INFRASTRUCTURE</span>
+            <h2>엔터프라이즈 환경이 요구하는 투명한 가동성과 제어권</h2>
+          </div>
+          <p>다크 개발자 콘솔과 대비되는 명쾌한 화이트 톤 구획에서 보안 인증, 과금 구조, AI 가드레일 정책을 검증합니다.</p>
+        </div>
+
+        <div class="sb-proof-grid">
+          <article class="sb-proof-card">
+            <span class="sb-proof-tag mono">01 · DELIGHT.AI GUARDRAIL</span>
+            <h3>환각 없는 주문·계정 연동 응답</h3>
+            <p>사내 ERP 및 환불 정책 KB에 근거한 tool-calling만 허용하며, 신뢰도 임계값 미만 시 즉시 상담원 큐로 이관합니다.</p>
+          </article>
+          <article class="sb-proof-card">
+            <span class="sb-proof-tag mono">02 · UIKIT MODULARITY</span>
+            <h3>4px~10px 기반 정밀 커스텀 테마</h3>
+            <p>Gellix · Helvetica Now 계층과 토큰 오버라이드를 통해 기존 모바일 앱 디자인 시스템에 이질감 없이 삽입됩니다.</p>
+          </article>
+          <article class="sb-proof-card">
+            <span class="sb-proof-tag mono">03 · COMPLIANCE &amp; AUDIT</span>
+            <h3>금융·커머스 규제 준수 아카이빙</h3>
+            <p>모든 대화 이력, AI 판단 근거, PII 마스킹 감사 로그를 암호화된 전용 스토리지에 7년간 보관합니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sb-footer">
+    <span>PulseChat Enterprise Console · Sendbird Benchmark (`kr-saas-sendbird`)</span>
+    <span class="mono">예시 데이터 · Sample dataset · Built for WCAG AA Contrast</span>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const scenarios = {
+        refund: [
+          {
+            sender: 'user',
+            name: '이지현 고객',
+            time: '14:22:04',
+            text: '어제 주문한 무선 키보드 색상 변경이 가능할까요? 아직 송장 번호가 안 떴습니다.'
+          },
+          {
+            sender: 'bot',
+            name: 'delight.ai Agent',
+            time: '14:22:05 · 18ms',
+            text: '주문 #ORD-88241 상태를 실시간 조회했습니다. 현재 물류센터 출고 대기 단계이므로 즉시 옵션 변경 또는 부분 취소가 가능합니다.',
+            card: [
+              ['주문 번호', '#ORD-88241'],
+              ['출고 상태', '집하 대기 (변경 가능)'],
+              ['변경 가능 옵션', '그래파이트 → 실버'],
+              ['예상 발송', '오늘 17:00 마감 전']
+            ]
+          }
+        ],
+        webhook: [
+          {
+            sender: 'user',
+            name: '박성준 테크리드',
+            time: '14:25:11',
+            text: '프로덕션 환경에서 payment.succeeded 웹훅 서명 검증 간헐 실패가 보고됩니다.'
+          },
+          {
+            sender: 'bot',
+            name: 'delight.ai Agent',
+            time: '14:25:12 · 21ms',
+            text: '최근 15분간 게이트웨이 로그를 점검한 결과, 타임스탬프 허용 오차(300s) 초과 요청 3건이 확인되었습니다. 엔지니어 전담 채널로 즉시 연결할 수 있습니다.',
+            card: [
+              ['클러스터', 'ap-northeast-2'],
+              ['실패 사유', 'HMAC Timestamp Skew'],
+              ['영향 건수', '3 / 48,920 req'],
+              ['에스컬레이션', 'Tier-2 SRE 대기중']
+            ]
+          }
+        ]
+      };
+
+      const sdkSnippets = {
+        ts: {
+          note: 'Event: ON_MESSAGE_RECEIVED · Ack 18ms',
+          code: `import SendbirdChat from '@sendbird/chat';
+import { GroupChannelModule } from '@sendbird/chat/groupChannel';
+
+const sb = SendbirdChat.init({
+  appId: 'SENDBIRD_KR_PROD_01',
+  modules: [new GroupChannelModule()],
+});
+
+await sb.connect('ent_user_9042');
+const channel = await sb.groupChannel.getChannel('ch_order_9042');
+await channel.sendUserMessage({
+  message: '주문 상태 확인 요청',
+  customType: 'delight_ai_route',
+});`
+        },
+        react: {
+          note: 'Component: <Channel /> · Theme #6210CC',
+          code: `import { SendbirdProvider, Channel } from '@sendbird/uikit-react';
+
+export function SupportConsole() {
+  return (
+    <SendbirdProvider
+      appId="SENDBIRD_KR_PROD_01"
+      userId="ent_user_9042"
+      theme="dark"
+      colorSet={{ '--sendbird-dark-primary-300': '#6210CC' }}
+    >
+      <Channel channelUrl="ch_order_9042" showSearchIcon />
+    </SendbirdProvider>
+  );
+}`
+        },
+        swift: {
+          note: 'iOS SDK v4 · WebSocket KeepAlive',
+          code: `import SendbirdChatSDK
+
+SendbirdChat.initialize(params: InitParams(applicationId: "SENDBIRD_KR_PROD_01"))
+SendbirdChat.connect(userId: "ent_user_9042") { user, error in
+  guard error == nil else { return }
+  GroupChannel.getChannel(url: "ch_order_9042") { channel, _ in
+    channel?.sendUserMessage("실시간 상담 연결") { msg, _ in
+      print("Delivered id:", msg?.messageId ?? 0)
+    }
+  }
+}`
+        },
+        python: {
+          note: 'Platform API v3 · AI Agent Webhook',
+          code: `import requests
+
+res = requests.post(
+    "https://api-kr01.sendbird.com/v3/group_channels/ch_order_9042/messages",
+    headers={"Api-Token": "SB_LIVE_TOKEN_REDACTED"},
+    json={
+        "message_type": "MESG",
+        "user_id": "delight_ai_bot",
+        "message": "주문 변경이 정상 반영되었습니다.",
+    },
+    timeout=3.0,
+)
+print(res.status_code, res.json()["message_id"])`
+        }
+      };
+
+      let activeScenario = 'refund';
+      let humanMode = false;
+      let activeSdk = 'ts';
+      const threadMap = {
+        refund: JSON.parse(JSON.stringify(scenarios.refund)),
+        webhook: JSON.parse(JSON.stringify(scenarios.webhook))
+      };
+
+      const threadEl = document.getElementById('chatThread');
+      const codeEl = document.getElementById('sdkCodeBlock');
+      const sdkNoteEl = document.getElementById('sdkEventNote');
+      const handoffBtn = document.getElementById('handoffToggle');
+      const wsPill = document.getElementById('wsStatusPill');
+
+      function renderThread() {
+        const list = threadMap[activeScenario];
+        threadEl.innerHTML = list.map((m) => {
+          const isUser = m.sender === 'user';
+          const avatarText = isUser ? 'U' : (m.sender === 'human' ? 'CS' : 'AI');
+          const cardHtml = m.card ? `
+            <div class="sb-bot-card tabular">
+              ${m.card.map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('')}
+            </div>` : '';
+          return `
+            <div class="sb-msg ${isUser ? 'is-user' : 'is-bot'}">
+              <div class="sb-avatar ${isUser ? '' : 'is-bot'} mono">${avatarText}</div>
+              <div class="sb-bubble-wrap">
+                <div class="sb-msg-meta mono">
+                  <span>${m.name}</span>
+                  <span>${m.time}</span>
+                </div>
+                <div class="sb-bubble">
+                  ${m.text}
+                  ${cardHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        threadEl.scrollTop = threadEl.scrollHeight;
+      }
+
+      function renderSdk() {
+        const item = sdkSnippets[activeSdk];
+        codeEl.textContent = item.code;
+        sdkNoteEl.textContent = item.note;
+      }
+
+      function pushUserAndReply(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        const now = new Date();
+        const hhmmss = now.toTimeString().slice(0, 8);
+        threadMap[activeScenario].push({
+          sender: 'user',
+          name: '고객 세션',
+          time: hhmmss,
+          text: clean
+        });
+        renderThread();
+
+        const rtt = 14 + Math.floor(Math.random() * 9);
+        document.getElementById('kpiLatency').textContent = `${rtt} ms`;
+        wsPill.innerHTML = `<span class="sb-ws-dot"></span><span>WS Connected · ${rtt}ms</span>`;
+
+        setTimeout(() => {
+          threadMap[activeScenario].push({
+            sender: humanMode ? 'human' : 'bot',
+            name: humanMode ? '전담 엔지니어' : 'delight.ai Agent',
+            time: `${hhmmss} · ${rtt}ms`,
+            text: humanMode
+              ? '담당 매니저가 대화 컨텍스트를 인수받았습니다. 요청하신 내역을 즉시 처리한 뒤 알림톡으로 결과를 안내해 드리겠습니다.'
+              : `"${clean}" 요청을 확인했습니다. 실시간 정책 엔진과 연동하여 처리 상태를 업데이트했습니다.`
+          });
+          renderThread();
+        }, 160);
+      }
+
+      document.querySelectorAll('[data-scenario]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeScenario = btn.getAttribute('data-scenario');
+          document.querySelectorAll('[data-scenario]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          renderThread();
+        });
+      });
+
+      handoffBtn.addEventListener('click', () => {
+        humanMode = !humanMode;
+        handoffBtn.textContent = humanMode ? '상담원 전환: 전담 매니저' : '상담원 전환: AI 활성';
+        handoffBtn.setAttribute('aria-selected', String(humanMode));
+      });
+
+      document.querySelectorAll('[data-quick]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          pushUserAndReply(chip.getAttribute('data-quick'));
+        });
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        pushUserAndReply(input.value);
+        input.value = '';
+      });
+
+      document.querySelectorAll('[data-sdk]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSdk = btn.getAttribute('data-sdk');
+          document.querySelectorAll('[data-sdk]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          renderSdk();
+        });
+      });
+
+      const copyBtn = document.getElementById('copySdkBtn');
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sdkSnippets[activeSdk].code).catch(() => {});
+        }
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy SDK'; }, 1200);
+      });
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => {
+          const open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      renderThread();
+      renderSdk();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

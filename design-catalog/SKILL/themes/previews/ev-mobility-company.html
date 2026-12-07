@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #F4F6F8;
       --bg-card: #FFFFFF;
@@ -88,6 +87,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="telemetry-strip num">
@@ -146,6 +146,27 @@
             <tr><th scope="row">대표 연락처 · 이메일</th><td>1588-0000 · contact@aerov-mobility-demo.kr</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section class="ev-card" aria-label="R&amp;D 거점 및 엔지니어링 현장 갤러리">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          <h2 class="num" style="font-size:22px;font-weight:700;">R&amp;D Facilities &amp; Engineering Labs</h2>
+          <span style="font-size:12px;color:var(--text-muted);">판교 본사 · 화성 주행시험장 · 파워트레인 랩</span>
+        </div>
+        <div class="grid-3col">
+          <figure style="border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--bg-subtle);">
+            <img src="./img/ev-studio-profile.jpg" alt="화성 실차 에어로다이내믹 풍동 스튜디오 및 차체 프로파일" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">화성 에어로다이내믹 디자인 스튜디오</strong>실차 풍동 시험 및 0.205 Cd 차체 공력 튜닝 현장</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--bg-subtle);">
+            <img src="./img/gen-ev-chassis-battery.jpg" alt="AI 생성 이미지 — 800V CTP 배터리 팩 및 듀얼 인버터 연구 랩" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">800V 파워트레인 · CTP 배터리 랩 (AI 생성 이미지)</strong>고전압 SiC 인버터 및 수랭 열관리 시스템 테스트 베드</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--bg-subtle);">
+            <img src="./img/term-control-room.jpg" alt="판교 SDV 통합 관제 센터 및 주행 데이터 텔레메트리 데스크" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">판교 SDV 텔레메트리 통합 관제실</strong>실도로 자율주행 데이터 수집 및 OTA 배포 검증</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="loc-2col" aria-label="R&D 거점 약도 및 연혁">
@@ -303,6 +324,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

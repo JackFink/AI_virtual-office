@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모니모 (monimo) — 삼성금융 통합 자산 브리핑 슈퍼앱 시안</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --primary: #0068FF;
+      --primary-bright: #0080FF;
+      --primary-sky: #2090FF;
+      --primary-tint: #EDF4FF;
+      --bg-cool: #F7F8F9;
+      --bg-ice: #F4F6FB;
+      --bg-card: #FFFFFF;
+      --ink-main: #0B0D0F;
+      --ink-body: #5A5B63;
+      --ink-mute: #727780;
+      --line-main: #E2E5EB;
+      --line-cool: #D2D6E3;
+      --accent-coral: #FF4744;
+      --accent-violet: #8235FF;
+      --r-card: 20px;
+      --r-btn: 10px;
+      --r-pill: 23px;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg-cool: #0B0D0F;
+      --bg-ice: #11161E;
+      --bg-card: #151921;
+      --ink-main: #F9FAFC;
+      --ink-body: #CBD5E1;
+      --ink-mute: #9095A1;
+      --line-main: #252B37;
+      --line-cool: #2E3748;
+      --primary: #2090FF;
+      --primary-tint: rgba(32, 144, 255, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-cool);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.53;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Nav */
+    .mn-header {
+      min-height: 68px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--line-main);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .mn-header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      min-height: 68px;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mn-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+    }
+    .mn-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .mn-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .mn-nav::-webkit-scrollbar { display: none; }
+    .mn-nav a {
+      padding: 10px 14px;
+      border-radius: var(--r-btn);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-body);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .mn-nav a:hover { background: var(--bg-cool); color: var(--ink-main); }
+    .mn-nav a[aria-current="page"] { background: var(--primary-tint); color: var(--primary); font-weight: 700; }
+    .mn-sample {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      background: var(--primary-tint);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Hero Summary Banner */
+    .mn-hero {
+      padding: 40px 0 32px;
+    }
+    .mn-hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .mn-eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      background: var(--primary-tint);
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+    .mn-hero h1 {
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+    .mn-hero p {
+      color: var(--ink-body);
+      margin-bottom: 22px;
+      max-width: 520px;
+    }
+    .mn-total-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--bg-ice);
+      border: 1px solid var(--line-cool);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .mn-total-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .mn-btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 22px;
+      min-height: 46px;
+      border-radius: var(--r-btn);
+      display: inline-flex;
+      align-items: center;
+    }
+    html[data-mode="dark"] .mn-btn-primary { color: #0B0D0F; }
+
+    .mn-visual {
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line-main);
+    }
+    .mn-visual img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* 4-Affiliate Integrated Hub */
+    .hub-section {
+      padding: 16px 0 40px;
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .sec-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .sec-head p { font-size: 14px; color: var(--ink-mute); }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .hub-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      padding: 20px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 156px;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .hub-card[aria-pressed="true"] {
+      border: 2px solid var(--primary);
+      background: var(--bg-ice);
+    }
+    .hub-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .hub-sector {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-tint);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .hub-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-mute);
+    }
+    .hub-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .hub-metric {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hub-detail-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .detail-list {
+      display: grid;
+      gap: 10px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg-cool);
+      border-radius: var(--r-btn);
+      font-size: 14px;
+    }
+
+    /* Interactive Jelly Reward Simulator */
+    .jelly-section {
+      padding: 16px 0 64px;
+    }
+    .jelly-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .jelly-controls, .jelly-output {
+      background: var(--bg-card);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .jelly-output {
+      background: var(--bg-ice);
+      border-color: var(--line-cool);
+      justify-content: space-between;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .slider-val { color: var(--primary); font-weight: 700; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #0068FF;
+      cursor: pointer;
+    }
+    .jelly-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .j-chip {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line-main);
+      background: var(--bg-cool);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .j-chip[aria-pressed="true"] {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    html[data-mode="dark"] .j-chip[aria-pressed="true"] { color: #0B0D0F; }
+
+    .money-box {
+      background: var(--bg-card);
+      border: 1px solid var(--line-main);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .money-amount {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .progress-track {
+      height: 8px;
+      border-radius: 2px;
+      background: var(--line-main);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 68%;
+      transition: width 160ms ease;
+    }
+
+    .mn-footer {
+      background: var(--bg-card);
+      border-top: 1px solid var(--line-main);
+      padding: 32px 0 88px;
+      font-size: 13px;
+      color: var(--ink-mute);
+    }
+
+    @media (max-width: 980px) {
+      .mn-hero-card, .hub-detail-panel, .jelly-grid { grid-template-columns: 1fr; }
+      .hub-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container, .mn-header-inner { padding-left: 16px; padding-right: 16px; }
+      .hub-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .hub-card { padding: 16px; }
+      .hub-metric { font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="mn-header">
+    <div class="mn-header-inner">
+      <a href="./kr-fin-monimo.html" class="mn-brand">
+        <span class="mn-dot" aria-hidden="true"></span>
+        <span>모니모 (monimo)</span>
+      </a>
+      <nav class="mn-nav" aria-label="슈퍼앱 주요 메뉴">
+        <a href="./kr-fin-monimo.html" aria-current="page">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html">삼성금융 · 보안센터</a>
+      </nav>
+      <span class="mn-sample">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="mn-hero">
+      <div class="container">
+        <div class="mn-hero-card">
+          <div>
+            <span class="mn-eyebrow">모이는 금융, 커지는 혜택 · #0068FF</span>
+            <h1>생명·화재·카드·증권을<br />하나의 블루 그리드로 통합</h1>
+            <p>
+              모니모 실측 토큰(#0B0D0F 딥 잉크, #0068FF 삼성 블루, #F7F8F9 쿨 그레이)과
+              20px/10px 모듈 카드로 4대 업권 자산 현황과 젤리 머니 환산을 즉시 확인합니다.
+            </p>
+            <div class="mn-total-strip">
+              <div>
+                <div style="font-size:12px;color:var(--ink-mute);">4대 금융 통합 순자산 (예시 데이터)</div>
+                <div class="mn-total-val num">142,650,000원</div>
+              </div>
+              <div style="font-size:13px;color:var(--primary);font-weight:700;">전월 대비 +2,840,000원</div>
+            </div>
+            <a href="#jelly" class="mn-btn-primary">오늘의 젤리 리워드 환산하기</a>
+          </div>
+          <figure class="mn-visual">
+            <img src="./img/fin-sculpture-vault.jpg" alt="대리석과 금속 구조물이 정돈된 모던 통합 자산 금고 인테리어" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-section" id="hub">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2>4대 금융 통합 브리핑 허브</h2>
+            <p>생명 · 화재 · 카드 · 증권 카드를 선택하면 해당 업권의 세부 요약이 전환됩니다.</p>
+          </div>
+        </div>
+
+        <div class="hub-grid" role="group" aria-label="4대 금융 업권 선택">
+          <button type="button" class="hub-card" data-hub="life" aria-pressed="true">
+            <div class="hub-top">
+              <span class="hub-sector">생명</span>
+              <span class="hub-status">정상 유지</span>
+            </div>
+            <div>
+              <div class="hub-title">종신 · 연금저축</div>
+              <div class="hub-metric num">48,200,000원</div>
+            </div>
+          </button>
+
+          <button type="button" class="hub-card" data-hub="fire" aria-pressed="false">
+            <div class="hub-top">
+              <span class="hub-sector">화재</span>
+              <span class="hub-status" style="color:var(--accent-coral);">만기 D-24</span>
+            </div>
+            <div>
+              <div class="hub-title">실손 · 자동차보험</div>
+              <div class="hub-metric num">월 142,000원</div>
+            </div>
+          </button>
+
+          <button type="button" class="hub-card" data-hub="card" aria-pressed="false">
+            <div class="hub-top">
+              <span class="hub-sector">카드</span>
+              <span class="hub-status">결제 D-5</span>
+            </div>
+            <div>
+              <div class="hub-title">이달 청구 예정액</div>
+              <div class="hub-metric num">1,485,000원</div>
+            </div>
+          </button>
+
+          <button type="button" class="hub-card" data-hub="sec" aria-pressed="false">
+            <div class="hub-top">
+              <span class="hub-sector">증권</span>
+              <span class="hub-status" style="color:var(--primary);">+6.4%</span>
+            </div>
+            <div>
+              <div class="hub-title">ISA · 해외주식</div>
+              <div class="hub-metric num">94,450,000원</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="hub-detail-panel" aria-live="polite">
+          <div>
+            <span class="mn-eyebrow" id="hubDetailTag">생명 · 보장 및 연금 자산 브리핑</span>
+            <h3 style="font-size:20px;margin-bottom:8px;" id="hubDetailTitle">보장 분석 점수 92점 · 은퇴 연금 적립 안정</h3>
+            <p style="color:var(--ink-body);font-size:14px;" id="hubDetailDesc">
+              유지 중인 변액·연금보험 2건의 세액공제 한도(연 600만 원) 중 78%를 달성했습니다.
+            </p>
+          </div>
+          <div class="detail-list" id="hubDetailRows">
+            <div class="detail-row"><span>주계약 보장 한도</span><strong class="num">200,000,000원</strong></div>
+            <div class="detail-row"><span>예상 연금 개시 수령액</span><strong class="num">월 1,180,000원</strong></div>
+            <div class="detail-row"><span>이달 자동이체 납입일</span><strong class="num">매월 25일</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="jelly-section" id="jelly">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2>젤리 걷기 &amp; 출석 리워드 머니 환산기</h2>
+            <p>일일 걸음수와 월 출석 일수, 스페셜 젤리 등급에 따른 예상 모니머니를 시뮬레이션합니다 (예시 데이터).</p>
+          </div>
+        </div>
+
+        <div class="jelly-grid">
+          <div class="jelly-controls">
+            <div>
+              <div class="slider-label">
+                <label for="stepSlider">일일 평균 걸음수 (5,000보 이상 젤리 지급)</label>
+                <span class="slider-val num" id="stepText">8,500보</span>
+              </div>
+              <input type="range" id="stepSlider" min="1000" max="15000" step="500" value="8500" />
+            </div>
+
+            <div>
+              <div class="slider-label">
+                <label for="attSlider">이달 앱 출석 일수</label>
+                <span class="slider-val num" id="attText">24일 / 30일</span>
+              </div>
+              <input type="range" id="attSlider" min="1" max="30" value="24" />
+            </div>
+
+            <div>
+              <div class="slider-label">
+                <span>스페셜 젤리 환산 등급 (보유 상품 연동)</span>
+              </div>
+              <div class="jelly-chips" role="group" aria-label="스페셜 젤리 등급">
+                <button type="button" class="j-chip" data-mult="1.0" aria-pressed="false">기본 1.0배</button>
+                <button type="button" class="j-chip" data-mult="1.3" aria-pressed="true">2개 업권 연동 1.3배</button>
+                <button type="button" class="j-chip" data-mult="1.7" aria-pressed="false">4대 풀연동 1.7배</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="jelly-output" aria-live="polite">
+            <div>
+              <span class="mn-eyebrow">월 예상 젤리 → 모니머니 환산액 (예시 데이터)</span>
+              <div class="money-box">
+                <div style="font-size:13px;color:var(--ink-mute);">예상 수령 가능 모니머니</div>
+                <div class="money-amount num" id="moneyAmount">7,240원</div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="moneyProgress"></div>
+                </div>
+                <div style="font-size:12px;color:var(--ink-mute);margin-top:8px;" id="jellyBreakdown">
+                  일반 젤리 54개 + 스페셜 젤리 2개 예상
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-list">
+              <div class="detail-row"><span>걷기 챌린지 기여분</span><strong class="num" id="walkMoney">3,120원</strong></div>
+              <div class="detail-row"><span>출석체크 &amp; 스페셜 젤리 보너스</span><strong class="num" id="attMoney">4,120원</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mn-footer" id="footer">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
+      <div><strong>모니모 (monimo)</strong> · 실측 팔레트(`#0B0D0F` / `#0068FF` / `#F7F8F9`) 벤치마크 시안 · 예시 데이터(Sample dataset)</div>
+      <nav style="display:flex;gap:16px;flex-wrap:wrap;" aria-label="푸터 페이지 이동">
+        <a href="./kr-fin-monimo.html">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html">삼성금융 · 보안센터</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const qMode = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+      if (qMode === "light" || qMode === "dark") root.setAttribute("data-mode", qMode);
+      rewriteLinks(root.getAttribute("data-mode") || "light");
+
+      document.getElementById("modeToggleBtn")?.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("mode", next);
+          window.history.replaceState({}, "", u.toString());
+        } catch (_) {}
+      });
+
+      const HUB_DATA = {
+        life: {
+          tag: "생명 · 보장 및 연금 자산 브리핑",
+          title: "보장 분석 점수 92점 · 은퇴 연금 적립 안정",
+          desc: "유지 중인 변액·연금보험 2건의 세액공제 한도(연 600만 원) 중 78%를 달성했습니다.",
+          rows: [
+            ["주계약 보장 한도", "200,000,000원"],
+            ["예상 연금 개시 수령액", "월 1,180,000원"],
+            ["이달 자동이체 납입일", "매월 25일"]
+          ]
+        },
+        fire: {
+          tag: "화재 · 실손·자동차보험 통합 관리",
+          title: "자동차보험 만기 24일 전 · 마일리지 특약 환급 예정",
+          desc: "주행거리 8,200km 인증 시 약 18% 수준의 보험료 환급이 예상됩니다.",
+          rows: [
+            ["실손의료비 누적 청구", "3건 · 412,000원"],
+            ["자동차보험 만기일", "2026.12.29"],
+            ["예상 마일리지 환급액", "146,000원"]
+          ]
+        },
+        card: {
+          tag: "카드 · 월 소비 및 포인트 브리핑",
+          title: "이달 청구 예정 1,485,000원 · 생활비 12% 절감",
+          desc: "통신·공과금 자동납부 할인과 스페셜 젤리 적립이 함께 반영되었습니다.",
+          rows: [
+            ["전월 대비 지출 증감", "-184,000원"],
+            ["이달 카드 할인 누적", "42,300원"],
+            ["결제 예정 계좌", "모니모 연결계좌 1401"]
+          ]
+        },
+        sec: {
+          tag: "증권 · ISA 및 해외주식 포트폴리오",
+          title: "평가손익 +6.4% · 배당금 재투자 자동 실행 중",
+          desc: "중개형 ISA 절세 계좌와 미국 S&P500 적립식 매수가 매주 진행 중입니다.",
+          rows: [
+            ["총 평가금액", "94,450,000원"],
+            ["이달 수령 배당금", "285,400원"],
+            ["현금성 예수금", "4,120,000원"]
+          ]
+        }
+      };
+
+      document.querySelectorAll("[data-hub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const d = HUB_DATA[btn.dataset.hub];
+          document.querySelectorAll("[data-hub]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          document.getElementById("hubDetailTag").textContent = d.tag;
+          document.getElementById("hubDetailTitle").textContent = d.title;
+          document.getElementById("hubDetailDesc").textContent = d.desc;
+          const rowsEl = document.getElementById("hubDetailRows");
+          rowsEl.innerHTML = d.rows.map(([k, v]) =>
+            `<div class="detail-row"><span>${k}</span><strong class="num">${v}</strong></div>`
+          ).join("");
+        });
+      });
+
+      // Jelly reward calculator
+      let steps = 8500;
+      let attDays = 24;
+      let mult = 1.3;
+
+      function updateJelly() {
+        document.getElementById("stepText").textContent = `${steps.toLocaleString("ko-KR")}보`;
+        document.getElementById("attText").textContent = `${attDays}일 / 30일`;
+
+        const walkEligibleDays = steps >= 5000 ? attDays : Math.floor(attDays * 0.3);
+        const stepBonus = steps >= 10000 ? 130 : (steps >= 5000 ? 95 : 25);
+        const walkMoney = Math.round(walkEligibleDays * stepBonus * mult);
+        const attJellies = attDays;
+        const specialJellies = attDays >= 20 ? 2 : (attDays >= 10 ? 1 : 0);
+        const attMoney = Math.round((attJellies * 75 + specialJellies * 1200) * mult);
+        const total = walkMoney + attMoney;
+
+        document.getElementById("moneyAmount").textContent = `${total.toLocaleString("ko-KR")}원`;
+        document.getElementById("walkMoney").textContent = `${walkMoney.toLocaleString("ko-KR")}원`;
+        document.getElementById("attMoney").textContent = `${attMoney.toLocaleString("ko-KR")}원`;
+        document.getElementById("jellyBreakdown").textContent =
+          `일반 젤리 ${walkEligibleDays + attJellies}개 + 스페셜 젤리 ${specialJellies}개 예상`;
+        const pct = Math.min(100, Math.round((total / 14000) * 100));
+        document.getElementById("moneyProgress").style.width = `${pct}%`;
+      }
+
+      document.getElementById("stepSlider")?.addEventListener("input", (e) => {
+        steps = Number(e.target.value);
+        updateJelly();
+      });
+      document.getElementById("attSlider")?.addEventListener("input", (e) => {
+        attDays = Number(e.target.value);
+        updateJelly();
+      });
+      document.querySelectorAll("[data-mult]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mult = Number(btn.dataset.mult);
+          document.querySelectorAll("[data-mult]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          updateJelly();
+        });
+      });
+
+      updateJelly();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

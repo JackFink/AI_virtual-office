@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아틀리에 소개 — COS (pdp-fashion-outer)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF; --lookbook: #F7F7F5; --hairline: #E5E5E2;
+      --ink: #1B1B1B; --ink-muted: #595959; --primary: #1B1B1B; --on-primary: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --canvas: #111110; --lookbook: #1A1A18; --hairline: #2E2E2B;
+      --ink: #F5F5F2; --ink-muted: #B3B3AE; --primary: #F5F5F2; --on-primary: #111110;
+    }
+    *, *::before, *::after { box-sizing: border-box; border-radius: 0px !important; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden; background: var(--canvas); color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, a, button { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .cos-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .header-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .cos-brand { font-size: 20px; font-weight: 700; letter-spacing: 0.16em; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+    .nav-links a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .bag-top { min-height: 44px; padding: 0 14px; border: 1px solid var(--hairline); background: var(--lookbook); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+
+    .comp-shell { max-width: 1320px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .hero-box { border: 1px solid var(--hairline); background: var(--lookbook); display: grid; grid-template-columns: 1fr 1fr; }
+    .hero-copy { padding: 36px; background: var(--canvas); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .hero-copy h1 { font-size: 30px; font-weight: 600; line-height: 1.24; }
+    .hero-media { border-left: 1px solid var(--hairline); min-height: 280px; }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .card { border: 1px solid var(--hairline); background: var(--canvas); display: flex; flex-direction: column; }
+    .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .card-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+    .cos-footer { border-top: 1px solid var(--hairline); background: var(--lookbook); padding: 24px; font-size: 12.5px; color: var(--ink-muted); }
+    .cos-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .hero-box, .grid-3 { grid-template-columns: 1fr; }
+      .hero-media { border-left: 0; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .comp-shell, .cos-footer { padding-left: 16px; padding-right: 16px; }
+      .header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .nav-links { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .hero-copy { padding: 22px 16px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="cos-header">
+    <div class="header-inner">
+      <a href="./pdp-fashion-outer.html" class="cos-brand">COS</a>
+      <nav aria-label="COS 페이지 이동">
+        <ul class="nav-links">
+          <li><a href="./pdp-fashion-outer.html">PDP 홈</a></li>
+          <li><a href="./pdp-fashion-outer-category.html">아우터 카탈로그</a></li>
+          <li><a href="./pdp-fashion-outer-detail.html">실측 · RWS 상세</a></li>
+          <li><a href="./pdp-fashion-outer-company.html" aria-current="page">아틀리에 소개</a></li>
+        </ul>
+      </nav>
+      <a href="./pdp-fashion-outer.html" class="bag-top">대표 코트 보기 ›</a>
+    </div>
+  </header>
+
+  <main class="comp-shell">
+    <section class="hero-box" aria-label="COS 브랜드 아틀리에 철학">
+      <div class="hero-copy">
+        <span style="font-size:11.5px;font-weight:700;letter-spacing:0.08em;color:var(--ink-muted);">COS LONDON ATELIER</span>
+        <h1>계절을 넘어 오래 남는 건축적 미니멀리즘과 책임 울</h1>
+        <p style="color:var(--ink-muted);">
+          COS는 현대적인 기능성과 시대를 초월한 디자인을 결합해, 불필요한 장식 없이 소재 본연의 질감과 비율이 돋보이는 아우터웨어를 설계합니다. (예시 데이터 · Sample dataset)
+        </p>
+      </div>
+      <div class="hero-media">
+        <img src="./img/cat-bathroom-hero.jpg" alt="COS 스칸디나비안 아키텍처럴 스톤 스페이스 비주얼" />
+      </div>
+    </section>
+
+    <section aria-label="COS 디자인 3대 원칙">
+      <h2 style="font-size:20px;font-weight:600;margin-bottom:16px;">아키텍처럴 디자인 · RWS 지속 가능성 · 0px 카탈로그</h2>
+      <div class="grid-3">
+        <article class="card">
+          <img src="./img/gen-fashion-lookbook.jpg" alt="AI 생성 이미지 — COS 0px 룩북 아우터 실루엣" />
+          <div class="card-body">
+            <span style="font-size:11px;font-weight:700;color:var(--ink-muted);">AI 생성 이미지 · SILHOUETTE</span>
+            <h3 style="font-size:17px;font-weight:600;">구조적 비율과 드레이프</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">어깨선과 소매의 입체 패턴을 통해 과장 없는 릴렉스드 실루엣을 구현합니다.</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="./img/gen-technical-outerwear-detail.jpg" alt="AI 생성 이미지 — COS RWS 책임 울 라펠 봉제 디테일" />
+          <div class="card-body">
+            <span style="font-size:11px;font-weight:700;color:var(--ink-muted);">AI 생성 이미지 · RWS WOOL</span>
+            <h3 style="font-size:17px;font-weight:600;">RWS 인증 소재 트레이서빌리티</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">책임 울 표준(RWS) 인증 원모와 인증 재생 섬유를 우선 채택합니다.</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="./img/cat-bathroom-hero.jpg" alt="COS 미니멀리즘 리테일 공간 무드" />
+          <div class="card-body">
+            <span style="font-size:11px;font-weight:700;color:var(--ink-muted);">SPACE &amp; CRAFT</span>
+            <h3 style="font-size:17px;font-weight:600;">스칸디나비안 공간 미학</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">자연 채광과 스톤·우드 소재가 어우러진 공간에서 옷의 물성을 경험할 수 있습니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cos-footer">
+    <div class="cos-footer-inner">
+      <span>COS Atelier &amp; RWS Sustainability (`pdp-fashion-outer`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-fashion-outer.html">PDP 홈</a>
+        <a href="./pdp-fashion-outer-category.html">아우터 카탈로그</a>
+        <a href="./pdp-fashion-outer-detail.html">실측 · RWS 상세</a>
+        <a href="./pdp-fashion-outer-company.html">아틀리에 소개</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('modeToggleBtn').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #F4F6F8;
       --bg-card: #FFFFFF;
@@ -88,6 +87,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="telemetry-strip num">
@@ -140,6 +140,7 @@
     </div>
     <aside class="mobile-shell" aria-label="모바일 라인업 목록">
       <div class="num" style="padding:12px 16px;background:#0B0F17;color:#FFFFFF;font-weight:700;">LINEUP &amp; MODULES</div>
+      <img src="./img/ev-studio-profile.jpg" alt="AERO-GT 플래그십 세단 스튜디오 프로파일" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
         <a href="./ev-mobility-detail.html?view=mobile&id=gt-longrange" class="ev-btn ev-btn-primary" style="width:100%;">AERO-GT Long Range ›</a>
         <a href="./ev-mobility-detail.html?view=mobile&id=cockpit-os" class="ev-btn" style="width:100%;">파노라믹 콕핏 &amp; OS ›</a>
@@ -167,12 +168,12 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const ITEMS = [
-        { id: "gt-longrange", cat: "vehicle", tag: "ELECTRIC GT SEDAN", title: "AERO-GT Long Range / AWD", desc: "0.205 Cd 초저항 에어로다이내믹 바디와 112kWh 배터리를 탑재한 플래그십 세단", spec: "620 km · 800V" },
-        { id: "gt-longrange", cat: "vehicle", tag: "TRACK EDITION", title: "AERO-GT Track Performance", desc: "듀얼 카본 슬리브 모터와 토크 벡터링 서스펜션을 결합한 고성능 그랜드 투어러", spec: "0→100 2.9s · 495 kW" },
-        { id: "cockpit-os", cat: "software", tag: "AUTONOMOUS STACK", title: "AERO-Pilot 비전 · 라이다 센서 퓨전", desc: "고해상도 포워드 라이다와 11채널 카메라를 통합한 고속도로 주행 보조 아키텍처", spec: "512 TOPS Dual SoC" },
-        { id: "cockpit-os", cat: "software", tag: "CABIN INTERFACE", title: "AERO-OS 4.0 파노라믹 콕핏 시스템", desc: "운전자 시선 분산을 최소화한 3D 공간 음향 및 OTA 무선 업데이트 인포테인먼트", spec: "OTA Monthly Update" },
-        { id: "hyper-charger", cat: "energy", tag: "HYPER CHARGER", title: "350kW 수랭식 초급속 디스펜서", desc: "케이블 무게를 줄인 수랭식 커넥터와 플러그 앤 차지(PnC) 자동 과금 충전기", spec: "DC 350 kW Max" },
-        { id: "hyper-charger", cat: "energy", tag: "BI-DIRECTIONAL V2L/V2G", title: "가정·아웃도어 양방향 전력공급 모듈", desc: "최대 3.6kW 외부 전자기기 급전 및 비상시 가정용 백업 전원을 지원하는 온보드 차저", spec: "AC 11kW / V2L 3.6kW" }
+        { id: "gt-longrange", cat: "vehicle", tag: "ELECTRIC GT SEDAN", title: "AERO-GT Long Range / AWD", desc: "0.205 Cd 초저항 에어로다이내믹 바디와 112kWh 배터리를 탑재한 플래그십 세단", spec: "620 km · 800V", img: "./img/ev-studio-profile.jpg", alt: "AERO-GT Long Range 스튜디오 측면 프로파일" },
+        { id: "gt-longrange", cat: "vehicle", tag: "TRACK EDITION", title: "AERO-GT Track Performance", desc: "듀얼 카본 슬리브 모터와 토크 벡터링 서스펜션을 결합한 고성능 그랜드 투어러", spec: "0→100 2.9s · 495 kW", img: "./img/gen-ev-chassis-battery.jpg", alt: "AI 생성 이미지 — 800V CTP 배터리 섀시 및 듀얼 모터 구동부" },
+        { id: "cockpit-os", cat: "software", tag: "AUTONOMOUS STACK", title: "AERO-Pilot 비전 · 라이다 센서 퓨전", desc: "고해상도 포워드 라이다와 11채널 카메라를 통합한 고속도로 주행 보조 아키텍처", spec: "512 TOPS Dual SoC", img: "./img/term-control-room.jpg", alt: "AERO-Pilot 자율주행 텔레메트리 관제 및 센서 퓨전 랩" },
+        { id: "cockpit-os", cat: "software", tag: "CABIN INTERFACE", title: "AERO-OS 4.0 파노라믹 콕핏 시스템", desc: "운전자 시선 분산을 최소화한 3D 공간 음향 및 OTA 무선 업데이트 인포테인먼트", spec: "OTA Monthly Update", img: "./img/ev-cockpit-interior.jpg", alt: "AERO-OS 4.0 파노라믹 콕핏 및 친환경 울 시트 인테리어" },
+        { id: "hyper-charger", cat: "energy", tag: "HYPER CHARGER", title: "350kW 수랭식 초급속 디스펜서", desc: "케이블 무게를 줄인 수랭식 커넥터와 플러그 앤 차지(PnC) 자동 과금 충전기", spec: "DC 350 kW Max", img: "./img/term-hardware-module.jpg", alt: "350kW 수랭식 전력 변환 하드웨어 모듈 아키텍처" },
+        { id: "hyper-charger", cat: "energy", tag: "BI-DIRECTIONAL V2L/V2G", title: "가정·아웃도어 양방향 전력공급 모듈", desc: "최대 3.6kW 외부 전자기기 급전 및 비상시 가정용 백업 전원을 지원하는 온보드 차저", spec: "AC 11kW / V2L 3.6kW", img: "./img/gen-ev-adventure-suv.jpg", alt: "AI 생성 이미지 — 아웃도어 V2L 양방향 전력공급 필드 주행 차량" }
       ];
       let curCat = "all", curQ = "", curSt = "ready";
       const mount = document.getElementById("mount");
@@ -193,7 +194,7 @@
           document.getElementById("resetBtn").addEventListener("click", () => { curCat = "all"; curQ = ""; curSt = "ready"; qInput.value = ""; render(); });
           return;
         }
-        mount.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="ev-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;"><div><span class="num" style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:0.08em;">${x.tag}</span><h2 style="font-size:18px;font-weight:700;margin-top:6px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><span class="num" style="font-size:12px;font-weight:700;">${x.spec}</span><a href="./ev-mobility-detail.html?id=${x.id}" class="ev-btn ev-btn-primary" style="padding:0 14px;">제원 ›</a></div></article>`).join("")}</div>`;
+        mount.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="ev-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;"><img src="${x.img}" alt="${x.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><div style="padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;flex:1;"><div><span class="num" style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:0.08em;">${x.tag}</span><h2 style="font-size:18px;font-weight:700;margin-top:6px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><span class="num" style="font-size:12px;font-weight:700;">${x.spec}</span><a href="./ev-mobility-detail.html?id=${x.id}" class="ev-btn ev-btn-primary" style="padding:0 14px;">제원 ›</a></div></div></article>`).join("")}</div>`;
       }
       document.querySelectorAll(".f-btn").forEach((b) => b.addEventListener("click", () => { curCat = b.dataset.cat; curSt = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
       document.querySelectorAll(".st-btn").forEach((b) => b.addEventListener("click", () => { curSt = b.dataset.st; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
@@ -302,6 +303,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

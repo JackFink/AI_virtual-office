@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뤼튼 (Wrtn) — 컨슈머 AI 오픈 스페이스 철학 &amp; 소개 (kr-saas-wrtn)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-soft: #F7F7F7;
+      --brand-primary: #D33717;
+      --brand-base: #FFDFDB;
+      --on-primary: #FFFFFF;
+      --wrtn-teal: #20A894;
+      --wrtn-teal-ink: #0E6B5D;
+      --wrtn-teal-soft: #E3F6F3;
+      --ink: #090909;
+      --ink-body: #262626;
+      --ink-muted: #525252;
+      --border: #E6E6E6;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-card: 16px;
+      --r-pill: 9999px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0D0D0F;
+      --surface-soft: #17171A;
+      --brand-primary: #FF6E4A;
+      --brand-base: #361A15;
+      --on-primary: #0F172A;
+      --wrtn-teal: #34D1B9;
+      --wrtn-teal-ink: #5BE3CD;
+      --wrtn-teal-soft: #132C28;
+      --ink: #F7F7F8;
+      --ink-body: #D6D6DF;
+      --ink-muted: #A8A8B3;
+      --border: #2B2B33;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, span, a, figcaption { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .wrtn-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .wrtn-orb-mark { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #F54211, #D33717); border: 2px solid var(--brand-base); flex-shrink: 0; }
+    .header-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a { min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ink-body); display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .header-nav a[aria-current="page"] { color: var(--brand-primary); font-weight: 800; border-bottom-color: var(--brand-primary); border-radius: 10px 10px 0 0; }
+    .btn-inspire { min-height: 44px; padding: 0 20px; border-radius: var(--r-pill); background: var(--brand-primary); color: var(--on-primary); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+
+    .wrtn-wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+
+    .mission-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      display: grid; grid-template-columns: 1.05fr 0.95fr;
+    }
+    .mission-copy { padding: 34px 30px; background: var(--canvas); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .mission-copy h1 { font-size: clamp(23px, 2.7vw, 31px); font-weight: 800; line-height: 1.28; letter-spacing: -0.025em; }
+    .mission-media { position: relative; min-height: 280px; border-left: 1px solid var(--border); }
+    .mission-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-badge { position: absolute; bottom: 12px; left: 12px; padding: 4px 9px; border-radius: 6px; background: rgba(9, 9, 9, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .space-card { background: var(--canvas); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; display: flex; flex-direction: column; }
+    .space-media { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); overflow: hidden; }
+    .space-media img { width: 100%; height: 100%; object-fit: cover; }
+    .space-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .space-body h3 { font-size: 17px; font-weight: 800; }
+    .space-body p { font-size: 13.5px; color: var(--ink-muted); }
+
+    .table-card { background: var(--canvas); border: 1px solid var(--border); border-radius: var(--r-card); padding: 24px; overflow-x: auto; }
+    .spec-table { width: 100%; border-collapse: collapse; min-width: 560px; margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13.5px; }
+    .spec-table th { width: 200px; background: var(--surface-soft); color: var(--ink-muted); font-weight: 700; }
+
+    .wrtn-footer { border-top: 1px solid var(--border); background: var(--surface-soft); padding: 24px; font-size: 13px; color: var(--ink-muted); }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .mission-box, .space-grid { grid-template-columns: 1fr; }
+      .mission-media { border-left: 0; border-top: 1px solid var(--border); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .header-nav { order: 3; width: 100%; border-top: 1px solid var(--border); padding-top: 4px; }
+      .wrtn-wrap { padding: 20px 16px 56px; gap: 24px; }
+      .mission-copy, .table-card { padding: 20px 18px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="wrtn-header">
+    <div class="header-inner">
+      <a href="./kr-saas-wrtn.html" class="brand-logo">
+        <span class="wrtn-orb-mark" aria-hidden="true"></span>
+        뤼튼 · Wrtn
+      </a>
+      <nav class="header-nav" aria-label="뤼튼 주요 페이지">
+        <a href="./kr-saas-wrtn.html">오픈 스페이스</a>
+        <a href="./kr-saas-wrtn-category.html">AI 툴 · 캐릭터 챗</a>
+        <a href="./kr-saas-wrtn-detail.html?item=multimodel">워크스페이스 상세</a>
+        <a href="./kr-saas-wrtn-company.html" aria-current="page">브랜드 · 오픈 철학</a>
+      </nav>
+      <a href="./kr-saas-wrtn-category.html" class="btn-inspire">AI 툴 둘러보기</a>
+    </div>
+  </header>
+
+  <main class="wrtn-wrap">
+    <section class="mission-box" aria-label="뤼튼 오픈 스페이스 미션">
+      <div class="mission-copy">
+        <span style="font-size:12px;font-weight:800;color:var(--wrtn-teal-ink);">CONSUMER AI SUPER-APP · WRTN</span>
+        <h1>모두에게 열린 무료 멀티모델과 일상의 AI 파트너</h1>
+        <p style="color:var(--ink-body);">
+          뤼튼(Wrtn)은 순백(`#FFFFFF`)의 열린 공간 위에 인스파이어 레드(`#D33717` / `#F54211`)의 실행력과 뤼튼 틸(`#20A894`)의 친화감을 결합해, 누구나 즉시 글로벌 최신 AI 모델과 캐릭터 챗을 무료로 누리는 컨슈머 AI 슈퍼앱을 지향합니다.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <a href="./kr-saas-wrtn.html" class="btn-inspire">오픈 스페이스 체험</a>
+          <a href="./kr-saas-wrtn-category.html" style="min-height:44px;padding:0 18px;border-radius:9999px;border:1px solid var(--border);background:var(--surface-soft);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;">전체 AI 툴 보기</a>
+        </div>
+      </div>
+      <figure class="mission-media">
+        <img src="./img/soft-workspace-hero.jpg" alt="뤼튼 오픈 스페이스 컨슈머 AI 워크스페이스" />
+      </figure>
+    </section>
+
+    <section aria-label="뤼튼 디자인 원칙 및 아키텍처">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:14px;">The Open Space 3대 사용자 경험 원칙</h2>
+      <div class="space-grid">
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/gen-modern-hr-collaboration.jpg" alt="AI 생성 이미지 — 누구나 바로 협업에 쓰는 생활·업무 AI" />
+            <span class="ai-badge">AI 생성 이미지</span>
+          </div>
+          <div class="space-body">
+            <h3>1. 진입 장벽 없는 무료 멀티모델</h3>
+            <p>프롬프트 엔지니어링 지식이나 복잡한 API 설정 없이 버튼 클릭 한 번으로 최신 모델을 전환합니다.</p>
+          </div>
+        </article>
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/soft-modular-3d.jpg" alt="모듈형 AI 캐릭터 챗 및 툴 카드 구조" />
+          </div>
+          <div class="space-body">
+            <h3>2. 원형 모티프 &amp; 알약 칩 인터페이스</h3>
+            <p>동심원 오픈 스페이스 링과 `9999px` 알약 모델 칩으로 가볍고 직관적인 탐색 리듬을 제공합니다.</p>
+          </div>
+        </article>
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/soft-workspace-hero.jpg" alt="순백 캔버스와 인스파이어 레드 포인트의 명쾌한 위계" />
+          </div>
+          <div class="space-body">
+            <h3>3. 생활·업무·캐릭터 챗 통합 포털</h3>
+            <p>실시간 웹 검색, 기획안 작성, 몰입형 캐릭터 챗을 하나의 슈퍼앱 흐름 안에 자연스럽게 연결합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="table-card" aria-label="뤼튼 실측 디자인 시스템 명세">
+      <h2 style="font-size:19px;font-weight:800;">실측 CSS 토큰 및 시스템 기준 (예시 데이터)</h2>
+      <table class="spec-table tabular">
+        <tbody>
+          <tr><th>실측 브랜드 토큰</th><td>`--brand_primary: #D33717` · `#F54211` · `--brand_base: #FFDFDB`</td></tr>
+          <tr><th>보조 액센트</th><td>`--accent_primary: #20A894` (Wrtn Teal) · 고대비 텍스트 `#0E6B5D`</td></tr>
+          <tr><th>표면 &amp; 잉크</th><td>Canvas `#FFFFFF` · Soft `#F7F7F7` · Ink `#090909` · Border `#E6E6E6`</td></tr>
+          <tr><th>다크 모드 대응</th><td>Canvas `#0D0D0F` · Surface `#17171A` · Accent `#FF6E4A` (on `#0F172A` &gt;= 6.5:1)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="wrtn-footer">
+    <div class="footer-inner">
+      <div><strong>뤼튼 (Wrtn)</strong> · 브랜드 및 오픈 철학 · 예시 데이터 · Sample dataset</div>
+      <div class="tabular">Pretendard Variable · #D33717 / #F54211 / #20A894</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

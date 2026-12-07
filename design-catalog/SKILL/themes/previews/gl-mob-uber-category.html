@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uber — Fleet &amp; Mobility Services Catalog</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --canvas-soft: #efefef;
+      --canvas-softer: #f3f3f3;
+      --ink: #000000;
+      --body: #5e5e5e;
+      --mute: #757575;
+      --hairline: #e2e2e2;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0d0d0d;
+      --canvas-soft: #1a1a1a;
+      --canvas-softer: #222222;
+      --ink: #ffffff;
+      --body: #b5b5b5;
+      --mute: #8e8e8e;
+      --hairline: #2a2a2a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .ub-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: 64px;
+      background: #000000;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ub-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .ub-left-nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .ub-wordmark { font-size: 22px; font-weight: 500; letter-spacing: -0.04em; color: #ffffff; }
+    .ub-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ub-nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ub-nav a:hover,
+    .ub-nav a[aria-current="page"] { background: #282828; }
+
+    .ub-pill-white {
+      background: #ffffff;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .ub-hero-band {
+      background: #000000;
+      color: #ffffff;
+      padding: 40px 28px 44px;
+    }
+
+    .ub-hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .ub-hero-inner h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .ub-hero-inner p {
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      color: #cfcfcf;
+      max-width: 620px;
+    }
+
+    .ub-filter-bar {
+      background: #ffffff;
+      color: #000000;
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .ub-input-box {
+      background: #f3f3f3;
+      padding: 12px 14px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ub-input-box input,
+    .ub-input-box select {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 500;
+      color: #000000;
+      outline: none;
+    }
+
+    .ub-pill-black {
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ub-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 40px 28px 80px;
+    }
+
+    .ub-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .ub-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ub-chip {
+      border: none;
+      background: var(--canvas-soft);
+      color: var(--ink);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .ub-chip[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+    }
+
+    .ub-sample-note {
+      font-size: 12.5px;
+      color: var(--body);
+      background: var(--canvas-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .ub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .ub-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: transform 0.16s ease;
+    }
+    .ub-card:hover { transform: translateY(-2px); }
+
+    .ub-card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #141414;
+      overflow: hidden;
+    }
+    .ub-card-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .ub-ai-badge {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ub-card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .ub-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .ub-card-top h2 { margin: 0; font-size: 20px; font-weight: 700; }
+    .ub-eta-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--canvas-soft);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .ub-card-desc { margin: 0; font-size: 14px; color: var(--body); }
+    .ub-card-cap { margin: 0; font-size: 12px; color: var(--mute); }
+
+    .ub-card-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ub-fare { font-size: 17px; font-weight: 700; }
+    .ub-card-cta {
+      background: var(--ink);
+      color: var(--canvas);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ub-footer {
+      background: #000000;
+      color: #ffffff;
+      padding: 40px 28px 64px;
+    }
+    .ub-footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: #afafaf;
+    }
+
+    @media (max-width: 960px) {
+      .ub-filter-bar, .ub-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .ub-header-inner, .ub-hero-band, .ub-main, .ub-footer { padding-left: 16px; padding-right: 16px; }
+      .ub-pill-white { display: none; }
+      .ub-nav a { font-size: 12.5px; padding: 6px 10px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ub-header">
+    <div class="ub-header-inner">
+      <div class="ub-left-nav">
+        <a href="./gl-mob-uber.html" class="ub-wordmark">Uber</a>
+        <nav class="ub-nav" aria-label="Primary navigation">
+          <a href="./gl-mob-uber.html">Ride</a>
+          <a href="./gl-mob-uber-category.html" aria-current="page">Fleet &amp; Services</a>
+          <a href="./gl-mob-uber-detail.html?item=uberx">Service Detail</a>
+          <a href="./gl-mob-uber-company.html">About Uber</a>
+        </nav>
+      </div>
+      <a href="./gl-mob-uber-detail.html?item=uberx" class="ub-pill-white">Reserve ride</a>
+    </div>
+  </header>
+
+  <section class="ub-hero-band">
+    <div class="ub-hero-inner">
+      <h1>Choose your ride tier &amp; electric fleet</h1>
+      <p>Compare dispatch times, electric cabin classes, and scheduled pickup guarantees across metropolitan corridors.</p>
+
+      <div class="ub-filter-bar" role="search" aria-label="Search mobility services">
+        <div class="ub-input-box">
+          <input id="searchInput" type="text" placeholder="Search UberX, Uber Black, Reserve, Electric..." aria-label="Search ride tiers" />
+        </div>
+        <div class="ub-input-box">
+          <select id="corridorSelect" aria-label="Select city corridor">
+            <option value="1">Seoul Station → Yeouido (6.4 km)</option>
+            <option value="2.4">Gangnam → Pangyo Tech Valley (15.4 km)</option>
+            <option value="6.8">Seoul Center → Incheon Terminal 2 (54.0 km)</option>
+          </select>
+        </div>
+        <button type="button" id="applyBtn" class="ub-pill-black">Update fares</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="ub-main">
+    <div class="ub-chip-row">
+      <div class="ub-chips" role="group" aria-label="Service category filters">
+        <button type="button" class="ub-chip" data-cat="All" aria-pressed="true">All Tiers</button>
+        <button type="button" class="ub-chip" data-cat="Everyday" aria-pressed="false">Everyday</button>
+        <button type="button" class="ub-chip" data-cat="Executive" aria-pressed="false">Executive</button>
+        <button type="button" class="ub-chip" data-cat="Electric" aria-pressed="false">Zero-Emission</button>
+        <button type="button" class="ub-chip" data-cat="Scheduled" aria-pressed="false">Scheduled</button>
+      </div>
+      <span class="ub-sample-note tabular" id="resultCount">5 ride services · Sample dataset · 예시 데이터</span>
+    </div>
+
+    <section class="ub-grid" id="fleetGrid" aria-label="Uber fleet catalog"></section>
+  </main>
+
+  <footer class="ub-footer">
+    <div class="ub-footer-inner">
+      <span style="color:#ffffff;font-weight:600;font-size:16px;">Uber</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;color:#ffffff;">
+        <a href="./gl-mob-uber.html">Ride</a>
+        <a href="./gl-mob-uber-category.html">Fleet &amp; Services</a>
+        <a href="./gl-mob-uber-detail.html?item=uberx">Service Detail</a>
+        <a href="./gl-mob-uber-company.html">About Uber</a>
+      </div>
+      <span>© 2026 Uber Technologies Preview · Sample dataset · 예시 데이터</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const FLEET = [
+        {
+          id: 'uberx',
+          name: 'UberX',
+          category: ['Everyday', 'Electric'],
+          eta: '3 min away',
+          baseFare: 18.40,
+          desc: 'Affordable everyday rides in verified four-door sedans and compact electric crossovers.',
+          img: './img/gen-urban-mobility-taxi.jpg',
+          alt: 'AI 생성 이미지 — Urban electric taxi cruising through a city intersection at dusk',
+          cap: 'AI 생성 이미지 · Metropolitan curb-to-curb EV dispatch',
+          aiGenerated: true
+        },
+        {
+          id: 'black',
+          name: 'Uber Black',
+          category: ['Executive'],
+          eta: '5 min away',
+          baseFare: 36.20,
+          desc: 'Executive black sedans with top-rated professional chauffeurs, quiet cabin preference, and priority pickup.',
+          img: './img/ev-studio-profile.jpg',
+          alt: 'Executive electric luxury sedan studio side profile',
+          cap: 'Executive black sedan · Quiet Ride & temperature presets',
+          aiGenerated: false
+        },
+        {
+          id: 'comfort-ev',
+          name: 'Uber Comfort Electric',
+          category: ['Everyday', 'Electric'],
+          eta: '4 min away',
+          baseFare: 23.80,
+          desc: 'Zero-emission electric vehicles with extra rear legroom and whisper-quiet acoustic interiors.',
+          img: './img/ev-cockpit-interior.jpg',
+          alt: 'Modern electric vehicle interior cockpit with minimalist digital instrumentation',
+          cap: 'Zero-emission interior · Extra legroom & low-decibel cabin',
+          aiGenerated: false
+        },
+        {
+          id: 'reserve',
+          name: 'Uber Reserve',
+          category: ['Scheduled', 'Executive'],
+          eta: 'Guaranteed',
+          baseFare: 42.00,
+          desc: 'Lock in your driver up to 90 days ahead with 15-minute complimentary wait time and flight tracking.',
+          img: './img/term-control-room.jpg',
+          alt: 'Real-time dispatch telemetry and fleet operations center',
+          cap: 'Dispatch operations · 60-minute prior driver assignment',
+          aiGenerated: false
+        },
+        {
+          id: 'green-suv',
+          name: 'Uber Green XL',
+          category: ['Electric', 'Everyday'],
+          eta: '6 min away',
+          baseFare: 29.50,
+          desc: 'Spacious six-passenger electric SUVs tailored for airport luggage and group city transfers.',
+          img: './img/gen-ev-adventure-suv.jpg',
+          alt: 'AI 생성 이미지 — All-electric utility SUV prepared for urban and highway group travel',
+          cap: 'AI 생성 이미지 · 6-seat electric SUV with oversized luggage capacity',
+          aiGenerated: true
+        }
+      ];
+
+      let activeCat = 'All';
+      let query = '';
+      let multiplier = 1;
+
+      const grid = document.getElementById('fleetGrid');
+      const countEl = document.getElementById('resultCount');
+      const searchInput = document.getElementById('searchInput');
+      const corridorSelect = document.getElementById('corridorSelect');
+
+      function render() {
+        const q = query.trim().toLowerCase();
+        const items = FLEET.filter((f) => {
+          const catOk = activeCat === 'All' || f.category.includes(activeCat);
+          const qOk = !q || f.name.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        countEl.textContent = `${items.length} ride service${items.length === 1 ? '' : 's'} · Sample dataset · 예시 데이터`;
+
+        if (!items.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--body);">No fleet options match that filter.</div>';
+          return;
+        }
+
+        grid.innerHTML = items.map((f) => {
+          const est = (f.baseFare * multiplier).toFixed(2);
+          return `
+            <article class="ub-card">
+              <a href="./gl-mob-uber-detail.html?item=${f.id}" class="ub-card-media">
+                <img src="${f.img}" alt="${f.alt}" loading="lazy" />
+                ${f.aiGenerated ? '<span class="ub-ai-badge">AI 생성 이미지</span>' : ''}
+              </a>
+              <div class="ub-card-body">
+                <div class="ub-card-top">
+                  <h2><a href="./gl-mob-uber-detail.html?item=${f.id}">${f.name}</a></h2>
+                  <span class="ub-eta-pill tabular">${f.eta}</span>
+                </div>
+                <p class="ub-card-desc">${f.desc}</p>
+                <p class="ub-card-cap">${f.cap}</p>
+                <div class="ub-card-foot">
+                  <span class="ub-fare tabular">$${est} est.</span>
+                  <a href="./gl-mob-uber-detail.html?item=${f.id}" class="ub-card-cta">Inspect &amp; Book</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.ub-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.ub-chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', (e) => { query = e.target.value; render(); });
+      corridorSelect.addEventListener('change', (e) => { multiplier = Number(e.target.value); render(); });
+      document.getElementById('applyBtn').addEventListener('click', () => {
+        query = searchInput.value;
+        multiplier = Number(corridorSelect.value);
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

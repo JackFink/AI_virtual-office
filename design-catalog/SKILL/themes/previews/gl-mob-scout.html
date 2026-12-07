@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scout Motors — Traveler SUV &amp; Terra Truck Showroom (gl-mob-scout)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #EDE9E8;
+      --surface-soft: #F0F0F0;
+      --surface: #FFFFFF;
+      --navy: #11232F;
+      --ink: #1C1C1A;
+      --muted: #414F59;
+      --border: #DCDCDC;
+      --border-soft: #EAEAEA;
+      --terra: #FF5432;
+      --terra-safe: #C73201;
+      --terra-on-sand: #B52D00;
+      --btn-text: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141312;
+      --surface-soft: #1A1917;
+      --surface: #1E1D1B;
+      --navy: #11232F;
+      --ink: #F2EFEA;
+      --muted: #B8B3AA;
+      --border: #34322E;
+      --border-soft: #2A2824;
+      --terra: #FF6E4E;
+      --terra-safe: #FF6E4E;
+      --terra-on-sand: #FF6E4E;
+      --btn-text: #0F172A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Inter", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p, figcaption { word-break: keep-all; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    img { display: block; max-width: 100%; }
+    .display { font-family: "Space Grotesk", "Archivo", Pretendard, sans-serif; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Nav */
+    .scout-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 10px 24px; min-height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+
+    .scout-mark {
+      display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+      font-family: "Space Grotesk", sans-serif; font-size: 19px; font-weight: 800;
+      letter-spacing: 0.14em; text-transform: uppercase; flex-shrink: 0;
+    }
+
+    .scout-badge {
+      width: 22px; height: 22px; border-radius: 2px;
+      background: var(--navy); color: #FFFFFF;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800;
+    }
+
+    .nav-menu {
+      display: flex; align-items: center; gap: 4px; list-style: none; flex-wrap: wrap;
+    }
+
+    .nav-menu a {
+      min-height: 44px; padding: 0 12px; border-radius: 2px;
+      display: inline-flex; align-items: center;
+      font-size: 13.5px; font-weight: 700; color: var(--muted); white-space: nowrap;
+    }
+
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] {
+      background: var(--surface); color: var(--ink);
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .btn-terra {
+      min-height: 44px; padding: 0 18px; border-radius: 2px;
+      background: var(--terra-safe); color: var(--btn-text);
+      font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+
+    .btn-navy {
+      min-height: 44px; padding: 0 18px; border-radius: 2px;
+      background: var(--navy); color: #FFFFFF;
+      font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+
+    .btn-outline {
+      min-height: 44px; padding: 0 16px; border-radius: 2px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+
+    .mobile-menu-btn {
+      display: none; min-height: 44px; padding: 0 14px; border-radius: 2px;
+      border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 700;
+    }
+
+    .mobile-drawer {
+      display: none; padding: 12px 16px 18px; border-top: 1px solid var(--border); background: var(--surface-soft);
+    }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a {
+      min-height: 44px; padding: 0 14px; border-radius: 2px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; font-size: 13px; font-weight: 700;
+    }
+
+    /* Hero */
+    .heritage-hero { padding: 36px 0 28px; }
+    .hero-split {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: stretch;
+    }
+    .hero-copy-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 32px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--terra-on-sand);
+    }
+    .kicker-bar { width: 16px; height: 3px; background: var(--terra); display: inline-block; }
+    .hero-h1 {
+      font-size: clamp(34px, 4.4vw, 54px); font-weight: 800; line-height: 1.04; letter-spacing: -0.025em;
+      margin: 10px 0 8px;
+    }
+    .hero-sub-h {
+      font-size: 20px; font-weight: 700; color: var(--muted); margin-bottom: 12px;
+    }
+    .hero-lead { font-size: 15.5px; color: var(--ink); max-width: 50ch; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      padding-top: 18px; border-top: 1px solid var(--border-soft);
+    }
+    .stat-tile {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 2px; padding: 12px;
+    }
+    .stat-tile small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-tile strong { display: block; margin-top: 4px; font-size: 21px; font-weight: 800; }
+
+    .hero-media-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-media-panel img { width: 100%; height: 100%; min-height: 300px; max-height: 410px; object-fit: cover; }
+    .media-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-soft);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px;
+    }
+
+    /* Configurator & Physical Toggle Cockpit */
+    .config-section { padding: 12px 0 36px; }
+    .config-shell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 28px;
+    }
+    .config-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px;
+    }
+    .config-grid {
+      display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 20px; align-items: start;
+    }
+    .control-pane {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 4px; padding: 20px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .switch-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+    .seg-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .seg-btn {
+      min-height: 54px; padding: 10px 14px; border-radius: 2px; border: 1px solid var(--border);
+      background: var(--surface); text-align: left; display: flex; flex-direction: column; gap: 2px;
+    }
+    .seg-btn strong { font-size: 14.5px; font-weight: 800; }
+    .seg-btn span { font-size: 12px; color: var(--muted); }
+    .seg-btn[aria-pressed="true"] {
+      border-color: var(--terra-safe); background: var(--navy); color: #FFFFFF;
+    }
+    .seg-btn[aria-pressed="true"] span { color: #CBD5E1; }
+
+    .rocker-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    }
+    .rocker-btn {
+      min-height: 48px; padding: 10px 12px; border-radius: 2px; border: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 700;
+    }
+    .rocker-led {
+      width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--border); background: var(--surface-soft); flex-shrink: 0;
+    }
+    .rocker-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+    }
+    .rocker-btn[aria-pressed="true"] .rocker-led {
+      background: var(--terra); border-color: var(--terra);
+    }
+
+    .readout-navy {
+      background: var(--navy); color: #FFFFFF; border-radius: 4px; padding: 22px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    }
+    .readout-metrics {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .r-tile {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 2px; padding: 14px;
+    }
+    .r-tile small { display: block; font-size: 11px; color: #CBD5E1; text-transform: uppercase; letter-spacing: 0.06em; }
+    .r-tile strong { display: block; margin-top: 4px; font-size: 23px; font-weight: 800; color: #FFFFFF; }
+
+    /* Visual & Spec Comparison Band */
+    .visual-band { padding: 12px 0 64px; }
+    .duo-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px;
+    }
+    .vis-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+    }
+    .vis-card img { width: 100%; height: 240px; object-fit: cover; }
+    .vis-cap {
+      padding: 8px 16px; font-size: 11.5px; color: var(--muted); background: var(--surface-soft);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .vis-body { padding: 20px; }
+    .vis-body h3 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .vis-body p { font-size: 14px; color: var(--muted); }
+
+    .spec-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 24px;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--border); border-radius: 2px; }
+    .sc-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .sc-table th, .sc-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13.5px; }
+    .sc-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--surface-soft); }
+
+    .scout-footer {
+      border-top: 1px solid var(--border); padding: 28px 0 48px; font-size: 13px; color: var(--muted);
+    }
+    .footer-flex { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) {
+      .hero-split, .config-grid, .duo-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container, .nav-inner { padding-left: 16px; padding-right: 16px; }
+      .nav-menu, .nav-actions .btn-outline, .nav-actions .btn-terra { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .hero-copy-panel, .config-shell, .spec-panel { padding: 20px; }
+      .hero-stats, .seg-2, .rocker-grid, .readout-metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="scout-nav">
+    <div class="nav-inner">
+      <a href="./gl-mob-scout.html" class="scout-mark" aria-label="Scout Motors">
+        <span class="scout-badge" aria-hidden="true">S</span>
+        <span>SCOUT MOTORS</span>
+      </a>
+      <nav aria-label="Scout Motors Navigation">
+        <ul class="nav-menu">
+          <li><a href="./gl-mob-scout.html" aria-current="page">Traveler SUV</a></li>
+          <li><a href="./gl-mob-scout-category.html">Terra Truck &amp; Supply</a></li>
+          <li><a href="./gl-mob-scout-detail.html?item=traveler-harvester">Harvester Specs</a></li>
+          <li><a href="./gl-mob-scout-company.html">Our story · Newsroom</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="./gl-mob-scout-company.html" class="btn-outline">Community hub</a>
+        <a href="./gl-mob-scout-detail.html?item=traveler-harvester" class="btn-terra">Reserve Build</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-mob-scout.html">Traveler SUV</a>
+        <a href="./gl-mob-scout-category.html">Terra Truck &amp; Supply</a>
+        <a href="./gl-mob-scout-detail.html?item=traveler-harvester">Harvester Specs</a>
+        <a href="./gl-mob-scout-company.html">Our story · Newsroom</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="heritage-hero">
+      <div class="container hero-split">
+        <div class="hero-copy-panel">
+          <div>
+            <span class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Scout Supply · Heritage Body-on-Frame</span></span>
+            <h1 class="hero-h1 display">Scouts always come back.</h1>
+            <p class="hero-sub-h display">An off-road icon reborn.</p>
+            <p class="hero-lead">
+              Traveler SUV와 Terra Truck은 풀 바디온프레임 섀시, 35인치 타이어, 기계식 디퍼렌셜 락, 그리고 All-Electric(EV) 및 Harvester Range Extender 파워트레인으로 오프로드 본질을 복원합니다.
+            </p>
+          </div>
+
+          <div class="hero-stats mono">
+            <div class="stat-tile">
+              <small>Harvester Range</small>
+              <strong>800+ km</strong>
+            </div>
+            <div class="stat-tile">
+              <small>Tire Size</small>
+              <strong>35 in</strong>
+            </div>
+            <div class="stat-tile">
+              <small>Max Towing</small>
+              <strong>10,000+ lbs</strong>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hero-media-panel">
+          <img src="./img/gen-scout-offroad-terra.jpg" alt="AI 생성 이미지 — 붉은 협곡 바위 지형을 주행 중인 Scout Motors 오프로더" />
+          <figcaption class="media-foot">
+            <div>
+              <strong>Scout Traveler SUV · Terra Orange Prototype</strong>
+              <div class="mono" style="color:var(--muted);">AI 생성 이미지 · Sample dataset · Body-on-Frame 4x4</div>
+            </div>
+            <a href="#configurator" class="btn-terra">Configure Powertrain</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="config-section" id="configurator" aria-label="Traveler SUV vs Terra Truck and Physical Toggle Cockpit">
+      <div class="container">
+        <div class="config-shell">
+          <div class="config-head">
+            <div>
+              <span class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Interactive Vehicle &amp; Cockpit Configurator · Sample dataset (예시 데이터)</span></span>
+              <h2 class="display" style="font-size:28px;font-weight:800;margin-top:6px;">Traveler SUV vs Terra Truck · EV vs Harvester</h2>
+            </div>
+            <span class="mono" style="font-size:12.5px;color:var(--muted);">2px–4px Tactile Switch UI</span>
+          </div>
+
+          <div class="config-grid">
+            <div class="control-pane">
+              <div>
+                <span class="switch-label">1. Select Body Style</span>
+                <div class="seg-2" role="group" aria-label="Select Scout body style">
+                  <button type="button" class="seg-btn" data-body="traveler" aria-pressed="true">
+                    <strong>Traveler SUV</strong>
+                    <span>Rear swing-out spare · 5 Seats</span>
+                  </button>
+                  <button type="button" class="seg-btn" data-body="terra" aria-pressed="false">
+                    <strong>Terra Truck</strong>
+                    <span>5.5 ft bed · 10,000+ lbs tow</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span class="switch-label">2. Select Powertrain Architecture</span>
+                <div class="seg-2" role="group" aria-label="Select powertrain">
+                  <button type="button" class="seg-btn" data-pt="ev" aria-pressed="false">
+                    <strong>All-Electric (EV)</strong>
+                    <span>Zero-emission · ~563 km est.</span>
+                  </button>
+                  <button type="button" class="seg-btn" data-pt="harvester" aria-pressed="true">
+                    <strong>Harvester Range Extender</strong>
+                    <span>Onboard generator · 800+ km est.</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span class="switch-label">3. Physical Toggle Cockpit (Mechanical Rocker Switches)</span>
+                <div class="rocker-grid" role="group" aria-label="Physical cockpit toggles">
+                  <button type="button" class="rocker-btn" data-rocker="frontLock" aria-pressed="true">
+                    <span>Front Mech. Locker</span>
+                    <span class="rocker-led" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="rocker-btn" data-rocker="rearLock" aria-pressed="true">
+                    <span>Rear Mech. Locker</span>
+                    <span class="rocker-led" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="rocker-btn" data-rocker="swayBar" aria-pressed="false">
+                    <span>Sway Bar Disconnect</span>
+                    <span class="rocker-led" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="rocker-btn" data-rocker="cabBench" aria-pressed="true">
+                    <span>Front Bench &amp; 800V Bus</span>
+                    <span class="rocker-led" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="readout-navy">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span class="mono" style="font-size:11.5px;color:#FF8C73;text-transform:uppercase;">Live Chassis Telemetry</span>
+                  <span class="mono" style="padding:4px 8px;border-radius:2px;background:#FF5432;color:#1C1C1A;font-size:11.5px;font-weight:800;" id="badgePt">HARVESTER</span>
+                </div>
+                <h3 class="display" id="readTitle" style="font-size:26px;font-weight:800;margin-top:8px;">Traveler SUV · Harvester</h3>
+                <p id="readDesc" style="font-size:13.5px;color:#CBD5E1;margin-top:6px;">
+                  온보드 레인지 익스텐더 발전기와 솔리드 리어 액슬, 35인치 타이어를 결합해 무충전 장거리 탐험을 지원합니다.
+                </p>
+              </div>
+
+              <div class="readout-metrics mono">
+                <div class="r-tile">
+                  <small>Estimated Range</small>
+                  <strong id="outRange">805 km</strong>
+                </div>
+                <div class="r-tile">
+                  <small>Max Towing</small>
+                  <strong id="outTow">7,000+ lbs</strong>
+                </div>
+                <div class="r-tile">
+                  <small>Ground Clearance</small>
+                  <strong id="outClear">305 mm+</strong>
+                </div>
+                <div class="r-tile">
+                  <small>Active Toggles</small>
+                  <strong id="outToggles">3 / 4 ON</strong>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid rgba(255,255,255,0.16);">
+                <div>
+                  <small style="display:block;font-size:11.5px;color:#CBD5E1;">Target Entry (Sample dataset)</small>
+                  <strong class="mono" style="font-size:22px;">Under $60,000</strong>
+                </div>
+                <a href="./gl-mob-scout-detail.html?item=traveler-harvester" id="detailLink" class="btn-terra">Inspect Full Spec →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="visual-band" aria-label="Engineering Visuals and 35-inch Tire Towing Comparison">
+      <div class="container">
+        <div class="duo-grid">
+          <article class="vis-card">
+            <img src="./img/ev-studio-profile.jpg" alt="스튜디오 프로파일에서 본 클린 에어로 실루엣과 오프로더 비율 스터디" />
+            <div class="vis-cap">Studio Proportion Study · Clean Heritage Silhouette</div>
+            <div class="vis-body">
+              <h3>Tactile Analog-Digital Cockpit &amp; Stance</h3>
+              <p>중앙 터치스크린 아래에 손끝으로 직관 조작 가능한 물리 토글 스위치와 로터리 볼륨·공조 노브를 배치했습니다.</p>
+            </div>
+          </article>
+          <article class="vis-card">
+            <img src="./img/gen-ev-chassis-battery.jpg" alt="AI 생성 이미지 — 보디오프레임 800V 배터리 플랫폼 및 솔리드 리어 액슬 섀시" />
+            <div class="vis-cap">AI 생성 이미지 · Body-on-Frame 800V Architecture</div>
+            <div class="vis-body">
+              <h3>Body-on-Frame + Harvester Generator</h3>
+              <p>고강도 사다리형 프레임과 솔리드 리어 액슬, 300kW+ NACS 고속 충전 및 120V/240V 외부 급전(Power Export)을 지원합니다 (AI 생성 이미지).</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="spec-panel">
+          <span class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>35-Inch Tire &amp; Towing Comparison · Sample dataset</span></span>
+          <h2 class="display" style="font-size:24px;font-weight:800;margin-top:6px;">Traveler SUV vs Terra Truck Benchmark Matrix</h2>
+          <div class="table-wrap">
+            <table class="sc-table mono">
+              <thead>
+                <tr>
+                  <th>Specification</th>
+                  <th>Traveler SUV</th>
+                  <th>Terra Truck</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Tire &amp; Clearance</strong></td>
+                  <td>Up to 35" Tires · Over 1 ft (305+ mm)</td>
+                  <td>Up to 35" Tires · Over 1 ft (305+ mm)</td>
+                </tr>
+                <tr>
+                  <td><strong>Max Towing / Payload</strong></td>
+                  <td>7,000+ lbs · ~2,000 lbs payload</td>
+                  <td>10,000+ lbs · ~2,000 lbs payload</td>
+                </tr>
+                <tr>
+                  <td><strong>EV / Harvester Range</strong></td>
+                  <td>~563 km (EV) / 800+ km (Harvester)</td>
+                  <td>~563 km (EV) / 800+ km (Harvester)</td>
+                </tr>
+                <tr>
+                  <td><strong>Axles &amp; Diff Locks</strong></td>
+                  <td>Solid Rear Axle · Front &amp; Rear Mech. Lockers</td>
+                  <td>Solid Rear Axle · Front &amp; Rear Mech. Lockers</td>
+                </tr>
+                <tr>
+                  <td><strong>Bed / Cargo &amp; Bench</strong></td>
+                  <td>Split Tailgate + Swing-Out Spare</td>
+                  <td>5.5 ft Open Bed + Optional Front Bench Seat</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="scout-footer">
+    <div class="container footer-flex">
+      <span><strong>SCOUT MOTORS</strong> — Traveler SUV &amp; Terra Truck (`gl-mob-scout` · Sample dataset)</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-weight:700;color:var(--ink);">
+        <a href="./gl-mob-scout.html">Traveler SUV</a>
+        <a href="./gl-mob-scout-category.html">Terra Truck &amp; Supply</a>
+        <a href="./gl-mob-scout-detail.html?item=traveler-harvester">Harvester Specs</a>
+        <a href="./gl-mob-scout-company.html">Our story · Newsroom</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var state = {
+        body: 'traveler',
+        pt: 'harvester',
+        toggles: { frontLock: true, rearLock: true, swayBar: false, cabBench: true }
+      };
+
+      function render() {
+        var isTerra = state.body === 'terra';
+        var isHarv = state.pt === 'harvester';
+        var onCount = Object.values(state.toggles).filter(Boolean).length;
+
+        document.querySelectorAll('[data-body]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.body === state.body));
+        });
+        document.querySelectorAll('[data-pt]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.pt === state.pt));
+        });
+        document.querySelectorAll('[data-rocker]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(Boolean(state.toggles[b.dataset.rocker])));
+        });
+
+        document.getElementById('badgePt').textContent = isHarv ? 'HARVESTER' : 'ALL-ELECTRIC';
+        document.getElementById('readTitle').textContent = (isTerra ? 'Terra Truck' : 'Traveler SUV') + ' · ' + (isHarv ? 'Harvester' : 'EV');
+        document.getElementById('readDesc').textContent = isHarv
+          ? '온보드 레인지 익스텐더 발전기와 솔리드 리어 액슬, 35인치 타이어를 결합해 무충전 800+ km 장거리 탐험을 지원합니다.'
+          : '800V 아키텍처와 350kW급 NACS 급속 충전, 정숙한 듀얼 모터 토크로 약 563 km 순수 전기 주행을 제공합니다.';
+        document.getElementById('outRange').textContent = isHarv ? '805 km' : '563 km';
+        document.getElementById('outTow').textContent = isTerra ? '10,000+ lbs' : '7,000+ lbs';
+        document.getElementById('outClear').textContent = state.toggles.swayBar ? '315 mm (Artic.)' : '305 mm+';
+        document.getElementById('outToggles').textContent = onCount + ' / 4 ON';
+
+        var detailId = (isTerra ? 'terra-' : 'traveler-') + (isHarv ? 'harvester' : 'ev');
+        document.getElementById('detailLink').href = './gl-mob-scout-detail.html?item=' + detailId;
+      }
+
+      document.querySelectorAll('[data-body]').forEach(function (b) {
+        b.addEventListener('click', function () { state.body = b.dataset.body; render(); });
+      });
+      document.querySelectorAll('[data-pt]').forEach(function (b) {
+        b.addEventListener('click', function () { state.pt = b.dataset.pt; render(); });
+      });
+      document.querySelectorAll('[data-rocker]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.dataset.rocker;
+          state.toggles[k] = !state.toggles[k];
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

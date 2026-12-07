@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자산·젤리 상세 시뮬레이션 — 모니모 (monimo)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --primary: #0068FF;
+      --primary-bright: #0080FF;
+      --primary-tint: #EDF4FF;
+      --bg-cool: #F7F8F9;
+      --bg-ice: #F4F6FB;
+      --bg-card: #FFFFFF;
+      --ink-main: #0B0D0F;
+      --ink-body: #5A5B63;
+      --ink-mute: #727780;
+      --line-main: #E2E5EB;
+      --line-cool: #D2D6E3;
+      --r-card: 20px;
+      --r-btn: 10px;
+      --r-pill: 23px;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg-cool: #0B0D0F;
+      --bg-ice: #11161E;
+      --bg-card: #151921;
+      --ink-main: #F9FAFC;
+      --ink-body: #CBD5E1;
+      --ink-mute: #9095A1;
+      --line-main: #252B37;
+      --line-cool: #2E3748;
+      --primary: #2090FF;
+      --primary-tint: rgba(32, 144, 255, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-cool); color: var(--ink-main); font-family: var(--font-sans);
+      font-size: 15px; line-height: 1.55; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    .mn-header { min-height: 68px; background: var(--bg-card); border-bottom: 1px solid var(--line-main); position: sticky; top: 0; z-index: 40; }
+    .mn-header-inner { max-width: 1180px; margin: 0 auto; min-height: 68px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .mn-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .mn-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); }
+    .mn-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .mn-nav::-webkit-scrollbar { display: none; }
+    .mn-nav a { padding: 10px 14px; border-radius: var(--r-btn); font-size: 14px; font-weight: 600; color: var(--ink-body); min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .mn-nav a:hover { background: var(--bg-cool); color: var(--ink-main); }
+    .mn-nav a[aria-current="page"] { background: var(--primary-tint); color: var(--primary); font-weight: 700; }
+    .mn-sample { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: var(--r-pill); background: var(--primary-tint); color: var(--primary); white-space: nowrap; }
+
+    .mn-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 24px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .j-chip { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); border: 1px solid var(--line-main); background: var(--bg-card); font-size: 14px; font-weight: 600; }
+    .j-chip[aria-pressed="true"] { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    html[data-mode="dark"] .j-chip[aria-pressed="true"] { color: #0B0D0F; }
+
+    .mn-card { background: var(--bg-card); border: 1px solid var(--line-main); border-radius: var(--r-card); padding: 28px; }
+    .detail-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    .detail-hero > *, .alt-row > * { min-width: 0; }
+
+    .stage-frame { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-main); background: var(--bg-cool); }
+    .stage-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .cap { padding: 10px 14px; font-size: 12px; color: var(--ink-mute); background: var(--bg-ice); border-top: 1px solid var(--line-main); }
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .thumb-btn { border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: var(--bg-cool); min-height: 44px; padding: 0; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .mn-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: var(--r-pill); background: var(--primary-tint); color: var(--primary); width: fit-content; }
+    .ice-calc {
+      margin-top: 12px; background: var(--bg-ice); border: 1px solid var(--line-cool);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .calc-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: #0068FF; height: 8px; cursor: pointer; }
+    .res-box {
+      background: var(--bg-card); border: 1px solid var(--line-main); border-radius: 12px; padding: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    .mn-btn-primary { background: var(--primary); color: #FFFFFF; font-size: 15px; font-weight: 700; padding: 0 22px; min-height: 46px; border-radius: var(--r-btn); display: inline-flex; align-items: center; }
+    html[data-mode="dark"] .mn-btn-primary { color: #0B0D0F; }
+    .mn-btn-soft { background: var(--bg-cool); border: 1px solid var(--line-main); font-size: 15px; font-weight: 600; padding: 0 20px; min-height: 46px; border-radius: var(--r-btn); display: inline-flex; align-items: center; }
+
+    .alt-row { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 28px; align-items: center; }
+    .alt-row.is-rev .alt-media { order: 2; }
+    .alt-media { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-main); background: var(--bg-cool); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .spec-table th, .spec-table td { padding: 14px 16px; border-bottom: 1px solid var(--line-main); text-align: left; font-size: 14px; }
+    .spec-table th { width: 210px; color: var(--ink-mute); background: var(--bg-ice); font-weight: 600; }
+
+    .mn-footer { background: var(--bg-card); border-top: 1px solid var(--line-main); padding: 32px 0 88px; font-size: 13px; color: var(--ink-mute); }
+    .mn-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .mn-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .mn-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 920px) {
+      .detail-hero, .alt-row { grid-template-columns: 1fr; }
+      .alt-row.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .container, .mn-header-inner { padding-left: 16px; padding-right: 16px; }
+      .mn-card { padding: 20px; }
+      .spec-table th { width: 120px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="mn-header">
+    <div class="mn-header-inner">
+      <a href="./kr-fin-monimo.html" class="mn-brand">
+        <span class="mn-dot" aria-hidden="true"></span>
+        <span>모니모 (monimo)</span>
+      </a>
+      <nav class="mn-nav" aria-label="슈퍼앱 주요 메뉴">
+        <a href="./kr-fin-monimo.html">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa" aria-current="page">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html">삼성금융 · 보안센터</a>
+      </nav>
+      <span class="mn-sample">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container mn-main">
+    <div class="pill-row" role="group" aria-label="4대 금융 상세 상품 선택">
+      <button type="button" class="j-chip" data-item="isa" aria-pressed="true">삼성증권 중개형 ISA</button>
+      <button type="button" class="j-chip" data-item="daily" aria-pressed="false">모니모 매일이자 통장</button>
+      <button type="button" class="j-chip" data-item="pension" aria-pressed="false">삼성생명 연금·IRP</button>
+      <button type="button" class="j-chip" data-item="car" aria-pressed="false">삼성화재 다이렉트</button>
+    </div>
+
+    <section class="mn-card detail-hero" aria-label="4대 금융 통합 상품 상세 및 수익 계산기">
+      <div>
+        <figure class="stage-frame">
+          <img id="heroImg" src="./img/fin-sculpture-vault.jpg" alt="삼성금융 통합 자산 금고 및 ISA 운용 공간 이미지" />
+          <figcaption class="cap" id="heroCap">4대 금융 통합 자산 금고 · 삼성증권 중개형 ISA (예시 데이터)</figcaption>
+        </figure>
+        <div class="thumb-strip" role="group" aria-label="상품 이미지 썸네일">
+          <button type="button" class="thumb-btn" data-idx="0" aria-pressed="true">
+            <img src="./img/fin-sculpture-vault.jpg" alt="통합 자산 금고 썸네일 1" />
+          </button>
+          <button type="button" class="thumb-btn" data-idx="1" aria-pressed="false">
+            <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 모니모 연동 카드 및 통장 썸네일 2" />
+          </button>
+          <button type="button" class="thumb-btn" data-idx="2" aria-pressed="false">
+            <img src="./img/med-diagnostic-suite.jpg" alt="헬스·보장 분석 웰니스 썸네일 3" />
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <span class="mn-eyebrow" id="prodTag">SAMSUNG SECURITIES · 중개형 ISA</span>
+        <h1 style="font-size:28px;font-weight:700;line-height:1.28;" id="prodTitle">삼성증권 중개형 ISA</h1>
+        <p style="color:var(--ink-body);" id="prodDesc">
+          한 계좌에서 국내 주식, ETF, 채권을 자유롭게 거래하면서 손익 통산과 200~400만원 비과세 절세 혜택을 함께 받습니다.
+        </p>
+
+        <div class="ice-calc">
+          <div>
+            <div class="calc-row">
+              <label for="monthlyRange" id="sliderLabel">월 적립 투자 금액</label>
+              <span class="num" style="color:var(--primary);font-size:17px;" id="monthlyVal">1,000,000원</span>
+            </div>
+            <input type="range" id="monthlyRange" min="10" max="200" step="10" value="100" />
+          </div>
+
+          <div>
+            <div class="calc-row">
+              <label for="yearRange">연동 업권 수 (스페셜 젤리 배수)</label>
+              <span class="num" style="color:var(--primary);" id="affVal">3개 업권 연동 (1.5배)</span>
+            </div>
+            <input type="range" id="yearRange" min="1" max="4" step="1" value="3" />
+          </div>
+
+          <div class="res-box" aria-live="polite">
+            <div>
+              <div style="font-size:12px;color:var(--ink-mute);" id="resLabel">3년 만기 예상 평가액 + 절세 혜택 (예시)</div>
+              <div class="num" style="font-size:26px;font-weight:800;color:var(--primary);" id="resAmount">39,840,000원</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="num" style="font-size:14px;font-weight:700;" id="resBonus">절세·이자 +3,840,000원</div>
+              <div class="num" style="font-size:12px;color:var(--ink-mute);" id="resJelly">월 스페셜 젤리 +3,600원 환산</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <a href="./kr-fin-monimo-category.html" class="mn-btn-primary">4대 금융 상품 목록</a>
+          <a href="./kr-fin-monimo-company.html" class="mn-btn-soft">삼성금융 보안센터 ›</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mn-card alt-row" aria-label="상세 설명 1 — 4대 금융 통합 브리핑">
+      <figure class="alt-media">
+        <img src="./img/fin-sculpture-vault.jpg" alt="삼성생명·화재·카드·증권 통합 원장 브리핑 이미지" />
+        <figcaption class="cap">01 · 생명·화재·카드·증권 통합 자산 원장 (예시 데이터)</figcaption>
+      </figure>
+      <div>
+        <span class="mn-eyebrow">01 · UNIFIED BRIEFING</span>
+        <h2 style="font-size:22px;font-weight:700;margin-top:10px;">흩어진 4개 업권 자산을 한 장의 브리핑으로 모읍니다</h2>
+        <p style="color:var(--ink-body);margin-top:10px;">
+          삼성생명 보장·연금, 삼성화재 실손·자동차, 삼성카드 소비, 삼성증권 배당·ISA 평가금액이 매일 아침 단일 대시보드로 자동 동기화됩니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="mn-card alt-row is-rev" aria-label="상세 설명 2 — 걷기 및 젤리 리워드">
+      <figure class="alt-media">
+        <img src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — 일일 걸음수와 젤리 리워드를 추적하는 스마트 헬스 웨어러블" />
+        <figcaption class="cap">02 · AI 생성 이미지 — 5,000보 걷기 &amp; 출석 젤리 자동 적립</figcaption>
+      </figure>
+      <div>
+        <span class="mn-eyebrow">02 · JELLY REWARD ENGINE</span>
+        <h2 style="font-size:22px;font-weight:700;margin-top:10px;">매일 걸음수와 금융 미션으로 모니머니를 쌓습니다</h2>
+        <p style="color:var(--ink-body);margin-top:10px;">
+          보유한 삼성금융 업권 수가 늘어날수록 스페셜 젤리 배수가 높아지며, 모은 젤리는 10원 단위 모니머니로 즉시 전환해 투자·송금에 사용할 수 있습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="mn-card alt-row" aria-label="상세 설명 3 — 보안 인증 아키텍처">
+      <figure class="alt-media">
+        <img src="./img/gen-crypto-security-hardware.jpg" alt="AI 생성 이미지 — FIDO 생체인증 및 통합 보안 모듈" />
+        <figcaption class="cap">03 · AI 생성 이미지 — 4대 금융 공동 FIDO 생체인증 보안</figcaption>
+      </figure>
+      <div>
+        <span class="mn-eyebrow">03 · SINGLE SIGN-ON SECURITY</span>
+        <h2 style="font-size:22px;font-weight:700;margin-top:10px;">한 번의 생체인증으로 4개 계열사를 안전하게 연결합니다</h2>
+        <p style="color:var(--ink-body);margin-top:10px;">
+          분산된 비밀번호 대신 단말 보안 칩(Secure Enclave) 기반 FIDO 인증과 24시간 이상거래 관제 시스템을 통해 안전한 통합 조회와 이체를 지원합니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="mn-card" aria-label="상품 사양 비교표">
+      <h2 style="font-size:22px;font-weight:700;">상품 주요 사양 및 연동 혜택 (예시 데이터)</h2>
+      <table class="spec-table">
+        <tbody id="specRows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="mn-footer">
+    <div class="container mn-footer-inner">
+      <div><strong>모니모 (monimo)</strong> · 자산·젤리 상세 시뮬레이션 · 예시 데이터(Sample dataset)</div>
+      <nav class="mn-footer-links" aria-label="푸터 페이지 이동">
+        <a href="./kr-fin-monimo.html">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html">삼성금융 · 보안센터</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const params = new URLSearchParams(window.location.search || '');
+      const initMode = (params.get('mode') || '').toLowerCase();
+      if (initMode === 'dark' || initMode === 'light') root.setAttribute('data-mode', initMode);
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      const GALLERY = [
+        { src: './img/fin-sculpture-vault.jpg', alt: '삼성금융 통합 자산 금고 및 ISA 운용 공간 이미지', cap: '4대 금융 통합 자산 금고 · ISA & 연금 허브 (예시 데이터)' },
+        { src: './img/gen-fintech-metal-card.jpg', alt: 'AI 생성 이미지 — 모니모 연동 금융 카드 및 통장 오브제', cap: 'AI 생성 이미지 — 모니모 매일이자 통장 & 카드 연동' },
+        { src: './img/med-diagnostic-suite.jpg', alt: '삼성화재 실손 및 건강 케어 모니터링 환경', cap: '실손·자동차·건강자산 통합 모니터링' }
+      ];
+
+      const heroImg = document.getElementById('heroImg');
+      const heroCap = document.getElementById('heroCap');
+      document.querySelectorAll('.thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          const g = GALLERY[idx];
+          heroImg.src = g.src;
+          heroImg.alt = g.alt;
+          heroCap.textContent = g.cap;
+          document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.idx) === idx)));
+        });
+      });
+
+      const ITEMS = {
+        isa: {
+          tag: 'SAMSUNG SECURITIES · 중개형 ISA',
+          title: '삼성증권 중개형 ISA',
+          desc: '한 계좌에서 국내 주식, ETF, 채권을 자유롭게 거래하면서 손익 통산과 200~400만원 비과세 절세 혜택을 함께 받습니다.',
+          sliderLabel: '월 적립 투자 금액',
+          rate: 0.068,
+          taxSave: 0.154,
+          rows: [
+            ['운용 업권', '삼성증권 (모니모 주식·ISA 탭 실시간 연동)'],
+            ['연간 납입 한도', '연 2,000만원 (최대 1억원, 미사용 한도 이월 가능)'],
+            ['세제 혜택', '순수익 200만원(서민형 400만원) 비과세 · 초과분 9.9% 분리과세'],
+            ['모니모 연계', '배당금 입금 시 스페셜 젤리 추가 지급']
+          ]
+        },
+        daily: {
+          tag: 'SAMSUNG CARD · 파킹 통장',
+          title: '모니모 매일이자 통장',
+          desc: '하루만 맡겨도 매일 이자를 수령하고, 삼성생명·화재·카드 자동이체 연동 시 최고 연 4.0% 금리를 적용합니다.',
+          sliderLabel: '예치 예정 잔액 (10만원 단위)',
+          rate: 0.04,
+          taxSave: 0,
+          rows: [
+            ['운용 구조', '제휴 은행 파킹 계좌 + 모니모 앱 전용 인터페이스'],
+            ['적용 금리', '기본 연 0.1% + 우대 최대 3.9%p = 최고 연 4.0% (예시)'],
+            ['우대 한도', '일 잔액 200만원 구간 우대금리 적용 (초과분 별도 고시)'],
+            ['이자 수령', '매일 "이자 받기" 탭 시 일복리 즉시 입금']
+          ]
+        },
+        pension: {
+          tag: 'SAMSUNG LIFE · 연금저축·IRP',
+          title: '삼성생명 연금저축 · IRP',
+          desc: '장기 은퇴 자산 적립과 연말정산 최대 16.5% 세액공제 혜택을 모니모 은퇴 시뮬레이터로 함께 관리합니다.',
+          sliderLabel: '월 연금 납입 금액',
+          rate: 0.045,
+          taxSave: 0.165,
+          rows: [
+            ['운용 업권', '삼성생명 (보장 · 은퇴 연금 허브)'],
+            ['세액공제 한도', '연금저축 600만원 + IRP 합산 연 900만원 (최대 148.5만원 환급)'],
+            ['연금 개시', '만 55세 이후 10년 이상 수령 시 연금소득세(3.3~5.5%) 적용'],
+            ['모니모 연계', '보장 분석 점수 및 예상 월 연금액 실시간 갱신']
+          ]
+        },
+        car: {
+          tag: 'SAMSUNG FIRE · 다이렉트 자동차보험',
+          title: '삼성화재 다이렉트 착!한 자동차보험',
+          desc: '안전운전 점수와 주행거리 특약을 모니모에서 자동 연동해 만기 환급금과 갱신 보험료를 즉시 비교합니다.',
+          sliderLabel: '기준 연간 보험료 (만원 단위)',
+          rate: 0.18,
+          taxSave: 0,
+          rows: [
+            ['운용 업권', '삼성화재 (실손 · 자동차보험 허브)'],
+            ['마일리지 특약', '연간 주행거리 3,000~10,000km 구간 최대 18~35% 환급 (예시)'],
+            ['티맵·착!한 운전', '안전운전 점수 80점 이상 시 추가 특약 할인'],
+            ['간편 청구', '사고 접수 및 긴급출동 모니모 원탭 호출']
+          ]
+        }
+      };
+
+      const rawItem = (params.get('item') || 'isa').toLowerCase();
+      let curKey = ITEMS[rawItem] ? rawItem : (rawItem === 'monicard' ? 'daily' : (rawItem === 'silson' ? 'car' : 'isa'));
+
+      const monthlyRange = document.getElementById('monthlyRange');
+      const yearRange = document.getElementById('yearRange');
+
+      function compute() {
+        const d = ITEMS[curKey];
+        const mVal = Number(monthlyRange.value) * 10000;
+        const aff = Number(yearRange.value);
+        const mult = (1 + (aff - 1) * 0.25).toFixed(2);
+
+        document.getElementById('monthlyVal').textContent = `${mVal.toLocaleString('ko-KR')}원`;
+        document.getElementById('affVal').textContent = `${aff}개 업권 연동 (${mult}배)`;
+
+        if (curKey === 'car') {
+          const refund = Math.round(mVal * d.rate);
+          const jelly = Math.round(2400 * Number(mult));
+          document.getElementById('resLabel').textContent = '만기 마일리지 예상 환급액 (예시 데이터)';
+          document.getElementById('resAmount').textContent = `${refund.toLocaleString('ko-KR')}원 환급`;
+          document.getElementById('resBonus').textContent = `기준 보험료 ${mVal.toLocaleString('ko-KR')}원 대비 18%`;
+          document.getElementById('resJelly').textContent = `월 스페셜 젤리 +${jelly.toLocaleString('ko-KR')}원 환산`;
+        } else {
+          const annualPrincipal = curKey === 'daily' ? mVal * 12 : mVal * 12 * 3;
+          const gain = Math.round(annualPrincipal * d.rate * (curKey === 'daily' ? 1 : 0.62));
+          const taxBonus = Math.round(gain * d.taxSave);
+          const total = annualPrincipal + gain + taxBonus;
+          const jelly = Math.round(2400 * Number(mult));
+
+          document.getElementById('resLabel').textContent = curKey === 'daily' ? '1년 예상 원리금 합계 (예시)' : '3년 예상 평가액 + 절세 합계 (예시)';
+          document.getElementById('resAmount').textContent = `${total.toLocaleString('ko-KR')}원`;
+          document.getElementById('resBonus').textContent = `예상 수익·절세 +${(gain + taxBonus).toLocaleString('ko-KR')}원`;
+          document.getElementById('resJelly').textContent = `월 스페셜 젤리 +${jelly.toLocaleString('ko-KR')}원 환산`;
+        }
+      }
+
+      function applyItem(key) {
+        curKey = key;
+        const d = ITEMS[key];
+        document.querySelectorAll('[data-item]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.item === key)));
+        document.getElementById('prodTag').textContent = d.tag;
+        document.getElementById('prodTitle').textContent = d.title;
+        document.getElementById('prodDesc').textContent = d.desc;
+        document.getElementById('sliderLabel').textContent = d.sliderLabel;
+        document.getElementById('specRows').innerHTML = d.rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td class="num">${v}</td></tr>`).join('');
+        compute();
+      }
+
+      document.querySelectorAll('[data-item]').forEach((btn) => {
+        btn.addEventListener('click', () => applyItem(btn.dataset.item));
+      });
+      monthlyRange.addEventListener('input', compute);
+      yearRange.addEventListener('input', compute);
+
+      applyItem(curKey);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

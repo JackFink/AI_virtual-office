@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hims &amp; Hers — Clinical Rigor &amp; Pharmacy Standards (gl-hlth-hims)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --oat-cream: #F7F4EF;
+      --sand-surface: #EFEAE1;
+      --card-white: #FFFFFF;
+      --ink: #111111;
+      --body: #3A3733;
+      --muted: #645F59;
+      --hairline: #E3DDD3;
+      --terracotta: #C86D51;
+      --terracotta-aa: #9E472D;
+      --terracotta-wash: #F8ECE7;
+      --sage: #5B7A67;
+      --sage-deep: #3F5A4A;
+      --sage-wash: #EBF1ED;
+    }
+    html[data-mode="dark"] {
+      --oat-cream: #141210;
+      --sand-surface: #1E1B18;
+      --card-white: #221E1A;
+      --ink: #F7F4EF;
+      --body: #DCD5CB;
+      --muted: #B6ADA2;
+      --hairline: #3A342E;
+      --terracotta: #E08B6F;
+      --terracotta-aa: #F0A389;
+      --terracotta-wash: rgba(200, 109, 81, 0.16);
+      --sage: #87B097;
+      --sage-deep: #A5CEB5;
+      --sage-wash: rgba(91, 122, 103, 0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--oat-cream); color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .serif-accent { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+
+    .hh-header { position: sticky; top: 0; z-index: 40; background: var(--oat-cream); border-bottom: 1px solid var(--hairline); }
+    .hh-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 28px; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .hh-wordmark { font-size: 21px; font-weight: 700; letter-spacing: -0.035em; color: var(--ink); white-space: nowrap; flex-shrink: 0; min-height: 44px; display: inline-flex; align-items: center; }
+    .hh-wordmark span { color: var(--terracotta-aa); font-weight: 500; margin: 0 3px; }
+    .hh-nav { display: flex; align-items: center; gap: 24px; }
+    .hh-nav a { font-size: 14.5px; font-weight: 600; color: var(--body); white-space: nowrap; padding: 8px 0; border-bottom: 2px solid transparent; }
+    .hh-nav a:hover, .hh-nav a[aria-current="page"] { color: var(--terracotta-aa); border-bottom-color: var(--terracotta-aa); }
+    .hh-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-pill { min-height: 44px; padding: 0 22px; border-radius: 9999px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+    .btn-ink { background: var(--ink); color: var(--oat-cream); }
+    .btn-outline { border: 1px solid var(--hairline); background: var(--card-white); color: var(--ink); }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 9999px; border: 1px solid var(--hairline); background: var(--card-white); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--oat-cream); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 9999px; background: var(--card-white); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    /* Mission Hero */
+    .mission-wrap { max-width: 1280px; margin: 0 auto; padding: 48px 28px 64px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px; align-items: center; }
+    .sage-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: var(--sage-wash); color: var(--sage-deep); font-size: 12.5px; font-weight: 700; }
+    .hero-h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; margin-top: 14px; }
+    .hero-h1 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: var(--terracotta-aa); }
+    .hero-lead { margin-top: 14px; font-size: 16.5px; color: var(--body); max-width: 48ch; line-height: 1.6; }
+    .hero-frame { background: var(--card-white); border: 1px solid var(--hairline); border-radius: 24px; overflow: hidden; }
+    .hero-frame img { width: 100%; height: 390px; object-fit: cover; }
+    .hero-cap { padding: 12px 18px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--hairline); }
+
+    /* 3 Clinical & Pharmacy Spaces */
+    .spaces-band { background: var(--sand-surface); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: 64px 28px; }
+    .inner { max-width: 1280px; margin: 0 auto; }
+    .spaces-grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .space-card { background: var(--card-white); border: 1px solid var(--hairline); border-radius: 24px; overflow: hidden; min-width: 0; }
+    .space-card img { width: 100%; height: 220px; object-fit: cover; }
+    .ai-cap { padding: 7px 16px; font-size: 11.5px; color: var(--muted); background: var(--oat-cream); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+    .space-body { padding: 22px; }
+    .space-body h3 { font-size: 20px; font-weight: 700; margin: 10px 0 8px; }
+    .space-body p { font-size: 14px; color: var(--muted); }
+
+    /* Benchmarks Table */
+    .metrics-band { padding: 64px 28px; }
+    .table-wrap { overflow-x: auto; margin-top: 20px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--card-white); }
+    .hh-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    .hh-table th, .hh-table td { padding: 15px 18px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .hh-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--sand-surface); }
+
+    .hh-footer { border-top: 1px solid var(--hairline); background: var(--oat-cream); padding: 36px 28px 52px; }
+    .hh-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; font-weight: 600; color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .hh-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .mission-wrap, .spaces-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hh-header-inner, .mission-wrap, .spaces-band, .metrics-band, .hh-footer { padding-left: 16px; padding-right: 16px; }
+      .hero-frame img { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hh-header">
+    <div class="hh-header-inner">
+      <a href="./gl-hlth-hims.html" class="hh-wordmark">hims<span>&amp;</span>hers</a>
+      <nav class="hh-nav" aria-label="Hims and Hers Navigation">
+        <a href="./gl-hlth-hims.html">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html" aria-current="page">Clinical Care</a>
+      </nav>
+      <div class="hh-actions">
+        <a href="./gl-hlth-hims-category.html" class="btn-pill btn-ink">Explore Treatments</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-hims.html">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="mission-wrap">
+      <div>
+        <span class="sage-pill">De-Clinicalized Warmth · HIPAA-Aligned Portal</span>
+        <h1 class="hero-h1">Making quality care feel <em>approachable</em> and personal.</h1>
+        <p class="hero-lead">
+          Hims &amp; Hers replaces sterile waiting rooms and opaque billing with warm oat-cream guidance, board-certified clinician evaluations, and transparent monthly fulfillment.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;">
+          <a href="./gl-hlth-hims-category.html" class="btn-pill btn-ink">Browse Treatments</a>
+          <a href="./gl-hlth-hims-detail.html?item=hair-density-rx" class="btn-pill btn-outline">Inspect Care Dossier →</a>
+        </div>
+      </div>
+      <div class="hero-frame">
+        <img src="./img/med-clinic-lobby.jpg" alt="Warm sunlit telehealth studio and consultation reception lounge" />
+        <div class="hero-cap">Approachable Modern Care Environment · Sample dataset / 예시 데이터</div>
+      </div>
+    </section>
+
+    <section class="spaces-band" aria-label="Hims and Hers Clinical Operations">
+      <div class="inner">
+        <span class="sage-pill">Clinical &amp; Fulfillment Architecture · Sample dataset / 예시 데이터</span>
+        <h2 style="font-size:clamp(26px,3vw,36px);font-weight:600;margin-top:10px;">Three Pillars of Clinical Trust</h2>
+
+        <div class="spaces-grid">
+          <article class="space-card">
+            <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — Digital clinical intake evaluation on telehealth tablet" />
+            <div class="ai-cap">AI 생성 이미지 · Licensed Provider Intake</div>
+            <div class="space-body">
+              <span class="sage-pill">01 · Medical Network</span>
+              <h3>State-Licensed Clinician Review</h3>
+              <p>Every intake form is evaluated by a board-certified physician or nurse practitioner licensed in your state before prescribing (AI 생성 이미지).</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — Compounding pharmacy bottle quality assurance" />
+            <div class="ai-cap">AI 생성 이미지 · Compounding Pharmacy QA</div>
+            <div class="space-body">
+              <span class="sage-pill">02 · Pharmacy Fulfillment</span>
+              <h3>Verified Dispensing Pharmacies</h3>
+              <p>Affiliated US pharmacies inspect batch potency, seal integrity, and clear dosing labels prior to discreet home shipping (AI 생성 이미지).</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — Precision dropper active concentration inspection" />
+            <div class="ai-cap">AI 생성 이미지 · Active Formulation Testing</div>
+            <div class="space-body">
+              <span class="sage-pill">03 · Ongoing Adjustments</span>
+              <h3>Adaptive Formula Check-Ins</h3>
+              <p>Patients can message their care team anytime to refine active concentrations, manage side effects, or pause shipments (AI 생성 이미지).</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-band" aria-label="Clinical Quality Benchmarks">
+      <div class="inner">
+        <span class="sage-pill">Clinical Transparency · Sample dataset / 예시 데이터</span>
+        <h2 style="font-size:clamp(26px,3vw,34px);font-weight:600;margin-top:10px;">Care Delivery &amp; Safety Standards</h2>
+        <div class="table-wrap">
+          <table class="hh-table num">
+            <thead>
+              <tr>
+                <th>Operational Area</th>
+                <th>Standard</th>
+                <th>Review Cadence</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Intake Completion</strong></td>
+                <td>3-Step Progressive Flow</td>
+                <td>Under 5 minutes</td>
+                <td>Reduces cognitive fatigue vs. long medical forms</td>
+              </tr>
+              <tr>
+                <td><strong>Clinician Evaluation</strong></td>
+                <td>100% Licensed Provider</td>
+                <td>Asynchronous / Synchronous</td>
+                <td>No automatic prescriptions without medical review</td>
+              </tr>
+              <tr>
+                <td><strong>Patient Adherence Clarity</strong></td>
+                <td>94% satisfaction</td>
+                <td>30 / 60 / 90-day cycles</td>
+                <td>Sample dataset / 예시 데이터</td>
+              </tr>
+              <tr>
+                <td><strong>Privacy &amp; Packaging</strong></td>
+                <td>HIPAA-aligned · Unbranded</td>
+                <td>Every shipment</td>
+                <td>Discreet delivery with zero clinic co-pays</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hh-footer">
+    <div class="hh-footer-inner">
+      <div>
+        <strong style="color:var(--ink);">Hims &amp; Hers · Clinical Care Standards (gl-hlth-hims)</strong>
+        <p style="margin-top:4px;">Sample dataset / 예시 데이터 · Illustrative telehealth metrics.</p>
+      </div>
+      <div class="footer-links">
+        <a href="./gl-hlth-hims.html">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

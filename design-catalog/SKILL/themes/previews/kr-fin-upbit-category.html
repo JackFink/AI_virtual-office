@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마켓 · 스테이킹 목록 — 업비트 UPbit</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #F4F5F8;
+      --bg-card: #FFFFFF;
+      --bg-alt: #F9FAFC;
+      --ink-main: #0D131A;
+      --ink-muted: #52606F;
+      --border: #D6D8DB;
+      --header-bg: #093687;
+      --primary: #0062DF;
+      --primary-on: #FFFFFF;
+      --bid-red: #DD3C44;
+      --teal: #0F7659;
+      --teal-soft: #E6F7F2;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D131A;
+      --bg-card: #161E2B;
+      --bg-alt: #1C2636;
+      --ink-main: #F9FAFC;
+      --ink-muted: #A7B5C2;
+      --border: #263245;
+      --header-bg: #111927;
+      --primary: #60A5FA;
+      --primary-on: #0F172A;
+      --bid-red: #F87171;
+      --teal: #34D399;
+      --teal-soft: rgba(52, 211, 153, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Pretendard", "Roboto", -apple-system, sans-serif;
+      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span { word-break: keep-all; }
+    .num { font-family: "Roboto Condensed", "Pretendard", sans-serif; font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    .up-header { position: sticky; top: 0; z-index: 40; background: var(--header-bg); color: #FFFFFF; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+    .up-header-inner { max-width: 1240px; margin: 0 auto; min-height: 60px; padding: 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .up-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .up-mark { width: 26px; height: 26px; border-radius: 3px; background: #FFFFFF; color: #093687; display: grid; place-items: center; font-size: 14px; font-weight: 900; }
+    .up-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .up-nav::-webkit-scrollbar { display: none; }
+    .up-nav a { min-height: 40px; padding: 0 13px; border-radius: 3px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.78); white-space: nowrap; }
+    .up-nav a:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+    .up-nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-weight: 700; }
+    .up-badge { padding: 5px 10px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .up-main { padding: 24px 0 72px; display: flex; flex-direction: column; gap: 18px; }
+    .up-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 22px; }
+    .up-search { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 3px; border: 1px solid var(--border); background: var(--bg-alt); color: var(--ink-main); font-size: 14px; outline: none; }
+    .up-search:focus { border-color: var(--primary); background: var(--bg-card); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-pill { min-height: 40px; padding: 0 16px; border-radius: 3px; border: 1px solid var(--border); background: var(--bg-alt); font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+    .f-pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .item-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .item-cover { position: relative; aspect-ratio: 16 / 10; background: var(--bg-alt); border-bottom: 1px solid var(--border); overflow: hidden; }
+    .item-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .item-tag { position: absolute; top: 10px; left: 10px; padding: 3px 8px; border-radius: 2px; background: #1E2939; color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .ai-badge { position: absolute; bottom: 8px; right: 8px; padding: 3px 8px; border-radius: 2px; background: rgba(13, 19, 26, 0.88); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .item-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .item-kpi { font-size: 16px; font-weight: 800; }
+    .item-kpi.is-up { color: var(--bid-red); }
+    .item-kpi.is-down { color: var(--primary); }
+    .item-kpi.is-teal { color: var(--teal); }
+    .item-title { font-size: 17px; font-weight: 700; }
+    .item-desc { font-size: 13.5px; color: var(--ink-muted); flex: 1; }
+    .item-foot { padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .btn-primary { min-height: 40px; padding: 0 14px; border-radius: 3px; background: var(--primary); color: var(--primary-on); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; }
+
+    .up-footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 28px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .up-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .up-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .up-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 960px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .container, .up-header-inner { padding-left: 16px; padding-right: 16px; }
+      .up-panel { padding: 18px; }
+      .cat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="up-header">
+    <div class="up-header-inner">
+      <a href="./kr-fin-upbit.html" class="up-brand">
+        <span class="up-mark">U</span>
+        <span>업비트 UPbit</span>
+      </a>
+      <nav class="up-nav" aria-label="업비트 주요 메뉴">
+        <a href="./kr-fin-upbit.html">거래소 · KRW 마켓</a>
+        <a href="./kr-fin-upbit-category.html" aria-current="page">마켓 · 스테이킹 목록</a>
+        <a href="./kr-fin-upbit-detail.html?coin=btc">호가 · 주문 시뮬레이터</a>
+        <a href="./kr-fin-upbit-company.html">보안 · 콜드월렛</a>
+      </nav>
+      <span class="up-badge">예시 데이터 · Sample market</span>
+    </div>
+  </header>
+
+  <main class="container up-main">
+    <section class="up-panel" style="display:grid;gap:14px;" aria-label="디지털 자산 필터">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div>
+          <span style="font-size:12px;font-weight:700;color:var(--teal);">KRW MARKET · STAKING · CUSTODY</span>
+          <h1 style="font-size:clamp(22px,2.8vw,30px);font-weight:800;margin-top:4px;">KRW 마켓 종목 · 스테이킹 · 보안 서비스</h1>
+        </div>
+        <span class="num" id="countLabel" style="font-size:13px;font-weight:700;color:var(--ink-muted);">6 ITEMS (예시)</span>
+      </div>
+
+      <input type="search" id="searchInput" class="up-search" placeholder="예: 비트코인, BTC, 이더리움, 솔라나, 리플, 콜드월렛" aria-label="마켓 및 서비스 검색" />
+
+      <div class="pill-row" role="group" aria-label="분류 필터">
+        <button type="button" class="f-pill" data-cat="all" aria-pressed="true">전체 (6)</button>
+        <button type="button" class="f-pill" data-cat="krw" aria-pressed="false">KRW 마켓</button>
+        <button type="button" class="f-pill" data-cat="staking" aria-pressed="false">스테이킹</button>
+        <button type="button" class="f-pill" data-cat="custody" aria-pressed="false">보안·커스터디</button>
+      </div>
+    </section>
+
+    <section class="cat-grid" id="catGrid" aria-label="디지털 자산 목록"></section>
+  </main>
+
+  <footer class="up-footer">
+    <div class="container up-footer-inner">
+      <div><strong>업비트 (Upbit)</strong> · 마켓 · 스테이킹 카탈로그 · 예시 데이터(Sample dataset)</div>
+      <nav class="up-footer-links" aria-label="푸터 이동">
+        <a href="./kr-fin-upbit.html">거래소 · KRW 마켓</a>
+        <a href="./kr-fin-upbit-category.html">마켓 · 스테이킹 목록</a>
+        <a href="./kr-fin-upbit-detail.html?coin=btc">호가 · 주문 시뮬레이터</a>
+        <a href="./kr-fin-upbit-company.html">보안 · 콜드월렛</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      var ITEMS = [
+        {
+          id: 'btc', cat: 'krw', tag: 'KRW · BTC',
+          kpi: '134,820,000 KRW (+2.41%)', kpiClass: 'is-up',
+          title: '비트코인 (BTC/KRW) 실시간 호가',
+          desc: '국내 최대 원화 유동성을 바탕으로 좁은 호가 스프레드와 대량 지정가 체결을 지원합니다.',
+          meta: '24H 482,190백만', img: './img/term-control-room.jpg',
+          alt: '업비트 24시간 거래소 체결 관제 센터', ai: ''
+        },
+        {
+          id: 'eth', cat: 'krw', tag: 'KRW · ETH',
+          kpi: '4,615,000 KRW (-0.84%)', kpiClass: 'is-down',
+          title: '이더리움 (ETH/KRW) 마켓',
+          desc: '스마트 컨트랙트 생태계의 기준 자산을 원화로 즉시 매매하고 검증인 스테이킹과 연계합니다.',
+          meta: '24H 194,320백만', img: './img/term-datacenter-rack.jpg',
+          alt: '이더리움 노드 및 거래소 데이터센터 랙', ai: ''
+        },
+        {
+          id: 'sol', cat: 'staking', tag: 'STAKING · SOL',
+          kpi: '연 6.1% 추정 보상 (예시)', kpiClass: 'is-teal',
+          title: '솔라나 (SOL) 온체인 스테이킹',
+          desc: '콜드월렛 보안 환경 아래 위임 검증인 보상을 투명하게 정산받는 스테이킹 서비스입니다.',
+          meta: '예상 연보상 6.1%', img: './img/gen-crypto-security-hardware.jpg',
+          alt: 'AI 생성 이미지 — 온체인 스테이킹 키 보안 하드웨어', ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'xrp', cat: 'krw', tag: 'KRW · XRP',
+          kpi: '3,140 KRW (+1.62%)', kpiClass: 'is-up',
+          title: '리플 (XRP/KRW) 고빈도 마켓',
+          desc: '빠른 정산 속도와 높은 일일 회전율을 가진 주요 원화 마켓 종목입니다.',
+          meta: '24H 218,450백만', img: './img/term-control-room.jpg',
+          alt: '고빈도 체결 모니터링 관제 화면', ai: ''
+        },
+        {
+          id: 'ada', cat: 'staking', tag: 'STAKING · ADA',
+          kpi: '연 3.2% 추정 보상 (예시)', kpiClass: 'is-teal',
+          title: '에이다 (ADA) 안전 위임 스테이킹',
+          desc: '에포크 주기에 맞춰 자동으로 보상을 적립하며 언스테이킹 대기 부담을 낮춘 상품입니다.',
+          meta: '예상 연보상 3.2%', img: './img/term-datacenter-rack.jpg',
+          alt: '밸리데이터 노드 데이터센터 인프라', ai: ''
+        },
+        {
+          id: 'btc', cat: 'custody', tag: 'SECURITY · COLD WALLET',
+          kpi: '자산 80%+ 오프라인 분리 보관', kpiClass: 'is-teal',
+          title: '다중서명 콜드월렛 · 커스터디',
+          desc: '멀티시그 하드웨어 보안 모듈과 24/365 FDS 관제로 고객 예치 자산을 이중 보호합니다.',
+          meta: 'ISO/IEC 27001', img: './img/gen-crypto-security-hardware.jpg',
+          alt: 'AI 생성 이미지 — 다중서명 콜드월렛 보안 모듈', ai: 'AI 생성 이미지'
+        }
+      ];
+
+      var curCat = 'all';
+      var curQ = '';
+      var grid = document.getElementById('catGrid');
+      var countLabel = document.getElementById('countLabel');
+      var searchInput = document.getElementById('searchInput');
+
+      function render() {
+        var mode = root.getAttribute('data-mode') || 'light';
+        var list = ITEMS.filter(function (x) {
+          var okCat = curCat === 'all' || x.cat === curCat;
+          var okQ = !curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ) || x.tag.toLowerCase().includes(curQ);
+          return okCat && okQ;
+        });
+
+        countLabel.textContent = list.length + ' ITEMS (예시 데이터)';
+
+        if (!list.length) {
+          grid.innerHTML =
+            '<div class="up-panel" style="grid-column:1/-1;text-align:center;display:grid;gap:10px;justify-items:center;">' +
+              '<strong>검색 조건과 일치하는 종목이 없습니다</strong>' +
+              '<button type="button" class="btn-primary" id="resetBtn">전체 보기</button>' +
+            '</div>';
+          document.getElementById('resetBtn').addEventListener('click', function () {
+            curCat = 'all'; curQ = ''; searchInput.value = '';
+            document.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === 'all')); });
+            render();
+          });
+          return;
+        }
+
+        grid.innerHTML = list.map(function (x) {
+          return (
+            '<article class="item-card">' +
+              '<div class="item-cover">' +
+                '<img src="' + x.img + '" alt="' + x.alt + '" />' +
+                '<span class="item-tag num">' + x.tag + '</span>' +
+                (x.ai ? '<span class="ai-badge">' + x.ai + '</span>' : '') +
+              '</div>' +
+              '<div class="item-body">' +
+                '<div class="item-kpi num ' + x.kpiClass + '">' + x.kpi + '</div>' +
+                '<h2 class="item-title">' + x.title + '</h2>' +
+                '<p class="item-desc">' + x.desc + '</p>' +
+                '<div class="item-foot">' +
+                  '<span class="num" style="font-size:12px;color:var(--ink-muted);font-weight:700;">' + x.meta + '</span>' +
+                  '<a href="./kr-fin-upbit-detail.html?coin=' + x.id + '&mode=' + mode + '" class="btn-primary">호가 보기 ›</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.f-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+      searchInput.addEventListener('input', function (e) { curQ = e.target.value.trim().toLowerCase(); render(); });
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

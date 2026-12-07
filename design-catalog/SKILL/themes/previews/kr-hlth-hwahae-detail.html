@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화해 (Hwahae) — 전성분 안전도 · 피부타입별 리뷰 상세 (kr-hlth-hwahae)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-ledger: #F7F7F7;
+      --surface-soft: #F2F2F2;
+      --surface-teal-tint: #F7FDFD;
+      --surface-teal-soft: #D5F6F6;
+      --ink: #1E1E1E;
+      --ink-body: #353535;
+      --ink-muted: #595959;
+      --hairline: #D8D8D8;
+      --hairline-soft: #E8E8E8;
+      --teal: #00A5AA;
+      --teal-bright: #19D7D2;
+      --teal-ink: #007276;
+      --violet: #6B3DB8;
+      --violet-soft: #EBE1FA;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-card: 8px;
+      --r-sm: 4px;
+      --r-pill: 99999px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #121415;
+      --surface-ledger: #1C1F21;
+      --surface-soft: #24282B;
+      --surface-teal-tint: #132526;
+      --surface-teal-soft: #173638;
+      --ink: #F4F6F6;
+      --ink-body: #DCDFE0;
+      --ink-muted: #A6AEAF;
+      --hairline: #2E3336;
+      --hairline-soft: #282D30;
+      --teal-ink: #46E1DC;
+      --violet: #CBB2FF;
+      --violet-soft: #2C2142;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .hwahae-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline-soft); }
+    .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .teal-drop { width: 24px; height: 24px; border-radius: 50% 50% 50% 4px; background: linear-gradient(135deg, var(--teal-bright), var(--teal)); flex-shrink: 0; }
+    .header-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a { min-height: 44px; padding: 0 12px; border-radius: var(--r-card); font-size: 14px; font-weight: 600; color: var(--ink-body); display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .header-nav a[aria-current="page"] { color: var(--teal-ink); font-weight: 800; border-bottom-color: var(--teal); border-radius: var(--r-card) var(--r-card) 0 0; }
+    .btn-teal-cta { min-height: 44px; padding: 0 18px; border-radius: var(--r-card); background: #00767A; color: #FFFFFF; border: 1px solid #00767A; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    html[data-mode="dark"] .btn-teal-cta { background: var(--teal-bright); color: #0F172A; border-color: var(--teal-bright); }
+
+    .ledger-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .crumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-muted); }
+
+    .detail-hero { display: grid; grid-template-columns: 0.96fr 1.04fr; gap: 28px; align-items: start; }
+    .gallery-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .gallery-main { background: var(--surface-ledger); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; }
+    .gallery-main img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .gallery-cap { padding: 11px 14px; font-size: 12px; color: var(--ink-muted); background: var(--canvas); border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .thumb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .thumb-btn { border-radius: var(--r-card); overflow: hidden; border: 2px solid var(--hairline); background: var(--surface-ledger); min-height: 44px; }
+    .thumb-btn.is-active { border-color: var(--teal); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .inspector-box { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 26px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .award-tag { display: inline-flex; width: fit-content; padding: 4px 10px; border-radius: var(--r-sm); background: var(--violet-soft); color: var(--violet); font-size: 12px; font-weight: 700; }
+    .inspector-box h1 { font-size: clamp(21px, 2.4vw, 28px); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+
+    .safety-box { background: var(--surface-teal-tint); border: 1px solid var(--teal); border-radius: var(--r-card); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .metrics-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .metric-cell { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 10px 12px; }
+    .metric-cell span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+    .metric-cell strong { font-size: 19px; font-weight: 800; color: var(--teal-ink); }
+
+    .opt-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+    .skin-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .skin-pill { min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface-ledger); border: 1px solid var(--hairline); font-size: 13px; font-weight: 600; color: var(--ink-body); }
+    .skin-pill[aria-pressed="true"] { background: var(--teal-bright); border-color: var(--teal); color: #0D2222; font-weight: 700; }
+
+    .cta-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+    .btn-outline { min-height: 46px; padding: 0 14px; border-radius: var(--r-card); border: 1px solid var(--hairline); background: var(--surface-ledger); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .alt-list { display: flex; flex-direction: column; gap: 20px; }
+    .alt-block { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; background: var(--surface-ledger); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 24px; }
+    .alt-block.is-rev .alt-media { order: 2; }
+    .alt-media { border-radius: var(--r-card); overflow: hidden; border: 1px solid var(--hairline); background: var(--canvas); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .alt-cap { padding: 8px 12px; font-size: 11.5px; color: var(--ink-muted); border-top: 1px solid var(--hairline-soft); background: var(--canvas); }
+    .alt-copy { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .alt-copy h2 { font-size: 20px; font-weight: 800; }
+    .alt-copy p { font-size: 14.5px; color: var(--ink-body); line-height: 1.65; }
+
+    .spec-wrap { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 24px; overflow-x: auto; }
+    .spec-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--hairline-soft); text-align: left; font-size: 13.5px; }
+    .spec-table th { width: 180px; background: var(--surface-ledger); color: var(--ink-muted); font-weight: 700; }
+
+    .hwahae-footer { border-top: 1px solid var(--hairline); background: var(--surface-ledger); padding: 24px; font-size: 13px; color: var(--ink-muted); }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .detail-hero, .alt-block { grid-template-columns: 1fr; }
+      .alt-block.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .header-nav { order: 3; width: 100%; border-top: 1px solid var(--hairline-soft); padding-top: 4px; }
+      .ledger-wrap { padding: 20px 16px 56px; gap: 24px; }
+      .inspector-box, .alt-block { padding: 18px; }
+      .metrics-3, .cta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hwahae-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-hwahae.html" class="brand-logo">
+        <span class="teal-drop" aria-hidden="true"></span>
+        화해 (Hwahae)
+      </a>
+      <nav class="header-nav" aria-label="화해 주요 페이지">
+        <a href="./kr-hlth-hwahae.html">홈 · 성분 원장</a>
+        <a href="./kr-hlth-hwahae-category.html">랭킹 · 카탈로그</a>
+        <a href="./kr-hlth-hwahae-detail.html?item=ampoule" aria-current="page">전성분 상세</a>
+        <a href="./kr-hlth-hwahae-company.html">리뷰 검증 · 소개</a>
+      </nav>
+      <a href="./kr-hlth-hwahae-category.html" class="btn-teal-cta">랭킹 전체 보기</a>
+    </div>
+  </header>
+
+  <main class="ledger-wrap">
+    <nav class="crumb" aria-label="브레드크럼">
+      <a href="./kr-hlth-hwahae.html">화해 홈</a>
+      <span>/</span>
+      <a href="./kr-hlth-hwahae-category.html">랭킹 · 카탈로그</a>
+      <span>/</span>
+      <strong id="crumbSkin" style="color:var(--ink);">민감성 추천</strong>
+      <span>/</span>
+      <span id="crumbName">저분자 히알루론 수분 진정 앰플 50ml</span>
+    </nav>
+
+    <section class="detail-hero" aria-label="제품 이미지 및 피부타입 적합도 분석">
+      <div class="gallery-col">
+        <figure class="gallery-main">
+          <img id="mainImg" src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 저분자 히알루론 수분 진정 앰플 스튜디오 컷" />
+          <figcaption class="gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · 보태니컬 스킨케어 앰플 (01/03)</span>
+            <span class="tabular" style="font-weight:700;color:var(--teal-ink);">예시 데이터</span>
+          </figcaption>
+        </figure>
+        <div class="thumb-grid" id="thumbGrid" role="group" aria-label="제품 이미지 3종"></div>
+      </div>
+
+      <div class="inspector-box">
+        <span class="award-tag" id="awardBadge">2026 화해 뷰티 어워드 · 에센스/앰플 1위</span>
+        <div>
+          <p id="brandName" style="font-size:12.5px;font-weight:700;color:var(--teal-ink);margin-bottom:4px;">BOTANIC PURE</p>
+          <h1 id="prodTitle">저분자 히알루론 수분 진정 앰플 50ml</h1>
+          <div class="tabular" style="display:flex;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap;">
+            <strong id="prodRating" style="font-size:26px;font-weight:800;">★ 4.82</strong>
+            <span id="prodMeta" style="font-size:13.5px;color:var(--ink-muted);">리뷰 14,820건 · 정가 28,000원</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="opt-label">1. 내 피부타입별 성분 적합도 시뮬레이터</span>
+          <div class="skin-pills" id="skinPills" role="group" aria-label="피부타입 선택">
+            <button type="button" class="skin-pill" data-skin="all" aria-pressed="true">전체 피부</button>
+            <button type="button" class="skin-pill" data-skin="sensitive" aria-pressed="false">민감성</button>
+            <button type="button" class="skin-pill" data-skin="dry" aria-pressed="false">건성</button>
+            <button type="button" class="skin-pill" data-skin="oily" aria-pressed="false">지성·복합성</button>
+          </div>
+        </div>
+
+        <div class="safety-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:14px;color:var(--teal-ink);" id="skinTitle">전체 피부 · EWG 1~2 안전 92%</strong>
+            <span class="tabular" style="font-size:12px;font-weight:700;color:var(--teal-ink);" id="cautionTag">20가지 주의성분 0개</span>
+          </div>
+          <div class="metrics-3 tabular">
+            <div class="metric-cell"><span>피부 만족도</span><strong id="mMatch">94%</strong></div>
+            <div class="metric-cell"><span>자극 없음</span><strong id="mGentle">97%</strong></div>
+            <div class="metric-cell"><span>재구매 의사</span><strong id="mRepurchase">81%</strong></div>
+          </div>
+          <p id="skinNote" style="font-size:13px;color:var(--ink-body);">
+            "끈적임 없이 흡수되어 사계절 수분 루틴으로 자극 없이 사용하기 좋습니다." (예시 데이터)
+          </p>
+        </div>
+
+        <div>
+          <span class="opt-label">2. 성분 집중 필터 (Active Ingredient Focus)</span>
+          <div class="skin-pills" id="ingFocusPills" role="group" aria-label="성분 집중 필터">
+            <button type="button" class="skin-pill" data-focus="전체 핵심 성분 (EWG 1~2등급)" aria-pressed="true">전체 핵심 성분</button>
+            <button type="button" class="skin-pill" data-focus="수분 자석 (소듐하이알루로네이트)" aria-pressed="false">수분·보습 집중</button>
+            <button type="button" class="skin-pill" data-focus="장벽 진정 (판테놀·마데카소사이드)" aria-pressed="false">진정·장벽 집중</button>
+          </div>
+        </div>
+
+        <div class="cta-grid">
+          <a href="./kr-hlth-hwahae-company.html" class="btn-outline">EWG 검증 기준 보기</a>
+          <button type="button" id="saveRoutineBtn" class="btn-teal-cta" style="min-height:46px;">내 피부타입 루틴에 저장</button>
+        </div>
+        <div id="saveToast" style="font-size:12.5px;font-weight:700;color:var(--teal-ink);min-height:18px;" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="alt-list" aria-label="전성분 안전도 및 제형 상세 분석">
+      <article class="alt-block">
+        <figure class="alt-media">
+          <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — EWG 1~2등급 안전 원료로 배합한 보태니컬 스킨케어" />
+          <figcaption class="alt-cap">AI 생성 이미지 · 01. 20가지 주의성분 및 알레르기 유발 25종 배제 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--teal-ink);">01 · CLEAN INGREDIENT LEDGER</span>
+          <h2>EWG 1~2등급 원료 92% · 20가지 주의성분 0개 검증</h2>
+          <p>화해 성분 분석 기준에 따라 인공향료, 파라벤, 에센셜 오일 등 민감성 피부에 부담을 줄 수 있는 20가지 주의성분을 전면 배제했습니다.</p>
+        </div>
+      </article>
+
+      <article class="alt-block is-rev">
+        <figure class="alt-media">
+          <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — 스포이드에서 떨어지는 고순도 저분자 히알루론 세럼 방울" />
+          <figcaption class="alt-cap">AI 생성 이미지 · 02. 저분자·고분자 8중 수분 레이어링 매크로 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--teal-ink);">02 · TEXTURE &amp; MOISTURE PENETRATION</span>
+          <h2>겉돌지 않고 속건조를 채우는 8중 히알루론 매트릭스</h2>
+          <p>저분자 소듐하이알루로네이트가 각질층 깊숙이 수분을 공급하고 판테놀이 수분 증발을 막아 지성·복합성 피부도 번들거림 없이 사용할 수 있습니다.</p>
+        </div>
+      </article>
+
+      <article class="alt-block">
+        <figure class="alt-media">
+          <img src="./img/prd-storage-case.jpg" alt="빛과 산화를 차단하는 위생 리필 파우치 및 전용 보관 케이스" />
+          <figcaption class="alt-cap">03. 약산성 pH 5.5 안정성 유지 및 위생 보관 가이드 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--violet);">03 · STABILITY &amp; REAL REVIEW AUDIT</span>
+          <h2>14,820건 실사용자 리뷰 교차 검증 및 pH 밸런스</h2>
+          <p>어뷰징 필터링을 통과한 실사용자 리뷰에서 97%가 "자극 없음"으로 응답했으며, 개봉 후에도 약산성 pH 5.5 안정성을 유지하도록 설계되었습니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="spec-wrap" aria-label="전성분 구성 및 안전성 스펙표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;">
+        <h2 style="font-size:19px;font-weight:800;">전성분 등급 · 피부타입별 검증 스펙표</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="spec-table tabular">
+        <tbody>
+          <tr><th scope="row">EWG 안전 등급</th><td>1~2등급 안전 (24개 · 92%) / 3등급 (2개 · 8%) / 위험 (0개)</td></tr>
+          <tr><th scope="row">20가지 주의성분</th><td>0개 (무첨가) · 식약처 고시 알레르기 유발 25종 0개</td></tr>
+          <tr><th scope="row">핵심 기능성 성분</th><td>소듐하이알루로네이트, 판테놀(B5), 마데카소사이드, 베타글루칸</td></tr>
+          <tr><th scope="row">권장 사용 루틴</th><td>세안 후 토너 다음 단계에서 스포이드 2~3방울 도포 (아침/저녁)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="hwahae-footer">
+    <div class="footer-inner">
+      <div><strong>화해 (Hwahae)</strong> · 전성분 상세 · 예시 데이터 · Sample dataset</div>
+      <div class="tabular">Pretendard Variable · #00A5AA / #19D7D2 / #6B3DB8</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const CATALOG = {
+        ampoule: {
+          skinTag: '민감성 추천', award: '2026 화해 뷰티 어워드 · 에센스/앰플 1위',
+          brand: 'BOTANIC PURE', title: '저분자 히알루론 수분 진정 앰플 50ml',
+          rating: '★ 4.82', meta: '리뷰 14,820건 · 정가 28,000원',
+          thumbs: [
+            { img: './img/gen-botanical-skincare.jpg', alt: 'AI 생성 이미지 — 저분자 히알루론 수분 진정 앰플 스튜디오 컷', cap: 'AI 생성 이미지 · 보태니컬 스킨케어 앰플 (01/03)' },
+            { img: './img/gen-serum-dropper-macro.jpg', alt: 'AI 생성 이미지 — 수분 앰플 스포이드 제형 매크로', cap: 'AI 생성 이미지 · 수분 텍스처 매크로 (02/03)' },
+            { img: './img/prd-storage-case.jpg', alt: '위생 보관 케이스와 리필 파우치 구성', cap: '리필 및 보관 케이스 구성 (03/03)' }
+          ]
+        },
+        dropper: {
+          skinTag: '지성·복합성 추천', award: '2026 화해 급상승 랭킹 · 진정 세럼 2위',
+          brand: 'DERMA RATIO', title: '시카 마데카소사이드 스포이드 진정 세럼 40ml',
+          rating: '★ 4.69', meta: '리뷰 7,280건 · 정가 24,500원',
+          thumbs: [
+            { img: './img/gen-serum-dropper-macro.jpg', alt: 'AI 생성 이미지 — 시카 마데카소사이드 스포이드 매크로', cap: 'AI 생성 이미지 · 시카 스포이드 매크로 (01/03)' },
+            { img: './img/gen-botanical-skincare.jpg', alt: 'AI 생성 이미지 — 병풀 추출물 보태니컬 세럼', cap: 'AI 생성 이미지 · 병풀 원료 컷 (02/03)' },
+            { img: './img/ed-ceramic-craft.jpg', alt: '자연 원료 배합을 표현한 세라믹 오브제 연출', cap: '클린 포뮬러 연출 (03/03)' }
+          ]
+        },
+        cream: {
+          skinTag: '건성 추천', award: '2026 화해 베스트 · 장벽 크림 3위',
+          brand: 'BARRIER LAB', title: '판테놀 5% 베리어 릴리프 수분 크림 80ml',
+          rating: '★ 4.74', meta: '리뷰 9,410건 · 정가 31,000원',
+          thumbs: [
+            { img: './img/ed-ceramic-craft.jpg', alt: '고보습 판테놀 베리어 크림의 세라믹 패키지 연출', cap: '베리어 크림 연출 컷 (01/03)' },
+            { img: './img/gen-botanical-skincare.jpg', alt: 'AI 생성 이미지 — 판테놀 보태니컬 원료 배합', cap: 'AI 생성 이미지 · 보습 포뮬라 (02/03)' },
+            { img: './img/prd-storage-case.jpg', alt: '리필 호환 위생 보관 케이스', cap: '위생 보관 케이스 (03/03)' }
+          ]
+        }
+      };
+
+      const itemKey = (new URLSearchParams(window.location.search).get('item') || 'ampoule').toLowerCase();
+      const info = CATALOG[itemKey] || CATALOG.ampoule;
+
+      document.getElementById('crumbSkin').textContent = info.skinTag;
+      document.getElementById('crumbName').textContent = info.title;
+      document.getElementById('awardBadge').textContent = info.award;
+      document.getElementById('brandName').textContent = info.brand;
+      document.getElementById('prodTitle').textContent = info.title;
+      document.getElementById('prodRating').textContent = info.rating;
+      document.getElementById('prodMeta').textContent = info.meta;
+
+      const mainImg = document.getElementById('mainImg');
+      const mainCap = document.getElementById('mainCap');
+      const thumbGrid = document.getElementById('thumbGrid');
+
+      function setThumb(idx) {
+        const t = info.thumbs[idx] || info.thumbs[0];
+        mainImg.src = t.img;
+        mainImg.alt = t.alt;
+        mainCap.textContent = t.cap;
+        thumbGrid.querySelectorAll('.thumb-btn').forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
+      }
+      thumbGrid.innerHTML = info.thumbs.map(function (t, i) {
+        return '<button type="button" class="thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-ti="' + i + '" aria-label="이미지 ' + (i + 1) + '"><img src="' + t.img + '" alt="' + t.alt + '" /></button>';
+      }).join('');
+      thumbGrid.querySelectorAll('[data-ti]').forEach(function (b) {
+        b.addEventListener('click', function () { setThumb(Number(b.dataset.ti)); });
+      });
+      setThumb(0);
+
+      const SKIN_STATS = {
+        all: { title: '전체 피부 · EWG 1~2 안전 92%', caution: '20가지 주의성분 0개', match: '94%', gentle: '97%', rep: '81%', note: '"끈적임 없이 흡수되어 사계절 수분 루틴으로 자극 없이 사용하기 좋습니다." (예시 데이터)' },
+        sensitive: { title: '민감성 피부 · 자극 성분 제로 검증', caution: '알레르기 유발 0개', match: '96%', gentle: '99%', rep: '88%', note: '"인공향료와 에센셜 오일이 없어 피부가 예민해진 날에도 따가움 없이 진정됩니다." (예시 데이터)' },
+        dry: { title: '건성 피부 · 수분 유지 적합도', caution: '건조 알코올 0개', match: '91%', gentle: '98%', rep: '84%', note: '"저분자 히알루론산 레이어링으로 크림 전 단계에서 속당김을 잡아줍니다." (예시 데이터)' },
+        oily: { title: '지성·복합성 · 산뜻한 흡수력', caution: '모공 막힘 성분 0개', match: '95%', gentle: '96%', rep: '83%', note: '"유분기 없는 워터리 제형이라 T존 번들거림 없이 수분만 채워줍니다." (예시 데이터)' }
+      };
+
+      let selSkin = 'all';
+      let selFocus = '전체 핵심 성분 (EWG 1~2등급)';
+
+      document.querySelectorAll('[data-skin]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selSkin = btn.dataset.skin;
+          document.querySelectorAll('[data-skin]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          const s = SKIN_STATS[selSkin];
+          document.getElementById('skinTitle').textContent = s.title;
+          document.getElementById('cautionTag').textContent = s.caution;
+          document.getElementById('mMatch').textContent = s.match;
+          document.getElementById('mGentle').textContent = s.gentle;
+          document.getElementById('mRepurchase').textContent = s.rep;
+          document.getElementById('skinNote').textContent = s.note;
+        });
+      });
+
+      document.querySelectorAll('[data-focus]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selFocus = btn.dataset.focus;
+          document.querySelectorAll('[data-focus]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        });
+      });
+
+      document.getElementById('saveRoutineBtn').addEventListener('click', function () {
+        document.getElementById('saveToast').textContent = '내 피부타입 루틴에 저장되었습니다 · [' + SKIN_STATS[selSkin].title + '] / ' + selFocus + ' (예시 데이터)';
+      });
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

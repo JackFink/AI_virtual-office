@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRAVA — 종목 · 구간 · 챌린지 텔레메트리 카탈로그 (gl-hlth-strava)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #F7F7FA;
+      --panel: #FFFFFF;
+      --stone: #F2F2F0;
+      --ink: #21211F;
+      --charcoal: #43423F;
+      --muted: #64635E;
+      --hairline: #E0E0DE;
+      --blaze: #FC5200;
+      --blaze-safe: #C23E00;
+      --blaze-soft: rgba(252, 82, 0, 0.12);
+      --beacon-blue: #0060D0;
+      --charcoal-band: #21211F;
+      --charcoal-ink: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --canvas: #141413;
+      --panel: #21211F;
+      --stone: #2B2B28;
+      --ink: #FAFAFA;
+      --charcoal: #D8D8D2;
+      --muted: #B0AEA8;
+      --hairline: #383834;
+      --blaze: #FC5200;
+      --blaze-safe: #C23E00;
+      --blaze-soft: rgba(252, 82, 0, 0.18);
+      --beacon-blue: #5AA3FF;
+      --charcoal-band: #181816;
+      --charcoal-ink: #FAFAFA;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Noto Sans KR", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { margin: 0; word-break: keep-all; }
+    .condensed { font-family: "Barlow Condensed", "Noto Sans Condensed", Pretendard, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    img { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    .strava-nav { position: sticky; top: 0; z-index: 40; background: var(--panel); border-bottom: 1px solid var(--hairline); }
+    .strava-nav-inner { max-width: 1280px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .strava-wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: "Barlow Condensed", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: 0.04em; color: var(--blaze); flex-shrink: 0; }
+    .strava-mark-svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .nav-menu { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .nav-menu a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--charcoal); border-radius: 4px; white-space: nowrap; }
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { background: var(--stone); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-blaze-cta { min-height: 44px; padding: 0 20px; border-radius: 4px; background: var(--blaze-safe); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--stone); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--panel); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 4px; background: var(--stone); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 700; }
+
+    /* Hero & Filters */
+    .cat-hero { padding: 40px 0 28px; }
+    .hero-box { background: var(--panel); border: 1px solid var(--hairline); border-radius: 8px; padding: 28px; }
+    .kicker-bar { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blaze-safe); }
+    .kicker-accent { width: 18px; height: 3px; background: var(--blaze); display: inline-block; }
+    .hero-h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 800; line-height: 1.04; text-transform: uppercase; margin: 12px 0 10px; }
+    .hero-lead { font-size: 15.5px; color: var(--charcoal); max-width: 58ch; }
+
+    .filter-strip { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .tab-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sport-tab { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--stone); font-size: 13.5px; font-weight: 700; color: var(--charcoal); }
+    .sport-tab.is-active { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+    .search-inp { width: 280px; max-width: 100%; height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--canvas); font-size: 14px; }
+
+    /* Grid */
+    .grid-band { padding: 8px 0 48px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .seg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .seg-card { background: var(--panel); border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .seg-img-wrap { border-bottom: 1px solid var(--hairline); background: var(--stone); }
+    .seg-img-wrap img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-cap { padding: 6px 14px; font-size: 11px; color: var(--muted); background: var(--stone); border-top: 1px solid var(--hairline); }
+    .seg-body { padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .seg-tag { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blaze-safe); }
+    .seg-body h2 { font-size: 20px; font-weight: 800; line-height: 1.25; }
+    .seg-body p { font-size: 13.5px; color: var(--charcoal); }
+    .seg-foot { padding: 0 20px 20px; }
+    .seg-metrics { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hairline); font-size: 13.5px; }
+    .kom-pill { padding: 3px 8px; border-radius: 4px; background: var(--blaze); color: #181816; font-size: 12px; font-weight: 800; }
+
+    /* Telemetry Table */
+    .table-band { padding: 16px 0 64px; }
+    .table-panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 8px; padding: 24px; }
+    .table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--hairline); border-radius: 4px; }
+    .st-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    .st-table th, .st-table td { padding: 14px 16px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .st-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--stone); }
+
+    .strava-footer { border-top: 1px solid var(--hairline); padding: 28px 0 48px; font-size: 13px; color: var(--muted); }
+    .footer-flex { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 700; color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .seg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .nav-menu, .nav-actions .btn-blaze-cta { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .container, .strava-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .seg-grid { grid-template-columns: 1fr; }
+      .search-inp { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="strava-nav">
+    <div class="strava-nav-inner">
+      <a href="./gl-hlth-strava.html" class="strava-wordmark" aria-label="STRAVA">
+        <svg class="strava-mark-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10.8 2L4.2 15h3.9l2.7-5.4 2.7 5.4h3.9L10.8 2zm5.6 13l-1.9 3.8L12.6 15H9.6l4.9 9 4.9-9h-3z"/>
+        </svg>
+        <span>STRAVA</span>
+      </a>
+      <nav aria-label="Strava Navigation">
+        <ul class="nav-menu">
+          <li><a href="./gl-hlth-strava.html">HUD 홈</a></li>
+          <li><a href="./gl-hlth-strava-category.html" aria-current="page">종목·챌린지</a></li>
+          <li><a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a></li>
+          <li><a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="./gl-hlth-strava-detail.html?item=namsan-loop" class="btn-blaze-cta">구간 기록 보기</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-strava.html">HUD 홈</a>
+        <a href="./gl-hlth-strava-category.html">종목·챌린지</a>
+        <a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a>
+        <a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="cat-hero">
+      <div class="container">
+        <div class="hero-box">
+          <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span>Top Sports · Segments &amp; Challenges Index</span></span>
+          <h1 class="hero-h1 condensed">Running, Cycling &amp; Elevation Challenges.</h1>
+          <p class="hero-lead">
+            종목별 주요 구간(Segment), 월간 지구력 챌린지, 고도 상승 목표를 검색하고 구간별 심박 존·페이스 상세 데이터를 확인하세요. (Sample dataset / 예시 데이터)
+          </p>
+
+          <div class="filter-strip">
+            <div class="tab-row" role="tablist" aria-label="종목 필터">
+              <button type="button" class="sport-tab is-active" data-cat="all">전체 종목</button>
+              <button type="button" class="sport-tab" data-cat="run">Running</button>
+              <button type="button" class="sport-tab" data-cat="cycle">Cycling</button>
+              <button type="button" class="sport-tab" data-cat="trail">Trail · Climb</button>
+            </div>
+            <div>
+              <label for="stSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">종목 및 구간 검색</label>
+              <input type="search" id="stSearch" class="search-inp" placeholder="남산, 그란폰도, 성산, 100K 검색..." />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-band" aria-label="세그먼트 및 챌린지 그리드">
+      <div class="container">
+        <div class="status-row">
+          <span class="tabular" id="segCount">6개 구간·챌린지</span>
+          <span>Sample dataset / 예시 데이터 · 카드를 클릭하면 고도 및 심박 존 상세 페이지로 이동합니다</span>
+        </div>
+        <div class="seg-grid" id="segGrid"></div>
+      </div>
+    </section>
+
+    <section class="table-band" aria-label="세그먼트 텔레메트리 요약 테이블">
+      <div class="container">
+        <div class="table-panel">
+          <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span>Split Telemetry Ledger · Sample dataset / 예시 데이터</span></span>
+          <h2 style="font-size:24px;font-weight:800;margin-top:8px;">주요 구간 &amp; 챌린지 텔레메트리 비교</h2>
+          <div class="table-wrap">
+            <table class="st-table tabular">
+              <thead>
+                <tr>
+                  <th>구간 / 챌린지</th>
+                  <th>종목</th>
+                  <th>거리 / 고도</th>
+                  <th>목표 페이스 / PR</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="./gl-hlth-strava-detail.html?item=namsan-loop" style="text-decoration:underline;"><strong>Namsan South Loop · #04</strong></a></td>
+                  <td>Cycling / Uphill</td>
+                  <td>1.82 km · Avg 6.4%</td>
+                  <td>PR 05:12</td>
+                </tr>
+                <tr>
+                  <td><a href="./gl-hlth-strava-detail.html?item=dawn-coastal-ride" style="text-decoration:underline;"><strong>Gran Fondo 130 km</strong></a></td>
+                  <td>Cycling</td>
+                  <td>130.0 km · +1,850 m</td>
+                  <td>31.5 km/h</td>
+                </tr>
+                <tr>
+                  <td><a href="./gl-hlth-strava-detail.html?item=seongsan-trail" style="text-decoration:underline;"><strong>제주 성산 트레일 어센트</strong></a></td>
+                  <td>Trail · Climb</td>
+                  <td>12.8 km · +640 m</td>
+                  <td>5:48 /km</td>
+                </tr>
+                <tr>
+                  <td><a href="./gl-hlth-strava-detail.html?item=monthly-100k" style="text-decoration:underline;"><strong>Monthly 100K Consistency</strong></a></td>
+                  <td>Running</td>
+                  <td>100.0 km 목표</td>
+                  <td>4:12 /km</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="strava-footer">
+    <div class="container footer-flex">
+      <span><strong>STRAVA</strong> — 종목·챌린지 카탈로그 (`gl-hlth-strava` · Sample dataset)</span>
+      <div class="footer-links">
+        <a href="./gl-hlth-strava.html">HUD 홈</a>
+        <a href="./gl-hlth-strava-category.html">종목·챌린지</a>
+        <a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a>
+        <a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var SEGMENTS = [
+        {
+          id: 'namsan-loop',
+          cat: 'cycle',
+          tag: 'CYCLING SEGMENT · #04',
+          title: 'Namsan South Loop Uphill',
+          desc: '평균 경사도 6.4%의 도심 업힐 대표 구간으로 PR 기록과 Zone 4 역치 파워를 추적합니다.',
+          dist: '1.82 km · +116 m',
+          badge: 'PR · 05:12',
+          img: './img/gen-endurance-cyclist-dawn.jpg',
+          alt: 'AI 생성 이미지 — 새벽 도로를 오르는 업힐 사이클링 퍼포먼스 비주얼',
+          isAi: true
+        },
+        {
+          id: 'dawn-coastal-ride',
+          cat: 'cycle',
+          tag: 'GRAN FONDO · 130 KM',
+          title: '새벽 해안 그란폰도 130 km',
+          desc: '장거리 지구력 라이딩을 위한 214km 주간 누적 블록과 Zone 2~3 파워 유지 챌린지.',
+          dist: '130.0 km · +1,850 m',
+          badge: '31.5 km/h',
+          img: './img/jeju-seongsan.jpg',
+          alt: '해안 절벽과 오르막 도로가 이어진 그란폰도 사이클링 루트',
+          isAi: false
+        },
+        {
+          id: 'seongsan-trail',
+          cat: 'trail',
+          tag: 'WALKING & TRAIL · JEJU',
+          title: '제주 성산 · 오름 트레일 어센트',
+          desc: '거친 화산송이 오르막과 능선 구간에서 고도 획득량과 수직 상승 속도를 분석합니다.',
+          dist: '12.8 km · +640 m',
+          badge: '5:48 /km',
+          img: './img/jeju-seongsan.jpg',
+          alt: '제주 성산일출봉 해안 능선과 트레일 러닝 코스',
+          isAi: false
+        },
+        {
+          id: 'monthly-100k',
+          cat: 'run',
+          tag: 'RUNNING CHALLENGE · 100K',
+          title: 'Monthly 100K Consistency',
+          desc: '월 누적 100km 달성을 목표로 주간 마일리지와 평균 심박 안정도를 유지하는 글로벌 러닝 챌린지.',
+          dist: '78.4 / 100 km',
+          badge: '4:12 /km',
+          img: './img/jeju-forest.jpg',
+          alt: '숲길 러닝 트레일과 주간 마일리지 훈련 코스',
+          isAi: false
+        },
+        {
+          id: 'hr-recovery-sync',
+          cat: 'run',
+          tag: 'MAPS & RECOVERY · ZONE 2',
+          title: '포레스트 루트 & 심박 존 동기화',
+          desc: '고강도 Z5 스프린트 후 숲길 Zone 2 유산소 회복 러닝과 Beacon 안전 위치 공유를 결합합니다.',
+          dist: 'Z2 28% · 164 bpm',
+          badge: 'Route #0060D0',
+          img: './img/jeju-forest.jpg',
+          alt: '조용한 숲길 러닝 코스 및 루트 히트맵 구간',
+          isAi: false
+        },
+        {
+          id: 'elevation-2000',
+          cat: 'trail',
+          tag: 'CLIMBING CHALLENGE · 2,000M',
+          title: 'Elevation 2,000m Climb',
+          desc: '누적 획득 고도 2,000m 달성 배지와 업힐 구간별 경사도·케이던스 스플릿을 기록합니다.',
+          dist: '1,420 / 2,000 m',
+          badge: '71% 달성',
+          img: './img/gen-endurance-cyclist-dawn.jpg',
+          alt: 'AI 생성 이미지 — 고도 상승 챌린지 도로를 주행하는 지구력 사이클리스트',
+          isAi: true
+        }
+      ];
+
+      var p = new URLSearchParams(window.location.search || '');
+      var initCat = p.get('cat') || 'all';
+      if (['all', 'run', 'cycle', 'trail'].indexOf(initCat) === -1) initCat = 'all';
+      var state = { cat: initCat, q: '' };
+
+      var grid = document.getElementById('segGrid');
+      var countEl = document.getElementById('segCount');
+      var searchEl = document.getElementById('stSearch');
+
+      function syncTabs() {
+        document.querySelectorAll('.sport-tab').forEach(function (t) {
+          t.classList.toggle('is-active', t.dataset.cat === state.cat);
+        });
+      }
+
+      function render() {
+        var list = SEGMENTS.filter(function (s) {
+          if (state.cat !== 'all' && s.cat !== state.cat) return false;
+          if (state.q) {
+            var hay = (s.title + ' ' + s.desc + ' ' + s.tag).toLowerCase();
+            if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = list.length + '개 구간·챌린지';
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;color:var(--muted);">검색 조건에 맞는 예시 데이터 구간이 없습니다.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (s) {
+          var aiCap = s.isAi ? '<div class="ai-cap">AI 생성 이미지 · Athletic Performance Study</div>' : '';
+          return (
+            '<article class="seg-card">' +
+              '<div>' +
+                '<a href="./gl-hlth-strava-detail.html?item=' + s.id + '" class="seg-img-wrap" style="display:block;">' +
+                  '<img src="' + s.img + '" alt="' + s.alt + '" />' +
+                  aiCap +
+                '</a>' +
+                '<div class="seg-body">' +
+                  '<span class="seg-tag">' + s.tag + '</span>' +
+                  '<h2><a href="./gl-hlth-strava-detail.html?item=' + s.id + '">' + s.title + '</a></h2>' +
+                  '<p>' + s.desc + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="seg-foot">' +
+                '<div class="seg-metrics tabular">' +
+                  '<span style="color:var(--muted);">' + s.dist + '</span>' +
+                  '<span class="kom-pill">' + s.badge + '</span>' +
+                '</div>' +
+                '<a href="./gl-hlth-strava-detail.html?item=' + s.id + '" class="btn-blaze-cta" style="width:100%;">구간 텔레메트리 분석 →</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.sport-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.cat = btn.dataset.cat;
+          syncTabs();
+          render();
+        });
+      });
+
+      searchEl.addEventListener('input', function (e) {
+        state.q = e.target.value.trim();
+        render();
+      });
+
+      syncTabs();
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

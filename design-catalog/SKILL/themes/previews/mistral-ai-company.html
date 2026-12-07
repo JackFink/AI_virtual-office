@@ -1,248 +1,231 @@
 <!DOCTYPE html>
-<html lang="ko" data-mode="light" data-view="web">
+<html lang="en" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 연구소 소개 — MISTRAL LAB (mistral-ai)</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+  <title>Paris Lab &amp; Company — Mistral AI</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+    <style>
     :root, html[data-mode="light"] {
-      --bg-base: #FBFBF8;
-      --bg-subtle: #F5F2E6;
-      --bg-card: #FFFFFF;
-      --text-main: #1F1F1F;
-      --text-muted: #57534E;
-      --border: #D8D2C0;
-      --primary: #C23B06;
-      --primary-text: #FFFFFF;
-      --danger: #B91C1C;
+      --canvas: #FAF9F5;
+      --cream: #F5F2E6;
+      --card: #FFFFFF;
+      --ink: #1E1E1D;
+      --body: #3E3D3A;
+      --muted: #57534E;
+      --hairline: #D8D2C0;
+      --orange: #FF7000;
+      --orange-deep: #C23B06;
+      --on-orange: #1E1E1D;
     }
+
     html[data-mode="dark"] {
-      --bg-base: #171614;
-      --bg-subtle: #22201C;
-      --bg-card: #2C2924;
-      --text-main: #FBFBF8;
-      --text-muted: #C4BEB0;
-      --border: #3B3730;
-      --primary: #FA520F;
-      --primary-text: #171614;
-      --danger: #F87171;
+      --canvas: #171614;
+      --cream: #22201C;
+      --card: #1F1E1A;
+      --ink: #FAF9F5;
+      --body: #DDD9CE;
+      --muted: #C4BEB0;
+      --hairline: #3B3730;
+      --orange: #FF7000;
+      --orange-deep: #FF8205;
+      --on-orange: #171614;
     }
-    :root { --font-body: "Pretendard", Arial, sans-serif; }
+
+    :root {
+      --font-editorial: "Newsreader", Georgia, serif;
+      --font-sans: "Inter", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    html, body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.55; min-height: 100vh; overflow-x: hidden; max-width: 100%; }
     img { display: block; max-width: 100%; }
-    h1, h2, h3, p { word-break: keep-all; }
-    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
-    .tight { letter-spacing: -0.025em; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .tabular { font-variant-numeric: tabular-nums; }
 
-    .fire-strip { display: grid; grid-template-columns: repeat(5, 1fr); height: 6px; }
-    .topbar { position: relative; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
-    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .px-grid { display: inline-grid; grid-template-columns: repeat(3, 5px); gap: 2px; }
-    .px-grid span { width: 5px; height: 5px; display: block; }
+    .ms-nav { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .ms-nav-inner { max-width: 1280px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .ms-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; }
+    .px-m { display: inline-grid; grid-template-columns: repeat(5, 4px); gap: 1px; }
+    .px-m span { width: 4px; height: 4px; display: block; }
+    .ms-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .ms-link { min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; white-space: nowrap; }
+    .ms-link[aria-current="page"] { background: var(--cream); color: var(--ink); font-weight: 600; }
 
-    .grp { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 0; border: 1px solid var(--border); background: var(--bg-subtle); }
-    .pill { min-height: 44px; padding: 0 12px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
-    .pill:last-child { border-right: none; }
-    .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--bg-card); color: var(--text-main); }
-    .btn { min-height: 44px; padding: 0 18px; border-radius: 0; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
-    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn { min-height: 44px; padding: 0 18px; border-radius: 8px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hairline); background: var(--card); color: var(--ink); white-space: nowrap; }
+    .btn-orange { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
 
-    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 28px 24px 68px; }
-    html[data-view="web"] .mobile-shell { display: none; }
-    html[data-view="mobile"] .web-col { display: none; }
-    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
-    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
-    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col { grid-template-columns: 1fr; }
+    .ms-main { max-width: 1280px; margin: 0 auto; padding: 48px 24px 72px; display: flex; flex-direction: column; gap: 44px; }
+    .panel { background: var(--card); border: 1px solid var(--hairline); border-radius: 12px; padding: 32px; }
+    .gallery-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .gal-card { background: var(--card); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; }
+    .gal-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .gal-body { padding: 18px 20px; }
 
-    .web-col { display: flex; flex-direction: column; gap: 22px; }
-    .panel { background: var(--bg-subtle); border: 1px solid var(--border); padding: 26px; }
-    .hero-2col { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 26px; align-items: center; }
-    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
-    .corp-table th { width: 170px; background: var(--bg-base); color: var(--text-muted); }
-    .inp { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--border); background: var(--bg-base); color: var(--text-main); }
-    .sk { height: 18px; background: var(--border); width: 100%; }
-    .mobile-shell { background: var(--bg-subtle); border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; }
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .corp-table th, .corp-table td { padding: 13px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .corp-table th { width: 220px; background: var(--cream); color: var(--muted); font-weight: 600; }
 
-    @media (max-width: 960px) {
-      .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+    .sunset-stripe { display: grid; grid-template-columns: repeat(5, 1fr); height: 18px; width: 100%; }
+    .ms-footer { background: var(--cream); border-top: 1px solid var(--hairline); padding: 32px 24px; }
+    .ms-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .gallery-3 { grid-template-columns: 1fr; }
+      .corp-table th { width: 130px; }
+      .ms-main { padding: 24px 16px 56px; }
     }
   </style>
-  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
-  <div class="fire-strip" aria-hidden="true">
-    <div style="background:#FFD900;"></div>
-    <div style="background:#FFB800;"></div>
-    <div style="background:#FF8205;"></div>
-    <div style="background:#FA520F;"></div>
-    <div style="background:#C23B06;"></div>
-  </div>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <a href="./mistral-ai.html" class="logo">
-          <span class="px-grid" aria-hidden="true">
-            <span style="background:#FA520F;"></span><span></span><span style="background:#FA520F;"></span>
-            <span style="background:#FFD900;"></span><span style="background:#FF8205;"></span><span style="background:#FFD900;"></span>
-            <span style="background:#C23B06;"></span><span></span><span style="background:#C23B06;"></span>
-          </span>
-          <span>MISTRAL LAB</span>
-        </a>
-        <nav class="grp" aria-label="유러피언 엠버 워크숍 화면 이동">
-          <a href="./mistral-ai.html" class="pill">프런티어 워크숍</a>
-          <a href="./mistral-ai-category.html" class="pill">오픈웨이트·모델</a>
-          <a href="./mistral-ai-detail.html?id=open-70b" class="pill">모델 스펙 상세</a>
-          <a href="./mistral-ai-company.html" class="pill" aria-current="page">AI 연구소 소개</a>
-        </nav>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div class="grp" role="group" aria-label="화면 보기 모드 전환">
-          <button type="button" class="pill" data-view-target="web" aria-pressed="true">웹 보기</button>
-          <button type="button" class="pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
-          <button type="button" class="pill" data-view-target="split" aria-pressed="false">분할 보기</button>
-        </div>
-        <button type="button" class="btn" id="modeToggleBtn">다크 모드</button>
-        <a href="../../../index.html" id="dashBackBtn" class="btn" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+  <header class="ms-nav">
+    <div class="ms-nav-inner">
+      <a href="./mistral-ai.html" class="ms-brand">
+        <span class="px-m" aria-hidden="true">
+          <span style="background:#FFD900;"></span><span></span><span></span><span></span><span style="background:#FFD900;"></span>
+          <span style="background:#FFB800;"></span><span style="background:#FFB800;"></span><span></span><span style="background:#FFB800;"></span><span style="background:#FFB800;"></span>
+          <span style="background:#FF7000;"></span><span></span><span style="background:#FF7000;"></span><span></span><span style="background:#FF7000;"></span>
+          <span style="background:#FA520F;"></span><span></span><span></span><span></span><span style="background:#FA520F;"></span>
+          <span style="background:#C23B06;"></span><span></span><span></span><span></span><span style="background:#C23B06;"></span>
+        </span>
+        <span>Mistral AI</span>
+      </a>
+      <nav class="ms-links" aria-label="Mistral AI primary navigation">
+        <a href="./mistral-ai.html" class="ms-link">Platform</a>
+        <a href="./mistral-ai-category.html" class="ms-link">Models</a>
+        <a href="./mistral-ai-detail.html?model=large" class="ms-link">Le Studio</a>
+        <a href="./mistral-ai-company.html" class="ms-link" aria-current="page">Paris Lab</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+        <a href="./mistral-ai-detail.html?model=large" class="btn btn-orange">Open Le Studio</a>
       </div>
     </div>
   </header>
-  <main class="stage-wrap">
-    <div class="web-col">
-      <section class="panel">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;">
-          <h1 class="tight" style="font-size:28px;">OPEN FRONTIER WORKSHOP PROFILE</h1>
-          <span style="font-size:12px;color:var(--text-muted);">디자인 테마 시연용 가상 AI 벤처 예시 데이터</span>
-        </div>
-        <table class="corp-table">
-          <tbody>
-            <tr><th>법인명 (가상)</th><td>미스트랄 랩스 코리아 유한책임회사 (Mistral Workshop Demo)</td></tr>
-            <tr><th>벤치마크 원전</th><td>Mistral AI 공식 웹사이트 (파치먼트 바탕 · 0px 보더 · 엠버 오렌지 램프)</td></tr>
-            <tr><th>핵심 디자인 문법</th><td>선라이트 파치먼트 #FBFBF8 · 엠버 오렌지 #C23B06 · 타이트 트래킹(-0.025em)</td></tr>
-            <tr><th>가상 연구 거점</th><td>서울특별시 중구 을지로 00 (시안 예시)</td></tr>
-            <tr><th>문의</th><td>02-0000-2026 · atelier@mistral-demo.kr</td></tr>
-          </tbody>
-        </table>
-      </section>
-    </div>
-    <aside class="mobile-shell">
-      <div style="padding:12px 16px;background:var(--bg-card);border-bottom:1px solid var(--border);font-weight:800;">WORKSHOP INFO</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <strong>미스트랄 워크숍 데모 (시안 예시)</strong>
-        <p style="font-size:13px;color:var(--text-muted);">서울 중구 을지로 00<br/>atelier@mistral-demo.kr</p>
-        <a href="./mistral-ai.html" class="btn btn-primary" style="width:100%;">홈으로 이동</a>
+
+  <main class="ms-main">
+    <section class="panel" aria-label="Mistral AI Paris Headquarters">
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--orange-deep);font-weight:600;">PARIS · LONDON · PALO ALTO</span>
+      <h1 style="font-family:var(--font-editorial);font-size:clamp(34px,4.2vw,54px);font-weight:400;line-height:1.08;letter-spacing:-0.025em;margin-top:10px;max-width:860px;">
+        Scientific independence and open-weight AI built in the heart of Paris.
+      </h1>
+      <p style="font-size:16px;color:var(--body);margin-top:14px;max-width:740px;">
+        Founded in April 2023 by researchers from Meta and Google DeepMind, Mistral AI builds portable frontier models that empower enterprises and developers to own their AI stack without vendor lock-in.
+      </p>
+    </section>
+
+    <section aria-label="Paris Lab & Infrastructure Gallery">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+        <h2 style="font-family:var(--font-editorial);font-size:30px;font-weight:400;">Engineering &amp; Sovereign Compute Showcase</h2>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">3 visual anchors · Sample dataset</span>
       </div>
-    </aside>
+      <div class="gallery-3">
+        <figure class="gal-card">
+          <img src="./img/bench-mistral-studio.jpg" alt="Mistral AI Paris engineering studio interior" />
+          <figcaption class="gal-body">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--orange-deep);">01 · PARIS RESEARCH STUDIO</span>
+            <h3 style="font-family:var(--font-editorial);font-size:22px;font-weight:400;margin-top:6px;">Rue des Jeûneurs HQ</h3>
+            <p style="font-size:13px;color:var(--body);margin-top:4px;">Core pre-training, alignment, and Le Chat product engineering teams in central Paris.</p>
+          </figcaption>
+        </figure>
+        <figure class="gal-card">
+          <img src="./img/term-control-room.jpg" alt="Mistral AI model evaluation control room" />
+          <figcaption class="gal-body">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--orange-deep);">02 · EVALUATION TELEMETRY</span>
+            <h3 style="font-family:var(--font-editorial);font-size:22px;font-weight:400;margin-top:6px;">Multilingual Red-Teaming</h3>
+            <p style="font-size:13px;color:var(--body);margin-top:4px;">Continuous benchmark telemetry across French, English, German, Spanish, and Korean corpora.</p>
+          </figcaption>
+        </figure>
+        <figure class="gal-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="European sovereign AI compute infrastructure rack" />
+          <figcaption class="gal-body">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--orange-deep);">03 · SOVEREIGN CLUSTERS</span>
+            <h3 style="font-family:var(--font-editorial);font-size:22px;font-weight:400;margin-top:6px;">Zero-Data-Retention Compute</h3>
+            <p style="font-size:13px;color:var(--body);margin-top:4px;">GDPR-native inference endpoints and self-hosted enterprise weights across European regions.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Company Facts Table">
+      <h2 style="font-family:var(--font-editorial);font-size:28px;font-weight:400;">Mistral AI SAS — Corporate Profile</h2>
+      <table class="corp-table tabular">
+        <tbody>
+          <tr><th scope="row">Company</th><td>Mistral AI SAS</td></tr>
+          <tr><th scope="row">Headquarters</th><td>15 Rue des Jeûneurs, 75002 Paris, France</td></tr>
+          <tr><th scope="row">Founded</th><td>April 2023</td></tr>
+          <tr><th scope="row">Platforms</th><td>Le Chat · La Plateforme (API) · Le Studio</td></tr>
+          <tr><th scope="row">Open Commitments</th><td>Apache 2.0 weights (Mistral 7B, Mixtral 8x7B, Nemo, Ministral)</td></tr>
+        </tbody>
+      </table>
+    </section>
   </main>
-  <script>(function(){      const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const vBtns = document.querySelectorAll("[data-view-target]");
-      function setView(v) {
-        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
-        root.setAttribute("data-view", mode);
-        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
-      }
-      if (params.get("view")) setView(params.get("view"));
-      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
 
-      const modeBtn = document.getElementById("modeToggleBtn");
-      modeBtn.addEventListener("click", () => {
-        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
-        root.setAttribute("data-mode", next);
-        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
-      });})();</script>
-  <script id="viewPersistScript">
+  <div class="sunset-stripe" aria-hidden="true">
+    <div style="background:#FFD900;"></div>
+    <div style="background:#FFB800;"></div>
+    <div style="background:#FF7000;"></div>
+    <div style="background:#FA520F;"></div>
+    <div style="background:#C23B06;"></div>
+  </div>
+  <footer class="ms-footer">
+    <div class="ms-footer-inner">
+      <span>Mistral AI SAS · Paris Lab</span>
+      <span class="tabular">Sample dataset · 예시 데이터</span>
+    </div>
+  </footer>
+
+  <script>
     (function () {
-      const root = document.documentElement;
-      const VALID_VIEWS = ["web", "mobile", "split"];
-      const VALID_MODES = ["light", "dark"];
-      const MODE_ATTR = "data-mode";
-      const modeBtn = document.getElementById("modeToggleBtn");
-
-      function syncModeButtonLabel(mode) {
-        if (!modeBtn) return;
-        modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
+      var root = document.documentElement;
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+        });
       }
 
-      const initParams = new URLSearchParams(window.location.search);
-      const qMode = initParams.get("mode");
-      if (VALID_MODES.includes(qMode)) {
-        root.setAttribute(MODE_ATTR, qMode);
-        syncModeButtonLabel(qMode);
-      }
-
-      function currentView() {
-        const v = root.getAttribute("data-view");
-        return VALID_VIEWS.includes(v) ? v : "web";
-      }
-
-      function currentMode() {
-        const m = root.getAttribute(MODE_ATTR);
-        return VALID_MODES.includes(m) ? m : "light";
-      }
-
-      function rewriteHref(rawHref, viewMode, colorMode) {
-        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
-        const hashIdx = rawHref.indexOf("#");
-        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
-        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
-        const qIdx = noHash.indexOf("?");
-        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
-        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
-        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
-        sp.set("view", viewMode);
-        sp.set("mode", colorMode);
-        const qs = sp.toString();
-        return basePath + (qs ? "?" + qs : "") + hash;
-      }
-
-      function syncAllLinks() {
-        const vMode = currentView();
-        const cMode = currentMode();
-        document.querySelectorAll("a[href]").forEach((a) => {
-          const prev = a.getAttribute("href");
-          const next = rewriteHref(prev, vMode, cMode);
-          if (next !== prev) a.setAttribute("href", next);
+      function syncModeLinks() {
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
         });
         try {
-          const url = new URL(window.location.href);
-          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
-            url.searchParams.set("view", vMode);
-            url.searchParams.set("mode", cMode);
-            window.history.replaceState(null, "", url.toString());
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
           }
         } catch (_) {}
       }
-
-      syncAllLinks();
-
-      const obs = new MutationObserver((list) => {
-        for (const m of list) {
-          if (m.type === "attributes" && (m.attributeName === "data-view" || m.attributeName === "data-mode")) {
-            syncAllLinks();
-            break;
-          }
-        }
-      });
-      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode"] });
-
-      function ensureAnchorState(e) {
-        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a) return;
-        const prev = a.getAttribute("href");
-        const next = rewriteHref(prev, currentView(), currentMode());
-        if (next !== prev) a.setAttribute("href", next);
-      }
-
-      document.addEventListener("pointerdown", ensureAnchorState, true);
-      document.addEventListener("focusin", ensureAnchorState, true);
-      document.addEventListener("click", ensureAnchorState, true);
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

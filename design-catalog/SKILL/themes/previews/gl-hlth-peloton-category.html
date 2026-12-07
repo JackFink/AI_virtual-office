@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peloton — Lineup &amp; Live Class Catalog (gl-hlth-peloton)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="dark"] {
+      --canvas: #181A1D;
+      --panel: #222529;
+      --ink: #FFFFFF;
+      --ink-body: #E2E5EA;
+      --muted: #B2B6BE;
+      --hairline: #34383F;
+      --red-cta: #DF1C2F;
+      --red-accent: #FF5C6C;
+      --sky: #84B6E1;
+      --sky-bg: rgba(132, 182, 225, 0.14);
+    }
+
+    html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --panel: #F5F7F9;
+      --ink: #181A1D;
+      --ink-body: #2C2F35;
+      --muted: #65666A;
+      --hairline: #DFE3E8;
+      --red-cta: #DF1C2F;
+      --red-accent: #C81427;
+      --sky: #1D5B94;
+      --sky-bg: rgba(29, 91, 148, 0.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Inter", "Barlow", "Brandon Grotesque", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p { margin: 0; word-break: keep-all; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    img { display: block; max-width: 100%; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    .peloton-nav { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 19px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; flex-shrink: 0; }
+    .brand-ring { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--red-cta); display: inline-grid; place-items: center; }
+    .brand-ring::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+    .nav-menu { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .nav-menu a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); border-radius: 6px; white-space: nowrap; }
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { background: var(--panel); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-carnelian { min-height: 44px; padding: 0 20px; border-radius: 6px; background: var(--red-cta); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--panel); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--canvas); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--panel); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    .cat-hero { padding: 36px 0 24px; }
+    .hero-box { background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; padding: 28px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-accent); }
+    .kicker-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-cta); }
+    .hero-h1 { font-size: clamp(32px, 4vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; margin: 10px 0; }
+    .hero-lead { font-size: 15px; color: var(--ink-body); max-width: 58ch; }
+
+    .filter-strip { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .tab-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-tab { min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--canvas); font-size: 13.5px; font-weight: 700; color: var(--muted); }
+    .cat-tab.is-active { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+    .search-inp { width: 280px; max-width: 100%; height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--canvas); font-size: 14px; }
+
+    .grid-band { padding: 8px 0 40px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .item-card { background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .item-media { display: block; border-bottom: 1px solid var(--hairline); }
+    .item-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-cap { padding: 6px 14px; font-size: 11px; color: var(--muted); background: var(--canvas); border-top: 1px solid var(--hairline); }
+    .item-body { padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .item-tag { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--red-accent); }
+    .item-body h2 { font-size: 20px; font-weight: 800; line-height: 1.25; }
+    .item-body p { font-size: 13.5px; color: var(--ink-body); }
+    .item-foot { padding: 0 20px 20px; }
+    .item-metrics { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--hairline); font-size: 13px; }
+    .sky-pill { padding: 3px 9px; border-radius: 4px; background: var(--sky-bg); color: var(--sky); font-size: 12px; font-weight: 700; }
+
+    .table-band { padding: 12px 0 64px; }
+    .table-panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; padding: 24px; }
+    .table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--hairline); border-radius: 8px; }
+    .st-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    .st-table th, .st-table td { padding: 14px 16px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .st-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .peloton-footer { border-top: 1px solid var(--hairline); padding: 28px 0 48px; font-size: 13px; color: var(--muted); }
+    .footer-flex { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) {
+      .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .container, .nav-inner { padding-left: 16px; padding-right: 16px; }
+      .nav-menu, .nav-actions .btn-carnelian { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .cat-grid { grid-template-columns: 1fr; }
+      .hero-box, .table-panel { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="peloton-nav">
+    <div class="nav-inner">
+      <a href="./gl-hlth-peloton.html" class="brand-wordmark" aria-label="Peloton Studio">
+        <span class="brand-ring" aria-hidden="true"></span>
+        <span>PELOTON</span>
+      </a>
+      <nav aria-label="Peloton Navigation">
+        <ul class="nav-menu">
+          <li><a href="./gl-hlth-peloton.html">Studio HUD</a></li>
+          <li><a href="./gl-hlth-peloton-category.html" aria-current="page">Lineup &amp; Classes</a></li>
+          <li><a href="./gl-hlth-peloton-detail.html?item=bike-plus">Bike+ &amp; Tread Specs</a></li>
+          <li><a href="./gl-hlth-peloton-company.html">Studio Lab</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="./gl-hlth-peloton-detail.html?item=bike-plus" class="btn-carnelian">Configure Bike+</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-peloton.html">Studio HUD</a>
+        <a href="./gl-hlth-peloton-category.html">Lineup &amp; Classes</a>
+        <a href="./gl-hlth-peloton-detail.html?item=bike-plus">Bike+ &amp; Tread Specs</a>
+        <a href="./gl-hlth-peloton-company.html">Studio Lab</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="cat-hero">
+      <div class="container">
+        <div class="hero-box">
+          <span class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>The Peloton lineup &amp; Studio Disciplines</span></span>
+          <h1 class="hero-h1">Hardware Lineup &amp; Live Class Catalog</h1>
+          <p class="hero-lead">
+            Bike+, Tread, Tread+ 하드웨어 라인업과 파워 존 사이클링·힐 러닝·부트캠프 라이브 클래스 구성을 필터링해 비교하세요.
+          </p>
+
+          <div class="filter-strip">
+            <div class="tab-row" role="group" aria-label="Category filter">
+              <button type="button" class="cat-tab is-active" data-cat="all">All (6)</button>
+              <button type="button" class="cat-tab" data-cat="bike">Bike+ &amp; Cycling</button>
+              <button type="button" class="cat-tab" data-cat="tread">Tread &amp; Tread+</button>
+              <button type="button" class="cat-tab" data-cat="studio">Live Classes</button>
+            </div>
+            <input type="search" id="catSearch" class="search-inp" placeholder="Search Bike+, Tread+, Power Zone..." aria-label="Search Peloton catalog" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-band" aria-label="Peloton hardware and class grid">
+      <div class="container">
+        <div class="status-row">
+          <span id="catCount" class="tabular">6 items · Sample dataset · 예시 데이터</span>
+          <span>Click any card to open hardware &amp; cadence telemetry detail</span>
+        </div>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+    </section>
+
+    <section class="table-band" aria-label="Live Studio Schedule Matrix">
+      <div class="container">
+        <div class="table-panel">
+          <span class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>Live Studio Schedule · Sample dataset (예시 데이터)</span></span>
+          <h2 style="font-size:24px;font-weight:800;margin-top:8px;">Upcoming Studio Broadcasts</h2>
+          <div class="table-wrap">
+            <table class="st-table tabular">
+              <thead>
+                <tr>
+                  <th>Session</th>
+                  <th>Hardware</th>
+                  <th>Target Metric</th>
+                  <th>Duration</th>
+                  <th>Studio</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>45 min Power Zone Endurance</strong></td>
+                  <td>Bike+</td>
+                  <td>80–95 RPM · Zone 2–3</td>
+                  <td>45 min</td>
+                  <td>New York Studio</td>
+                </tr>
+                <tr>
+                  <td><strong>30 min HIIT &amp; Hills Run</strong></td>
+                  <td>Tread / Tread+</td>
+                  <td>6.5–8.5 mph · 8% Grade</td>
+                  <td>30 min</td>
+                  <td>London Studio</td>
+                </tr>
+                <tr>
+                  <td><strong>20 min Tabata Power Intervals</strong></td>
+                  <td>Bike+</td>
+                  <td>95–110 RPM · 55% Res</td>
+                  <td>20 min</td>
+                  <td>New York Studio</td>
+                </tr>
+                <tr>
+                  <td><strong>45 min Full Body Tread Bootcamp</strong></td>
+                  <td>Tread+</td>
+                  <td>Free Mode + Floor Strength</td>
+                  <td>45 min</td>
+                  <td>New York Studio</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="peloton-footer">
+    <div class="container footer-flex">
+      <span><strong>PELOTON</strong> — Lineup &amp; Live Class Catalog (`gl-hlth-peloton` · Sample dataset)</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-weight:700;color:var(--ink);">
+        <a href="./gl-hlth-peloton.html">Studio HUD</a>
+        <a href="./gl-hlth-peloton-category.html">Lineup &amp; Classes</a>
+        <a href="./gl-hlth-peloton-detail.html?item=bike-plus">Bike+ &amp; Tread Specs</a>
+        <a href="./gl-hlth-peloton-company.html">Studio Lab</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var CATALOG = [
+        {
+          id: 'bike-plus',
+          cat: 'bike',
+          tag: 'FLAGSHIP CYCLE · AUTO-RES',
+          title: 'Bike+',
+          desc: '자동 저항(Auto-Resistance)과 360도 회전 가능한 24인치 HD 스크린, 4채널 스튜디오 오디오를 탑재한 인도어 사이클입니다.',
+          stat: '24" Swivel HD · Auto-Res',
+          pill: '$2,495',
+          img: './img/gen-peloton-indoor-cycle.jpg',
+          alt: 'AI 생성 이미지 — Peloton Bike+ 스튜디오 인도어 사이클',
+          isAi: true
+        },
+        {
+          id: 'tread',
+          cat: 'tread',
+          tag: 'CONNECTED RUN · DIAL KNOB',
+          title: 'Tread',
+          desc: '사이드 롤링 다이얼로 속도와 경사도를 즉각 조절하는 23.8인치 HD 디스플레이 러닝 머신입니다.',
+          stat: '0–12.5 mph · 12.5% Grade',
+          pill: '$2,995',
+          img: './img/bench-lando-helmet.jpg',
+          alt: '고속 인터벌 및 스튜디오 하드웨어 텔레메트리 디테일',
+          isAi: false
+        },
+        {
+          id: 'tread-plus',
+          cat: 'tread',
+          tag: 'SLAT BELT · FREE MODE',
+          title: 'Tread+',
+          desc: '59개 충격 흡수 슬랫 벨트와 32인치 HD 스크린, 무동력 Free Mode 저항 훈련을 제공합니다.',
+          stat: '32" HD · 15% Incline',
+          pill: '$5,995',
+          img: './img/detail-dark-hero.jpg',
+          alt: '정밀 메탈 드라이브 하우징과 Tread+ 섀시 구조',
+          isAi: false
+        },
+        {
+          id: 'power-zone-45',
+          cat: 'studio',
+          tag: 'LIVE CLASS · CYCLING',
+          title: '45 min Power Zone Ride',
+          desc: '개인 FTP 기반 Zone 1~7 출력 구간을 유지하며 실시간 케이던스·저항 리더보드를 경쟁합니다.',
+          stat: '80–95 RPM · 250–290 W',
+          pill: 'Live 18:00',
+          img: './img/gen-peloton-indoor-cycle.jpg',
+          alt: 'AI 생성 이미지 — 파워 존 사이클링 스튜디오 클래스 장비',
+          isAi: true
+        },
+        {
+          id: 'hiit-hills-30',
+          cat: 'studio',
+          tag: 'LIVE CLASS · TREAD',
+          title: '30 min HIIT & Hills Tread',
+          desc: '가파른 경사도 인터벌과 고속 스프린트 구간을 오가며 심폐 한계를 확장하는 라이브 러닝 세션입니다.',
+          stat: 'Incline 8% · Pace 6:30/mi',
+          pill: 'Live 19:30',
+          img: './img/bench-lando-helmet.jpg',
+          alt: '카본 스튜디오 트랙과 고강도 인터벌 세션 비주얼',
+          isAi: false
+        },
+        {
+          id: 'studio-audio-kit',
+          cat: 'bike',
+          tag: 'STUDIO AUDIO · ACCESSORY',
+          title: 'Heart Rate Band & Studio Audio',
+          desc: '실시간 5단 심박 존 LED 인디케이터와 무손실 블루투스 오디오 동기화를 지원하는 스튜디오 웨어러블입니다.',
+          stat: 'BLE + ANT+ Dual Sync',
+          pill: 'Included Kit',
+          img: './img/detail-dark-hero.jpg',
+          alt: '아노다이징 스튜디오 음향 및 드라이브 모듈 디테일',
+          isAi: false
+        }
+      ];
+
+      var state = { cat: 'all', q: '' };
+      var grid = document.getElementById('catGrid');
+      var countEl = document.getElementById('catCount');
+      var searchEl = document.getElementById('catSearch');
+
+      function render() {
+        var list = CATALOG.filter(function (item) {
+          if (state.cat !== 'all' && item.cat !== state.cat) return false;
+          if (state.q) {
+            var hay = (item.title + ' ' + item.desc + ' ' + item.tag).toLowerCase();
+            if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = list.length + ' items · Sample dataset · 예시 데이터';
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;color:var(--muted);">No Peloton lineup items match your search.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (item) {
+          var detailId = (item.id === 'tread' || item.id === 'tread-plus') ? item.id : 'bike-plus';
+          var aiCap = item.isAi ? '<div class="ai-cap">AI 생성 이미지 · Peloton Studio Hardware</div>' : '';
+          return '<article class="item-card">' +
+            '<div>' +
+              '<a href="./gl-hlth-peloton-detail.html?item=' + detailId + '" class="item-media">' +
+                '<img src="' + item.img + '" alt="' + item.alt + '" />' +
+                aiCap +
+              '</a>' +
+              '<div class="item-body">' +
+                '<span class="item-tag">' + item.tag + '</span>' +
+                '<h2><a href="./gl-hlth-peloton-detail.html?item=' + detailId + '">' + item.title + '</a></h2>' +
+                '<p>' + item.desc + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="item-foot">' +
+              '<div class="item-metrics tabular">' +
+                '<span style="color:var(--muted);">' + item.stat + '</span>' +
+                '<span class="sky-pill">' + item.pill + '</span>' +
+              '</div>' +
+              '<a href="./gl-hlth-peloton-detail.html?item=' + detailId + '" class="btn-carnelian" style="width:100%;">Inspect Specs →</a>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      document.querySelectorAll('.cat-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.cat-tab').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.cat = btn.dataset.cat;
+          render();
+        });
+      });
+
+      searchEl.addEventListener('input', function (e) {
+        state.q = e.target.value.trim();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

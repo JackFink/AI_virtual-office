@@ -341,6 +341,48 @@
         stroke-linejoin: round;
         pointer-events: none;
       }
+      .dock-pages {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .dock-page-link {
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 999px;
+        color: #cbd5e1;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .dock-page-link:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+      }
+      .dock-page-link[aria-current="page"] {
+        background: #ffffff;
+        color: #0f172a;
+      }
+      @media (max-width: 640px) {
+        .dock-shell {
+          max-width: calc(100vw - 16px);
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .dock-shell::-webkit-scrollbar { display: none; }
+        .dock-page-link {
+          padding: 0 7px;
+          font-size: 10.5px;
+        }
+      }
       .dock-btn::after {
         content: attr(data-tip);
         position: absolute;
@@ -609,9 +651,39 @@
       }
     } catch (_) { }
 
+    const SUFFIXES = ['-category', '-detail', '-company', '-culture', '-editorial', '-compare', '-brand', '-checkout'];
+    const pathMatch = (window.location.pathname || '').match(/\/previews\/([a-z0-9-]+)\.html$/i);
+    let pageBaseId = '';
+    let curPageSuffix = '';
+    if (pathMatch) {
+      const stem = pathMatch[1];
+      pageBaseId = stem;
+      for (const sfx of SUFFIXES) {
+        if (stem.endsWith(sfx)) {
+          pageBaseId = stem.slice(0, -sfx.length);
+          curPageSuffix = sfx;
+          break;
+        }
+      }
+    }
+
     const htmlParts = [];
     htmlParts.push(`<button type="button" class="dock-btn dock-item dock-expand" data-act="expand" data-tip="미리보기 메뉴 펼치기" aria-label="미리보기 메뉴 펼치기">${ICONS.expand}</button>`);
     htmlParts.push(`<button type="button" class="dock-grip dock-item" data-act="drag" title="드래그하여 위치 이동" aria-label="플로팅 바 이동">${ICONS.grip}</button>`);
+    if (pageBaseId) {
+      const pageItems = [
+        { sfx: '', label: '홈' },
+        { sfx: '-category', label: '목록' },
+        { sfx: '-detail', label: '상세' },
+        { sfx: '-company', label: '소개' },
+      ];
+      const pills = pageItems.map((p) => {
+        const isCur = p.sfx === curPageSuffix;
+        return `<a class="dock-page-link" href="./${pageBaseId}${p.sfx}.html" data-dock-suffix="${p.sfx}"${isCur ? ' aria-current="page"' : ''}>${p.label}</a>`;
+      }).join('');
+      htmlParts.push(`<nav class="dock-pages dock-item" aria-label="세부 페이지 이동">${pills}</nav>`);
+      htmlParts.push('<span class="dock-sep dock-item" aria-hidden="true"></span>');
+    }
     htmlParts.push(`<button type="button" class="dock-btn dock-item" data-dock-view="web" data-tip="웹 보기 (데스크톱)" aria-label="웹 보기" aria-pressed="false">${ICONS.web}</button>`);
     htmlParts.push(`<button type="button" class="dock-btn dock-item" data-dock-view="mobile" data-tip="모바일 보기 (390px)" aria-label="모바일 보기" aria-pressed="false">${ICONS.mobile}</button>`);
     htmlParts.push(`<button type="button" class="dock-btn dock-item" data-dock-view="split" data-tip="분할 보기 (웹 + 모바일)" aria-label="분할 보기" aria-pressed="false">${ICONS.split}</button>`);
@@ -632,6 +704,7 @@
     const viewButtons = Array.from(shell.querySelectorAll('[data-dock-view]'));
     const modeDockBtn = shell.querySelector('[data-act="mode"]');
     const syncDockBtn = shell.querySelector('[data-act="sync"]');
+    const pageLinks = Array.from(shell.querySelectorAll('[data-dock-suffix]'));
 
     function syncDockState() {
       let curView = '';
@@ -645,6 +718,17 @@
       } else {
         curView = universalMode;
       }
+
+      const activeColorMode = readDocMode(document);
+      pageLinks.forEach((a) => {
+        const sfx = a.dataset.dockSuffix || '';
+        if (!pageBaseId) return;
+        const qp = new URLSearchParams();
+        if (curView && curView !== 'web') qp.set('view', curView);
+        if (activeColorMode) qp.set('mode', activeColorMode);
+        const qs = qp.toString();
+        a.setAttribute('href', `./${pageBaseId}${sfx}.html${qs ? '?' + qs : ''}`);
+      });
 
       viewButtons.forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.dataset.dockView === curView ? 'true' : 'false');

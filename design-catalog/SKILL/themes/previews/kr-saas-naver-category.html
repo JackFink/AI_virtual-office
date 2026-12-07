@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 모델 · API 카탈로그 — NAVER CLOVA HyperCLOVA X (kr-saas-naver)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+        <style>
+    :root {
+      --canvas: #F8F8F8;
+      --surface: #FFFFFF;
+      --surface-muted: #F0F0F0;
+      --surface-tint: #EFF7F4;
+      --ink: #1C1C1C;
+      --ink-body: #3D3D3D;
+      --ink-muted: #595959;
+      --hairline: #E5E7EB;
+      --hairline-strong: #D9D9D9;
+      --naver-green: #03C75A;
+      --search-green: #03AA5A;
+      --teal-green: #008F76;
+      --teal-btn: #007560;
+      --clova-blue: #0085FF;
+      --clova-deep: #0147B5;
+      --clova-violet: #6842FF;
+      --clova-cyan: #00CFFF;
+      --midnight: #080026;
+      --font-main: "NanumSquareNeo", "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #080026;
+      --surface: #120E36;
+      --surface-muted: #1B1648;
+      --surface-tint: #0E2326;
+      --ink: #F8FAFC;
+      --ink-body: #D6DFEE;
+      --ink-muted: #B0BDD4;
+      --hairline: #282359;
+      --hairline-strong: #3A3378;
+      --teal-btn: #008F76;
+      --clova-deep: #2563EB;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    h1, h2, h3, p { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .clova-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+    .naver-n {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      background: var(--naver-green);
+      color: #0B1B10;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .clova-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--surface-muted);
+      color: var(--clova-deep);
+      border: 1px solid var(--hairline);
+    }
+    html[data-mode="dark"] .clova-tag { color: var(--clova-cyan); }
+
+    .gnb-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .gnb-links a {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 0;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .gnb-links a.is-active,
+    .gnb-links a:hover { border-bottom-color: var(--search-green); }
+
+    .header-cta-group { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-clova {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 3px;
+      border: 0;
+      background: var(--clova-deep);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-naver {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--teal-btn);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .mobile-menu-btn {
+      display: none;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 12px 16px 20px;
+    }
+    .mobile-drawer.is-open { display: flex; flex-direction: column; }
+    .mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-weight: 600;
+    }
+
+    /* Container & Hero */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 28px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .catalog-hero {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .spectrum-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: var(--surface-tint);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-btn);
+    }
+    html[data-mode="dark"] .spectrum-pill { color: #4ADE80; }
+
+    .catalog-h1 {
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin: 12px 0 10px;
+    }
+
+    /* Filter + Search Toolbar */
+    .filter-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 100px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--clova-deep);
+      border-color: var(--clova-deep);
+      color: #FFFFFF;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 260px;
+      max-width: 380px;
+      min-width: 0;
+    }
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--search-green); }
+
+    /* Cards Grid */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+    .module-card:hover { border-color: var(--clova-blue); }
+
+    .module-media {
+      position: relative;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .module-media img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .media-badge-note {
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .module-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+    .module-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 3px;
+      background: var(--surface-muted);
+      color: var(--clova-violet);
+    }
+    html[data-mode="dark"] .cat-pill { color: #C4B5FD; }
+
+    .module-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 8px 0 6px;
+      letter-spacing: -0.01em;
+    }
+    .module-desc {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+    .module-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+    }
+    .module-specs div span { display: block; color: var(--ink-muted); font-size: 11px; }
+    .module-specs div strong { font-weight: 700; }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 40px 24px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-state.is-visible { display: flex; }
+
+    .naver-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 28px;
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1040px) {
+      .gnb-links { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .container, .naver-footer { padding-left: 16px; padding-right: 16px; }
+      .catalog-hero, .filter-toolbar { padding: 20px 16px; }
+      .module-grid { grid-template-columns: 1fr; }
+      .header-cta-group .btn-clova { display: none; }
+      .search-wrap { max-width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="clova-header">
+    <div class="header-inner">
+      <a href="./kr-saas-naver.html" class="brand-mark">
+        <span class="naver-n">N</span>
+        <span>CLOVA</span>
+        <span class="clova-tag">HyperCLOVA X</span>
+      </a>
+
+      <nav aria-label="CLOVA 주요 내비게이션">
+        <ul class="gnb-links">
+          <li><a href="./kr-saas-naver.html">HyperCLOVA X</a></li>
+          <li><a href="./kr-saas-naver-category.html" class="is-active" aria-current="page">AI 모델 · API</a></li>
+          <li><a href="./kr-saas-naver-detail.html">HCX-003 상세</a></li>
+          <li><a href="./kr-saas-naver-company.html">각 세종 · 소개</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-cta-group">
+        <a href="./kr-saas-naver-detail.html" class="btn-clova">HCX-003 요금 계산</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-naver.html">HyperCLOVA X 홈</a>
+      <a href="./kr-saas-naver-category.html" aria-current="page">AI 모델 · API 카탈로그</a>
+      <a href="./kr-saas-naver-detail.html">HCX-003 모델 상세</a>
+      <a href="./kr-saas-naver-company.html">각 세종 · CLOVA 소개</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="catalog-hero" aria-label="AI 모델 및 API 카탈로그 안내">
+      <div>
+        <span class="spectrum-pill">HyperCLOVA X Model &amp; API Suite · 예시 데이터 (Sample dataset)</span>
+        <h1 class="catalog-h1">한국어 소버린 LLM · 엔터프라이즈 AI 모듈 라인업</h1>
+        <p style="margin:0;color:var(--ink-muted);max-width:64ch;">
+          대규모 추론 모델부터 초저지연 경량 API, 멀티모달 문서 비전, 망분리 뉴로클라우드까지 산업별 도입 목적에 맞는 모듈을 탐색하세요.
+        </p>
+      </div>
+      <div class="tabular" style="font-size:13px;color:var(--ink-muted);">
+        총 <strong id="visibleCount" style="color:var(--clova-deep);">6</strong>개 모듈 표시 중
+      </div>
+    </section>
+
+    <section class="filter-toolbar" aria-label="모델 필터 및 검색">
+      <div class="filter-pills" role="group" aria-label="카테고리 필터">
+        <button type="button" class="filter-btn" data-cat="all" aria-pressed="true">전체 모델 (6)</button>
+        <button type="button" class="filter-btn" data-cat="llm" aria-pressed="false">파운데이션 LLM</button>
+        <button type="button" class="filter-btn" data-cat="multimodal" aria-pressed="false">멀티모달 · OCR</button>
+        <button type="button" class="filter-btn" data-cat="sovereign" aria-pressed="false">소버린 · 보안</button>
+      </div>
+
+      <div class="search-wrap">
+        <label for="moduleSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">모듈 검색</label>
+        <input type="search" id="moduleSearch" class="search-input" placeholder="모델명, RAG, 뉴로클라우드 검색..." />
+      </div>
+    </section>
+
+    <section class="module-grid" id="moduleGrid" aria-label="HyperCLOVA X 모듈 목록"></section>
+
+    <div class="empty-state" id="emptyState">
+      <strong>검색 조건에 일치하는 AI 모듈이 없습니다.</strong>
+      <span style="color:var(--ink-muted);">다른 키워드나 필터를 선택해 보세요.</span>
+      <button type="button" class="btn-naver" id="resetFilterBtn">전체 목록 초기화</button>
+    </div>
+  </main>
+
+  <footer class="naver-footer">
+    <div class="footer-inner">
+      <span>© NAVER CLOVA · HyperCLOVA X Model Catalog (kr-saas-naver) · 예시 데이터 (Sample dataset)</span>
+      <span class="tabular">#03C75A Naver Green · #0085FF / #0147B5 CLOVA Spectrum · NanumSquareNeo</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileMenuBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      var ITEMS = [
+        {
+          id: 'hcx-003',
+          cat: 'llm',
+          catLabel: '파운데이션 LLM',
+          name: 'HyperCLOVA X · HCX-003',
+          desc: '법률·금융·공공 등 복잡한 한국어 추론과 128K 장문 요약, 정교한 Tool Calling을 지원하는 플래그십 모델입니다.',
+          img: './img/bench-mistral-studio.jpg',
+          alt: 'HyperCLOVA X HCX-003 플래그십 모델 연구 스튜디오',
+          caption: 'CLOVA AI Flagship Studio',
+          aiGen: false,
+          latency: '412 ms',
+          context: '128K tok',
+          price: '₩2,200 / 1M tok'
+        },
+        {
+          id: 'hcx-dash',
+          cat: 'llm',
+          catLabel: '파운데이션 LLM',
+          name: 'HCX-DASH-002 (Fast)',
+          desc: '실시간 상담 분류·검색 증강 생성(RAG)·대량 배치 요약에 최적화된 초저지연 경량 추론 엔진입니다.',
+          img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'HCX-DASH-002 고속 추론 API 테스트 워크스테이션 (AI 생성 이미지)',
+          caption: 'AI 생성 이미지 · 예시 데이터',
+          aiGen: true,
+          latency: '148 ms',
+          context: '64K tok',
+          price: '₩650 / 1M tok'
+        },
+        {
+          id: 'hcx-vision',
+          cat: 'multimodal',
+          catLabel: '멀티모달 · OCR',
+          name: 'HCX-Vision (Multimodal)',
+          desc: '한글 영수증, 복합 표, 재무제표 도표를 한 번에 이해하고 구조화 JSON으로 변환하는 비전-언어 모델입니다.',
+          img: './img/bench-perplexity-terminal.jpg',
+          alt: 'HCX-Vision 멀티모달 문서 및 도표 분석 터미널',
+          caption: 'Vision & Document Parse',
+          aiGen: false,
+          latency: '520 ms',
+          context: '64K tok',
+          price: '₩2,800 / 1M tok'
+        },
+        {
+          id: 'clova-studio',
+          cat: 'llm',
+          catLabel: '파운데이션 LLM',
+          name: 'CLOVA Studio · LoRA Tuning',
+          desc: '노코드 프롬프트 실험부터 기업 전용 데이터 LoRA 튜닝, 사내 지식 RAG 연결까지 제공하는 통합 워크벤치입니다.',
+          img: './img/term-control-room.jpg',
+          alt: 'CLOVA Studio 튜닝 및 RAG 관제 환경',
+          caption: 'Tuning & Evaluation Console',
+          aiGen: false,
+          latency: '280 ms',
+          context: '128K tok',
+          price: '₩1,900 / 1M tok'
+        },
+        {
+          id: 'neurocloud',
+          cat: 'sovereign',
+          catLabel: '소버린 · 보안',
+          name: '뉴로클라우드 for HyperCLOVA X',
+          desc: '고객사 전산실 또는 각 세종 전용 랙에 폐쇄형 GPU 클러스터를 구축하는 완전 망분리 소버린 AI 솔루션입니다.',
+          img: './img/term-datacenter-rack.jpg',
+          alt: '각 세종 데이터센터 뉴로클라우드 전용 GPU 서버 랙',
+          caption: 'Sejong Sovereign Cluster',
+          aiGen: false,
+          latency: '190 ms',
+          context: '128K tok',
+          price: '전용 랙 월 구독'
+        },
+        {
+          id: 'clova-guardrail',
+          cat: 'sovereign',
+          catLabel: '소버린 · 보안',
+          name: 'CLOVA Safety Guardrail & DLP',
+          desc: '개인정보(PII) 자동 마스킹, 금칙어·환각 필터링, 금융보안원 감사 로그 기록을 API 게이트웨이 단에서 강제합니다.',
+          img: './img/gen-crypto-security-hardware.jpg',
+          alt: 'CLOVA Safety Guardrail 및 하드웨어 암호화 보안 모듈 (AI 생성 이미지)',
+          caption: 'AI 생성 이미지 · 예시 데이터',
+          aiGen: true,
+          latency: '14 ms',
+          context: 'Gateway Filter',
+          price: '₩350 / 1M tok'
+        }
+      ];
+
+      var activeCat = 'all';
+      var query = '';
+      var grid = document.getElementById('moduleGrid');
+      var emptyState = document.getElementById('emptyState');
+      var visibleCount = document.getElementById('visibleCount');
+      var searchInput = document.getElementById('moduleSearch');
+
+      function renderCards() {
+        var filtered = ITEMS.filter(function (item) {
+          var matchCat = activeCat === 'all' || item.cat === activeCat;
+          var q = query.trim().toLowerCase();
+          var matchQ = !q ||
+            item.name.toLowerCase().indexOf(q) !== -1 ||
+            item.desc.toLowerCase().indexOf(q) !== -1 ||
+            item.catLabel.toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchQ;
+        });
+
+        visibleCount.textContent = String(filtered.length);
+        emptyState.classList.toggle('is-visible', filtered.length === 0);
+
+        grid.innerHTML = filtered.map(function (it) {
+          return (
+            '<article class="module-card">' +
+              '<div class="module-media">' +
+                '<img src="' + it.img + '" alt="' + it.alt + '" />' +
+                '<div class="media-badge-note">' +
+                  '<span>' + it.caption + '</span>' +
+                  '<span>예시 데이터</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="module-body">' +
+                '<div>' +
+                  '<div class="module-meta">' +
+                    '<span class="cat-pill">' + it.catLabel + '</span>' +
+                    '<span class="tabular" style="font-size:12px;color:var(--teal-btn);font-weight:700;">' + it.price + '</span>' +
+                  '</div>' +
+                  '<h2 class="module-title">' + it.name + '</h2>' +
+                  '<p class="module-desc">' + it.desc + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="module-specs tabular">' +
+                    '<div><span>P95 지연</span><strong>' + it.latency + '</strong></div>' +
+                    '<div><span>지원 규격</span><strong>' + it.context + '</strong></div>' +
+                  '</div>' +
+                  '<a href="./kr-saas-naver-detail.html?item=' + it.id + '" class="btn-naver" style="width:100%;margin-top:14px;">상세 스펙 · 요금 계산 →</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          renderCards();
+        });
+      });
+
+      searchInput.addEventListener('input', function () {
+        query = searchInput.value;
+        renderCards();
+      });
+
+      document.getElementById('resetFilterBtn').addEventListener('click', function () {
+        activeCat = 'all';
+        query = '';
+        searchInput.value = '';
+        document.querySelectorAll('.filter-btn').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-cat') === 'all' ? 'true' : 'false');
+        });
+        renderCards();
+      });
+
+      renderCards();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -61,24 +61,43 @@ _GUIDE_DOC_SPECS: List[Dict[str, str]] = [
 ]
 
 _GOAL_THEME_HINTS: Tuple[Tuple[Tuple[str, ...], str], ...] = (
+    (("토스페이먼츠", "결제위젯", "pg", "tosspayments"), "st-land-tosspayments"),
     (("토스", "toss", "모빈", "mobbin"), "toss-mobbin-ux"),
     (("더현대", "hyundai", "백화점", "전시"), "thehyundaiseoul"),
+    (("여기어때", "yeogi"), "kr-mob-yeogi"),
+    (("야놀자", "놀", "nol", "인터파크투어", "yanolja"), "kr-mob-yanolja"),
     (("제주", "jeju", "한라산", "성산", "여행 동선"), "jeju-travel"),
     (("wardogs", "워독스", "전술", "슈터", "게임 런칭"), "wardogs"),
+    (("업비트", "upbit", "호가창", "가상자산", "암호화폐"), "kr-fin-upbit"),
+    (("뱅크샐러드", "banksalad", "마이데이터"), "kr-fin-banksalad"),
     (("핀테크", "자산관리", "뱅킹", "은행", "증권"), "fintech-wealth"),
     (("트레이딩", "터미널", "관제", "모니터링", "로그"), "terminal-lab"),
+    (("강남언니", "unni", "피부시술", "성형", "피부과"), "kr-hlth-gangnamunni"),
+    (("화해", "hwahae", "전성분"), "kr-hlth-hwahae"),
     (("병원", "클리닉", "의료", "헬스케어", "진료"), "med-clinic"),
     (("럭셔리", "호캉스", "하이엔드", "부티크 호텔"), "luxury-stay"),
+    (("scout", "스카우트모터스"), "gl-mob-scout"),
+    (("rivian", "리비안"), "gl-mob-rivian"),
     (("모빌리티", "전기차", "차량", "오토모티브"), "ev-mobility"),
     (("모터스포츠", "lando", "레이싱", "f1"), "lando-motorsport"),
+    (("peloton", "펠로톤"), "gl-hlth-peloton"),
+    (("strava", "스트라바"), "gl-hlth-strava"),
+    (("뤼튼", "wrtn"), "kr-saas-wrtn"),
+    (("업스테이지", "upstage", "solar"), "kr-saas-upstage"),
+    (("고위드", "gowid", "법인카드"), "st-land-fintech-b2b"),
+    (("openai", "chatgpt", "sora"), "gl-saas-openai"),
+    (("claude", "anthropic", "앤트로픽"), "ai-venture"),
     (("미스트랄", "mistral"), "mistral-ai"),
     (("퍼플렉시티", "perplexity", "검색 답변"), "perplexity-ai"),
     (("네오브루탈", "브루탈", "brutal"), "neo-brutal"),
     (("매거진", "에디토리얼", "잡지", "출판"), "editorial-mag"),
     (("하드웨어", "오팔", "디바이스", "가전"), "opal-hardware"),
     (("이글루", "igloo", "프로스트"), "igloo-glacial"),
-    (("산업", "simpac", "제조", "엔지니어링"), "simpac-industrial"),
+    (("simpac", "심팩", "프레스"), "simpac-industrial"),
+    (("산업", "제조", "엔지니어링"), "simpac-industrial"),
+    (("dfy", "디파이"), "kr-bx-dfy"),
     (("플러스엑스", "plusx", "bx", "브랜드 그리드"), "plusx-bxgrid"),
+    (("탬버린즈", "tamburins"), "pdp-beauty-serum"),
     (("리빙", "홈인테리어", "커머스", "쇼핑몰", "unixshop"), "unixshop"),
     (("ai 스타트업", "벤처", "ai-venture"), "ai-venture"),
     (("모바일 앱", "saas", "대시보드", "soft-app"), "soft-app"),
@@ -206,6 +225,27 @@ _THEME_PATTERN_MAP: Dict[str, str] = {
     "simpac-industrial": "P12",
     "luxury-stay": "P12",
     "wardogs": "P12",
+    "kr-mob-yanolja": "P3",
+    "kr-mob-yeogi": "P3",
+    "kr-fin-banksalad": "P3",
+    "kr-fin-upbit": "P8",
+    "kr-hlth-hwahae": "P9",
+    "kr-hlth-gangnamunni": "P3",
+    "kr-saas-upstage": "P8",
+    "kr-saas-wrtn": "P9",
+    "st-land-fintech-b2b": "P10",
+    "st-land-tosspayments": "P3",
+    "gl-hlth-strava": "P8",
+    "gl-hlth-peloton": "P12",
+    "gl-mob-rivian": "P5",
+    "gl-mob-scout": "P5",
+    "gl-saas-openai": "P9",
+    "kr-bx-dfy": "P6",
+    "pdp-beauty-serum": "P2",
+    "pdp-fashion-outer": "P2",
+    "pdp-food-gourmet": "P10",
+    "pdp-living-furniture": "P5",
+    "pdp-tech-audio": "P7",
 }
 
 _ARCHIVE_PATTERN_MAP: Dict[str, str] = {
@@ -970,13 +1010,27 @@ def _parse_yaml_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
     if not lines or lines[0].strip() != "---":
         return fm, text.strip()
 
-    cur_list: Optional[str] = None
     end_idx = 0
     for idx, line in enumerate(lines[1:], start=1):
-        s = line.strip()
-        if s == "---":
+        if line.strip() == "---":
             end_idx = idx + 1
             break
+    if not end_idx:
+        return fm, text.strip()
+
+    yaml_blob = "\n".join(lines[1 : end_idx - 1])
+    body = "\n".join(lines[end_idx:]).strip()
+    try:
+        import yaml  # type: ignore
+        parsed = yaml.safe_load(yaml_blob)
+        if isinstance(parsed, dict):
+            return parsed, body
+    except Exception:
+        pass
+
+    cur_list: Optional[str] = None
+    for line in lines[1 : end_idx - 1]:
+        s = line.strip()
         if cur_list and s.startswith("- "):
             fm[cur_list].append(s[2:].strip().strip("'\""))
             continue
@@ -993,11 +1047,201 @@ def _parse_yaml_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
                 elif " #" in v:
                     v = v.split(" #", 1)[0].strip()
                 fm[k] = v
-    body = "\n".join(lines[end_idx:]).strip() if end_idx else text.strip()
     return fm, body
 
 
-def _classify_domain_group(tid: str, domain_str: str) -> str:
+def _pick_nested_hex(colors_map: Dict[str, Any], keys: Tuple[str, ...], bg_ref: str = "#FFFFFF") -> str:
+    if not isinstance(colors_map, dict):
+        return ""
+    lower_map = {str(k).lower(): str(v).strip() for k, v in colors_map.items() if v is not None}
+    for k in keys:
+        raw = lower_map.get(k.lower(), "")
+        if not raw:
+            continue
+        if raw.lower().startswith(("rgba(", "rgb(")):
+            hx = _blend_rgba_to_hex(raw, bg_ref)
+            if hx:
+                return hx
+        hx = _normalize_hex(raw)
+        if hx:
+            return hx
+    return ""
+
+
+def _resolve_nested_design_fields(fm: Dict[str, Any], body: str) -> Dict[str, Any]:
+    """Resolves flat OR awesome-design-md nested YAML (colors/typography/rounded) without altering original brand hex values."""
+    colors_map = fm.get("colors") if isinstance(fm.get("colors"), dict) else {}
+    typo_map = fm.get("typography") if isinstance(fm.get("typography"), dict) else {}
+    rounded_map = fm.get("rounded") if isinstance(fm.get("rounded"), dict) else {}
+
+    canvas_main = _pick_nested_hex(colors_map, ("canvas", "surface", "canvas-light", "bg_base"))
+    canvas_is_dark = bool(canvas_main and _relative_luminance(canvas_main) < 0.25)
+
+    # Light palette resolution (exact original tokens preferred, no forced distortion)
+    l_bg = (
+        _normalize_hex(fm.get("light_bg_base"))
+        or _pick_nested_hex(colors_map, ("canvas-light",))
+        or (canvas_main if (canvas_main and not canvas_is_dark) else "")
+        or _pick_nested_hex(colors_map, ("inverse-canvas", "surface-card"))
+        or "#FFFFFF"
+    )
+    l_sub = (
+        _normalize_hex(fm.get("light_bg_subtle"))
+        or _pick_nested_hex(colors_map, ("canvas-parchment", "surface-soft", "canvas-soft", "canvas-cream", "surface-pearl", "surface-grey", "surface-tint", "surface-card", "inverse-surface-1"), l_bg)
+        or "#F5F5F7"
+    )
+    l_txt = (
+        _normalize_hex(fm.get("light_text_main"))
+        or ("" if canvas_is_dark else _pick_nested_hex(colors_map, ("ink", "body-strong", "on-light", "inverse-ink"), l_bg))
+        or _pick_nested_hex(colors_map, ("on-light", "inverse-ink"), l_bg)
+        or "#111111"
+    )
+    l_mut = (
+        _normalize_hex(fm.get("light_text_muted"))
+        or _pick_nested_hex(colors_map, ("mute", "muted", "ink-mute", "ink-muted-48", "ash", "body", "charcoal", "ink-secondary"), l_bg)
+        or "#555555"
+    )
+    l_brd = (
+        _normalize_hex(fm.get("light_border"))
+        or _pick_nested_hex(colors_map, ("hairline-light", "hairline", "hairline-soft", "divider-soft"), l_bg)
+        or "#E2E2E7"
+    )
+    l_pri = (
+        _normalize_hex(fm.get("light_primary"))
+        or _pick_nested_hex(colors_map, ("primary", "accent", "link"), l_bg)
+        or "#111111"
+    )
+    l_acc = (
+        _normalize_hex(fm.get("light_accent"))
+        or _pick_nested_hex(colors_map, ("accent-teal", "accent-orange", "accent-blue", "info", "link"), l_bg)
+        or l_pri
+    )
+
+    # Dark palette resolution
+    d_bg = (
+        _normalize_hex(fm.get("dark_bg_base"))
+        or _pick_nested_hex(colors_map, ("canvas-dark", "canvas-night", "night", "surface-dark", "surface-black", "ink-band"))
+        or (canvas_main if canvas_is_dark else "")
+        or "#0A0A0C"
+    )
+    d_sub = (
+        _normalize_hex(fm.get("dark_bg_subtle"))
+        or _pick_nested_hex(colors_map, ("surface-elevated", "surface-1", "surface-dark-elevated", "night-raised", "surface-elevated-dark", "canvas-night-soft", "surface-tile-1", "black-elevated"), d_bg)
+        or "#16181A"
+    )
+    d_txt = (
+        _normalize_hex(fm.get("dark_text_main"))
+        or _pick_nested_hex(colors_map, ("on-dark", "body-on-dark"), d_bg)
+        or (_pick_nested_hex(colors_map, ("ink",), d_bg) if canvas_is_dark else "")
+        or "#FFFFFF"
+    )
+    d_mut = (
+        _normalize_hex(fm.get("dark_text_muted"))
+        or _pick_nested_hex(colors_map, ("on-dark-mute", "on-dark-soft", "ink-subtle", "ink-muted", "body-muted", "fog", "mute"), d_bg)
+        or "#A1A1AA"
+    )
+    d_brd = (
+        _normalize_hex(fm.get("dark_border"))
+        or _pick_nested_hex(colors_map, ("hairline-dark", "hairline-strong", "hairline"), d_bg)
+        or "#27272A"
+    )
+    d_pri = (
+        _normalize_hex(fm.get("dark_primary"))
+        or _pick_nested_hex(colors_map, ("primary-on-dark", "primary-bright", "primary-hover", "primary"), d_bg)
+        or l_pri
+    )
+    d_acc = (
+        _normalize_hex(fm.get("dark_accent"))
+        or _pick_nested_hex(colors_map, ("accent-blue", "accent-teal", "accent-orange", "accent"), d_bg)
+        or d_pri
+    )
+
+    # Default mode
+    def_mode = str(fm.get("default_mode") or "").lower().strip()
+    if def_mode not in ("light", "dark"):
+        def_mode = "dark" if canvas_is_dark or ("canvas-dark" in colors_map and "canvas-light" not in colors_map) else "light"
+
+    # Typography
+    font_display = str(fm.get("font_display") or "").strip()
+    font_body = str(fm.get("font_body") or "").strip()
+    if not font_display and typo_map:
+        for k in ("display-xxl", "display-xl", "hero-display", "display-mega", "display-campaign", "display", "heading-1", "h1"):
+            blk = typo_map.get(k)
+            if isinstance(blk, dict) and blk.get("fontFamily"):
+                font_display = str(blk["fontFamily"]).strip()
+                break
+    if not font_body and typo_map:
+        for k in ("body-md", "body-lg", "body", "body-sm", "ui"):
+            blk = typo_map.get(k)
+            if isinstance(blk, dict) and blk.get("fontFamily"):
+                font_body = str(blk["fontFamily"]).strip()
+                break
+
+    # Radius
+    radius_card = str(fm.get("radius_card") or "").strip()
+    radius_btn = str(fm.get("radius_btn") or "").strip()
+    if not radius_card and rounded_map:
+        for k in ("lg", "md", "card", "sm", "none"):
+            if rounded_map.get(k) is not None:
+                radius_card = str(rounded_map[k]).strip()
+                break
+    if not radius_btn and rounded_map:
+        for k in ("full", "sm", "md", "btn", "pill"):
+            if rounded_map.get(k) is not None:
+                radius_btn = str(rounded_map[k]).strip()
+                break
+
+    # Tagline / Name fallback from awesome-design-md header or Overview
+    desc = str(fm.get("tagline") or fm.get("description") or "").strip()
+    if len(desc) > 165:
+        desc = desc[:162].rstrip() + "…"
+
+    return {
+        "default_mode": def_mode,
+        "tagline": desc,
+        "font_display": font_display or "Pretendard, -apple-system, sans-serif",
+        "font_body": font_body or "Pretendard, -apple-system, sans-serif",
+        "radius_card": radius_card or "12px",
+        "radius_btn": radius_btn or "8px",
+        "light_palette": {
+            "bg_base": l_bg,
+            "bg_surface": l_sub,
+            "bg_subtle": l_sub,
+            "text_main": l_txt,
+            "text_muted": l_mut,
+            "border": l_brd,
+            "primary": l_pri,
+            "accent": l_acc,
+        },
+        "dark_palette": {
+            "bg_base": d_bg,
+            "bg_surface": d_sub,
+            "bg_subtle": d_sub,
+            "text_main": d_txt,
+            "text_muted": d_mut,
+            "border": d_brd,
+            "primary": d_pri,
+            "accent": d_acc,
+        },
+    }
+
+
+def _classify_domain_group(tid: str, domain_str: str, industry_group: str = "") -> str:
+    ig = str(industry_group or "").strip().lower()
+    if ig == "fintech":
+        return "finance"
+    if ig in ("commerce", "commerce_detail"):
+        return "retail"
+    if ig in ("ai_saas", "startup_landing"):
+        return "award"
+    if ig == "mobility_travel":
+        if any(k in domain_str for k in ("여행", "스테이", "호텔", "리조트", "항공", "숙박")):
+            return "hospitality"
+        return "mobility"
+    if ig == "healthcare_lifestyle":
+        if any(k in domain_str for k in ("의료", "진료", "헬스케어", "성분")):
+            return "medical"
+        return "editorial"
     if tid in _AWARD_THEME_IDS:
         return "award"
     if tid in ("thehyundaiseoul", "unixshop"):
@@ -1014,46 +1258,66 @@ def _classify_domain_group(tid: str, domain_str: str) -> str:
         return "editorial"
     if tid == "wardogs":
         return "game"
-    if any(k in domain_str for k in ("백화점", "커머스", "공식몰", "리테일")):
+    if any(k in domain_str for k in ("백화점", "커머스", "공식몰", "리테일", "상세페이지", "pdp", "전통시장", "상권", "상점가")):
         return "retail"
-    if any(k in domain_str for k in ("매거진", "출판", "아티스트", "에이전시", "차트", "전통시장", "상권")):
-        return "editorial"
-    if any(k in domain_str for k in ("여행", "리조트", "호텔", "다이닝", "숙박", "ota", "스테이")):
-        return "hospitality"
-    if any(k in domain_str for k in ("금융", "뱅킹", "자산관리", "관제", "트레이딩", "주식", "코스피")):
-        return "finance"
-    if any(k in domain_str for k in ("병원", "헬스케어", "클리닉", "의료")):
-        return "medical"
-    if any(k in domain_str for k in ("게임", "이스포츠", "fps")):
+    if any(k in domain_str for k in ("게임", "이스포츠", "fps", "차트", "엔터테인먼트", "걸그룹", "아이돌", "음원")):
         return "game"
-    if any(k in domain_str for k in ("브라우저", "리서치", "ai", "벤치마크", "비교")):
+    if any(k in domain_str for k in ("매거진", "출판", "아티스트", "에이전시", "인테리어")):
+        return "editorial"
+    if any(k in domain_str for k in ("여행", "리조트", "호텔", "다이닝", "숙박", "ota", "스테이", "항공")):
+        return "hospitality"
+    if any(k in domain_str for k in ("금융", "뱅킹", "자산관리", "관제", "트레이딩", "주식", "코스피", "핀테크")):
+        return "finance"
+    if any(k in domain_str for k in ("병원", "헬스케어", "클리닉", "의료", "웰니스", "진료")):
+        return "medical"
+    if any(k in domain_str for k in ("브라우저", "리서치", "ai", "벤치마크", "비교", "saas", "랜딩", "테크")):
         return "award"
     return "mobility"
 
 
-def _build_theme_css_tokens(fm: Dict[str, Any]) -> str:
+_DEFAULT_ARCHETYPE_INDUSTRY: Dict[str, str] = {
+    "fintech-wealth": "fintech",
+    "terminal-lab": "fintech",
+    "unixshop": "commerce",
+    "soft-app": "ai_saas",
+    "ev-mobility": "mobility_travel",
+    "jeju-travel": "mobility_travel",
+    "luxury-stay": "mobility_travel",
+    "lando-motorsport": "mobility_travel",
+    "med-clinic": "healthcare_lifestyle",
+    "editorial-mag": "healthcare_lifestyle",
+    "neo-brutal": "healthcare_lifestyle",
+    "simpac-industrial": "healthcare_lifestyle",
+    "igloo-glacial": "ai_saas",
+    "wardogs": "game",
+}
+
+
+def _build_theme_css_tokens(resolved: Dict[str, Any]) -> str:
+    lp = resolved["light_palette"]
+    dp = resolved["dark_palette"]
     return "\n".join(
         [
             ":root {",
-            f"  --color-bg: {fm.get('light_bg_base') or '#FFFFFF'};",
-            f"  --color-bg-subtle: {fm.get('light_bg_subtle') or '#F8FAFC'};",
-            f"  --color-text: {fm.get('light_text_main') or '#0F172A'};",
-            f"  --color-text-muted: {fm.get('light_text_muted') or '#64748B'};",
-            f"  --color-border: {fm.get('light_border') or '#E2E8F0'};",
-            f"  --color-primary: {fm.get('light_primary') or '#2563EB'};",
-            f"  --font-display: {fm.get('font_display') or 'Pretendard, sans-serif'};",
-            f"  --font-body: {fm.get('font_body') or 'Pretendard, sans-serif'};",
-            f"  --radius-card: {fm.get('radius_card') or '16px'};",
-            f"  --radius-btn: {fm.get('radius_btn') or '10px'};",
+            f"  --color-bg: {lp['bg_base']};",
+            f"  --color-bg-subtle: {lp['bg_subtle']};",
+            f"  --color-text: {lp['text_main']};",
+            f"  --color-text-muted: {lp['text_muted']};",
+            f"  --color-border: {lp['border']};",
+            f"  --color-primary: {lp['primary']};",
+            f"  --font-display: {resolved['font_display']};",
+            f"  --font-body: {resolved['font_body']};",
+            f"  --radius-card: {resolved['radius_card']};",
+            f"  --radius-btn: {resolved['radius_btn']};",
             "}",
             "@media (prefers-color-scheme: dark) {",
             "  :root {",
-            f"    --color-bg: {fm.get('dark_bg_base') or '#0F172A'};",
-            f"    --color-bg-subtle: {fm.get('dark_bg_subtle') or '#1E293B'};",
-            f"    --color-text: {fm.get('dark_text_main') or '#F8FAFC'};",
-            f"    --color-text-muted: {fm.get('dark_text_muted') or '#94A3B8'};",
-            f"    --color-border: {fm.get('dark_border') or '#334155'};",
-            f"    --color-primary: {fm.get('dark_primary') or '#3B82F6'};",
+            f"    --color-bg: {dp['bg_base']};",
+            f"    --color-bg-subtle: {dp['bg_subtle']};",
+            f"    --color-text: {dp['text_main']};",
+            f"    --color-text-muted: {dp['text_muted']};",
+            f"    --color-border: {dp['border']};",
+            f"    --color-primary: {dp['primary']};",
             "  }",
             "}",
         ]
@@ -1074,14 +1338,22 @@ def scan_design_themes() -> List[Dict[str, Any]]:
         if md_path.name.startswith("_"):
             continue
         raw_txt = md_path.read_text(encoding="utf-8", errors="replace")
-        fm, _ = _parse_yaml_frontmatter(raw_txt)
+        fm, body = _parse_yaml_frontmatter(raw_txt)
+        resolved = _resolve_nested_design_fields(fm, body)
         tid = str(fm.get("id") or md_path.stem).strip()
         domains_raw = fm.get("domains") or []
         domain_list = [str(x) for x in (domains_raw if isinstance(domains_raw, list) else [domains_raw]) if x]
         tags_raw = fm.get("tags") or []
         tag_list = [str(x) for x in (tags_raw if isinstance(tags_raw, list) else [tags_raw]) if x]
         domain_str = " · ".join(domain_list[:4])
-        domain_group = _classify_domain_group(tid, domain_str)
+        catalog_track = str(fm.get("catalog_track") or "archetype").strip().lower()
+        region = str(fm.get("region") or ("kr" if tid in ("jeju-travel", "unixshop", "soft-app") else "global")).strip().lower()
+        page_type = str(fm.get("page_type") or "system-theme").strip().lower()
+        industry_group = str(fm.get("industry_group") or _DEFAULT_ARCHETYPE_INDUSTRY.get(tid, "ai_saas")).strip().lower()
+        benchmark_brand = str(fm.get("benchmark_brand") or "").strip()
+        benchmark_platform = str(fm.get("benchmark_platform") or "").strip()
+        benchmark_rank_note = str(fm.get("benchmark_rank_note") or "").strip()
+        domain_group = _classify_domain_group(tid, domain_str, industry_group)
 
         thumb_file = thumbs_dir / f"{tid}.png"
         thumb_url = f"/design-catalog/SKILL/themes/thumbs/{tid}.png" if thumb_file.is_file() else ""
@@ -1092,52 +1364,41 @@ def scan_design_themes() -> List[Dict[str, Any]]:
             if (previews_dir / fname).is_file():
                 previews[p_key] = f"/design-catalog/SKILL/themes/previews/{fname}"
 
-        light_palette = {
-            "bg_base": str(fm.get("light_bg_base") or "#FFFFFF"),
-            "bg_surface": str(fm.get("light_bg_subtle") or "#F8FAFC"),
-            "bg_subtle": str(fm.get("light_bg_subtle") or "#F8FAFC"),
-            "text_main": str(fm.get("light_text_main") or "#0F172A"),
-            "text_muted": str(fm.get("light_text_muted") or "#64748B"),
-            "border": str(fm.get("light_border") or "#E2E8F0"),
-            "primary": str(fm.get("light_primary") or "#2563EB"),
-            "accent": str(fm.get("light_accent") or fm.get("light_primary") or "#2563EB"),
-        }
-        dark_palette = {
-            "bg_base": str(fm.get("dark_bg_base") or "#0F172A"),
-            "bg_surface": str(fm.get("dark_bg_subtle") or "#1E293B"),
-            "bg_subtle": str(fm.get("dark_bg_subtle") or "#1E293B"),
-            "text_main": str(fm.get("dark_text_main") or "#F8FAFC"),
-            "text_muted": str(fm.get("dark_text_muted") or "#94A3B8"),
-            "border": str(fm.get("dark_border") or "#334155"),
-            "primary": str(fm.get("dark_primary") or "#3B82F6"),
-            "accent": str(fm.get("dark_accent") or fm.get("dark_primary") or "#3B82F6"),
-        }
-        def_mode = str(fm.get("default_mode") or "light").lower().strip()
+        light_palette = resolved["light_palette"]
+        dark_palette = resolved["dark_palette"]
+        def_mode = resolved["default_mode"]
         st = md_path.stat()
         base_item: Dict[str, Any] = {
             "id": tid,
             "slug": tid,
             "name": str(fm.get("name") or tid),
             "title": str(fm.get("name") or tid),
-            "tagline": str(fm.get("tagline") or ""),
+            "tagline": resolved["tagline"],
             "entry_kind": "theme",
             "source_type": "theme",
-            "category_label": "공식 디자인 테마",
+            "category_label": "공식 벤치마크 테마" if catalog_track == "benchmark" else "공식 디자인 테마",
+            "catalog_track": catalog_track,
+            "region": region,
+            "page_type": page_type,
+            "industry_group": industry_group,
+            "benchmark_brand": benchmark_brand,
+            "benchmark_platform": benchmark_platform,
+            "benchmark_rank_note": benchmark_rank_note,
             "domains": domain_str,
             "domainList": domain_list,
             "domainGroup": domain_group,
             "tags": tag_list,
             "default_mode": def_mode,
             "modeLabel": "다크 기본" if def_mode == "dark" else "라이트 기본",
-            "font_display": str(fm.get("font_display") or "Pretendard"),
-            "font_body": str(fm.get("font_body") or "Pretendard"),
-            "radius_card": str(fm.get("radius_card") or "16px"),
-            "radius_btn": str(fm.get("radius_btn") or "10px"),
+            "font_display": resolved["font_display"],
+            "font_body": resolved["font_body"],
+            "radius_card": resolved["radius_card"],
+            "radius_btn": resolved["radius_btn"],
             "border_width": str(fm.get("border_width") or "1px"),
             "shadow_card": str(fm.get("shadow_card") or "none"),
             "light_palette": light_palette,
             "dark_palette": dark_palette,
-            "css_tokens": _build_theme_css_tokens(fm),
+            "css_tokens": _build_theme_css_tokens(resolved),
             "thumb": thumb_url,
             "thumb_url": thumb_url,
             "has_thumb": bool(thumb_url),
@@ -1673,6 +1934,17 @@ def _build_portfolio_entry(
     )
     domain_str = " · ".join(domain_list)
     domain_group = _classify_domain_group(proj_dir.name, domain_str)
+    _dg_to_ig = {
+        "finance": "fintech",
+        "retail": "commerce",
+        "award": "ai_saas",
+        "hospitality": "mobility_travel",
+        "mobility": "mobility_travel",
+        "medical": "healthcare_lifestyle",
+        "editorial": "healthcare_lifestyle",
+        "game": "game",
+    }
+    industry_group = _dg_to_ig.get(domain_group, "ai_saas")
 
     # Thumbnail discovery
     thumb_url = ""
@@ -1728,6 +2000,7 @@ def _build_portfolio_entry(
         "domains": domain_str,
         "domainList": domain_list,
         "domainGroup": domain_group,
+        "industry_group": industry_group,
         "tags": tags,
         "default_mode": dna["default_mode"],
         "font_display": dna["font_display"],
@@ -1942,7 +2215,7 @@ _DOCK_PRELOAD_STYLE = (
     '[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}'
     '</style>'
 )
-_DOCK_SCRIPT_VERSION = "triad4"
+_DOCK_SCRIPT_VERSION = "triad5"
 _DOCK_SCRIPT_TAG = f'<script src="./_preview-dock.js?v={_DOCK_SCRIPT_VERSION}"></script>'
 
 
@@ -2096,8 +2369,12 @@ def build_design_catalog_prompt_context(
     sp = chosen["spacing_matrix"]
     sc = chosen["agency_score"]
 
+    bench_meta = ""
+    if chosen.get("benchmark_brand"):
+        bench_meta = f" | 벤치마크: {chosen['benchmark_brand']} ({chosen.get('region', '').upper()} · {chosen.get('page_type', '')})"
+
     lines = [
-        f"\n\n[🎨 디자인팀 공식 카탈로그 에이전시 기준 명세 — '{chosen['name']}' (`{chosen['id']}` | {sc['grade_label']} {sc['total']}/100)]:",
+        f"\n\n[🎨 디자인팀 공식 카탈로그 에이전시 기준 명세 — '{chosen['name']}' (`{chosen['id']}` | {sc['grade_label']} {sc['total']}/100{bench_meta})]:",
         f"- 적용 도메인: {chosen['domains']} | 기본 모드: {chosen['modeLabel']} | 폰트: Display `{chosen['font_display']}` / Body `{chosen['font_body']}`",
         f"- 시그니처 패턴: **{pat['name']}** ({pat['layout_grammar']})",
         f"- 모션 스펙: `{mot['curve']}` · Micro `{mot['duration_micro']}` / Transition `{mot['duration_transition']}` · 최대 {mot['max_animations']}개 (≤{mot['max_duration_ms']}ms) + reduced-motion 필수",
@@ -2155,6 +2432,12 @@ def get_design_catalog_payload() -> Dict[str, Any]:
         themes[0] if themes else (clean_portfolios[0] if clean_portfolios else None),
     )
 
+    bench_themes = [th for th in themes if th.get("catalog_track") == "benchmark"]
+    kr_brand_apps = sum(1 for th in bench_themes if th.get("region") == "kr" and th.get("page_type") == "brand-app")
+    global_brand_apps = sum(1 for th in bench_themes if th.get("region") == "global" and th.get("page_type") == "brand-app")
+    startup_landings = sum(1 for th in bench_themes if th.get("page_type") == "startup-landing")
+    commerce_details = sum(1 for th in bench_themes if th.get("page_type") == "commerce-detail")
+
     return {
         "ok": True,
         "config": cfg,
@@ -2165,6 +2448,12 @@ def get_design_catalog_payload() -> Dict[str, Any]:
         "counts": {
             "total": len(catalog_items),
             "themes": len(themes),
+            "benchmarks": len(bench_themes),
+            "kr_brand_apps": kr_brand_apps,
+            "global_brand_apps": global_brand_apps,
+            "startup_landings": startup_landings,
+            "commerce_details": commerce_details,
+            "archetypes": len(themes) - len(bench_themes),
             "archives": archive_count,
             "deliverables": deliverable_count,
         },

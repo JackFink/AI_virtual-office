@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모델 상세 · 아키텍처 스펙 — NAVER CLOVA HyperCLOVA X (kr-saas-naver)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+        <style>
+    :root {
+      --canvas: #F8F8F8;
+      --surface: #FFFFFF;
+      --surface-muted: #F0F0F0;
+      --surface-tint: #EFF7F4;
+      --ink: #1C1C1C;
+      --ink-body: #3D3D3D;
+      --ink-muted: #595959;
+      --hairline: #E5E7EB;
+      --hairline-strong: #D9D9D9;
+      --naver-green: #03C75A;
+      --search-green: #03AA5A;
+      --teal-green: #008F76;
+      --teal-btn: #007560;
+      --clova-blue: #0085FF;
+      --clova-deep: #0147B5;
+      --clova-violet: #6842FF;
+      --clova-cyan: #00CFFF;
+      --midnight: #080026;
+      --font-main: "NanumSquareNeo", "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #080026;
+      --surface: #120E36;
+      --surface-muted: #1B1648;
+      --surface-tint: #0E2326;
+      --ink: #F8FAFC;
+      --ink-body: #D6DFEE;
+      --ink-muted: #B0BDD4;
+      --hairline: #282359;
+      --hairline-strong: #3A3378;
+      --teal-btn: #008F76;
+      --clova-deep: #2563EB;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    h1, h2, h3, p { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .clova-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+    .naver-n {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      background: var(--naver-green);
+      color: #0B1B10;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .clova-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--surface-muted);
+      color: var(--clova-deep);
+      border: 1px solid var(--hairline);
+    }
+    html[data-mode="dark"] .clova-tag { color: var(--clova-cyan); }
+
+    .gnb-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .gnb-links a {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 0;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .gnb-links a.is-active,
+    .gnb-links a:hover { border-bottom-color: var(--search-green); }
+
+    .header-cta-group { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-clova {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 3px;
+      border: 0;
+      background: var(--clova-deep);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-naver {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--teal-btn);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .mobile-menu-btn {
+      display: none;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 12px 16px 20px;
+    }
+    .mobile-drawer.is-open { display: flex; flex-direction: column; }
+    .mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 28px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .breadcrumb a:hover { color: var(--clova-deep); text-decoration: underline; }
+
+    /* 2-Col Hero + Gallery + Calculator */
+    .detail-hero {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .gallery-main {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--surface-muted);
+    }
+    .gallery-main img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .gallery-caption {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .thumb-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .thumb-btn {
+      padding: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--hairline);
+      background: var(--surface-muted);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--search-green); }
+    .thumb-btn img {
+      width: 100%;
+      height: 74px;
+      object-fit: cover;
+    }
+
+    .detail-h1 {
+      font-size: clamp(24px, 2.8vw, 34px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin: 10px 0;
+    }
+
+    .calc-panel {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tier-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tier-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tier-btn[aria-pressed="true"] {
+      background: var(--clova-deep);
+      border-color: var(--clova-deep);
+      color: #FFFFFF;
+    }
+    .calc-slider {
+      width: 100%;
+      accent-color: var(--teal-btn);
+      min-height: 36px;
+    }
+    .calc-result {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }
+    .calc-tile {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .calc-tile span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+    .calc-tile strong { font-size: 20px; font-weight: 800; color: var(--clova-deep); }
+    html[data-mode="dark"] .calc-tile strong { color: var(--clova-cyan); }
+
+    /* 3 Alternating Architecture Sections */
+    .arch-section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .alt-block {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .alt-block.is-rev .alt-media { order: 2; }
+    .alt-media {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--surface-muted);
+    }
+    .alt-media img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .alt-copy h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 10px 0;
+      line-height: 1.3;
+    }
+    .alt-copy p {
+      margin: 0 0 12px;
+      color: var(--ink-body);
+      font-size: 14.5px;
+    }
+    .arch-bullets {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Spec & SLA Table */
+    .spec-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 28px;
+      overflow-x: auto;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+    .spec-table th,
+    .spec-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 13.5px;
+    }
+    .spec-table th {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 700;
+      background: var(--canvas);
+    }
+
+    .naver-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 28px;
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1040px) {
+      .gnb-links { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .detail-hero, .alt-block { grid-template-columns: 1fr; }
+      .alt-block.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .container, .naver-footer { padding-left: 16px; padding-right: 16px; }
+      .detail-hero, .alt-block, .spec-panel { padding: 20px 16px; }
+      .calc-result { grid-template-columns: 1fr; }
+      .header-cta-group .btn-clova { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="clova-header">
+    <div class="header-inner">
+      <a href="./kr-saas-naver.html" class="brand-mark">
+        <span class="naver-n">N</span>
+        <span>CLOVA</span>
+        <span class="clova-tag">HyperCLOVA X</span>
+      </a>
+
+      <nav aria-label="CLOVA 주요 내비게이션">
+        <ul class="gnb-links">
+          <li><a href="./kr-saas-naver.html">HyperCLOVA X</a></li>
+          <li><a href="./kr-saas-naver-category.html">AI 모델 · API</a></li>
+          <li><a href="./kr-saas-naver-detail.html" class="is-active" aria-current="page">HCX-003 상세</a></li>
+          <li><a href="./kr-saas-naver-company.html">각 세종 · 소개</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-cta-group">
+        <a href="./kr-saas-naver-category.html" class="btn-clova">전체 모델 카탈로그</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-naver.html">HyperCLOVA X 홈</a>
+      <a href="./kr-saas-naver-category.html">AI 모델 · API 카탈로그</a>
+      <a href="./kr-saas-naver-detail.html" aria-current="page">HCX-003 모델 상세</a>
+      <a href="./kr-saas-naver-company.html">각 세종 · CLOVA 소개</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="페이지 경로">
+      <a href="./kr-saas-naver.html">HyperCLOVA X 홈</a>
+      <span aria-hidden="true">/</span>
+      <a href="./kr-saas-naver-category.html">AI 모델 · API 카탈로그</a>
+      <span aria-hidden="true">/</span>
+      <strong id="crumbTitle">HyperCLOVA X · HCX-003</strong>
+    </nav>
+
+    <section class="detail-hero" aria-label="모델 갤러리 및 요금 계산기">
+      <div>
+        <div class="gallery-main">
+          <img id="mainGalleryImg" src="./img/bench-mistral-studio.jpg" alt="HyperCLOVA X 모델 연구 스튜디오 및 추론 벤치마크 환경" />
+          <div class="gallery-caption">
+            <span id="mainGalleryCap">NAVER CLOVA AI Research Workspace</span>
+            <span>예시 데이터 (Sample dataset)</span>
+          </div>
+        </div>
+
+        <div class="thumb-row" role="group" aria-label="모델 아키텍처 미리보기 썸네일">
+          <button type="button" class="thumb-btn" data-thumb="0" aria-pressed="true">
+            <img src="./img/bench-mistral-studio.jpg" alt="CLOVA AI 스튜디오 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-thumb="1" aria-pressed="false">
+            <img src="./img/term-datacenter-rack.jpg" alt="각 세종 데이터센터 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-thumb="2" aria-pressed="false">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="CLOVA API 개발자 워크스테이션 썸네일 (AI 생성 이미지)" />
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <span class="clova-tag" id="itemBadge">Flagship Sovereign LLM · 128K Context</span>
+        <h1 class="detail-h1" id="itemTitle">HyperCLOVA X · HCX-003</h1>
+        <p id="itemDesc" style="margin:0;color:var(--ink-body);">
+          한국어 고유 어휘와 법률·금융·행정 도메인 문맥을 정밀하게 처리하며, 사내 지식 RAG 및 Tool Calling 기반의 엔터프라이즈 에이전트 구축에 최적화된 주력 모델입니다.
+        </p>
+
+        <div class="calc-panel" aria-label="API 토큰 및 티어 요금 계산기">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:14px;">엔터프라이즈 API · 티어 견적 시뮬레이터</strong>
+            <span style="font-size:11.5px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+          </div>
+
+          <div class="tier-tabs" role="group" aria-label="배포 티어 선택">
+            <button type="button" class="tier-btn" data-tier="cloud" aria-pressed="true">Cloud API 표준</button>
+            <button type="button" class="tier-btn" data-tier="dedicated" aria-pressed="false">전용 처리량 (PT)</button>
+            <button type="button" class="tier-btn" data-tier="neuro" aria-pressed="false">뉴로클라우드 망분리</button>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;">
+              <label for="tokenSlider">월간 예상 토큰 처리량</label>
+              <span class="tabular" id="tokenLabel" style="color:var(--teal-btn);">120M tokens / 월</span>
+            </div>
+            <input type="range" id="tokenSlider" class="calc-slider" min="20" max="1000" step="20" value="120" />
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="loraToggle" />
+            <span>전용 LoRA 파인튜닝 &amp; Safety Guardrail 번들 포함 (+15%)</span>
+          </label>
+
+          <div class="calc-result tabular">
+            <div class="calc-tile">
+              <span>월간 예상 이용료</span>
+              <strong id="estCost">₩ 264,000</strong>
+            </div>
+            <div class="calc-tile">
+              <span>보장 P95 응답 지연</span>
+              <strong id="estSla">412 ms · 99.95%</strong>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="./kr-saas-naver.html#studio" class="btn-naver" style="flex:1 1 160px;">프롬프트 스튜디오에서 테스트</a>
+            <a href="./kr-saas-naver-company.html" class="btn-clova" style="flex:1 1 140px;">보안 아키텍처 확인</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Alternating Architecture Sections -->
+    <section class="arch-section" aria-label="세부 기술 아키텍처">
+      <article class="alt-block">
+        <div class="alt-media">
+          <img src="./img/term-control-room.jpg" alt="HyperCLOVA X 토크나이저 및 실시간 추론 파이프라인 관제 화면" />
+        </div>
+        <div class="alt-copy">
+          <span class="clova-tag">ARCHITECTURE 01 · TOKENIZER</span>
+          <h2>음절·형태소 혼합 한국어 토크나이저 압축</h2>
+          <p>영문 중심 LLM 대비 한국어 문장의 토큰 분절 수를 평균 28% 이상 절감해 동일 프롬프트 처리 시 추론 지연과 API 비용을 동시에 낮춥니다.</p>
+          <ul class="arch-bullets tabular">
+            <li>128K 긴 문맥 윈도우에서도 조사·어미 단절 없는 문맥 유지</li>
+            <li>법령·금융 약관 등 표·조항 번호 기반 정밀 인용 지원</li>
+            <li>한국어 고유명사 및 신조어 전용 어휘 사전 상시 반영</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="alt-block is-rev">
+        <div class="alt-media">
+          <img src="./img/gen-developer-workstation-dark.jpg" alt="사내 규정 RAG 및 Tool Calling 가드레일 테스트 워크스테이션 (AI 생성 이미지)" />
+          <div class="gallery-caption">
+            <span>CLOVA Studio RAG &amp; Guardrail</span>
+            <span>AI 생성 이미지 · 예시 데이터</span>
+          </div>
+        </div>
+        <div class="alt-copy">
+          <span class="clova-tag">ARCHITECTURE 02 · ENTERPRISE RAG</span>
+          <h2>환각 억제 RAG 그라운딩 &amp; Function Calling</h2>
+          <p>사내 DB와 벡터 인덱스를 실시간 연동하여 검색 근거가 없는 추측 응답을 차단하고, JSON Schema 준수율 96.8%의 외부 API 호출을 수행합니다.</p>
+          <ul class="arch-bullets tabular">
+            <li>주민번호·계좌번호 등 민감 PII 자동 탐지 및 마스킹 레이어</li>
+            <li>응답마다 원문 문서 페이지·조항 출처 메타데이터 자동 첨부</li>
+            <li>사전 정의된 JSON 스키마 기반 워크플로우 오케스트레이션</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="alt-block">
+        <div class="alt-media">
+          <img src="./img/term-datacenter-rack.jpg" alt="각 세종 하이퍼스케일 데이터센터 전용 GPU 클러스터 서버 랙" />
+        </div>
+        <div class="alt-copy">
+          <span class="clova-tag">ARCHITECTURE 03 · SOVEREIGN CLOUD</span>
+          <h2>각 세종 하이퍼스케일 GPU 클러스터 &amp; 망분리</h2>
+          <p>모든 학습·추론 데이터가 대한민국 내 각 세종 데이터센터 리전에만 상주하며, 금융·공공 기관을 위한 폐쇄형 뉴로클라우드 전용 랙을 지원합니다.</p>
+          <ul class="arch-bullets tabular">
+            <li>PUE 1.09 고효율 수냉식 냉각 및 전용 NVLink 클러스터</li>
+            <li>금융보안원 클라우드 안전성 평가 및 K-ISMS-P 기준 충족</li>
+            <li>고객 입력 데이터 모델 재학습 배제(Zero Data Retention) 옵션</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- Technical SLA & Spec Table -->
+    <section class="spec-panel" aria-label="기술 사양 및 SLA 지표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <h2 style="margin:0;font-size:20px;font-weight:800;">엔터프라이즈 SLA 및 모델 운영 사양</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="spec-table tabular">
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>Cloud API 표준</th>
+            <th>Dedicated PT (전용 처리량)</th>
+            <th>뉴로클라우드 망분리</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>가용성 SLA</td>
+            <td>99.90%</td>
+            <td>99.95%</td>
+            <td>99.99% (이중화 랙)</td>
+          </tr>
+          <tr>
+            <td>P95 첫 토큰 지연 (TTFT)</td>
+            <td>412 ms</td>
+            <td>240 ms</td>
+            <td>190 ms</td>
+          </tr>
+          <tr>
+            <td>최대 컨텍스트 길이</td>
+            <td>128,000 tokens</td>
+            <td>128,000 tokens</td>
+            <td>128,000 tokens (확장 가능)</td>
+          </tr>
+          <tr>
+            <td>데이터 국내 상주 (Residency)</td>
+            <td>100% 대한민국 리전</td>
+            <td>100% 각 세종 전용 VPC</td>
+            <td>고객사 전산실 / 전용 케이지</td>
+          </tr>
+          <tr>
+            <td>암호화 및 보안 감사</td>
+            <td>TLS 1.3 · KMS</td>
+            <td>전용 HSM · 사설망 연동</td>
+            <td>외부망 완전 차단 · 물리 격리</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="naver-footer">
+    <div class="footer-inner">
+      <span>© NAVER CLOVA · HyperCLOVA X Model Detail (kr-saas-naver) · 예시 데이터 (Sample dataset)</span>
+      <span class="tabular">#03C75A Naver Green · #0085FF / #0147B5 CLOVA Spectrum · NanumSquareNeo</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileMenuBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      var CATALOG = {
+        'hcx-003': {
+          title: 'HyperCLOVA X · HCX-003',
+          badge: 'Flagship Sovereign LLM · 128K Context',
+          desc: '법률·금융·행정 도메인 추론과 128K 장문 요약, 정교한 Tool Calling을 지원하는 플래그십 모델입니다.',
+          rate: 2200,
+          latency: '412 ms'
+        },
+        'hcx-dash': {
+          title: 'HCX-DASH-002 (Fast)',
+          badge: 'Low-Latency Inference · 64K Context',
+          desc: '실시간 상담 분류·RAG 검색 증강 응답·대량 배치 요약에 최적화된 초저지연 경량 추론 엔진입니다.',
+          rate: 650,
+          latency: '148 ms'
+        },
+        'hcx-vision': {
+          title: 'HCX-Vision (Multimodal)',
+          badge: 'Multimodal OCR & Chart · 64K',
+          desc: '한글 영수증, 복합 표, 재무제표 도표를 한 번에 이해하고 구조화 JSON으로 변환하는 비전-언어 모델입니다.',
+          rate: 2800,
+          latency: '520 ms'
+        },
+        'clova-studio': {
+          title: 'CLOVA Studio · LoRA Tuning',
+          badge: 'Fine-tuning & RAG Workbench',
+          desc: '프롬프트 실험부터 기업 전용 데이터 LoRA 튜닝, 사내 지식 RAG 연결까지 제공하는 통합 워크벤치입니다.',
+          rate: 1900,
+          latency: '280 ms'
+        },
+        'neurocloud': {
+          title: '뉴로클라우드 for HyperCLOVA X',
+          badge: 'Air-Gapped Sovereign Rack',
+          desc: '고객사 전산실 또는 각 세종 전용 랙에 폐쇄형 GPU 클러스터를 구축하는 완전 망분리 소버린 AI 솔루션입니다.',
+          rate: 4500,
+          latency: '190 ms'
+        },
+        'clova-guardrail': {
+          title: 'CLOVA Safety Guardrail & DLP',
+          badge: 'PII Masking & Compliance Gateway',
+          desc: '개인정보(PII) 자동 마스킹, 금칙어·환각 필터링, 감사 로그 기록을 API 게이트웨이에서 강제합니다.',
+          rate: 350,
+          latency: '14 ms'
+        }
+      };
+
+      var qItem = (new URLSearchParams(window.location.search || '')).get('item') || 'hcx-003';
+      var currentModel = CATALOG[qItem] || CATALOG['hcx-003'];
+      document.getElementById('crumbTitle').textContent = currentModel.title;
+      document.getElementById('itemTitle').textContent = currentModel.title;
+      document.getElementById('itemBadge').textContent = currentModel.badge;
+      document.getElementById('itemDesc').textContent = currentModel.desc;
+
+      var GALLERY = [
+        {
+          src: './img/bench-mistral-studio.jpg',
+          alt: 'HyperCLOVA X 모델 연구 스튜디오 및 추론 벤치마크 환경',
+          cap: 'NAVER CLOVA AI Research Workspace'
+        },
+        {
+          src: './img/term-datacenter-rack.jpg',
+          alt: '각 세종 데이터센터 고집적 소버린 AI GPU 서버 랙',
+          cap: '각 세종 (Sejong) Sovereign GPU Cluster'
+        },
+        {
+          src: './img/gen-developer-workstation-dark.jpg',
+          alt: 'CLOVA API 및 프롬프트 튜닝 개발자 워크스테이션 (AI 생성 이미지)',
+          cap: 'CLOVA Studio Developer Console · AI 생성 이미지'
+        }
+      ];
+
+      var mainImg = document.getElementById('mainGalleryImg');
+      var mainCap = document.getElementById('mainGalleryCap');
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = Number(btn.getAttribute('data-thumb'));
+          var g = GALLERY[idx] || GALLERY[0];
+          mainImg.src = g.src;
+          mainImg.alt = g.alt;
+          mainCap.textContent = g.cap;
+          document.querySelectorAll('.thumb-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      var activeTier = 'cloud';
+      var tierMult = { cloud: 1.0, dedicated: 1.45, neuro: 2.2 };
+      var tierSla = { cloud: currentModel.latency + ' · 99.90%', dedicated: '240 ms · 99.95%', neuro: '190 ms · 99.99%' };
+
+      var slider = document.getElementById('tokenSlider');
+      var tokenLabel = document.getElementById('tokenLabel');
+      var loraToggle = document.getElementById('loraToggle');
+      var estCost = document.getElementById('estCost');
+      var estSla = document.getElementById('estSla');
+
+      function updateCalc() {
+        var mTokens = Number(slider.value);
+        tokenLabel.textContent = mTokens.toLocaleString() + 'M tokens / 월';
+        var cost = Math.round(mTokens * currentModel.rate * tierMult[activeTier] * (loraToggle.checked ? 1.15 : 1));
+        estCost.textContent = '₩ ' + cost.toLocaleString();
+        estSla.textContent = tierSla[activeTier];
+      }
+
+      document.querySelectorAll('.tier-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeTier = btn.getAttribute('data-tier');
+          document.querySelectorAll('.tier-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          updateCalc();
+        });
+      });
+
+      slider.addEventListener('input', updateCalc);
+      loraToggle.addEventListener('change', updateCalc);
+      updateCalc();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

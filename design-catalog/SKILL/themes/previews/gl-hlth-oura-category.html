@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oura Ring — Editions, Sensors &amp; Biometrics Collection (gl-hlth-oura)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sandstone: #f6f3ec;
+      --cream-paper: #f7f1e8;
+      --nocturnal: #1b2029;
+      --surface: #ffffff;
+      --surface-grey: #ececec;
+      --silver: #cccac7;
+      --ink: #1c1b1a;
+      --stone: #4a4741;
+      --ash: #838280;
+      --hairline: #e1dcd3;
+      --action-blue: #2a72de;
+      --gold: #af751b;
+      --gold-soft: #ddaa61;
+      --sage: #849671;
+      --page-bg: #f7f1e8;
+      --page-ink: #1c1b1a;
+      --card-bg: #ffffff;
+    }
+    html[data-mode="dark"] {
+      --page-bg: #1b2029;
+      --page-ink: #f6f3ec;
+      --card-bg: #232934;
+      --hairline: rgba(246, 243, 236, 0.14);
+      --stone: #d8d2c7;
+      --ash: #b7b3ab;
+      --surface-grey: #2a313d;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--page-bg); color: var(--page-ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .serif { font-family: "Newsreader", Georgia, serif; font-weight: 300; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .announce-bar {
+      background: var(--sandstone); color: #1c1b1a; text-align: center;
+      padding: 10px 16px; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; border-bottom: 1px solid #e1dcd3;
+    }
+    html[data-mode="dark"] .announce-bar {
+      background: #141820; color: #f6f3ec; border-bottom-color: rgba(246, 243, 236, 0.12);
+    }
+
+    .oura-nav { position: sticky; top: 0; z-index: 40; background: var(--page-bg); border-bottom: 1px solid var(--hairline); }
+    .nav-inner { max-width: 1360px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .wordmark { font-size: 20px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--stone); flex-shrink: 0; min-height: 44px; display: inline-flex; align-items: center; }
+    .nav-links { display: flex; align-items: center; gap: 26px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { font-size: 14px; color: var(--stone); white-space: nowrap; padding: 8px 0; border-bottom: 2px solid transparent; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--page-ink); border-bottom-color: var(--stone); font-weight: 600; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .mobile-menu-btn { display: none; min-height: 44px; border: 1px solid var(--hairline); background: transparent; color: var(--page-ink); border-radius: 9999px; padding: 8px 16px; font-size: 13px; }
+    .mobile-drawer { display: none; padding: 12px 20px 20px; border-top: 1px solid var(--hairline); background: var(--page-bg); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer a { display: flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--stone); border-bottom: 1px solid var(--hairline); }
+
+    .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 9999px; padding: 12px 24px; min-height: 44px; font-size: 15px; font-weight: 600; line-height: 1; border: 1px solid transparent; white-space: nowrap; transition: transform 0.14s ease; }
+    .btn-pill:active { transform: scale(0.97); }
+    .btn-primary-blue { background: var(--action-blue); color: #ffffff; }
+    .btn-stone-outline { background: transparent; color: var(--stone); border-color: var(--stone); }
+    .btn-sm { padding: 10px 18px; font-size: 14px; }
+
+    /* Hero & Filter Strip */
+    .catalog-hero { padding: 64px 32px 44px; border-bottom: 1px solid var(--hairline); }
+    .inner { max-width: 1360px; margin: 0 auto; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--stone); margin-bottom: 14px; }
+    .hero-title { margin: 0 0 14px; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.06; }
+    .hero-lead { margin: 0; font-size: 18px; line-height: 1.55; color: var(--stone); max-width: 54ch; }
+
+    .filter-bar { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .tab-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-tab { min-height: 44px; padding: 0 20px; border-radius: 9999px; border: 1px solid var(--silver); background: transparent; color: var(--stone); font-size: 14px; font-weight: 500; }
+    .pill-tab.is-active { background: var(--stone); border-color: var(--stone); color: #ffffff; font-weight: 600; }
+    html[data-mode="dark"] .pill-tab.is-active { background: #f6f3ec; border-color: #f6f3ec; color: #1c1b1a; }
+
+    .search-input {
+      width: 300px; max-width: 100%; height: 44px; padding: 0 18px; border-radius: 12px;
+      border: 1px solid var(--hairline); background: var(--card-bg); color: var(--page-ink); font-size: 14px;
+    }
+    .search-input:focus { outline: 2px solid var(--stone); outline-offset: 1px; }
+
+    /* Product & Sensing Grid */
+    .grid-section { padding: 56px 32px 80px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; font-size: 14px; color: var(--ash); }
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .edition-card {
+      background: var(--card-bg); border: 1px solid var(--hairline); border-radius: 24px;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
+      transition: transform 0.18s ease;
+    }
+    .edition-card:hover { transform: translateY(-2px); }
+    .card-media { background: var(--surface-grey); position: relative; }
+    .card-media img { width: 100%; height: 240px; object-fit: cover; }
+    .ai-caption { padding: 8px 18px; font-size: 11.5px; color: var(--ash); background: var(--card-bg); border-bottom: 1px solid var(--hairline); }
+    .card-body { padding: 22px 24px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--gold); }
+    .card-body h2 { margin: 0; font-size: 26px; line-height: 1.18; }
+    .card-body p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ash); }
+    .card-foot { padding: 0 24px 24px; }
+    .meta-split { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 0; border-top: 1px solid var(--hairline); font-size: 14px; }
+    .card-link-btn { width: 100%; justify-content: space-between; }
+
+    /* Comparison Ledger */
+    .ledger-band { background: var(--sandstone); color: #1c1b1a; padding: 72px 32px; border-top: 1px solid var(--hairline); }
+    html[data-mode="dark"] .ledger-band { background: #141820; color: #f6f3ec; }
+    .table-wrap { overflow-x: auto; margin-top: 24px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--card-bg); }
+    .oura-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    .oura-table th, .oura-table td { padding: 16px 20px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; color: var(--page-ink); }
+    .oura-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ash); }
+
+    /* Footer */
+    .oura-footer { background: var(--nocturnal); color: #ffffff; padding: 64px 32px 84px; }
+    .footer-grid { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); gap: 28px; }
+    .footer-col h4 { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #a8a5a0; }
+    .footer-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { font-size: 14px; color: #f6f3ec; }
+
+    @media (max-width: 1023px) {
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .nav-links, .nav-right .btn-primary-blue { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .nav-inner, .catalog-hero, .grid-section, .ledger-band, .oura-footer { padding-left: 16px; padding-right: 16px; }
+      .catalog-grid, .footer-grid { grid-template-columns: 1fr; }
+      .search-input { width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <div class="announce-bar">Oura Ring · First month of membership included · Sample dataset / 예시 데이터</div>
+
+  <header class="oura-nav">
+    <div class="nav-inner">
+      <a href="./gl-hlth-oura.html" class="wordmark">OURA</a>
+      <ul class="nav-links">
+        <li><a href="./gl-hlth-oura.html">Overview</a></li>
+        <li><a href="./gl-hlth-oura-category.html" aria-current="page">Collection</a></li>
+        <li><a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4">Ring Studio</a></li>
+        <li><a href="./gl-hlth-oura-company.html">Science Lab</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4" class="btn-pill btn-primary-blue btn-sm">Configure Ring</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-hlth-oura.html">Overview</a>
+      <a href="./gl-hlth-oura-category.html">Collection</a>
+      <a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4">Ring Studio</a>
+      <a href="./gl-hlth-oura-company.html">Science Lab</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="catalog-hero">
+      <div class="inner">
+        <div class="eyebrow">Oura Ring · Hardware &amp; Sensing Index</div>
+        <h1 class="hero-title serif">Crafted titanium &amp; clinical-grade <em>sensing</em>.</h1>
+        <p class="hero-lead">
+          Explore PVD-finished titanium rings, recessed palmar-artery biosensors, and overnight circadian analytics calibrated for quiet daily living.
+        </p>
+
+        <div class="filter-bar">
+          <div class="tab-row" role="tablist" aria-label="Filter Oura collection">
+            <button type="button" class="pill-tab is-active" data-cat="all">All Editions</button>
+            <button type="button" class="pill-tab" data-cat="hardware">Ring Hardware</button>
+            <button type="button" class="pill-tab" data-cat="sensing">Biometric Sensing</button>
+            <button type="button" class="pill-tab" data-cat="accessories">Craft &amp; Sizing</button>
+          </div>
+          <div>
+            <label for="ouraSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search Oura products and features</label>
+            <input type="search" id="ouraSearch" class="search-input" placeholder="Search Titanium, Sleep, HRV, Sizing..." />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-section" aria-label="Oura Collection Grid">
+      <div class="inner">
+        <div class="status-row">
+          <span class="tabular" id="itemCount">6 Items</span>
+          <span>Sample dataset / 예시 데이터 · Select any edition to configure finish &amp; size</span>
+        </div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <section class="ledger-band" aria-label="Biometric Sensor & Finish Matrix">
+      <div class="inner">
+        <div class="eyebrow">Technical Matrix · Sample dataset / 예시 데이터</div>
+        <h2 class="serif" style="margin:0;font-size:clamp(28px,3.2vw,40px);">Edition &amp; Sensing Comparison</h2>
+        <div class="table-wrap">
+          <table class="oura-table tabular">
+            <thead>
+              <tr>
+                <th>Edition / Module</th>
+                <th>Category</th>
+                <th>Surface / Sensor</th>
+                <th>Accuracy / Battery</th>
+                <th>Pricing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4" style="text-decoration:underline;"><strong>Oura Ring · Brushed Titanium</strong></a></td>
+                <td>Ring Hardware</td>
+                <td>Grade 5 Titanium + PVD</td>
+                <td>Up to 8 days · 100 m</td>
+                <td>$449</td>
+              </tr>
+              <tr>
+                <td><a href="./gl-hlth-oura-detail.html?item=oura-ring-stealth" style="text-decoration:underline;"><strong>Oura Ring · Stealth DLC</strong></a></td>
+                <td>Ring Hardware</td>
+                <td>Matte Diamond-Like Carbon</td>
+                <td>Up to 8 days · 100 m</td>
+                <td>$449</td>
+              </tr>
+              <tr>
+                <td><a href="./gl-hlth-oura-detail.html?item=sleep-staging-suite" style="text-decoration:underline;"><strong>Nocturnal Sleep &amp; Circadian Lab</strong></a></td>
+                <td>Biometric Sensing</td>
+                <td>Red + IR PPG · NTC Thermistor</td>
+                <td>92% vs. PSG Sleep Staging</td>
+                <td>$5.99/mo</td>
+              </tr>
+              <tr>
+                <td><a href="./gl-hlth-oura-detail.html?item=cardiovascular-age" style="text-decoration:underline;"><strong>Cardiovascular Age &amp; HRV</strong></a></td>
+                <td>Biometric Sensing</td>
+                <td>Palmar Artery Pulse Wave</td>
+                <td>99% RHR · 95% HRV</td>
+                <td>Included</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="oura-footer">
+    <div class="footer-grid">
+      <div>
+        <div class="wordmark" style="color:#f6f3ec;margin-bottom:10px;">OURA</div>
+        <p style="margin:0;font-size:14px;color:#a8a5a0;line-height:1.5;">
+          Warm-paper wellness system &amp; biometric collection index. Sample dataset / 예시 데이터.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="./gl-hlth-oura.html">Overview</a></li>
+          <li><a href="./gl-hlth-oura-category.html">Collection</a></li>
+          <li><a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4">Ring Studio</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Science</h4>
+        <ul>
+          <li><a href="./gl-hlth-oura-company.html">Science Lab</a></li>
+          <li><a href="./gl-hlth-oura-detail.html?item=sleep-staging-suite">Sleep Validation</a></li>
+          <li><a href="./gl-hlth-oura-detail.html?item=cardiovascular-age">Cardiovascular Age</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Design Spec</h4>
+        <ul>
+          <li><a href="./gl-hlth-oura.html">Canvas #f7f1e8</a></li>
+          <li><a href="./gl-hlth-oura-company.html">gl-hlth-oura</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var ITEMS = [
+        {
+          id: 'oura-ring-gen4',
+          cat: 'hardware',
+          kicker: 'Hardware · Grade 5 Titanium',
+          title: 'Oura Ring · Brushed Titanium',
+          desc: 'Recessed palmar-artery sensors enclosed in aerospace titanium with satin brushed PVD finish.',
+          spec: 'Sizes 6–12 · 8-day battery',
+          price: '$449',
+          img: './img/gen-wellness-smart-ring.jpg',
+          alt: 'AI 생성 이미지 — Oura Ring Brushed Titanium resting on warm sandstone',
+          isAi: true,
+          filter: 'contrast(1.02) saturate(0.88)'
+        },
+        {
+          id: 'oura-ring-stealth',
+          cat: 'hardware',
+          kicker: 'Hardware · Matte DLC',
+          title: 'Oura Ring · Stealth Edition',
+          desc: 'Scratch-resistant diamond-like carbon coating engineered for low-profile nocturnal comfort.',
+          spec: 'Sizes 6–12 · 100 m water',
+          price: '$449',
+          img: './img/gen-wellness-smart-ring.jpg',
+          alt: 'AI 생성 이미지 — Oura Ring Stealth matte dark titanium finish',
+          isAi: true,
+          filter: 'brightness(0.76) contrast(1.22) saturate(0.65)'
+        },
+        {
+          id: 'sleep-staging-suite',
+          cat: 'sensing',
+          kicker: 'Biometric Sensing · Sleep',
+          title: 'Nocturnal Sleep & Circadian Lab',
+          desc: 'Continuous REM, Deep, and Light sleep staging verified at 92% agreement against polysomnography.',
+          spec: '92% PSG agreement · 0.1 °C',
+          price: '$5.99/mo',
+          img: './img/stay-cliff-pool.jpg',
+          alt: 'Calm coastal twilight horizon representing restful circadian alignment',
+          isAi: false,
+          filter: 'none'
+        },
+        {
+          id: 'cardiovascular-age',
+          cat: 'sensing',
+          kicker: 'Biometric Sensing · ECG Grade',
+          title: 'Cardiovascular Age & HRV Radar',
+          desc: 'Infrared PPG sampling captures pulse wave velocity and resting heart rate with 99% clinical correlation.',
+          spec: '99% RHR · 95% HRV sync',
+          price: 'Included',
+          img: './img/med-diagnostic-suite.jpg',
+          alt: 'Modern clinical biometric validation suite with quiet lighting',
+          isAi: false,
+          filter: 'none'
+        },
+        {
+          id: 'sizing-craft-kit',
+          cat: 'accessories',
+          kicker: 'Craft & Sizing · Complimentary',
+          title: 'Precision Sizing Kit & Ceramic Dock',
+          desc: 'Wearable sizers for 24-hour finger swelling checks before milling your final titanium band.',
+          spec: '8 sizes · Free shipping',
+          price: 'Complimentary',
+          img: './img/ed-ceramic-craft.jpg',
+          alt: 'Warm ceramic and natural stone craft surface for Oura sizing ritual',
+          isAi: false,
+          filter: 'none'
+        },
+        {
+          id: 'daytime-stress-radar',
+          cat: 'sensing',
+          kicker: 'Biometric Sensing · Recovery',
+          title: 'Daytime Stress & Resilience Mapping',
+          desc: 'Separates restorative moments from physiological strain across work, recovery, and Zone 2 training.',
+          spec: '15-min sampling cadence',
+          price: 'Included',
+          img: './img/ed-tea-pavilion.jpg',
+          alt: 'Quiet timber pavilion surrounded by mist representing restorative stillness',
+          isAi: false,
+          filter: 'none'
+        }
+      ];
+
+      var params = new URLSearchParams(window.location.search || '');
+      var initCat = params.get('cat') || 'all';
+      if (['all', 'hardware', 'sensing', 'accessories'].indexOf(initCat) === -1) initCat = 'all';
+      var state = { cat: initCat, q: '' };
+
+      var grid = document.getElementById('catalogGrid');
+      var countEl = document.getElementById('itemCount');
+      var searchEl = document.getElementById('ouraSearch');
+
+      function syncTabs() {
+        document.querySelectorAll('.pill-tab').forEach(function (t) {
+          t.classList.toggle('is-active', t.dataset.cat === state.cat);
+        });
+      }
+
+      function render() {
+        var list = ITEMS.filter(function (item) {
+          if (state.cat !== 'all' && item.cat !== state.cat) return false;
+          if (state.q) {
+            var hay = (item.title + ' ' + item.desc + ' ' + item.kicker).toLowerCase();
+            if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = list.length + (list.length === 1 ? ' Edition' : ' Editions');
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;color:var(--ash);">No Oura editions match your filter in Sample dataset.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (item) {
+          var aiCap = item.isAi ? '<div class="ai-caption">AI 생성 이미지 · Titanium Finish Visual</div>' : '';
+          return (
+            '<article class="edition-card">' +
+              '<div>' +
+                '<a href="./gl-hlth-oura-detail.html?item=' + item.id + '" class="card-media" style="display:block;">' +
+                  '<img src="' + item.img + '" alt="' + item.alt + '" style="filter:' + item.filter + ';" />' +
+                  aiCap +
+                '</a>' +
+                '<div class="card-body">' +
+                  '<span class="card-kicker">' + item.kicker + '</span>' +
+                  '<h2 class="serif"><a href="./gl-hlth-oura-detail.html?item=' + item.id + '">' + item.title + '</a></h2>' +
+                  '<p>' + item.desc + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-foot">' +
+                '<div class="meta-split">' +
+                  '<span class="tabular" style="color:var(--ash);">' + item.spec + '</span>' +
+                  '<strong class="tabular">' + item.price + '</strong>' +
+                '</div>' +
+                '<a href="./gl-hlth-oura-detail.html?item=' + item.id + '" class="btn-pill btn-stone-outline card-link-btn">' +
+                  '<span>Inspect Edition</span>' +
+                  '<span aria-hidden="true">→</span>' +
+                '</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.pill-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.cat = btn.dataset.cat;
+          syncTabs();
+          render();
+        });
+      });
+
+      searchEl.addEventListener('input', function (e) {
+        state.q = e.target.value.trim();
+        render();
+      });
+
+      syncTabs();
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

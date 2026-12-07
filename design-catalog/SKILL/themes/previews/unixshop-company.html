@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #FFFFFF; --bg-subtle: #F4F4F4; --text-main: #151515; --text-muted: #545454;
       --border: #E5E5E5; --primary: #151515; --primary-text: #FFFFFF; --accent-blue: #0369A1;
@@ -72,6 +71,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="promo-topbar">CORPORATE PROFILE — 1978년 설립 대한민국 이미용·생활가전 전문 기업 (주)유닉스</div>
@@ -153,6 +153,27 @@
             <h3 style="font-size:17px;font-weight:700;">엄격한 안전 인증 및 전국 A/S</h3>
             <p style="font-size:13px;color:var(--text-muted);">전수 절연·발열 신뢰성 시험과 체계적인 사후 서비스망으로 오랜 제품 수명을 지원합니다.</p>
           </article>
+        </section>
+
+        <section aria-label="연구개발 및 쇼룸 현장 갤러리">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <h2 style="font-size:20px;font-weight:700;">R&amp;D 연구소 · 쇼룸 · 품질 공방</h2>
+            <span style="font-size:12px;color:var(--text-muted);">김포 기류 연구실 · 용산 쇼룸 · 품질 신뢰성 랩</span>
+          </div>
+          <div class="div-3grid">
+            <figure style="border:1px solid var(--border);background-color:var(--bg-subtle);overflow:hidden;">
+              <img src="./img/hero-airflow.jpg" alt="김포 본사 초고속 BLDC 모터 기류 및 플라즈마 연구실" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+              <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">김포 BLDC 기류 · 음향 연구실</strong>초고속 팬 블레이드 풍속 균일화 및 저소음 설계 검증</figcaption>
+            </figure>
+            <figure style="border:1px solid var(--border);background-color:var(--bg-subtle);overflow:hidden;">
+              <img src="./img/hero-showroom.jpg" alt="서울 용산 유닉스빌딩 프로페셔널 및 홈 뷰티 쇼룸" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+              <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">서울 용산 유닉스 쇼룸</strong>에어샷 프리미엄 및 살롱용 헤어케어 체험 공간</figcaption>
+            </figure>
+            <figure style="border:1px solid var(--border);background-color:var(--bg-subtle);overflow:hidden;">
+              <img src="./img/prd-styler-kit.jpg" alt="정밀 열제어 세라믹 플레이트 및 무선 스타일러 품질 검증 워크숍" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+              <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">품질 신뢰성 · 열제어 워크숍</strong>전수 절연·발열 신뢰성 시험 및 플레이트 평탄도 검사</figcaption>
+            </figure>
+          </div>
         </section>
 
         <section class="loc-2grid" aria-label="본사 및 서울 사무소 안내">
@@ -331,6 +352,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>플렉스 팀 소개 · 보안 아키텍처 — 플렉스 (flex) (kr-saas-flex)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-1: #FDFDFD;
+      --surface-2: #F8F9F9;
+      --ink: #242A30;
+      --ink-secondary: #3E4449;
+      --ink-muted: #61666A;
+      --hairline: #E5E7E9;
+      --hairline-strong: #CACCCD;
+      --brand-green: #09BB1B;
+      --primary: #068514;
+      --primary-hover: #056F11;
+      --primary-deep: #034C0B;
+      --primary-soft: #EBFBEF;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #111111;
+      --surface-1: #171718;
+      --surface-2: #1E1F21;
+      --ink: #FFFFFF;
+      --ink-secondary: #E2E4E6;
+      --ink-muted: #A4A4A5;
+      --hairline: #2E2F31;
+      --hairline-strong: #3F4043;
+      --primary: #09BB1B;
+      --primary-hover: #14D128;
+      --primary-deep: #86EFAC;
+      --primary-soft: rgba(9, 187, 27, 0.14);
+      --nav-bg: rgba(17, 17, 17, 0.9);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .fx-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 60px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .fx-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .fx-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .fx-brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+    .fx-nav { display: flex; align-items: center; gap: 20px; }
+    .fx-nav a { font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+    .fx-nav a:hover, .fx-nav a.is-active { color: var(--ink); }
+    .fx-nav a.is-active { font-weight: 700; color: var(--primary); }
+
+    .fx-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .fx-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fx-btn-secondary { background: var(--surface-2); border: 1px solid var(--hairline-strong); color: var(--ink); }
+    .fx-btn-primary { background: var(--primary); border: 1px solid transparent; color: #FFFFFF; }
+    html[data-mode="dark"] .fx-btn-primary { color: #052809; }
+    .fx-btn-primary:hover { background: var(--primary-hover); }
+
+    .fx-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fx-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+    .fx-mobile-drawer.is-open { display: flex; }
+    .fx-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .fx-mobile-drawer a:last-child { border-bottom: none; }
+
+    .fx-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .mission-hero {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .fx-eyebrow {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mission-hero h1 {
+      margin: 12px 0;
+      font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.028em;
+    }
+    .mission-media {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+    }
+    .mission-media img { width: 100%; height: 290px; object-fit: cover; }
+    .fx-cap {
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface-2);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .lab-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .lab-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .lab-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lab-body h3 { margin: 4px 0; font-size: 17px; font-weight: 700; }
+    .lab-body p { margin: 0; font-size: 13.5px; color: var(--ink-muted); }
+
+    .trust-panel {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .trust-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    .trust-table th, .trust-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 13.5px;
+    }
+    .trust-table th { font-size: 12px; color: var(--ink-muted); font-weight: 600; background: var(--surface-2); }
+
+    .fx-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .mission-hero, .lab-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .fx-nav, .fx-actions .fx-btn-secondary { display: none; }
+      .fx-mobile-btn { display: inline-flex; align-items: center; }
+      .fx-header-inner { padding: 0 16px; }
+      .fx-wrap { padding: 24px 16px 40px; }
+      .mission-hero, .trust-panel { padding: 18px 16px; }
+      .fx-footer { padding: 20px 16px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="fx-header">
+    <div class="fx-header-inner">
+      <a href="./kr-saas-flex.html" class="fx-brand">
+        <span class="fx-brand-dot" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>flex · CoreHR OS</span>
+      </a>
+
+      <nav class="fx-nav" aria-label="HR Modules">
+        <a href="./kr-saas-flex.html">홈 · 워크스페이스</a>
+        <a href="./kr-saas-flex-category.html">HR 모듈</a>
+        <a href="./kr-saas-flex-detail.html">급여·근태 상세</a>
+        <a href="./kr-saas-flex-company.html" class="is-active" aria-current="page">플렉스 팀 소개</a>
+      </nav>
+
+      <div class="fx-actions">
+        <a href="./kr-saas-flex-category.html" class="fx-btn fx-btn-secondary">HR 모듈 보기</a>
+        <a href="./kr-saas-flex-detail.html" class="fx-btn fx-btn-primary">요금 시뮬레이터</a>
+        <button type="button" class="fx-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="fx-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-flex.html">홈 · HR 워크스페이스</a>
+      <a href="./kr-saas-flex-category.html">HR 모듈 카탈로그</a>
+      <a href="./kr-saas-flex-detail.html">급여·근태 상세 스펙</a>
+      <a href="./kr-saas-flex-company.html" aria-current="page">플렉스 팀 소개</a>
+    </div>
+  </header>
+
+  <main class="fx-wrap">
+    <section class="mission-hero" aria-label="flex 미션 및 HR 플랫폼 소개">
+      <div>
+        <span class="fx-eyebrow">RELATIONS DRIVEN AX · 예시 데이터 (Sample dataset)</span>
+        <h1>기업과 구성원의 건강한 관계가 곧 성장의 엔진입니다</h1>
+        <p style="margin:0 0 22px;color:var(--ink-muted);">
+          플렉스팀(flex)은 대한민국 근로기준법과 기업 현장의 복잡한 인사·급여·평가 맥락을 깊이 이해하는 B2B HR SaaS 팀입니다.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="./kr-saas-flex-category.html" class="fx-btn fx-btn-primary">전체 HR 모듈 탐색 →</a>
+          <a href="./kr-saas-flex.html#workspace" class="fx-btn fx-btn-secondary">워크스페이스 체험</a>
+        </div>
+      </div>
+
+      <figure class="mission-media" style="margin:0;">
+        <img src="./img/gen-modern-hr-collaboration.jpg" alt="플렉스 HR 제품팀과 피플 파트너들이 협업하는 스튜디오 (AI 생성 이미지)" />
+        <figcaption class="fx-cap">
+          <span>flex People &amp; Product Studio</span>
+          <span>AI 생성 이미지 · 예시 데이터</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-label="플렉스 R&D 및 오피스 거점">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <h2 style="margin:0;font-size:20px;font-weight:700;">flex 제품 연구소 · 보안 검증 거점</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+
+      <div class="lab-grid">
+        <article class="lab-card">
+          <img src="./img/neo-creative-loft.jpg" alt="강남 테헤란로 플렉스 본사 프로덕트 및 엔지니어링 스튜디오" />
+          <div class="fx-cap">
+            <span>강남 테헤란로 · Seoul HQ</span>
+            <span>Core Product</span>
+          </div>
+          <div class="lab-body">
+            <span class="fx-eyebrow" style="width:fit-content;">CORE HR STUDIO</span>
+            <h3>테헤란로 피플 프로덕트 본부</h3>
+            <p>근태·급여·전자계약·성과리뷰를 단일 데이터 모델로 통합 설계하는 제품·디자인·엔지니어링 코어 조직입니다.</p>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <img src="./img/soft-workspace-hero.jpg" alt="유연근무 및 하이브리드 조직문화를 실험하는 flex 리서치 라운지" />
+          <div class="fx-cap">
+            <span>Relations Driven AX Lab</span>
+            <span>HR AI Research</span>
+          </div>
+          <div class="lab-body">
+            <span class="fx-eyebrow" style="width:fit-content;">AI &amp; LABOR RESEARCH</span>
+            <h3>flex AI · 노무 컴플라이언스 랩</h3>
+            <p>공인노무사 자문단과 AI 엔지니어가 협업해 4대 보험 요율 개정과 근로기준법 판례를 정확히 반영합니다.</p>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <img src="./img/bench-toss-clean.jpg" alt="개인정보 암호화 및 급여 데이터 무결성을 검증하는 보안 관제실" />
+          <div class="fx-cap">
+            <span>Security &amp; Payroll Audit</span>
+            <span>ISMS-P · ISO 27001</span>
+          </div>
+          <div class="lab-body">
+            <span class="fx-eyebrow" style="width:fit-content;">TRUST &amp; SECURITY</span>
+            <h3>급여 무결성 · 보안 관제 센터</h3>
+            <p>민감한 임직원 급여·주민번호·인사평가 데이터를 계층별 암호화 키(KMS)로 격리 보관하고 상시 침투 테스트를 수행합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="trust-panel" aria-label="엔터프라이즈 HR 보안 및 운영 지표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:19px;font-weight:700;">엔터프라이즈 신뢰 지표 및 정보보호 인증</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+
+      <table class="trust-table tabular">
+        <thead>
+          <tr>
+            <th>신뢰 · 보안 영역</th>
+            <th>적용 규격 / 지표</th>
+            <th>보호 대상</th>
+            <th>검증 상태</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>정보보호 관리체계</td>
+            <td>ISMS-P · ISO/IEC 27001 · 27701</td>
+            <td>인사 원장 · 급여 · 전자계약 전 영역</td>
+            <td style="color:var(--primary);font-weight:700;">인증 유지</td>
+          </tr>
+          <tr>
+            <td>데이터 암호화 및 격리</td>
+            <td>AES-256 (At-Rest) · TLS 1.3 (In-Transit)</td>
+            <td>급여 명세·주민번호·평가 코멘트</td>
+            <td>KMS 키 분리</td>
+          </tr>
+          <tr>
+            <td>계정 및 권한 통제</td>
+            <td>SAML 2.0 SSO · SCIM · 세분화 RBAC</td>
+            <td>관리자·부서장·구성원 접근 권한</td>
+            <td>감사 로그 보존</td>
+          </tr>
+          <tr>
+            <td>서비스 가용성 SLA</td>
+            <td>99.95% Uptime · 멀티 AZ 이중화</td>
+            <td>출퇴근 체크인 및 급여 마감 트래픽</td>
+            <td>24/7 모니터링</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="fx-footer">
+    <span>CoreHR OS · flex Company &amp; Security (`kr-saas-flex`)</span>
+    <span class="tabular">예시 데이터 · Sample dataset · Pretendard Variable</span>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

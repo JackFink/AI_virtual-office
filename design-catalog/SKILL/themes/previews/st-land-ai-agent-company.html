@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Company, Open Source &amp; Reliability — Supabase</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'light' || m === 'dark') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #3ecf8e;
+      --primary-deep: #24b47e;
+      --on-primary: #171717;
+      --canvas: #121212;
+      --surface-card: #171717;
+      --surface-elevated: #202020;
+      --ink: #fcfcfc;
+      --ink-secondary: #d4d4d4;
+      --ink-mute: #9a9a9a;
+      --hairline: rgba(255, 255, 255, 0.1);
+      --hairline-strong: rgba(255, 255, 255, 0.18);
+      --font-sans: "Circular", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+    html[data-mode="light"] {
+      --canvas: #ffffff;
+      --surface-card: #fafafa;
+      --surface-elevated: #f3f3f3;
+      --ink: #171717;
+      --ink-secondary: #212121;
+      --ink-mute: #707070;
+      --hairline: #dfdfdf;
+      --hairline-strong: #c7c7c7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; overflow-x: hidden;
+      background-color: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .top-nav {
+      position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--hairline);
+      background-color: color-mix(in srgb, var(--canvas) 88%, transparent);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .top-nav-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; font-weight: 500; color: var(--ink-mute); }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-emerald { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; min-height: 34px; border: 1px solid var(--primary-deep); border-radius: 6px; background-color: var(--primary); color: var(--on-primary); font-size: 13.5px; font-weight: 500; }
+    .btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; min-height: 34px; border: 1px solid var(--hairline-strong); border-radius: 6px; background-color: var(--surface-card); color: var(--ink); font-size: 13.5px; font-weight: 500; }
+    .mobile-menu-btn { display: none; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--hairline-strong); background-color: var(--surface-card); color: var(--ink); align-items: center; justify-content: center; }
+    .mobile-drawer { display: none; padding: 12px 24px 16px; border-top: 1px solid var(--hairline); background-color: var(--canvas); }
+    .mobile-drawer.open { display: grid; gap: 8px; }
+    .mobile-drawer a { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--hairline); background-color: var(--surface-card); font-size: 14px; color: var(--ink-secondary); }
+
+    .mission-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 36px; align-items: center; padding: 48px 0 40px; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 9999px; border: 1px solid var(--hairline-strong); background-color: var(--surface-card); font-size: 12px; color: var(--ink-secondary); margin-bottom: 16px; }
+    .emerald-dot { width: 7px; height: 7px; border-radius: 9999px; background-color: var(--primary); }
+    .mission-grid h1 { margin: 0 0 14px; font-size: clamp(2rem, 4.2vw, 3.2rem); font-weight: 500; line-height: 1.08; letter-spacing: -1.4px; }
+    .mission-grid p { margin: 0; font-size: 17px; color: var(--ink-mute); max-width: 560px; }
+    .mission-fig { margin: 0; background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; }
+    .mission-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .mission-fig figcaption { padding: 10px 16px; font-size: 12px; color: var(--ink-mute); background-color: var(--surface-elevated); border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; gap: 8px; }
+
+    .kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 48px; }
+    .kpi-card { background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; padding: 20px; }
+    .kpi-val { font-size: 28px; font-weight: 500; color: var(--primary); }
+    .kpi-lbl { font-size: 13px; color: var(--ink-mute); margin-top: 4px; }
+
+    .gallery-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 40px; }
+    .space-card { background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-bottom: 1px solid var(--hairline); }
+    .space-body { padding: 20px; display: grid; gap: 6px; }
+    .space-kicker { font-size: 11px; color: var(--primary); font-weight: 500; }
+    .space-body h3 { margin: 0; font-size: 18px; font-weight: 500; }
+    .space-body p { margin: 0; font-size: 14px; color: var(--ink-mute); line-height: 1.5; }
+
+    .ledger-card { background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; padding: 24px; overflow-x: auto; margin-bottom: 48px; }
+    .ledger-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 10px; }
+    .ledger-table th, .ledger-table td { padding: 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .ledger-table th { color: var(--ink-mute); font-weight: 500; width: 220px; }
+    .ledger-table tr:last-child th, .ledger-table tr:last-child td { border-bottom: none; }
+
+    .site-footer { border-top: 1px solid var(--hairline); padding: 36px 0 56px; color: var(--ink-mute); font-size: 13px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .mission-grid, .gallery-3 { grid-template-columns: 1fr; }
+      .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-actions .btn-outline { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <a href="./st-land-ai-agent.html" class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M13.3 21.3c-.5.6-1.5.2-1.5-.6V14h7.1c1.2 0 1.8 1.4 1 2.3l-6.6 5Z" fill="#24b47e"/>
+          <path d="M10.7 2.7c.5-.6 1.5-.2 1.5.6V10H5.1c-1.2 0-1.8-1.4-1-2.3l6.6-5Z" fill="#3ecf8e"/>
+        </svg>
+        <span>supabase</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./st-land-ai-agent.html">Overview</a>
+        <a href="./st-land-ai-agent-category.html">Products</a>
+        <a href="./st-land-ai-agent-detail.html">Compute &amp; Vector</a>
+        <a href="./st-land-ai-agent-company.html" aria-current="page">Company</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="./st-land-ai-agent-category.html" class="btn-outline">Products</a>
+        <a href="./st-land-ai-agent-detail.html" class="btn-emerald">Start your project</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="mobile-drawer container" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./st-land-ai-agent.html">Overview (Home)</a>
+      <a href="./st-land-ai-agent-category.html">Products &amp; Modules</a>
+      <a href="./st-land-ai-agent-detail.html">Postgres &amp; Vector Specs</a>
+      <a href="./st-land-ai-agent-company.html">Company &amp; Open Source</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="mission-grid">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="emerald-dot" aria-hidden="true"></span>
+          <span>Open Source Postgres · Built for Builders</span>
+        </div>
+        <h1>Build in a weekend, scale to millions on open standards</h1>
+        <p>Supabase는 독점 벤더 종속 없는 오픈소스 Postgres 생태계를 기반으로, 스타트업부터 엔터프라이즈까지 표준 SQL과 투명한 보안을 제공합니다.</p>
+      </div>
+      <figure class="mission-fig">
+        <img src="./img/gen-startup-glass-prism.jpg" alt="Supabase 오픈소스 Postgres 플랫폼 아키텍처 스튜디오 (AI 생성 이미지)" />
+        <figcaption class="mono">
+          <span>AI 생성 이미지 · Open Source Postgres Architecture</span>
+          <span>Sample dataset</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="kpi-4 tabular" aria-label="Reliability metrics">
+      <div class="kpi-card">
+        <div class="kpi-val mono">100%</div>
+        <div class="kpi-lbl">Portable open-source PostgreSQL core</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val mono">29</div>
+        <div class="kpi-lbl">Global Deno Edge Function regions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val mono">11.4 ms</div>
+        <div class="kpi-lbl">Median HNSW vector similarity latency (예시)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val mono">SOC 2 II</div>
+        <div class="kpi-lbl">SOC 2 Type II &amp; HIPAA compliance</div>
+      </div>
+    </section>
+
+    <section aria-label="Engineering infrastructure">
+      <h2 style="margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-0.4px;">Postgres Infrastructure, Security Labs &amp; Community</h2>
+      <p style="margin:0;color:var(--ink-mute);font-size:15px;max-width:600px;">전용 인스턴스 클러스터, WAL 실시간 복구 관제, 글로벌 오픈소스 메인테이너 협업을 운영합니다.</p>
+
+      <div class="gallery-3">
+        <article class="space-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="Supabase 전용 Postgres 클러스터 데이터센터 서버 랙" />
+          <div class="space-body">
+            <span class="space-kicker mono">DEDICATED POSTGRES</span>
+            <h3>Isolated compute clusters</h3>
+            <p>각 프로젝트에 독립된 EBS 볼륨과 읽기 전용 복제본을 할당해 예측 가능한 IOPS를 보장합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <img src="./img/term-control-room.jpg" alt="Supabase Point-in-Time Recovery 및 WAL 모니터링 관제실" />
+          <div class="space-body">
+            <span class="space-kicker mono">WAL &amp; PITR MONITORING</span>
+            <h3>Continuous backup telemetry</h3>
+            <p>Write-Ahead Log 아카이빙과 자동 장애 조치 모니터링으로 데이터 무결성을 24시간 검증합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <img src="./img/gen-modern-hr-collaboration.jpg" alt="Supabase 글로벌 원격 오픈소스 엔지니어링 협업 (AI 생성 이미지)" />
+          <div class="space-body">
+            <span class="space-kicker mono">AI 생성 이미지 · OPEN SOURCE</span>
+            <h3>Remote-first maintainer craft</h3>
+            <p>Postgres, pgvector, Deno 오픈소스 생태계와 함께 투명한 로드맵과 RFC를 공개합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ledger-card" aria-label="Security and uptime ledger">
+      <h2 style="margin:0;font-size:20px;font-weight:500;">Security, Uptime &amp; Governance Ledger (Sample dataset · 예시 데이터)</h2>
+      <table class="ledger-table tabular">
+        <tbody>
+          <tr><th scope="row">Core License</th><td>Apache 2.0 &amp; PostgreSQL Open Source Stack</td></tr>
+          <tr><th scope="row">Uptime &amp; SLA</th><td class="mono">99.9% Pro · 99.95% Enterprise Multi-AZ (예시 지표)</td></tr>
+          <tr><th scope="row">Security Audits</th><td class="mono">SOC 2 Type II · HIPAA · GDPR DPA · AES-256</td></tr>
+          <tr><th scope="row">Access Isolation</th><td class="mono">Postgres Row Level Security + Supavisor Pooler</td></tr>
+          <tr><th scope="row">Disaster Recovery</th><td class="mono">Point-in-Time Recovery (PITR) · 7–30 day retention</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Supabase Design System Preview · Open Source Postgres Platform</span>
+        <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+          <a href="./st-land-ai-agent.html">Overview</a>
+          <a href="./st-land-ai-agent-category.html">Products</a>
+          <a href="./st-land-ai-agent-detail.html">Compute &amp; Vector</a>
+          <a href="./st-land-ai-agent-company.html">Company</a>
+        </nav>
+        <span>All metrics and query results shown are Sample dataset simulations</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

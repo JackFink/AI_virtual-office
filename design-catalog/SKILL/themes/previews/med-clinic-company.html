@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #FFFFFF;
       --bg-subtle: #F0FDFA;
@@ -72,6 +71,10 @@
     .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .loc-2col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
 
+    .fac-fig { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .fac-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .fac-fig figcaption { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+
     .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     .corp-table th, .corp-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; background-color: var(--bg-base); }
     .corp-table th { width: 175px; background-color: var(--bg-panel); font-weight: 700; color: var(--text-muted); }
@@ -88,6 +91,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="helpline-bar">
@@ -125,9 +129,42 @@
           <p style="color:var(--text-muted);">세린메디컬센터(시안용 가상 의료기관)는 대학병원급 영상 진단 설비와 분야별 전문의 협진 시스템을 갖춘 스마트 예방·외래 전문 의료기관입니다.</p>
         </div>
         <figure style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-base);">
-          <img src="./img/med-clinic-lobby.jpg" alt="AI 생성 — 세린메디컬센터 본원 외래 라운지 전경" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
-          <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);">본원 3층 통합 라운지 전경 (AI 생성)</figcaption>
+          <img src="./img/med-clinic-lobby.jpg" alt="세린메디컬센터 본원 3층 통합 외래 라운지 전경" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+          <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);">본원 3층 통합 라운지 전경</figcaption>
         </figure>
+      </section>
+
+      <section class="med-panel" aria-label="의료 시설 및 협진 공간 쇼케이스">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          <h2 style="font-size:20px;font-weight:800;">병원 주요 시설 · 전문의 협진 공간</h2>
+          <span style="font-size:12px;color:var(--text-muted);">HEPA H14 공조 · 무장애 원스톱 진료 동선</span>
+        </div>
+        <div class="grid-3col">
+          <figure class="fac-fig">
+            <img src="./img/med-diagnostic-suite.jpg" alt="세린메디컬센터 4층 저선량 영상 진단 및 내시경 검진실" loading="lazy" />
+            <figcaption>
+              <span style="font-size:11px;font-weight:700;color:var(--primary);">4F · DIAGNOSTIC SUITE</span>
+              <strong style="font-size:15px;">저선량 영상 진단 &amp; 내시경 센터</strong>
+              <span style="font-size:12px;color:var(--text-muted);">독립 회복실과 고해상도 초음파·저선량 CT 설비를 갖춘 정밀 검진층</span>
+            </figcaption>
+          </figure>
+          <figure class="fac-fig">
+            <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — 스마트 사전 문진 및 당일 결과 브리핑 라운지" loading="lazy" />
+            <figcaption>
+              <span style="font-size:11px;font-weight:700;color:var(--primary);">DIGITAL CARE · AI 생성 이미지</span>
+              <strong style="font-size:15px;">스마트 문진 · 당일 판독 상담실</strong>
+              <span style="font-size:12px;color:var(--text-muted);">모바일 문진 데이터와 영상 판독 결과를 실시간 공유하는 1:1 상담실 (AI 생성 이미지)</span>
+            </figcaption>
+          </figure>
+          <figure class="fac-fig">
+            <img src="./img/gen-modern-hr-collaboration.jpg" alt="AI 생성 이미지 — 다학제 전문의 협진 컨퍼런스 및 케어팀 공간" loading="lazy" />
+            <figcaption>
+              <span style="font-size:11px;font-weight:700;color:var(--primary);">TEAM WORKSPACE · AI 생성 이미지</span>
+              <strong style="font-size:15px;">다학제 전문의 협진 컨퍼런스 홀</strong>
+              <span style="font-size:12px;color:var(--text-muted);">내과·영상의학과·재활의학과 의료진이 복합 증례를 논의하는 협진 공간 (AI 생성 이미지)</span>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="med-panel" aria-label="의료기관 기본 정보">
@@ -176,11 +213,21 @@
     </div>
     <aside class="mobile-shell" aria-label="모바일 병원소개">
       <div style="padding:12px 16px;background:#0F766E;color:#FFFFFF;font-weight:700;">병원소개 · 위치</div>
-      <img src="./img/med-clinic-lobby.jpg" alt="AI 생성 — 모바일 병원 라운지 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <img src="./img/med-clinic-lobby.jpg" alt="모바일 세린메디컬센터 라운지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
-        <span style="font-size:11px;color:var(--text-muted);">본원 라운지 (AI 생성)</span>
+        <span style="font-size:11px;color:var(--text-muted);">본원 3층 통합 외래 라운지</span>
         <strong style="font-size:17px;">세린메디컬센터</strong>
         <p style="color:var(--text-muted);">서초구 반포대로 000 (시안 예시)<br/>대표전화 1588-0000</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <figure style="border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg-panel);">
+            <img src="./img/med-diagnostic-suite.jpg" alt="4층 정밀 영상 진단실" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+            <figcaption style="padding:6px 8px;font-size:11px;color:var(--text-muted);">4층 영상 진단실</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg-panel);">
+            <img src="./img/gen-modern-hr-collaboration.jpg" alt="AI 생성 이미지 — 전문의 협진 공간" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+            <figcaption style="padding:6px 8px;font-size:11px;color:var(--text-muted);">협진실 (AI 생성 이미지)</figcaption>
+          </figure>
+        </div>
         <a href="./med-clinic.html?view=mobile" class="med-btn med-btn-primary" style="width:100%;">모바일 예약 홈 이동</a>
       </div>
     </aside>
@@ -303,6 +350,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

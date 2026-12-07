@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>건강·자산 상세 진단 — 뱅크샐러드</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FAFAFA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F5F5F5;
+      --ink-main: #191F28;
+      --ink-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #008552;
+      --primary-on: #FFFFFF;
+      --emerald: #13BD7E;
+      --emerald-soft: #EAFAF3;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D1411;
+      --bg-card: #151F1B;
+      --bg-subtle: #1B2923;
+      --ink-main: #F8FAFC;
+      --ink-muted: #A3B8AE;
+      --border: #22332B;
+      --primary: #34D399;
+      --primary-on: #0F172A;
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.58; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "ss01", "ss07"; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .bs-header { position: sticky; top: 0; z-index: 40; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+    .bs-header-inner {
+      max-width: 1200px; margin: 0 auto; min-height: 68px; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .bs-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .bs-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--emerald); color: #0F172A; display: grid; place-items: center; font-size: 14px; font-weight: 900; }
+    .bs-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .bs-nav::-webkit-scrollbar { display: none; }
+    .bs-nav a { min-height: 44px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+    .bs-nav a:hover { background: var(--bg-subtle); color: var(--ink-main); }
+    .bs-nav a[aria-current="page"] { background: var(--emerald-soft); color: var(--primary); font-weight: 700; }
+    .bs-pill-tag { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 100px; background: var(--emerald-soft); color: var(--primary); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .bs-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 22px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-pill { min-height: 44px; padding: 0 18px; border-radius: 100px; border: 1px solid var(--border); background: var(--bg-card); font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+    .f-pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    .bs-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+    .detail-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    .detail-hero > *, .alt-row > * { min-width: 0; }
+
+    .stage-box { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-subtle); }
+    .stage-box img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-badge { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 6px; background: rgba(13, 20, 17, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .cap { padding: 10px 14px; font-size: 12.5px; color: var(--ink-muted); background: var(--bg-subtle); border-top: 1px solid var(--border); }
+
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .thumb-btn { border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: var(--bg-subtle); min-height: 44px; padding: 0; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .calc-box { margin-top: 14px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .calc-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; gap: 8px; }
+    input[type="range"] { width: 100%; accent-color: #008552; height: 8px; cursor: pointer; }
+    .res-strip { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .btn-primary { min-height: 46px; padding: 0 22px; border-radius: 10px; background: var(--primary); color: var(--primary-on); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-soft { min-height: 46px; padding: 0 20px; border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--border); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+
+    .alt-row { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 28px; align-items: center; }
+    .alt-media { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-subtle); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .spec-table th, .spec-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+    .spec-table th { width: 200px; color: var(--ink-muted); background: var(--bg-subtle); font-weight: 600; }
+
+    .bs-footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 30px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .bs-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .bs-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .bs-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 920px) { .detail-hero, .alt-row { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container, .bs-header-inner { padding-left: 16px; padding-right: 16px; }
+      .bs-card { padding: 20px; }
+      .spec-table th { width: 120px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="bs-header">
+    <div class="bs-header-inner">
+      <a href="./kr-fin-banksalad.html" class="bs-brand">
+        <span class="bs-mark">B</span>
+        <span>뱅크샐러드</span>
+      </a>
+      <nav class="bs-nav" aria-label="뱅크샐러드 주요 화면">
+        <a href="./kr-fin-banksalad.html">마이데이터 홈</a>
+        <a href="./kr-fin-banksalad-category.html">카드·대출·보험</a>
+        <a href="./kr-fin-banksalad-detail.html?item=health" aria-current="page">건강·자산 진단</a>
+        <a href="./kr-fin-banksalad-company.html">기업 · 보안</a>
+      </nav>
+      <span class="bs-pill-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container bs-main">
+    <div class="pill-row" role="group" aria-label="상세 진단 모듈 선택">
+      <button type="button" class="f-pill" data-item="health" aria-pressed="true">무료 건강 검사 · 보험</button>
+      <button type="button" class="f-pill" data-item="card" aria-pressed="false">카드 캐시백 매칭</button>
+      <button type="button" class="f-pill" data-item="loan" aria-pressed="false">대출 금리 갈아타기</button>
+      <button type="button" class="f-pill" data-item="auto" aria-pressed="false">자동차보험 특약</button>
+    </div>
+
+    <section class="bs-card detail-hero" aria-label="상세 진단 및 시뮬레이터">
+      <div>
+        <div class="stage-box">
+          <img id="mainPhoto" src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — 스마트 링 기반 건강자산 분석" />
+          <span class="ai-badge" id="mainAiBadge">AI 생성 이미지</span>
+          <div class="cap" id="mainCaption">AI 생성 이미지 — 65종 유전자 · 건강검진 연계 웰니스 리포트</div>
+        </div>
+        <div class="thumb-strip" role="group" aria-label="참고 이미지 전환">
+          <button type="button" class="thumb-btn" data-src="./img/gen-wellness-smart-ring.jpg" data-cap="AI 생성 이미지 — 65종 유전자 · 건강검진 연계 웰니스 리포트" data-ai="1" aria-pressed="true">
+            <img src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — 스마트 링 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/gen-fintech-metal-card.jpg" data-cap="AI 생성 이미지 — 소비 데이터 기반 메탈 카드 매칭" data-ai="1" aria-pressed="false">
+            <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 메탈 카드 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/fin-private-lounge.jpg" alt="라운지" data-cap="1금융권 대출 · 자산 상담 라운지" data-ai="0" aria-pressed="false">
+            <img src="./img/fin-private-lounge.jpg" alt="자산 상담 라운지 썸네일" />
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <span class="bs-pill-tag" id="itemTag">MYDATA · HEALTH &amp; INSURANCE</span>
+        <h1 id="itemTitle" style="font-size:clamp(24px,3vw,32px);font-weight:800;">무료 건강 검사 &amp; 건강체 보험료 할인</h1>
+        <p id="itemDesc" style="color:var(--ink-muted);">
+          국민건강보험공단 검진 기록과 유전자 65종 분석을 결합해 건강체 우대 할인 및 중복 담보 절감 효과를 계산합니다.
+        </p>
+
+        <div class="calc-box">
+          <div class="calc-row">
+            <label for="r1" id="s1Label">월 보장성 보험료 (만원)</label>
+            <span class="num" id="s1Val">18만원</span>
+          </div>
+          <input type="range" id="r1" min="5" max="80" step="1" value="18" />
+
+          <div class="calc-row">
+            <label for="r2" id="s2Label">건강체 할인 · 중복 정리율 (%)</label>
+            <span class="num" id="s2Val">12%</span>
+          </div>
+          <input type="range" id="r2" min="2" max="30" step="1" value="12" />
+
+          <div class="res-strip">
+            <div>
+              <div id="resLabel" style="font-size:12px;color:var(--ink-muted);font-weight:600;">연간 예상 절감액 (예시 데이터)</div>
+              <strong id="resMain" class="num" style="font-size:26px;font-weight:800;color:var(--primary);">+259,200원</strong>
+            </div>
+            <span id="resSub" class="num" style="font-size:13px;font-weight:700;color:var(--ink-muted);">월 21,600원 절감</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <a href="./kr-fin-banksalad-category.html" class="btn-primary">다른 상품 비교하기</a>
+          <a href="./kr-fin-banksalad.html" class="btn-soft">홈 대시보드로</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bs-card alt-row" aria-label="보안 및 마이데이터 연동 구조">
+      <div class="alt-media">
+        <img src="./img/fin-sculpture-vault.jpg" alt="마이데이터 보안 금고 아키텍처" />
+      </div>
+      <div>
+        <span class="bs-pill-tag">표준 마이데이터 API · 암호화</span>
+        <h2 style="font-size:22px;font-weight:800;margin:10px 0 8px;">내 금융·건강 데이터, 동의한 목적에만 안전하게</h2>
+        <p style="color:var(--ink-muted);margin-bottom:14px;">
+          스크래핑 방식 대신 금융보안원 표준 마이데이터 API와 건강정보 분리 보관 아키텍처를 적용해 전송 구간의 안전성을 확보합니다.
+        </p>
+        <table class="spec-table">
+          <tbody id="specRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bs-footer">
+    <div class="container bs-footer-inner">
+      <div><strong>뱅크샐러드 (BankSalad)</strong> · 건강·자산 상세 진단 · 예시 데이터(Sample dataset)</div>
+      <nav class="bs-footer-links" aria-label="푸터 이동">
+        <a href="./kr-fin-banksalad.html">마이데이터 홈</a>
+        <a href="./kr-fin-banksalad-category.html">카드·대출·보험</a>
+        <a href="./kr-fin-banksalad-detail.html?item=health">건강·자산 진단</a>
+        <a href="./kr-fin-banksalad-company.html">기업 · 보안</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          document.getElementById('mainPhoto').src = btn.dataset.src;
+          document.getElementById('mainCaption').textContent = btn.dataset.cap;
+          document.getElementById('mainAiBadge').style.display = btn.dataset.ai === '1' ? 'inline-block' : 'none';
+        });
+      });
+
+      var DATA = {
+        health: {
+          tag: 'MYDATA · 무료 건강 검사 & 보험',
+          title: '무료 건강 검사 & 건강체 보험료 할인',
+          desc: '국민건강보험공단 검진 기록과 65종 유전자 분석을 결합해 건강체 우대 할인과 중복 담보 절감액을 추정합니다.',
+          s1Label: '월 보장성 보험료 (만원)', s1Min: 5, s1Max: 80, s1Step: 1, s1Val: 18,
+          s2Label: '건강체 할인 · 중복 정리율 (%)', s2Min: 2, s2Max: 30, s2Step: 1, s2Val: 12,
+          mode: 'monthly',
+          rows: [
+            ['유전자 검사', '영양·운동·수면·카페인 대사 65종 무료 키트'],
+            ['검진 연동', '국민건강보험공단 최근 10년 검진 추이 비교'],
+            ['보험 진단', '중복 실손·특약 자동 감지 및 건강체 우대 안내'],
+            ['데이터 보호', '민감 건강정보 분리 암호화 및 즉시 철회 가능']
+          ]
+        },
+        card: {
+          tag: 'MYDATA · 카드 캐시백 매칭',
+          title: '소비패턴 기반 카드 순혜택 계산기',
+          desc: '월평균 카드 사용액과 매칭 피킹률을 기준으로 연회비 제외 예상 순혜택을 계산합니다.',
+          s1Label: '월평균 카드 지출 (만원)', s1Min: 30, s1Max: 500, s1Step: 10, s1Val: 160,
+          s2Label: '예상 피킹률 (0.1% 단위)', s2Min: 10, s2Max: 50, s2Step: 2, s2Val: 32,
+          mode: 'card',
+          rows: [
+            ['분석 범위', '최근 6개월 전 카드사 승인 내역 자동 분류'],
+            ['핵심 카테고리', '대중교통 · 커피 · 온라인 쇼핑 · 공과금 · 해외'],
+            ['전월 실적', '실적 제외 항목 반영 후 실효 혜택 계산'],
+            ['연회비 차감', '연간 혜택 총액에서 연회비 자동 차감']
+          ]
+        },
+        loan: {
+          tag: 'MYDATA · 대출 금리 비교',
+          title: '주택담보 · 신용대출 대환 이자 절감',
+          desc: '현재 보유 대출 잔액과 갈아타기 예상 금리 인하 폭에 따른 연간 이자 절감액을 계산합니다.',
+          s1Label: '대출 잔액 (천만원 단위)', s1Min: 1, s1Max: 60, s1Step: 1, s1Val: 12,
+          s2Label: '예상 금리 인하 (0.05%p 단위)', s2Min: 4, s2Max: 40, s2Step: 1, s2Val: 9,
+          mode: 'loan',
+          rows: [
+            ['조회 방식', '신용점수 영향 없는 마이데이터 가심사'],
+            ['연동 기관', '1금융권 시중은행 · 인터넷은행 · 저축은행'],
+            ['비교 기준', '중도상환수수료 포함 실익 자동 판정'],
+            ['알림 기능', '금리 인하 요구권 조건 충족 시 푸시 알림']
+          ]
+        },
+        auto: {
+          tag: 'MYDATA · 자동차보험 특약',
+          title: '다이렉트 자동차보험 특약 할인 계산',
+          desc: '기본 자동차보험료에 마일리지·안전운전 특약 할인율을 적용한 절감 금액을 확인합니다.',
+          s1Label: '연간 기본 보험료 (만원)', s1Min: 40, s1Max: 250, s1Step: 5, s1Val: 95,
+          s2Label: '특약 합산 할인율 (%)', s2Min: 5, s2Max: 45, s2Step: 1, s2Val: 24,
+          mode: 'annual',
+          rows: [
+            ['마일리지 특약', '연간 1만km 이하 주행 시 구간별 환급 비교'],
+            ['안전운전 점수', '티맵 · 카카오내비 안전운전 특약 연동'],
+            ['만기 케어', '만기 30일 전 보험사별 다이렉트 견적 브리핑'],
+            ['보상 범위', '대물 10억 · 자차 자기부담금 기준 동일 비교']
+          ]
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search || '');
+      var raw = (params.get('item') || 'health').toLowerCase();
+      var curKey = DATA[raw] ? raw : 'health';
+
+      var r1 = document.getElementById('r1');
+      var r2 = document.getElementById('r2');
+
+      function compute() {
+        var d = DATA[curKey];
+        var v1 = Number(r1.value);
+        var v2 = Number(r2.value);
+        if (d.mode === 'monthly') {
+          var annual = Math.round(v1 * 10000 * 12 * (v2 / 100));
+          document.getElementById('s1Val').textContent = v1 + '만원';
+          document.getElementById('s2Val').textContent = v2 + '%';
+          document.getElementById('resMain').textContent = '+' + annual.toLocaleString('ko-KR') + '원';
+          document.getElementById('resSub').textContent = '월 ' + Math.round(annual / 12).toLocaleString('ko-KR') + '원 절감';
+        } else if (d.mode === 'card') {
+          var pct = v2 / 10;
+          var annualCard = Math.round(v1 * 10000 * 12 * (pct / 100));
+          document.getElementById('s1Val').textContent = v1 + '만원';
+          document.getElementById('s2Val').textContent = pct.toFixed(1) + '%';
+          document.getElementById('resMain').textContent = '+' + annualCard.toLocaleString('ko-KR') + '원';
+          document.getElementById('resSub').textContent = '월 ' + Math.round(annualCard / 12).toLocaleString('ko-KR') + '원 혜택';
+        } else if (d.mode === 'loan') {
+          var pctLoan = v2 * 0.05;
+          var annualLoan = Math.round(v1 * 10000000 * (pctLoan / 100));
+          document.getElementById('s1Val').textContent = (v1 * 1000).toLocaleString('ko-KR') + '만원';
+          document.getElementById('s2Val').textContent = pctLoan.toFixed(2) + '%p 인하';
+          document.getElementById('resMain').textContent = '+' + annualLoan.toLocaleString('ko-KR') + '원';
+          document.getElementById('resSub').textContent = '월 ' + Math.round(annualLoan / 12).toLocaleString('ko-KR') + '원 이자 절감';
+        } else {
+          var annualAuto = Math.round(v1 * 10000 * (v2 / 100));
+          document.getElementById('s1Val').textContent = v1 + '만원';
+          document.getElementById('s2Val').textContent = v2 + '%';
+          document.getElementById('resMain').textContent = '+' + annualAuto.toLocaleString('ko-KR') + '원';
+          document.getElementById('resSub').textContent = '예상 결제액 ' + ((v1 * 10000) - annualAuto).toLocaleString('ko-KR') + '원';
+        }
+      }
+
+      function apply(key) {
+        curKey = key;
+        var d = DATA[key];
+        document.querySelectorAll('.f-pill').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.item === key));
+        });
+        document.getElementById('itemTag').textContent = d.tag;
+        document.getElementById('itemTitle').textContent = d.title;
+        document.getElementById('itemDesc').textContent = d.desc;
+        document.getElementById('s1Label').textContent = d.s1Label;
+        document.getElementById('s2Label').textContent = d.s2Label;
+        r1.min = d.s1Min; r1.max = d.s1Max; r1.step = d.s1Step; r1.value = d.s1Val;
+        r2.min = d.s2Min; r2.max = d.s2Max; r2.step = d.s2Step; r2.value = d.s2Val;
+        document.getElementById('specRows').innerHTML = d.rows.map(function (row) {
+          return '<tr><th scope="row">' + row[0] + '</th><td class="num">' + row[1] + '</td></tr>';
+        }).join('');
+        compute();
+      }
+
+      document.querySelectorAll('.f-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () { apply(btn.dataset.item); });
+      });
+      r1.addEventListener('input', compute);
+      r2.addEventListener('input', compute);
+
+      apply(curKey);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

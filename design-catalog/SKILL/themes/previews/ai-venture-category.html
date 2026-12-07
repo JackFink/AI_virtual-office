@@ -1,266 +1,350 @@
 <!DOCTYPE html>
-<html lang="ko" data-mode="light" data-view="web">
+<html lang="en" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>모델·논문 목록 — SOLIS AI RESEARCH (ai-venture)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+  <title>Models &amp; Benchmarks — Anthropic · Claude</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+    <style>
     :root, html[data-mode="light"] {
-      --bg-base: #FAF9F5;
-      --bg-subtle: #F0EEE6;
-      --bg-card: #FFFFFF;
-      --text-main: #141413;
-      --text-muted: #52504B;
-      --border: #DCD9CF;
-      --primary: #141413;
-      --primary-text: #FAF9F5;
-      --clay: #B34829;
-      --clay-text: #FFFFFF;
-      --danger: #B91C1C;
+      --canvas: #FAF9F5;
+      --canvas-paper: #FFFFFF;
+      --surface-soft: #F0EEE6;
+      --surface-dark: #181715;
+      --ink: #141413;
+      --body: #3D3D3A;
+      --muted: #5E5D59;
+      --hairline: #E8E6DC;
+      --primary: #A9583E;
+      --primary-on-light: #A9583E;
+      --on-clay: #FFFFFF;
+      --on-dark: #FAF9F5;
+      --on-dark-muted: #B8B5AC;
     }
+
     html[data-mode="dark"] {
-      --bg-base: #141413;
-      --bg-subtle: #1E1D1B;
-      --bg-card: #282623;
-      --text-main: #FAF9F5;
-      --text-muted: #B8B5AC;
-      --border: #383530;
+      --canvas: #141413;
+      --canvas-paper: #1B1A18;
+      --surface-soft: #22201D;
+      --surface-dark: #181715;
+      --ink: #FAF9F5;
+      --body: #DEDAD0;
+      --muted: #B8B5AC;
+      --hairline: #383530;
       --primary: #E07A57;
-      --primary-text: #141413;
-      --clay: #E07A57;
-      --clay-text: #141413;
-      --danger: #F87171;
+      --primary-on-light: #E8967B;
+      --on-clay: #141413;
+      --on-dark: #FAF9F5;
+      --on-dark-muted: #B8B5AC;
     }
-    :root { --font-serif: "Newsreader", "Noto Serif KR", Georgia, serif; --font-body: "Pretendard", -apple-system, sans-serif; }
+
+    :root {
+      --font-serif: "Newsreader", "Noto Serif KR", Georgia, serif;
+      --font-sans: "Inter", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.65; min-height: 100vh; overflow-x: hidden; }
+    html, body {
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
     img { display: block; max-width: 100%; }
-    h1, h2, h3, p { word-break: keep-all; }
-    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    .tabular { font-variant-numeric: tabular-nums; }
 
-    .topbar { position: relative; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
-    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .logo { font-family: var(--font-serif); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .clay-badge { display: inline-block; padding: 3px 10px; border-radius: 6px; background: var(--clay); color: var(--clay-text); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; width: fit-content; }
+    .ant-nav { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .ant-nav-inner { max-width: 1200px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .ant-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: 21px; font-weight: 500; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; }
+    .ant-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ant-link { min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; white-space: nowrap; }
+    .ant-link[aria-current="page"] { color: var(--ink); background: var(--surface-soft); font-weight: 600; }
 
-    .grp { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 3px; padding: 3px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; }
-    .pill { min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
-    .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--bg-card); color: var(--text-main); border-color: var(--border); }
-    .btn { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
-    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn { min-height: 44px; padding: 0 18px; border-radius: 8px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hairline); background: var(--canvas-paper); color: var(--ink); white-space: nowrap; }
+    .btn-clay { background: var(--primary); border-color: var(--primary); color: var(--on-clay); font-weight: 600; }
 
-    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 28px 24px 68px; }
-    html[data-view="web"] .mobile-shell { display: none; }
-    html[data-view="mobile"] .web-col { display: none; }
-    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
-    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
-    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col, html[data-view="split"] .kpi-4col { grid-template-columns: 1fr; }
+    .ant-main { max-width: 1200px; margin: 0 auto; padding: 40px 24px 80px; display: flex; flex-direction: column; gap: 40px; }
 
-    .web-col { display: flex; flex-direction: column; gap: 24px; }
-    .paper-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
-    .warm-card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
-    .hero-2col { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 28px; align-items: center; }
-    .kpi-4col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .loc-2col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    .filter-bar { background: var(--canvas-paper); border: 1px solid var(--hairline); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+    .filter-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .inp { width: 100%; max-width: 340px; height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--canvas); color: var(--ink); font-size: 14px; }
+    .tab-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--canvas); color: var(--muted); font-size: 13px; font-weight: 500; }
+    .tab-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
 
-    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
-    .corp-table th { width: 175px; background: var(--bg-subtle); color: var(--text-muted); font-weight: 700; }
-    .inp { width: 100%; height: 46px; padding: 0 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-base); color: var(--text-main); }
-    .sk { height: 18px; background: var(--bg-subtle); border-radius: 6px; width: 100%; }
-    .mobile-shell { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .models-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .model-card { background: var(--canvas-paper); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .model-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .model-card-body { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; flex: 1; }
+    .badge-tag { display: inline-flex; width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--hairline); font-family: var(--font-mono); font-size: 11px; color: var(--primary-on-light); }
+    .model-title { font-family: var(--font-serif); font-size: 26px; font-weight: 400; letter-spacing: -0.02em; margin-top: 6px; }
+    .spec-row { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--hairline); }
 
-    @media (max-width: 960px) {
-      .hero-2col, .kpi-4col, .grid-3col, .loc-2col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
-      .corp-table th { width: 120px; }
+    .table-wrap { background: var(--canvas-paper); border: 1px solid var(--hairline); border-radius: 12px; padding: 24px; overflow-x: auto; }
+    .bench-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    .bench-table th, .bench-table td { padding: 14px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .bench-table th { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    .ant-footer { background: var(--surface-dark); color: var(--on-dark); border-top: 1px solid #302E2A; padding: 36px 24px; }
+    .ant-footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--on-dark-muted); }
+
+    @media (max-width: 820px) {
+      .models-grid { grid-template-columns: 1fr; }
+      .ant-main { padding: 24px 16px 56px; }
     }
   </style>
-  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <a href="./ai-venture.html" class="logo">SOLIS AI RESEARCH</a>
-        <nav class="grp" aria-label="프런티어 AI 벤처 화면 이동">
-          <a href="./ai-venture.html" class="pill">연구소 홈</a>
-          <a href="./ai-venture-category.html" class="pill" aria-current="page">모델·논문 목록</a>
-          <a href="./ai-venture-detail.html?id=solis-r1" class="pill">모델 카드 상세</a>
-          <a href="./ai-venture-company.html" class="pill">AI 벤처 회사소개</a>
-        </nav>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div class="grp" role="group" aria-label="화면 보기 모드 전환">
-          <button type="button" class="pill" data-view-target="web" aria-pressed="true">웹 보기</button>
-          <button type="button" class="pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
-          <button type="button" class="pill" data-view-target="split" aria-pressed="false">분할 보기</button>
-        </div>
-        <button type="button" class="btn" id="modeToggleBtn">다크 모드</button>
-        <a href="../../../index.html" id="dashBackBtn" class="btn" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
+  <header class="ant-nav">
+    <div class="ant-nav-inner">
+      <a href="./ai-venture.html" class="ant-brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>Anthropic · Claude</span>
+      </a>
+      <nav class="ant-links" aria-label="Anthropic primary navigation">
+        <a href="./ai-venture.html" class="ant-link">Overview</a>
+        <a href="./ai-venture-category.html" class="ant-link" aria-current="page">Models &amp; Benchmarks</a>
+        <a href="./ai-venture-detail.html?model=sonnet" class="ant-link">Model Card</a>
+        <a href="./ai-venture-company.html" class="ant-link">Safety &amp; Company</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+        <a href="./ai-venture-detail.html?model=sonnet" class="btn btn-clay">Try Claude 4.5</a>
       </div>
     </div>
   </header>
-  <main class="stage-wrap">
-    <div class="web-col">
-      <section class="warm-card" style="display:flex;flex-direction:column;gap:12px;">
-        <h1 style="font-family:var(--font-serif);font-size:32px;">Models &amp; Technical Reports</h1>
-        <input id="qInp" type="search" class="inp" placeholder="모델명 또는 연구 주제 검색 (예: R1, 정렬, 해석가능성, API)" aria-label="논문 및 모델 검색" />
-        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div class="grp">
-            <button type="button" class="pill f-btn" data-c="all" aria-pressed="true">전체</button>
-            <button type="button" class="pill f-btn" data-c="model" aria-pressed="false">파운데이션 모델</button>
-            <button type="button" class="pill f-btn" data-c="safety" aria-pressed="false">안전·정렬 논문</button>
-          </div>
-          <div class="grp">
-            <button type="button" class="pill st-btn" data-s="ready" aria-pressed="true">정상</button>
-            <button type="button" class="pill st-btn" data-s="loading" aria-pressed="false">스켈레톤</button>
-            <button type="button" class="pill st-btn" data-s="empty" aria-pressed="false">빈 결과</button>
-            <button type="button" class="pill st-btn" data-s="error" aria-pressed="false">오류</button>
-          </div>
+
+  <main class="ant-main">
+    <section class="filter-bar" aria-label="Models and Research Index Filter">
+      <div class="filter-top">
+        <div>
+          <span style="font-family:var(--font-mono);font-size:12px;color:var(--primary-on-light);">CLAUDE MODEL LINEUP &amp; RESEARCH</span>
+          <h1 style="font-family:var(--font-serif);font-size:clamp(30px,3.6vw,44px);font-weight:400;letter-spacing:-0.02em;margin-top:4px;">Models &amp; Benchmarks</h1>
         </div>
-      </section>
-      <section id="mount" aria-live="polite"></section>
-    </div>
-    <aside class="mobile-shell">
-      <div style="padding:12px 16px;background:var(--primary);color:var(--primary-text);font-weight:700;">MODELS &amp; PAPERS</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <a href="./ai-venture-detail.html?id=solis-r1" class="btn btn-primary" style="width:100%;">Solis-R1 플래그십 ›</a>
-        <a href="./ai-venture-company.html" class="btn" style="width:100%;">AI 벤처 회사소개 ›</a>
+        <input id="searchInp" type="search" class="inp" placeholder="Filter models or safety papers..." aria-label="Filter models or papers" />
       </div>
-    </aside>
+      <div class="tab-row" role="group" aria-label="Category filter">
+        <button type="button" class="tab-btn" data-cat="all" aria-pressed="true">All (4)</button>
+        <button type="button" class="tab-btn" data-cat="models" aria-pressed="false">Claude Models</button>
+        <button type="button" class="tab-btn" data-cat="research" aria-pressed="false">Safety &amp; Compute</button>
+      </div>
+    </section>
+
+    <section class="models-grid" id="cardsGrid" aria-live="polite"></section>
+
+    <section class="table-wrap" aria-label="Claude Benchmark Matrix">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 style="font-family:var(--font-serif);font-size:26px;font-weight:400;">Capability Evaluation Matrix</h2>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">Sample dataset · 예시 데이터 (illustrative)</span>
+      </div>
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>SWE-bench Verified</th>
+            <th>GPQA Diamond</th>
+            <th>Context Window</th>
+            <th>Input / Output ($/MTok)</th>
+          </tr>
+        </thead>
+        <tbody class="tabular">
+          <tr>
+            <td><strong>Claude Opus 4.5</strong></td>
+            <td>74.8%</td>
+            <td>79.2%</td>
+            <td>200K tokens</td>
+            <td>$15.00 / $75.00</td>
+          </tr>
+          <tr>
+            <td><strong>Claude Sonnet 4.5</strong></td>
+            <td>72.7%</td>
+            <td>74.5%</td>
+            <td>200K / 1M beta</td>
+            <td>$3.00 / $15.00</td>
+          </tr>
+          <tr>
+            <td><strong>Claude Haiku 4.5</strong></td>
+            <td>61.4%</td>
+            <td>64.0%</td>
+            <td>200K tokens</td>
+            <td>$0.80 / $4.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   </main>
+
+  <footer class="ant-footer">
+    <div class="ant-footer-inner">
+      <span>Anthropic · Claude Model Directory</span>
+      <span class="tabular">Sample dataset · 예시 데이터 · AI 생성 이미지 포함</span>
+    </div>
+  </footer>
+
   <script>
     (function () {
-      const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const vBtns = document.querySelectorAll("[data-view-target]");
-      function setView(v) {
-        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
-        root.setAttribute("data-view", mode);
-        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
+      var root = document.documentElement;
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+        });
       }
-      if (params.get("view")) setView(params.get("view"));
-      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
 
-      const modeBtn = document.getElementById("modeToggleBtn");
-      modeBtn.addEventListener("click", () => {
-        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
-        root.setAttribute("data-mode", next);
-        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
-      });
-      const ITEMS = [
-        { id: "solis-r1", c: "model", tag: "FRONTIER REASONING", title: "Solis-R1 (256K 장문 추론 모델)", desc: "복잡한 코드 아키텍처와 법률·과학 문서 분석에 최적화된 주력 모델" },
-        { id: "solis-vision", c: "model", tag: "LOW LATENCY", title: "Solis-Mini 실시간 에이전트 모델", desc: "도구 호출(Tool Use)과 실시간 고객 응대에 맞춘 고속 경량 모델" },
-        { id: "const-eval", c: "safety", tag: "SAFETY PAPER", title: "기계적 해석가능성과 뉴런 회로 추적 백서", desc: "대규모 언어모델 내부 추론 경로의 투명성을 검증하는 연구 보고서" }
+      var CARDS = [
+        {
+          id: 'opus',
+          cat: 'models',
+          tag: 'FLAGSHIP REASONING',
+          title: 'Claude Opus 4.5',
+          desc: 'Highest-intelligence model built for long-horizon agentic coding, complex research synthesis, and formal mathematical analysis.',
+          img: './img/bench-ai-venture-campus.jpg',
+          alt: 'Anthropic San Francisco research campus representing Claude Opus 4.5',
+          caption: 'Anthropic Research Campus',
+          metrics: ['200K context', 'Extended Thinking', 'ASL-3'],
+          href: './ai-venture-detail.html?model=opus'
+        },
+        {
+          id: 'sonnet',
+          cat: 'models',
+          tag: 'PRODUCTION & CODE',
+          title: 'Claude Sonnet 4.5',
+          desc: 'Optimal balance of frontier coding capability and rapid throughput for Claude Code CLI, enterprise RAG, and autonomous workflows.',
+          img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'AI 생성 이미지 — Dark developer terminal running Claude Sonnet 4.5',
+          caption: 'AI 생성 이미지 · Claude Code Terminal',
+          metrics: ['72.7% SWE-bench', 'Computer Use', 'Tool Calling'],
+          href: './ai-venture-detail.html?model=sonnet'
+        },
+        {
+          id: 'haiku',
+          cat: 'models',
+          tag: 'HIGH-SPEED TIER',
+          title: 'Claude Haiku 4.5',
+          desc: 'Near-instantaneous classification, real-time customer dialogue, and sub-agent orchestration at a fraction of frontier inference cost.',
+          img: './img/ed-cover-architecture.jpg',
+          alt: 'Architectural reading hall representing low-latency Claude Haiku 4.5 archive',
+          caption: 'Low-Latency Inference & Archive',
+          metrics: ['0.19s TTFT', '200K context', '$0.80/MTok'],
+          href: './ai-venture-detail.html?model=haiku'
+        },
+        {
+          id: 'cai',
+          cat: 'research',
+          tag: 'ALIGNMENT RESEARCH',
+          title: 'Constitutional AI & Mechanistic Interpretability',
+          desc: 'Mapping monosemantic features inside transformer activations and training models against explicit ethical principles without opaque heuristics.',
+          img: './img/bench-ai-venture-sculpture.jpg',
+          alt: 'Architectural sculpture representing Constitutional AI alignment research',
+          caption: 'Interpretability & Safety Research',
+          metrics: ['RLAIF Charter', 'Sparse Autoencoders', 'RSP v2.0'],
+          href: './ai-venture-company.html'
+        }
       ];
-      let curC = "all", curQ = "", curS = "ready";
-      const m = document.getElementById("mount");
+
+      var activeCat = 'all';
+      var query = '';
+      var grid = document.getElementById('cardsGrid');
+
       function render() {
-        if (curS === "loading") { m.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="paper-card"><div class="sk" style="margin-bottom:8px;"></div><div class="sk"></div></div>`).join("")}</div>`; return; }
-        if (curS === "error") { m.innerHTML = `<div class="paper-card"><strong style="color:var(--danger);">연구 아카이브를 불러오지 못했습니다</strong><div style="margin-top:10px;"><button type="button" class="btn" id="rBtn">다시 시도</button></div></div>`; document.getElementById("rBtn").onclick = () => { curS = "ready"; render(); }; return; }
-        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ)));
-        if (!list.length) { m.innerHTML = `<div class="paper-card"><strong>일치하는 모델 또는 논문이 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; render(); }; return; }
-        m.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="paper-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;"><div><span class="clay-badge">${x.tag}</span><h2 style="font-size:18px;margin-top:8px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./ai-venture-detail.html?id=${x.id}" class="btn btn-primary">모델 카드 ›</a></article>`).join("")}</div>`;
+        var list = CARDS.filter(function (c) {
+          var okCat = activeCat === 'all' || c.cat === activeCat;
+          var q = query.trim().toLowerCase();
+          var okQ = !q || c.title.toLowerCase().indexOf(q) >= 0 || c.desc.toLowerCase().indexOf(q) >= 0;
+          return okCat && okQ;
+        });
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:32px;background:var(--canvas-paper);border:1px solid var(--hairline);border-radius:12px;"><strong>No matching models or papers found.</strong><div style="margin-top:12px;"><button type="button" class="btn btn-clay" id="resetBtn">Show all</button></div></div>';
+          document.getElementById('resetBtn').onclick = function () {
+            activeCat = 'all';
+            query = '';
+            document.getElementById('searchInp').value = '';
+            document.querySelectorAll('.tab-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === 'all')); });
+            render();
+          };
+          return;
+        }
+        grid.innerHTML = list.map(function (c) {
+          return '<article class="model-card">' +
+            '<img src="' + c.img + '" alt="' + c.alt + '" />' +
+            '<div class="model-card-body">' +
+              '<div>' +
+                '<span class="badge-tag">' + c.tag + ' · ' + c.caption + '</span>' +
+                '<h2 class="model-title">' + c.title + '</h2>' +
+                '<p style="font-size:14px;color:var(--body);margin-top:8px;">' + c.desc + '</p>' +
+              '</div>' +
+              '<div>' +
+                '<div class="spec-row tabular">' + c.metrics.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>' +
+                '<div style="margin-top:14px;"><a href="' + c.href + '" class="btn">Inspect details &rarr;</a></div>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
       }
-      document.querySelectorAll(".f-btn").forEach((b) => b.onclick = () => { curC = b.dataset.c; curS = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
-      document.querySelectorAll(".st-btn").forEach((b) => b.onclick = () => { curS = b.dataset.s; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
-      document.getElementById("qInp").oninput = (e) => { curQ = e.target.value.trim().toLowerCase(); curS = "ready"; render(); };
+
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          activeCat = b.dataset.cat;
+          document.querySelectorAll('.tab-btn').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          render();
+        });
+      });
+
+      document.getElementById('searchInp').addEventListener('input', function (e) {
+        query = e.target.value;
+        render();
+      });
+
       render();
-    })();
-  </script>
-  <script id="viewPersistScript">
-    (function () {
-      const root = document.documentElement;
-      const VALID_VIEWS = ["web", "mobile", "split"];
-      const VALID_MODES = ["light", "dark"];
-      const MODE_ATTR = "data-mode";
-      const modeBtn = document.getElementById("modeToggleBtn");
 
-      function syncModeButtonLabel(mode) {
-        if (!modeBtn) return;
-        modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
-      }
-
-      const initParams = new URLSearchParams(window.location.search);
-      const qMode = initParams.get("mode");
-      if (VALID_MODES.includes(qMode)) {
-        root.setAttribute(MODE_ATTR, qMode);
-        syncModeButtonLabel(qMode);
-      }
-
-      function currentView() {
-        const v = root.getAttribute("data-view");
-        return VALID_VIEWS.includes(v) ? v : "web";
-      }
-
-      function currentMode() {
-        const m = root.getAttribute(MODE_ATTR);
-        return VALID_MODES.includes(m) ? m : "light";
-      }
-
-      function rewriteHref(rawHref, viewMode, colorMode) {
-        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
-        const hashIdx = rawHref.indexOf("#");
-        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
-        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
-        const qIdx = noHash.indexOf("?");
-        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
-        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
-        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
-        sp.set("view", viewMode);
-        sp.set("mode", colorMode);
-        const qs = sp.toString();
-        return basePath + (qs ? "?" + qs : "") + hash;
-      }
-
-      function syncAllLinks() {
-        const vMode = currentView();
-        const cMode = currentMode();
-        document.querySelectorAll("a[href]").forEach((a) => {
-          const prev = a.getAttribute("href");
-          const next = rewriteHref(prev, vMode, cMode);
-          if (next !== prev) a.setAttribute("href", next);
+      function syncModeLinks() {
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
         });
         try {
-          const url = new URL(window.location.href);
-          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
-            url.searchParams.set("view", vMode);
-            url.searchParams.set("mode", cMode);
-            window.history.replaceState(null, "", url.toString());
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
           }
         } catch (_) {}
       }
 
-      syncAllLinks();
-
-      const obs = new MutationObserver((list) => {
-        for (const m of list) {
-          if (m.type === "attributes" && (m.attributeName === "data-view" || m.attributeName === "data-mode")) {
-            syncAllLinks();
-            break;
-          }
-        }
-      });
-      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode"] });
-
-      function ensureAnchorState(e) {
-        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a) return;
-        const prev = a.getAttribute("href");
-        const next = rewriteHref(prev, currentView(), currentMode());
-        if (next !== prev) a.setAttribute("href", next);
-      }
-
-      document.addEventListener("pointerdown", ensureAnchorState, true);
-      document.addEventListener("focusin", ensureAnchorState, true);
-      document.addEventListener("click", ensureAnchorState, true);
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

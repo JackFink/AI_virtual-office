@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calm — 명상 및 수면 부문 1위 앱 (gl-hlth-calm)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+    :root, html[data-mode="dark"] {
+      --sky-top: #1A3E6F;
+      --sky-bottom: #0D1B36;
+      --page-bg: linear-gradient(180deg, #1A3E6F 0%, #102447 42%, #0D1B36 100%);
+      --nav-bg: rgba(13, 27, 54, 0.84);
+      --panel-bg: rgba(19, 38, 74, 0.88);
+      --panel-elevated: rgba(29, 53, 97, 0.92);
+      --ink: #FFFFFF;
+      --ink-muted: #C7D3EB;
+      --ink-subtle: #9FB3D6;
+      --hairline: rgba(255, 255, 255, 0.14);
+      --iris: #555BE4;
+      --iris-hover: #6461E0;
+      --dusk-coral: #F0758A;
+      --sky-calm: #75B2F0;
+      --mint-breath: #53D477;
+      --pill-bg: #FFFFFF;
+      --pill-ink: #1A3E6F;
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --chip-ink: #FFFFFF;
+      --badge-bg: rgba(85, 91, 228, 0.28);
+      --badge-ink: #E2E6FF;
+    }
+
+    html[data-mode="light"] {
+      --page-bg: linear-gradient(180deg, #EEF4FC 0%, #F7F7F7 48%, #FFFFFF 100%);
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --panel-bg: #FFFFFF;
+      --panel-elevated: #F2F6FC;
+      --ink: #1C1C1C;
+      --ink-muted: #383838;
+      --ink-subtle: #596070;
+      --hairline: #DCE3EE;
+      --iris: #494FD4;
+      --iris-hover: #3B41BD;
+      --dusk-coral: #C93B54;
+      --sky-calm: #1A5FB4;
+      --mint-breath: #1F7A53;
+      --pill-bg: #1A3E6F;
+      --pill-ink: #FFFFFF;
+      --chip-bg: #EEF2F8;
+      --chip-ink: #1A3E6F;
+      --badge-bg: #E7EAFF;
+      --badge-ink: #2C319E;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--sky-bottom);
+      background-image: var(--page-bg);
+      color: var(--ink);
+      font-family: "Figtree", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-mode="light"], html[data-mode="light"] body {
+      background: #F7F7F7;
+      background-image: var(--page-bg);
+    }
+
+    h1, h2, h3, p, figcaption {
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top Navigation */
+    .calm-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .calm-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .calm-wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-family: "Noto Serif KR", Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .calm-orb-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #60B4E7 0%, #555BE4 100%);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .calm-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;
+    }
+
+    .calm-links a {
+      min-height: 44px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-radius: 100px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .calm-links a:hover, .calm-links a:focus-visible {
+      background: var(--chip-bg);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .calm-cta-pill {
+      min-height: 46px;
+      padding: 0 24px;
+      border-radius: 100px;
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .calm-cta-pill:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 100px;
+      border: 1px solid var(--hairline);
+      background: var(--chip-bg);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 20px 18px;
+      border-top: 1px solid var(--hairline);
+      background: var(--nav-bg);
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mobile-drawer-list a {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 100px;
+      background: var(--chip-bg);
+      border: 1px solid var(--hairline);
+      display: inline-flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .calm-cta-iris {
+      min-height: 48px;
+      padding: 0 28px;
+      border-radius: 100px;
+      background: var(--iris);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 0.18s ease;
+    }
+
+    .calm-cta-iris:hover {
+      background: var(--iris-hover);
+    }
+
+    .calm-cta-ghost {
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 100px;
+      border: 1px solid var(--hairline);
+      background: var(--chip-bg);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    /* Hero Section */
+    .hero-sanctuary {
+      padding: 64px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dusk-coral);
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 4.4vw, 52px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+      max-width: 48ch;
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .hero-trust-strip {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .trust-stat strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .trust-stat span {
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    .hero-photo-frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--panel-bg);
+    }
+
+    .hero-photo-frame img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .photo-overlay-caption {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--hairline);
+      background: var(--panel-bg);
+    }
+
+    .photo-overlay-caption strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .photo-overlay-caption small {
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+    }
+
+    .tag-chip {
+      padding: 5px 12px;
+      border-radius: 100px;
+      background: var(--chip-bg);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Interactive Soundscape & Breathing Studio */
+    .studio-section {
+      padding: 24px 0 64px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      color: var(--ink-muted);
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .sanctuary-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .sound-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sound-pill {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 100px;
+      background: var(--chip-bg);
+      color: var(--chip-ink);
+      border: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sound-pill.is-active {
+      background: var(--iris);
+      border-color: var(--iris);
+      color: #FFFFFF;
+    }
+
+    .sound-visual-stage {
+      border-radius: 16px;
+      padding: 22px;
+      background: var(--panel-elevated);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sound-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sound-meta-row h3 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .sound-meta-row p {
+      font-size: 13.5px;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
+    .wave-bars {
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 10px 0 4px;
+    }
+
+    .wave-bar {
+      flex: 1;
+      border-radius: 100px;
+      background: linear-gradient(180deg, #75B2F0 0%, #555BE4 100%);
+      transition: height 0.35s ease, opacity 0.25s ease;
+      min-height: 12px;
+    }
+
+    .wave-bar.is-coral {
+      background: linear-gradient(180deg, #F0758A 0%, #B275F0 100%);
+    }
+
+    .sound-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .duration-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dur-chip {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 100px;
+      border: 1px solid var(--hairline);
+      background: var(--chip-bg);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .dur-chip.is-active {
+      border-color: var(--sky-calm);
+      color: var(--ink);
+      background: rgba(117, 178, 240, 0.16);
+    }
+
+    /* Breathing Guide Card */
+    .breath-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px 0;
+    }
+
+    .breath-orb-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .breath-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(85, 91, 228, 0.34) 0%, rgba(240, 117, 138, 0.14) 55%, rgba(13, 27, 54, 0) 74%);
+      transform: scale(0.86);
+      transition: transform 3.8s cubic-bezier(0.37, 0, 0.63, 1);
+    }
+
+    .breath-core {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: linear-gradient(160deg, #2477AA 0%, #555BE4 65%, #6461E0 100%);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      text-align: center;
+      transform: scale(0.88);
+      transition: transform 3.8s cubic-bezier(0.37, 0, 0.63, 1);
+    }
+
+    .breath-orb-wrap.is-inhale .breath-halo,
+    .breath-orb-wrap.is-inhale .breath-core {
+      transform: scale(1.12);
+    }
+
+    .breath-orb-wrap.is-hold .breath-halo,
+    .breath-orb-wrap.is-hold .breath-core {
+      transform: scale(1.12);
+    }
+
+    .breath-orb-wrap.is-exhale .breath-halo,
+    .breath-orb-wrap.is-exhale .breath-core {
+      transform: scale(0.84);
+    }
+
+    .breath-phase-label {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .breath-sec {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .cadence-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Curated Programs Grid */
+    .programs-section {
+      padding: 16px 0 80px;
+    }
+
+    .program-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .program-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .program-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .program-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--sky-calm);
+    }
+
+    .program-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .program-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .program-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dusk-coral);
+      letter-spacing: 0.03em;
+    }
+
+    .program-body h3 {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .program-body p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .program-meta {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-subtle);
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Footer */
+    .calm-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0 56px;
+      color: var(--ink-subtle);
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .program-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container, .calm-nav-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .calm-links, .nav-right .calm-cta-pill {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .hero-sanctuary {
+        padding-top: 36px;
+      }
+      .program-grid {
+        grid-template-columns: 1fr;
+      }
+      .sanctuary-card {
+        padding: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .breath-halo, .breath-core, .wave-bar, .program-card, .calm-cta-pill {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="calm-nav">
+    <div class="calm-nav-inner">
+      <a href="./gl-hlth-calm.html" class="calm-wordmark" aria-label="Calm 홈">
+        <span class="calm-orb-mark" aria-hidden="true"></span>
+        <span>Calm</span>
+      </a>
+      <nav aria-label="Calm 주요 메뉴">
+        <ul class="calm-links">
+          <li><a href="./gl-hlth-calm.html" aria-current="page">홈</a></li>
+          <li><a href="./gl-hlth-calm-category.html">프로그램</a></li>
+          <li><a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a></li>
+          <li><a href="./gl-hlth-calm-company.html">Calm 연구소</a></li>
+        </ul>
+      </nav>
+      <div class="nav-right">
+        <a href="./gl-hlth-calm-category.html" class="calm-cta-pill">Calm 무료 체험하기</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-calm.html">홈</a>
+        <a href="./gl-hlth-calm-category.html">프로그램</a>
+        <a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a>
+        <a href="./gl-hlth-calm-company.html">Calm 연구소</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-sanctuary">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow-pill">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>명상 및 수면 부문 글로벌 1위 앱</span>
+          </span>
+          <h1 class="hero-title">평온해진 마음.<br />달라진 삶.</h1>
+          <p class="hero-sub">
+            스트레스를 덜고, 더 깊게 잠들고, 매일 밤 차분한 호흡을 되찾으세요.
+            Calm이 도와드리겠습니다.
+          </p>
+          <div class="hero-actions">
+            <a href="#soundscape" class="calm-cta-iris">Calm 프리미엄 무료 체험 시작하기</a>
+            <a href="#programs" class="calm-cta-ghost">수면 사운드스케이프 듣기</a>
+          </div>
+          <div class="hero-trust-strip">
+            <div class="trust-stat">
+              <strong class="tabular">2,000,000+</strong>
+              <span>별 5개 리뷰 기록 (Calm 공식)</span>
+            </div>
+            <div class="trust-stat">
+              <strong class="tabular">4 - 7 - 8</strong>
+              <span>야간 부교감 호흡 리듬</span>
+            </div>
+            <div class="trust-stat">
+              <strong class="tabular">42 dB</strong>
+              <span>저자극 수면 음압 설계 (예시 데이터)</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hero-photo-frame">
+          <img src="./img/jeju-forest.jpg" alt="안개 낀 고요한 숲속의 깊은 녹색 나무와 야간 수면 사운드스케이프 배경" />
+          <figcaption class="photo-overlay-caption">
+            <div>
+              <strong>Rain on Leaves · 딥 포레스트 세션</strong>
+              <small>자연 현장 녹음 사운드스케이프 · Sample dataset</small>
+            </div>
+            <span class="tag-chip tabular">32 min</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="studio-section" id="soundscape">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>야간 사운드스케이프 &amp; 호흡 타이머</h2>
+            <p>잠들기 전 눈부심 없는 녹터널 인디고 공간에서 음향 환경과 호흡 리듬을 직접 조절해 보세요. (Sample dataset)</p>
+          </div>
+          <span class="tag-chip">예시 데이터 · Interactive Preview</span>
+        </div>
+
+        <div class="studio-grid">
+          <div class="sanctuary-card">
+            <div>
+              <div class="sound-pills" role="tablist" aria-label="앰비언트 사운드스케이프 선택">
+                <button type="button" class="sound-pill is-active" data-sound="rain" role="tab" aria-selected="true">Rain on Leaves</button>
+                <button type="button" class="sound-pill" data-sound="ocean" role="tab" aria-selected="false">Midnight Ocean</button>
+                <button type="button" class="sound-pill" data-sound="forest" role="tab" aria-selected="false">Forest Wind</button>
+              </div>
+            </div>
+
+            <div class="sound-visual-stage">
+              <div class="sound-meta-row">
+                <div>
+                  <h3 id="soundTitle">Rain on Leaves</h3>
+                  <p id="soundSubtitle">젖은 나뭇잎에 떨어지는 일정한 빗소리 · 48 dB 화이트 핑크 노이즈</p>
+                </div>
+                <span class="tag-chip tabular" id="soundBadge">32 min · 48 dB</span>
+              </div>
+
+              <div class="wave-bars" id="waveBars" aria-hidden="true"></div>
+
+              <div class="sound-controls-row">
+                <div class="duration-chips" role="group" aria-label="타이머 시간 선택">
+                  <button type="button" class="dur-chip is-active tabular" data-mins="4">04:00</button>
+                  <button type="button" class="dur-chip tabular" data-mins="8">08:00</button>
+                  <button type="button" class="dur-chip tabular" data-mins="15">15:00</button>
+                </div>
+                <button type="button" class="calm-cta-iris" id="soundPlayBtn">
+                  <span id="soundPlayLabel">세션 재생</span>
+                  <span class="tabular" id="soundClock">04:00</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sanctuary-card">
+            <div class="sound-meta-row">
+              <div>
+                <h3>가이드 호흡 타이머</h3>
+                <p id="cadenceSummary">4초 들숨 · 7초 멈춤 · 8초 천천히 날숨 (수면 유도)</p>
+              </div>
+              <span class="tag-chip tabular" id="breathCycleCount">0회 완료</span>
+            </div>
+
+            <div class="breath-stage">
+              <div class="breath-orb-wrap is-inhale" id="breathOrbWrap">
+                <div class="breath-halo" aria-hidden="true"></div>
+                <div class="breath-core">
+                  <span class="breath-phase-label" id="breathPhase">준비</span>
+                  <span class="breath-sec tabular" id="breathTimer">4s</span>
+                </div>
+              </div>
+
+              <div class="cadence-row" role="group" aria-label="호흡 패턴 선택">
+                <button type="button" class="dur-chip is-active" data-cadence="478">4-7-8 수면 호흡</button>
+                <button type="button" class="dur-chip" data-cadence="box">4-4-4-4 박스 호흡</button>
+                <button type="button" class="dur-chip" data-cadence="calm">4-6 이완 호흡</button>
+              </div>
+            </div>
+
+            <div class="sound-controls-row">
+              <span style="font-size:13px; color:var(--ink-subtle);" id="breathHint">트와일라잇 아이리스 &amp; 더스크 코럴 호흡 리듬</span>
+              <button type="button" class="calm-cta-pill" id="breathToggleBtn">호흡 시작</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="programs-section" id="programs">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>수면 · 스트레스 · 마음챙김 큐레이션</h2>
+            <p>Calm이 검증한 카테고리별 오디오 프로그램을 필터링해 살펴보세요. (예시 데이터)</p>
+          </div>
+        </div>
+
+        <div class="program-tabs" role="tablist" aria-label="프로그램 카테고리 필터">
+          <button type="button" class="sound-pill is-active" data-cat="all">전체 프로그램</button>
+          <button type="button" class="sound-pill" data-cat="sleep">수면 스토리</button>
+          <button type="button" class="sound-pill" data-cat="stress">스트레스 및 불안</button>
+          <button type="button" class="sound-pill" data-cat="mind">마음챙김 · 조직 웰니스</button>
+        </div>
+
+        <div class="program-grid" id="programGrid">
+          <article class="program-card" data-cat="sleep">
+            <img src="./img/jeju-forest.jpg" alt="안개 낀 제주 숲속 야간 산책길 수면 스토리" />
+            <div class="program-body">
+              <span class="program-kicker">SLEEP STORY · 수면</span>
+              <h3>한라산 삼나무 숲의 밤비</h3>
+              <p>속도를 천천히 늦추는 내레이션과 빗방울 원음이 깊은 서파 수면 진입을 돕습니다.</p>
+              <div class="program-meta">
+                <span>예시 데이터 · 나레이션</span>
+                <span class="tabular">32 min</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="program-card" data-cat="stress">
+            <img src="./img/stay-cliff-pool.jpg" alt="해질녘 고요한 수평선과 절벽 풀장 명상 풍경" />
+            <div class="program-body">
+              <span class="program-kicker">STRESS &amp; ANXIETY · 스트레스</span>
+              <h3>미드나잇 오션 긴장 완화</h3>
+              <p>불안이 높아진 저녁 시간, 파도 주기에 맞춘 10분 바디스캔으로 어깨의 힘을 뺍니다.</p>
+              <div class="program-meta">
+                <span>예시 데이터 · 가이드 명상</span>
+                <span class="tabular">12 min</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="program-card" data-cat="mind" id="organizations">
+            <img src="./img/ths-sounds-forest.jpg" alt="자연 채광이 들어오는 실내 보태니컬 휴식 공간" />
+            <div class="program-body">
+              <span class="program-kicker">FOR ORGANIZATIONS · 마음챙김</span>
+              <h3>팀 집중 회복 · 데일리 캄</h3>
+              <p>업무 전환 전 5분 호흡 리셋과 Calm for Organizations 임직원 멘탈 케어 프로그램입니다.</p>
+              <div class="program-meta">
+                <span>예시 데이터 · B2B 웰니스</span>
+                <span class="tabular">10 min</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="calm-footer">
+    <div class="container footer-inner">
+      <span><strong>Calm</strong> — 명상 및 수면 부문 1위 앱 벤치마크 프리뷰 (`gl-hlth-calm`)</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-weight:600;color:var(--ink);">
+        <a href="./gl-hlth-calm.html">홈</a>
+        <a href="./gl-hlth-calm-category.html">프로그램</a>
+        <a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a>
+        <a href="./gl-hlth-calm-company.html">Calm 연구소</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var SOUNDS = {
+        rain: {
+          title: 'Rain on Leaves',
+          sub: '젖은 나뭇잎에 떨어지는 일정한 빗소리 · 48 dB 핑크 노이즈',
+          badge: '32 min · 48 dB',
+          bars: [26, 48, 62, 38, 70, 54, 42, 66, 50, 34, 58, 46, 64, 40, 52, 30]
+        },
+        ocean: {
+          title: 'Midnight Ocean',
+          sub: '밤바다의 느린 조수 리듬 · 42 dB 저주파 심해 파동',
+          badge: '45 min · 42 dB',
+          bars: [18, 30, 46, 64, 72, 68, 52, 36, 22, 28, 48, 66, 70, 56, 38, 20]
+        },
+        forest: {
+          title: 'Forest Wind',
+          sub: '침엽수림을 스치는 야간 산바람 · 40 dB 정적 앰비언스',
+          badge: '25 min · 40 dB',
+          bars: [32, 38, 44, 36, 52, 48, 40, 56, 44, 38, 46, 54, 42, 36, 48, 34]
+        }
+      };
+
+      var activeSound = 'rain';
+      var selectedSeconds = 240;
+      var remainingSeconds = 240;
+      var soundPlaying = false;
+      var soundTimerId = null;
+
+      var waveBarsEl = document.getElementById('waveBars');
+      var soundTitleEl = document.getElementById('soundTitle');
+      var soundSubtitleEl = document.getElementById('soundSubtitle');
+      var soundBadgeEl = document.getElementById('soundBadge');
+      var soundClockEl = document.getElementById('soundClock');
+      var soundPlayBtn = document.getElementById('soundPlayBtn');
+      var soundPlayLabel = document.getElementById('soundPlayLabel');
+
+      function formatClock(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function renderWave(bars) {
+        waveBarsEl.innerHTML = bars.map(function (h, idx) {
+          var cls = idx % 4 === 2 ? 'wave-bar is-coral' : 'wave-bar';
+          return '<div class="' + cls + '" style="height:' + h + '%;"></div>';
+        }).join('');
+      }
+
+      renderWave(SOUNDS[activeSound].bars);
+
+      document.querySelectorAll('[data-sound]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-sound]').forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-selected', 'true');
+          activeSound = btn.dataset.sound;
+          var s = SOUNDS[activeSound];
+          soundTitleEl.textContent = s.title;
+          soundSubtitleEl.textContent = s.sub;
+          soundBadgeEl.textContent = s.badge;
+          renderWave(s.bars);
+        });
+      });
+
+      document.querySelectorAll('[data-mins]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-mins]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          selectedSeconds = parseInt(btn.dataset.mins, 10) * 60;
+          remainingSeconds = selectedSeconds;
+          soundClockEl.textContent = formatClock(remainingSeconds);
+        });
+      });
+
+      soundPlayBtn.addEventListener('click', function () {
+        soundPlaying = !soundPlaying;
+        if (soundPlaying) {
+          soundPlayLabel.textContent = '일시정지';
+          soundTimerId = setInterval(function () {
+            if (remainingSeconds > 0) {
+              remainingSeconds -= 1;
+              soundClockEl.textContent = formatClock(remainingSeconds);
+              var children = waveBarsEl.children;
+              for (var i = 0; i < children.length; i++) {
+                var base = SOUNDS[activeSound].bars[i];
+                var delta = ((i + remainingSeconds) % 3 - 1) * 10;
+                children[i].style.height = Math.max(14, Math.min(92, base + delta)) + '%';
+              }
+            } else {
+              clearInterval(soundTimerId);
+              soundPlaying = false;
+              soundPlayLabel.textContent = '다시 재생';
+              remainingSeconds = selectedSeconds;
+            }
+          }, 1000);
+        } else {
+          clearInterval(soundTimerId);
+          soundPlayLabel.textContent = '세션 재생';
+        }
+      });
+
+      // Breathing Timer
+      var CADENCES = {
+        '478': {
+          label: '4초 들숨 · 7초 멈춤 · 8초 천천히 날숨 (수면 유도)',
+          phases: [
+            { name: '들숨', sec: 4, cls: 'is-inhale' },
+            { name: '멈춤', sec: 7, cls: 'is-hold' },
+            { name: '날숨', sec: 8, cls: 'is-exhale' }
+          ]
+        },
+        'box': {
+          label: '4초 들숨 · 4초 멈춤 · 4초 날숨 · 4초 멈춤 (긴장 완화)',
+          phases: [
+            { name: '들숨', sec: 4, cls: 'is-inhale' },
+            { name: '멈춤', sec: 4, cls: 'is-hold' },
+            { name: '날숨', sec: 4, cls: 'is-exhale' },
+            { name: '유지', sec: 4, cls: 'is-exhale' }
+          ]
+        },
+        'calm': {
+          label: '4초 들숨 · 6초 깊게 날숨 (부교감 활성)',
+          phases: [
+            { name: '들숨', sec: 4, cls: 'is-inhale' },
+            { name: '날숨', sec: 6, cls: 'is-exhale' }
+          ]
+        }
+      };
+
+      var activeCadence = '478';
+      var breathRunning = false;
+      var breathInterval = null;
+      var phaseIdx = 0;
+      var phaseSec = 4;
+      var cycleCount = 0;
+
+      var breathOrbWrap = document.getElementById('breathOrbWrap');
+      var breathPhaseEl = document.getElementById('breathPhase');
+      var breathTimerEl = document.getElementById('breathTimer');
+      var cadenceSummaryEl = document.getElementById('cadenceSummary');
+      var breathCycleCountEl = document.getElementById('breathCycleCount');
+      var breathToggleBtn = document.getElementById('breathToggleBtn');
+
+      function applyPhase() {
+        var ph = CADENCES[activeCadence].phases[phaseIdx];
+        breathOrbWrap.className = 'breath-orb-wrap ' + ph.cls;
+        breathPhaseEl.textContent = ph.name;
+        breathTimerEl.textContent = phaseSec + 's';
+      }
+
+      document.querySelectorAll('[data-cadence]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-cadence]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          activeCadence = btn.dataset.cadence;
+          cadenceSummaryEl.textContent = CADENCES[activeCadence].label;
+          phaseIdx = 0;
+          phaseSec = CADENCES[activeCadence].phases[0].sec;
+          applyPhase();
+        });
+      });
+
+      breathToggleBtn.addEventListener('click', function () {
+        breathRunning = !breathRunning;
+        if (breathRunning) {
+          breathToggleBtn.textContent = '호흡 일시정지';
+          phaseIdx = 0;
+          phaseSec = CADENCES[activeCadence].phases[0].sec;
+          applyPhase();
+          breathInterval = setInterval(function () {
+            phaseSec -= 1;
+            if (phaseSec <= 0) {
+              phaseIdx += 1;
+              if (phaseIdx >= CADENCES[activeCadence].phases.length) {
+                phaseIdx = 0;
+                cycleCount += 1;
+                breathCycleCountEl.textContent = cycleCount + '회 완료';
+              }
+              phaseSec = CADENCES[activeCadence].phases[phaseIdx].sec;
+            }
+            applyPhase();
+          }, 1000);
+        } else {
+          clearInterval(breathInterval);
+          breathToggleBtn.textContent = '호흡 시작';
+          breathPhaseEl.textContent = '일시정지';
+        }
+      });
+
+      // Program Category Filter
+      document.querySelectorAll('[data-cat]').forEach(function (tab) {
+        if (tab.tagName.toLowerCase() !== 'button') return;
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('button[data-cat]').forEach(function (t) { t.classList.remove('is-active'); });
+          tab.classList.add('is-active');
+          var cat = tab.dataset.cat;
+          document.querySelectorAll('#programGrid .program-card').forEach(function (card) {
+            card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

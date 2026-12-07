@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uber — Dispatch Telemetry &amp; Service Detail</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --canvas-soft: #efefef;
+      --canvas-softer: #f3f3f3;
+      --ink: #000000;
+      --body: #5e5e5e;
+      --mute: #757575;
+      --hairline: #e2e2e2;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0d0d0d;
+      --canvas-soft: #1a1a1a;
+      --canvas-softer: #222222;
+      --ink: #ffffff;
+      --body: #b5b5b5;
+      --mute: #8e8e8e;
+      --hairline: #2a2a2a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .ub-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: 64px;
+      background: #000000;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ub-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .ub-left-nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .ub-wordmark { font-size: 22px; font-weight: 500; letter-spacing: -0.04em; color: #ffffff; }
+    .ub-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ub-nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ub-nav a:hover,
+    .ub-nav a[aria-current="page"] { background: #282828; }
+
+    .ub-pill-white {
+      background: #ffffff;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .ub-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 28px 64px;
+    }
+
+    .breadcrumb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--body);
+    }
+    .breadcrumb a { color: var(--ink); font-weight: 600; }
+
+    .tier-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tier-pill {
+      border: none;
+      background: var(--canvas-soft);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tier-pill[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+    }
+
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    .gallery-panel { min-width: 0; }
+    .hero-stage {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000000;
+      aspect-ratio: 16 / 10;
+      margin-bottom: 10px;
+    }
+    .hero-stage img { width: 100%; height: 100%; object-fit: cover; }
+
+    .stage-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--body);
+      margin-bottom: 12px;
+    }
+
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .thumb-btn {
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: var(--canvas-soft);
+      aspect-ratio: 16 / 10;
+    }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--ink); }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .calc-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .calc-card h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .calc-sub { margin: 0 0 18px; font-size: 14.5px; color: var(--body); }
+
+    .calc-group { margin-bottom: 16px; }
+    .calc-label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--body); margin-bottom: 8px; }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas-soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+      border-color: var(--ink);
+    }
+
+    .fare-ledger {
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 14px 0;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .fare-row { display: flex; justify-content: space-between; color: var(--body); }
+    .fare-row.total { font-size: 17px; font-weight: 700; color: var(--ink); padding-top: 6px; }
+
+    .ub-confirm-btn {
+      width: 100%;
+      background: var(--ink);
+      color: var(--canvas);
+      border: none;
+      border-radius: 999px;
+      padding: 15px 24px;
+      font-size: 15.5px;
+      font-weight: 600;
+    }
+
+    .confirm-status {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--body);
+      min-height: 18px;
+    }
+
+    .explain-band {
+      padding: 60px 28px;
+      border-top: 1px solid var(--hairline);
+    }
+    .explain-band.is-soft { background: var(--canvas-soft); }
+    .explain-band.is-dark { background: #000000; color: #ffffff; border-top-color: #222222; }
+    .explain-band.is-dark p,
+    .explain-band.is-dark .explain-cap { color: #cfcfcf; }
+
+    .explain-grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 44px;
+      align-items: center;
+    }
+    .explain-grid.is-reversed .explain-media { order: 2; }
+    .explain-media { min-width: 0; }
+    .explain-media img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+    .explain-cap { font-size: 12.5px; color: var(--body); margin-top: 8px; }
+    .explain-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.72; margin-bottom: 6px; }
+    .explain-copy h2 { margin: 0 0 12px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .explain-copy p { margin: 0 0 12px; font-size: 15px; color: var(--body); }
+
+    .spec-section {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 60px 28px 80px;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--hairline);
+      margin-top: 18px;
+    }
+    .spec-table th, .spec-table td {
+      padding: 15px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 14px;
+    }
+    .spec-table th { width: 220px; color: var(--body); font-weight: 600; }
+
+    .ub-footer {
+      background: #000000;
+      color: #ffffff;
+      padding: 40px 28px 64px;
+    }
+    .ub-footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: #afafaf;
+    }
+
+    @media (max-width: 960px) {
+      .pdp-grid, .explain-grid { grid-template-columns: 1fr; }
+      .explain-grid.is-reversed .explain-media { order: 0; }
+    }
+
+    @media (max-width: 680px) {
+      .ub-header-inner, .ub-shell, .explain-band, .spec-section, .ub-footer { padding-left: 16px; padding-right: 16px; }
+      .ub-pill-white { display: none; }
+      .ub-nav a { font-size: 12.5px; padding: 6px 10px; }
+      .seg-grid { grid-template-columns: 1fr; }
+      .spec-table th { width: 130px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ub-header">
+    <div class="ub-header-inner">
+      <div class="ub-left-nav">
+        <a href="./gl-mob-uber.html" class="ub-wordmark">Uber</a>
+        <nav class="ub-nav" aria-label="Primary navigation">
+          <a href="./gl-mob-uber.html">Ride</a>
+          <a href="./gl-mob-uber-category.html">Fleet &amp; Services</a>
+          <a href="./gl-mob-uber-detail.html?item=uberx" aria-current="page">Service Detail</a>
+          <a href="./gl-mob-uber-company.html">About Uber</a>
+        </nav>
+      </div>
+      <a href="./gl-mob-uber-category.html" class="ub-pill-white">All fleet tiers</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="ub-shell">
+      <div class="breadcrumb-row">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./gl-mob-uber.html">Uber</a>
+          <span>/</span>
+          <a href="./gl-mob-uber-category.html">Fleet &amp; Services</a>
+          <span>/</span>
+          <span id="crumbItem">UberX</span>
+        </nav>
+
+        <div class="tier-pills" role="group" aria-label="Select service tier">
+          <button type="button" class="tier-pill" data-item="uberx" aria-pressed="true">UberX</button>
+          <button type="button" class="tier-pill" data-item="black" aria-pressed="false">Uber Black</button>
+          <button type="button" class="tier-pill" data-item="comfort-ev" aria-pressed="false">Comfort EV</button>
+          <button type="button" class="tier-pill" data-item="reserve" aria-pressed="false">Uber Reserve</button>
+        </div>
+      </div>
+
+      <div class="pdp-grid">
+        <div class="gallery-panel">
+          <div class="hero-stage">
+            <img id="heroImg" src="./img/gen-urban-mobility-taxi.jpg" alt="AI 생성 이미지 — Urban electric taxi cruising through a city intersection at dusk" />
+          </div>
+          <div class="stage-caption">
+            <span id="stageCap">AI 생성 이미지 · Urban EV Taxi Dispatch · Sample dataset · 예시 데이터</span>
+            <span class="tabular" id="stageCounter">1 / 3</span>
+          </div>
+          <div class="thumb-strip" role="group" aria-label="Service gallery thumbnails">
+            <button type="button" class="thumb-btn" data-thumb="0" aria-pressed="true"><img id="thumb0" src="./img/gen-urban-mobility-taxi.jpg" alt="AI 생성 이미지 — Urban taxi exterior" /></button>
+            <button type="button" class="thumb-btn" data-thumb="1" aria-pressed="false"><img id="thumb1" src="./img/ev-cockpit-interior.jpg" alt="Driver cockpit interior" /></button>
+            <button type="button" class="thumb-btn" data-thumb="2" aria-pressed="false"><img id="thumb2" src="./img/term-control-room.jpg" alt="Telemetry dispatch operations" /></button>
+          </div>
+        </div>
+
+        <aside class="calc-card" aria-label="Fare and dispatch calculator">
+          <h1 id="tierTitle">UberX</h1>
+          <p class="calc-sub" id="tierDesc">Affordable everyday rides across metropolitan corridors with verified electric and hybrid sedans.</p>
+
+          <div class="calc-group">
+            <span class="calc-label">Corridor Distance</span>
+            <div class="seg-grid" role="group" aria-label="Distance selector">
+              <button type="button" class="seg-btn" data-dist="6.4" aria-pressed="true">6.4 km City</button>
+              <button type="button" class="seg-btn" data-dist="15.4" aria-pressed="false">15.4 km Metro</button>
+              <button type="button" class="seg-btn" data-dist="54.0" aria-pressed="false">54 km Airport</button>
+            </div>
+          </div>
+
+          <div class="calc-group">
+            <span class="calc-label">Dispatch Window</span>
+            <div class="seg-grid" role="group" aria-label="Timing selector">
+              <button type="button" class="seg-btn" data-timing="now" aria-pressed="true">Pickup now</button>
+              <button type="button" class="seg-btn" data-timing="reserve" aria-pressed="false">Reserve (+15m)</button>
+              <button type="button" class="seg-btn" data-timing="quiet" aria-pressed="false">Quiet Mode</button>
+            </div>
+          </div>
+
+          <div class="fare-ledger tabular">
+            <div class="fare-row"><span>Base dispatch fare</span><span id="bkBase">$4.20</span></div>
+            <div class="fare-row"><span id="bkDistLabel">Distance &amp; time (6.4 km)</span><span id="bkDist">$14.20</span></div>
+            <div class="fare-row"><span>Scheduling / preference fee</span><span id="bkAdj">$0.00</span></div>
+            <div class="fare-row"><span>Estimated arrival ETA</span><span id="bkEta">3 min · 14 min trip</span></div>
+            <div class="fare-row total"><span>Estimated total (Sample)</span><span id="bkTotal">$18.40</span></div>
+          </div>
+
+          <button type="button" class="ub-confirm-btn" id="confirmBtn">Request UberX</button>
+          <div class="confirm-status" id="confirmStatus" role="status" aria-live="polite">Sample dataset · 예시 데이터</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="explain-band is-dark">
+      <div class="explain-grid">
+        <div class="explain-media">
+          <img src="./img/gen-urban-mobility-taxi.jpg" alt="AI 생성 이미지 — Urban electric taxi operating along metropolitan avenue" />
+          <div class="explain-cap">AI 생성 이미지 · Curbside pickup telemetry &amp; dynamic intersection routing</div>
+        </div>
+        <div class="explain-copy">
+          <div class="explain-tag">Dispatch 01 · Urban Curb Matching</div>
+          <h2>Sub-second curb matching across dense avenues</h2>
+          <p style="color:#cfcfcf;">Uber's spatial routing engine pairs high-precision GPS snap-to-curb points with live intersection flow so drivers arrive at exact building entrances without U-turn delays.</p>
+          <p class="tabular" style="color:#ffffff;font-weight:600;">3–5 min Average Urban ETA · Pin-Drop Curb Guidance</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-band is-soft">
+      <div class="explain-grid is-reversed">
+        <div class="explain-media">
+          <img src="./img/ev-cockpit-interior.jpg" alt="Electric sedan cabin interior with wide panoramic dashboard" />
+          <div class="explain-cap">In-cabin comfort · Acoustic glazing &amp; real-time navigation cockpit</div>
+        </div>
+        <div class="explain-copy">
+          <div class="explain-tag">Cabin 02 · Acoustic EV Fleet</div>
+          <h2>Quiet electric interiors tuned for work or rest</h2>
+          <p>Drivers in Uber Comfort Electric and Uber Black operate late-model EVs and executive sedans with customizable climate presets, USB-C charging, and ride-preference profiles synced from your app.</p>
+          <p class="tabular" style="font-weight:600;">61 dBA Cabin Noise Floor · Rear Climate &amp; Quiet Ride</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-band">
+      <div class="explain-grid">
+        <div class="explain-media">
+          <img src="./img/term-control-room.jpg" alt="24/7 fleet dispatch telemetry and safety control center" />
+          <div class="explain-cap">Safety Telemetry · Automated route anomaly check &amp; RideCheck sensors</div>
+        </div>
+        <div class="explain-copy">
+          <div class="explain-tag">Safety 03 · 24/7 Operations</div>
+          <h2>Continuous RideCheck &amp; PIN-verified boarding</h2>
+          <p>Every trip includes live trip sharing, optional 4-digit PIN boarding verification, and telemetry-triggered RideCheck alerts if an unexpected stop or detour occurs.</p>
+          <p class="tabular" style="font-weight:600;">4-Digit PIN Verification · Real-Time Trip Sharing</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="specTitle">
+      <h2 id="specTitle" style="margin:0;font-size:24px;font-weight:700;">Operational &amp; Vehicle Specifications (Sample dataset)</h2>
+      <table class="spec-table tabular" id="specTable"></table>
+    </section>
+  </main>
+
+  <footer class="ub-footer">
+    <div class="ub-footer-inner">
+      <span style="color:#ffffff;font-weight:600;font-size:16px;">Uber</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;color:#ffffff;">
+        <a href="./gl-mob-uber.html">Ride</a>
+        <a href="./gl-mob-uber-category.html">Fleet &amp; Services</a>
+        <a href="./gl-mob-uber-detail.html?item=uberx">Service Detail</a>
+        <a href="./gl-mob-uber-company.html">About Uber</a>
+      </div>
+      <span>© 2026 Uber Technologies Preview · Sample dataset · 예시 데이터</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const SERVICES = {
+        uberx: {
+          name: 'UberX',
+          desc: 'Affordable everyday rides across metropolitan corridors with verified electric and hybrid sedans.',
+          base: 4.20,
+          perKm: 2.22,
+          etaMin: 3,
+          gallery: [
+            { src: './img/gen-urban-mobility-taxi.jpg', alt: 'AI 생성 이미지 — Urban electric taxi cruising city corridor', cap: 'AI 생성 이미지 · UberX Metropolitan EV Dispatch' },
+            { src: './img/ev-cockpit-interior.jpg', alt: 'Modern electric sedan cockpit interior', cap: 'Verified 4-Door Electric & Hybrid Interior' },
+            { src: './img/term-control-room.jpg', alt: 'Live dispatch telemetry operations room', cap: '24/7 Corridor Routing & RideCheck Telemetry' }
+          ],
+          specs: [
+            ['Passenger Capacity', '1–4 passengers · 2 standard suitcases'],
+            ['Average Pickup ETA', '3 min in metro core'],
+            ['Vehicle Class', '4-door EV / Hybrid compact & midsize sedans'],
+            ['Safety Standard', 'RideCheck GPS telemetry · Emergency button · PIN option']
+          ]
+        },
+        black: {
+          name: 'Uber Black',
+          desc: 'Executive black sedans driven by top-rated professional chauffeurs with quiet mode and luggage service.',
+          base: 9.50,
+          perKm: 4.17,
+          etaMin: 5,
+          gallery: [
+            { src: './img/ev-studio-profile.jpg', alt: 'Executive electric luxury sedan studio side profile', cap: 'Uber Black Executive Electric Sedan Profile' },
+            { src: './img/ev-cockpit-interior.jpg', alt: 'Executive lounge interior cockpit', cap: 'Acoustic-Insulated Executive Cabin' },
+            { src: './img/term-control-room.jpg', alt: 'Priority executive dispatch center', cap: 'Priority Flight & Executive Dispatch Desk' }
+          ],
+          specs: [
+            ['Passenger Capacity', '1–4 passengers · 3 full-size suitcases'],
+            ['Average Pickup ETA', '5 min priority curb arrival'],
+            ['Driver Rating Floor', '4.90+ top-tier commercial chauffeur'],
+            ['Included Perks', '5 min wait grace · Quiet mode & cabin temp preset']
+          ]
+        },
+        'comfort-ev': {
+          name: 'Uber Comfort Electric',
+          desc: 'Zero-emission electric vehicles offering expanded rear legroom and serene acoustic comfort.',
+          base: 6.00,
+          perKm: 2.78,
+          etaMin: 4,
+          gallery: [
+            { src: './img/ev-cockpit-interior.jpg', alt: 'Zero-emission electric vehicle panoramic cabin', cap: 'Uber Comfort Electric Panoramic Cabin' },
+            { src: './img/gen-urban-mobility-taxi.jpg', alt: 'AI 생성 이미지 — Zero-emission urban taxi fleet vehicle', cap: 'AI 생성 이미지 · Zero-Emission Urban Fleet' },
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — High-efficiency EV skateboard battery platform', cap: 'AI 생성 이미지 · High-Efficiency Electric Powertrain' }
+          ],
+          specs: [
+            ['Passenger Capacity', '1–4 passengers · Extra 10 cm rear legroom'],
+            ['Powertrain', '100% Battery Electric · Zero tailpipe emissions'],
+            ['Cabin Acoustics', '61 dBA highway cruising floor'],
+            ['Preferences', 'In-app temperature & conversation presets']
+          ]
+        },
+        reserve: {
+          name: 'Uber Reserve',
+          desc: 'Guaranteed advance booking up to 90 days out with 15-minute wait grace and airport flight sync.',
+          base: 12.00,
+          perKm: 4.68,
+          etaMin: 0,
+          gallery: [
+            { src: './img/term-control-room.jpg', alt: 'Advance scheduling telemetry control center', cap: 'Uber Reserve Automated 60-Min Pre-Dispatch' },
+            { src: './img/ev-studio-profile.jpg', alt: 'Reserved electric sedan profile', cap: 'Guaranteed Assigned Vehicle Class' },
+            { src: './img/gen-urban-mobility-taxi.jpg', alt: 'AI 생성 이미지 — Scheduled airport transfer taxi', cap: 'AI 생성 이미지 · Scheduled Airport & City Transfer' }
+          ],
+          specs: [
+            ['Booking Window', '2 hours to 90 days in advance'],
+            ['Driver Assignment', 'Confirmed 60 minutes prior to pickup'],
+            ['Included Wait Time', '15 min standard · 45 min with flight tracking'],
+            ['Cancellation Policy', 'Free cancellation up to 60 minutes before pickup']
+          ]
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search || '');
+      let curItem = SERVICES[params.get('item')] ? params.get('item') : 'uberx';
+      let curThumb = 0;
+      let distKm = 6.4;
+      let timing = 'now';
+
+      function render() {
+        const s = SERVICES[curItem];
+        const g = s.gallery[curThumb] || s.gallery[0];
+
+        document.getElementById('crumbItem').textContent = s.name;
+        document.getElementById('tierTitle').textContent = s.name;
+        document.getElementById('tierDesc').textContent = s.desc;
+
+        const heroImg = document.getElementById('heroImg');
+        heroImg.src = g.src;
+        heroImg.alt = g.alt;
+        document.getElementById('stageCap').textContent = `${g.cap} · Sample dataset · 예시 데이터`;
+        document.getElementById('stageCounter').textContent = `${curThumb + 1} / 3`;
+
+        s.gallery.forEach((item, idx) => {
+          const t = document.getElementById('thumb' + idx);
+          if (t) { t.src = item.src; t.alt = item.alt; }
+        });
+
+        document.querySelectorAll('.tier-pill').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.item === curItem)));
+        document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.thumb) === curThumb)));
+        document.querySelectorAll('[data-dist]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.dist) === distKm)));
+        document.querySelectorAll('[data-timing]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.timing === timing)));
+
+        const distCost = s.perKm * distKm;
+        const adj = timing === 'reserve' ? 6.50 : (timing === 'quiet' ? 2.00 : 0);
+        const total = s.base + distCost + adj;
+        const tripMin = Math.round(distKm * 2.1);
+
+        document.getElementById('bkBase').textContent = '$' + s.base.toFixed(2);
+        document.getElementById('bkDistLabel').textContent = `Distance & time (${distKm.toFixed(1)} km)`;
+        document.getElementById('bkDist').textContent = '$' + distCost.toFixed(2);
+        document.getElementById('bkAdj').textContent = '$' + adj.toFixed(2);
+        document.getElementById('bkEta').textContent = (s.etaMin ? `${s.etaMin} min pickup` : 'Guaranteed slot') + ` · ${tripMin} min trip`;
+        document.getElementById('bkTotal').textContent = '$' + total.toFixed(2);
+        document.getElementById('confirmBtn').textContent = `Request ${s.name}`;
+
+        document.getElementById('specTable').innerHTML = `<tbody>${s.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody>`;
+      }
+
+      document.querySelectorAll('.tier-pill').forEach((b) => {
+        b.addEventListener('click', () => { curItem = b.dataset.item; curThumb = 0; render(); });
+      });
+      document.querySelectorAll('.thumb-btn').forEach((b) => {
+        b.addEventListener('click', () => { curThumb = Number(b.dataset.thumb); render(); });
+      });
+      document.querySelectorAll('[data-dist]').forEach((b) => {
+        b.addEventListener('click', () => { distKm = Number(b.dataset.dist); render(); });
+      });
+      document.querySelectorAll('[data-timing]').forEach((b) => {
+        b.addEventListener('click', () => { timing = b.dataset.timing; render(); });
+      });
+      document.getElementById('confirmBtn').addEventListener('click', () => {
+        const s = SERVICES[curItem];
+        const total = document.getElementById('bkTotal').textContent;
+        document.getElementById('confirmStatus').textContent = `Sample dispatch queued: ${s.name} (${distKm.toFixed(1)} km · ${total})`;
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

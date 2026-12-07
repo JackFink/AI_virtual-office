@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>올리브영 (Olive Young) — 상품 상세 &amp; 오늘드림 기획전</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --retail-bg: #F5F5F5;
+      --olive-soft: #EFFAE1;
+      --olive-border: #CBE8A8;
+      --olive: #82DC28;
+      --olive-deep: #4F9414;
+      --olive-text: #3A720D;
+      --coral: #FF7878;
+      --coral-deep: #D93E3E;
+      --coral-soft: #FFF0F0;
+      --ink: #161814;
+      --body: #3A3E36;
+      --muted: #62685D;
+      --muted-soft: #888E82;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+    }
+    html[data-mode="dark"] {
+      --canvas: #10140E;
+      --retail-bg: #181E15;
+      --olive-soft: #1E2918;
+      --olive-border: #364B28;
+      --olive: #82DC28;
+      --olive-deep: #5EA81C;
+      --olive-text: #9CE851;
+      --coral: #FF7878;
+      --coral-deep: #FF8E8E;
+      --coral-soft: #311A1A;
+      --ink: #F4F7F1;
+      --body: #CBD5C4;
+      --muted: #9AA692;
+      --muted-soft: #6F7B68;
+      --border: #2B3526;
+      --border-strong: #3A4733;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, button, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .oy-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--border); }
+    .oy-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .oy-logo { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .oy-logo-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--olive); border: 2px solid var(--olive-deep); }
+    .oy-nav { display: flex; align-items: center; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+    .oy-nav::-webkit-scrollbar { display: none; }
+    .oy-nav-link { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+    .oy-nav-link[aria-current="page"] { color: var(--olive-text); font-weight: 800; border-bottom-color: var(--olive-deep); }
+    .oy-header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .oy-sample-tag { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; background: var(--retail-bg); color: var(--muted); border: 1px solid var(--border); }
+    .oy-cart-btn { min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--olive-deep); color: #FFFFFF; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+    .oy-cart-badge { background: var(--olive); color: #141A0F; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 9999px; }
+
+    .oy-main { max-width: 1320px; margin: 0 auto; padding: 24px 24px 80px; display: flex; flex-direction: column; gap: 36px; }
+    .oy-crumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+
+    .oy-pdp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    .oy-gallery { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .oy-gallery-main { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--retail-bg); }
+    .oy-gallery-main img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+    .oy-gallery-cap { padding: 10px 14px; background: var(--canvas); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .oy-thumb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .oy-thumb-btn { padding: 0; border-radius: 6px; overflow: hidden; border: 2px solid var(--border); background: var(--retail-bg); min-height: 44px; }
+    .oy-thumb-btn.is-active { border-color: var(--olive-deep); }
+    .oy-thumb-btn img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+
+    .oy-buybox { border: 1px solid var(--border); border-radius: 8px; padding: 26px; display: flex; flex-direction: column; gap: 18px; min-width: 0; background: var(--canvas); }
+    .oy-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .oy-badge-award { background: var(--olive); color: #141A0F; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .oy-badge-otk { background: var(--coral); color: #1A0A0A; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .oy-badge-today { background: var(--coral-soft); color: var(--coral-deep); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+
+    .oy-buybox h1 { font-size: clamp(20px, 2.3vw, 26px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.28; }
+    .oy-price-row { padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .oy-pct { color: var(--coral-deep); font-size: 22px; font-weight: 800; }
+    .oy-sale { font-size: 26px; font-weight: 800; }
+    .oy-orig { font-size: 14px; color: var(--muted-soft); text-decoration: line-through; }
+
+    .oy-opt-label { font-size: 12px; font-weight: 700; margin-bottom: 8px; display: block; }
+    .oy-opt-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+    .oy-opt-btn { min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--retail-bg); font-size: 13px; font-weight: 600; }
+    .oy-opt-btn[aria-pressed="true"] { background: var(--olive-deep); color: #FFFFFF; border-color: var(--olive-deep); font-weight: 700; }
+
+    .oy-qty-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 6px; background: var(--olive-soft); border: 1px solid var(--olive-border); }
+    .oy-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--canvas); }
+    .oy-stepper button { width: 40px; height: 40px; font-size: 16px; font-weight: 700; }
+    .oy-stepper span { min-width: 36px; text-align: center; font-weight: 700; }
+
+    .oy-cta-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+    .oy-btn-outline { min-height: 48px; border-radius: 6px; border: 1px solid var(--olive-deep); color: var(--olive-text); font-size: 14px; font-weight: 700; }
+    .oy-btn-solid { min-height: 48px; border-radius: 6px; background: var(--olive-deep); color: #FFFFFF; font-size: 14px; font-weight: 700; }
+    .oy-toast { font-size: 12px; font-weight: 700; color: var(--olive-text); min-height: 18px; }
+
+    /* 3 Alternating Ingredient / Texture / Set Blocks */
+    .oy-alt-list { display: flex; flex-direction: column; gap: 22px; }
+    .oy-alt-block { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; background: var(--retail-bg); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+    .oy-alt-block.is-rev .oy-alt-media { order: 2; }
+    .oy-alt-media { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--canvas); }
+    .oy-alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .oy-alt-cap { padding: 8px 12px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); background: var(--canvas); }
+    .oy-alt-copy { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .oy-alt-copy h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .oy-alt-copy p { font-size: 14px; color: var(--body); line-height: 1.65; }
+
+    .oy-spec-wrap { border: 1px solid var(--border); border-radius: 8px; padding: 24px; overflow-x: auto; }
+    .oy-spec-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 12px; }
+    .oy-spec-table th, .oy-spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    .oy-spec-table th { width: 170px; background: var(--retail-bg); color: var(--muted); font-weight: 700; }
+
+    .oy-footer { border-top: 1px solid var(--border); background: var(--retail-bg); padding: 24px; font-size: 12px; color: var(--muted); }
+    .oy-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .oy-pdp-hero, .oy-alt-block { grid-template-columns: 1fr; }
+      .oy-alt-block.is-rev .oy-alt-media { order: 0; }
+    }
+    @media (max-width: 680px) {
+      .oy-header-inner, .oy-main { padding-left: 16px; padding-right: 16px; }
+      .oy-header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 6px; gap: 8px; }
+      .oy-header-brand-wrap { flex-wrap: wrap; width: 100%; justify-content: space-between; gap: 8px; }
+      .oy-nav { width: 100%; gap: 14px; order: 3; border-top: 1px solid var(--border); }
+      .oy-sample-tag { display: none; }
+      .oy-buybox, .oy-alt-block { padding: 18px; }
+      .oy-cta-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="oy-header">
+    <div class="oy-header-inner">
+      <div class="oy-header-brand-wrap" style="display:flex;align-items:center;gap:22px;min-width:0;">
+        <a href="./kr-com-oliveyoung.html" class="oy-logo">
+          <span class="oy-logo-dot"></span>
+          <span>올리브영 (Olive Young)</span>
+        </a>
+        <nav class="oy-nav" aria-label="H&B 카테고리">
+          <a href="./kr-com-oliveyoung.html" class="oy-nav-link">홈 · 오늘드림</a>
+          <a href="./kr-com-oliveyoung-category.html" class="oy-nav-link">뷰티 랭킹</a>
+          <a href="./kr-com-oliveyoung-detail.html?item=h1" class="oy-nav-link" aria-current="page">상품 상세</a>
+          <a href="./kr-com-oliveyoung-company.html" class="oy-nav-link">브랜드 소개</a>
+        </nav>
+      </div>
+      <div class="oy-header-right">
+        <span class="oy-sample-tag">예시 데이터 · Sample dataset</span>
+        <a href="./kr-com-oliveyoung-category.html" class="oy-cart-btn">
+          <span>장바구니</span>
+          <span class="oy-cart-badge tabular" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="oy-main">
+    <nav class="oy-crumb" aria-label="브레드크럼">
+      <a href="./kr-com-oliveyoung.html">올리브영 홈</a>
+      <span>/</span>
+      <a href="./kr-com-oliveyoung-category.html">뷰티 랭킹</a>
+      <span>/</span>
+      <strong id="crumbConcern" style="color:var(--ink);">수분진정</strong>
+      <span>/</span>
+      <span id="crumbTitle">판테놀 시카 장벽 리페어 세럼 더블 기획</span>
+    </nav>
+
+    <section class="oy-pdp-hero" aria-label="상품 썸네일 및 구매 옵션">
+      <div class="oy-gallery">
+        <figure class="oy-gallery-main">
+          <img id="mainImg" src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 판테놀 시카 장벽 리페어 세럼 보태니컬 스튜디오 컷" />
+          <figcaption class="oy-gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · 보태니컬 세럼 기획 컷 (01/03)</span>
+            <span class="tabular">1 : 1</span>
+          </figcaption>
+        </figure>
+        <div class="oy-thumb-grid" id="thumbGrid" role="group" aria-label="상품 이미지 3종"></div>
+      </div>
+
+      <div class="oy-buybox">
+        <div class="oy-badges">
+          <span class="oy-badge-award" id="itemRank">어워즈 1위</span>
+          <span class="oy-badge-otk" id="itemOtk">오특 32%</span>
+          <span class="oy-badge-today">오늘드림 3시간 내 도착</span>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--olive-text);margin-bottom:4px;" id="itemBrand">BOTANIC LAB</div>
+          <h1 id="itemTitle">판테놀 시카 장벽 리페어 세럼 더블 기획 (50ml+30ml)</h1>
+          <p style="font-size:13px;color:var(--muted);margin-top:6px;" id="itemDesc">예시 데이터 · 5% 덱스판테놀과 병풀 정량 추출물로 무너진 피부 수분 장벽을 빠르게 진정시키는 올리브영 단독 더블 기획</p>
+        </div>
+
+        <div class="oy-price-row">
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span class="oy-pct tabular" id="itemPct">32%</span>
+            <span class="oy-sale tabular" id="itemSale">24,900원</span>
+            <span class="oy-orig tabular" id="itemOrig">36,600원</span>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--muted);" id="itemRating">★ 4.9 (14,280개 리뷰)</span>
+        </div>
+
+        <div>
+          <span class="oy-opt-label">1. 기획 용량 선택 (Volume / Set)</span>
+          <div class="oy-opt-grid" id="volPills" role="group" aria-label="용량 선택"></div>
+        </div>
+
+        <div>
+          <span class="oy-opt-label">2. 배송 방식 선택 (Delivery)</span>
+          <div class="oy-opt-grid" id="delPills" role="group" aria-label="배송 방식 선택">
+            <button type="button" class="oy-opt-btn" data-del="오늘드림 3시간 배송 (오늘 오후 3:40 도착)" aria-pressed="true">오늘드림 3시간 배송</button>
+            <button type="button" class="oy-opt-btn" data-del="일반 택배 (내일 도착)" aria-pressed="false">일반 택배</button>
+          </div>
+        </div>
+
+        <div class="oy-qty-bar">
+          <div class="oy-stepper" aria-label="수량 조절">
+            <button type="button" id="qtyMinus" aria-label="수량 감소">-</button>
+            <span class="tabular" id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="수량 증가">+</button>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--olive-text);font-weight:700;">합계 금액 (오특 적용)</div>
+            <strong class="tabular" style="font-size:21px;" id="totalPrice">24,900원</strong>
+          </div>
+        </div>
+
+        <div class="oy-cta-grid">
+          <button type="button" class="oy-btn-outline" id="addCartBtn">장바구니 담기</button>
+          <button type="button" class="oy-btn-solid" id="buyNowBtn">오늘드림 바로구매</button>
+        </div>
+        <div class="oy-toast" id="toastMsg" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="oy-alt-list" aria-label="성분 · 제형 · 기획 구성 상세">
+      <article class="oy-alt-block">
+        <figure class="oy-alt-media">
+          <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 보태니컬 스킨케어 원료 추출과 세럼 앰플" />
+          <figcaption class="oy-alt-cap">AI 생성 이미지 · 01. 비건 보태니컬 저온 추출 공법 (예시 데이터)</figcaption>
+        </figure>
+        <div class="oy-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--olive-text);">01 · BARRIER FORMULA</span>
+          <h2>5% 판테놀 + 4중 시카 콤플렉스 장벽 케어</h2>
+          <p>민감해진 피부 각질층의 수분 손실을 막아주는 고순도 덱스판테놀 50,000ppm과 마데카소사이드·아시아티코사이드를 약산성 pH 5.5 베이스에 담아 자극 부담을 낮췄습니다.</p>
+        </div>
+      </article>
+
+      <article class="oy-alt-block is-rev">
+        <figure class="oy-alt-media">
+          <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — 끈적임 없이 스며드는 투명 앰플 드롭 매크로" />
+          <figcaption class="oy-alt-cap">AI 생성 이미지 · 02. 워터리 점도 및 흡수 텍스처 (예시 데이터)</figcaption>
+        </figure>
+        <div class="oy-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--olive-text);">02 · TEXTURE &amp; ABSORPTION</span>
+          <h2>겉돌지 않고 3초 만에 스며드는 워터리 세럼 제형</h2>
+          <p>스포이드 한 방울만으로도 부드럽게 펴 발리며, 아침 메이크업 직전 단계에 레이어링해도 밀림 없이 촉촉한 수분광만 남깁니다.</p>
+        </div>
+      </article>
+
+      <article class="oy-alt-block">
+        <figure class="oy-alt-media">
+          <img src="./img/prd-storage-case.jpg" alt="트래블 보관 케이스와 함께 구성된 올리브영 단독 기획 패키지" />
+          <figcaption class="oy-alt-cap">03. 올리브영 단독 기획 세트 &amp; 휴대용 케이스 구성 (예시 데이터)</figcaption>
+        </figure>
+        <div class="oy-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--olive-text);">03 · EXCLUSIVE SET</span>
+          <h2>본품 50ml + 휴대용 30ml + 트래블 케이스 한정 구성</h2>
+          <p>올리브영 어워즈 수상을 기념해 여행과 외출 시 위생적으로 휴대할 수 있는 30ml 리필과 전용 보관 케이스를 본품 가격 그대로 증정합니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="oy-spec-wrap" aria-label="전성분 및 임상 스펙표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:18px;font-weight:800;">제품 사양 · 임상 테스트 요약</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="oy-spec-table tabular">
+        <tbody>
+          <tr><th scope="row">핵심 유효 성분</th><td>판테놀 5%, 병풀추출물, 마데카소사이드, 8중 히알루론산</td></tr>
+          <tr><th scope="row">피부 자극 테스트</th><td>민감성 피부 일차 자극 지수 0.00 판정 (비자극군 · 예시 데이터)</td></tr>
+          <tr><th scope="row">제형 pH / 용량</th><td>pH 5.5 (±0.5) 약산성 / 본품 50ml + 증정 30ml</td></tr>
+          <tr><th scope="row">오늘드림 배송 조건</th><td>도심 매칭 매장 재고 보유 시 주문 후 3시간 내 배송</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="oy-footer">
+    <div class="oy-footer-inner">
+      <span>올리브영 (Olive Young) · 상품 상세 &amp; 오특 기획전 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">Pretendard · #82DC28 / #4F9414</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var CATALOG = {
+        h1: {
+          concern: '수분진정', rank: '어워즈 1위', otk: '오특 32%', brand: 'BOTANIC LAB',
+          title: '판테놀 시카 장벽 리페어 세럼 더블 기획 (50ml+30ml)',
+          desc: '예시 데이터 · 5% 덱스판테놀과 병풀 정량 추출물로 무너진 피부 수분 장벽을 빠르게 진정시키는 올리브영 단독 더블 기획',
+          pct: 32, orig: 36600, rating: '★ 4.9 (14,280개 리뷰)',
+          vols: [{ label: '50ml+30ml 더블 기획', price: 24900 }, { label: '30ml 단품', price: 18500 }],
+          thumbs: [
+            { img: './img/gen-botanical-skincare.jpg', alt: 'AI 생성 이미지 — 판테놀 시카 세럼 보태니컬 스튜디오 컷', cap: 'AI 생성 이미지 · 보태니컬 세럼 기획 컷 (01/03)' },
+            { img: './img/gen-serum-dropper-macro.jpg', alt: 'AI 생성 이미지 — 워터리 시카 세럼 스포이드 매크로 컷', cap: 'AI 생성 이미지 · 스포이드 제형 매크로 (02/03)' },
+            { img: './img/prd-storage-case.jpg', alt: '트래블 전용 파우치 케이스 구성품 컷', cap: '트래블 보관 케이스 구성 컷 (03/03)' }
+          ]
+        },
+        h2: {
+          concern: '모공탄력', rank: '랭킹 2위', otk: '오특 25%', brand: 'CELL DERMA',
+          title: '고농축 PDRN 매크로 드롭 탄력 앰플 (40ml+10ml)',
+          desc: '예시 데이터 · 저분자 PDRN과 식물성 콜라겐이 늘어진 모공 탄력을 쫀쫀하게 채워주는 탄력 앰플 기획',
+          pct: 25, orig: 39200, rating: '★ 4.8 (6,420개 리뷰)',
+          vols: [{ label: '40ml+10ml 기획', price: 29400 }, { label: '40ml 단품', price: 25900 }],
+          thumbs: [
+            { img: './img/gen-serum-dropper-macro.jpg', alt: 'AI 생성 이미지 — 고농축 PDRN 탄력 앰플 드롭 매크로', cap: 'AI 생성 이미지 · 매크로 드롭 컷 (01/03)' },
+            { img: './img/gen-botanical-skincare.jpg', alt: 'AI 생성 이미지 — 보태니컬 콜라겐 원료 스튜디오 컷', cap: 'AI 생성 이미지 · 원료 컷 (02/03)' },
+            { img: './img/prd-styler-kit.jpg', alt: '모공 케어 루틴 키트 세트 구성', cap: '데일리 케어 키트 구성 (03/03)' }
+          ]
+        },
+        h3: {
+          concern: '선케어', rank: '랭킹 3위', otk: '1+1 28%', brand: 'DEW SHIELD',
+          title: '데일리 선세럼 & 스킨케어 트래블 루틴 키트 1+1',
+          desc: '예시 데이터 · 백탁 없이 수분크림처럼 발리는 SPF50+ PA++++ 선세럼 1+1 올리브영 단독 세트',
+          pct: 28, orig: 27500, rating: '★ 4.9 (9,840개 리뷰)',
+          vols: [{ label: '50ml 1+1 더블', price: 19800 }, { label: '50ml 단품 + 키트', price: 14900 }],
+          thumbs: [
+            { img: './img/prd-styler-kit.jpg', alt: '선세럼과 스킨케어 루틴 키트 세트', cap: '스킨케어 루틴 키트 컷 (01/03)' },
+            { img: './img/gen-botanical-skincare.jpg', alt: 'AI 생성 이미지 — 수분 선세럼 보태니컬 포뮬라 컷', cap: 'AI 생성 이미지 · 포뮬라 컷 (02/03)' },
+            { img: './img/prd-storage-case.jpg', alt: '여행용 파우치 케이스 수납 컷', cap: '휴대용 보관 케이스 (03/03)' }
+          ]
+        }
+      };
+
+      var qItem = (new URLSearchParams(window.location.search).get('item') || 'h1').toLowerCase();
+      var item = CATALOG[qItem] || CATALOG.h1;
+
+      document.getElementById('crumbConcern').textContent = item.concern;
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('itemRank').textContent = item.rank;
+      document.getElementById('itemOtk').textContent = item.otk;
+      document.getElementById('itemBrand').textContent = item.brand;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemDesc').textContent = item.desc;
+      document.getElementById('itemPct').textContent = item.pct + '%';
+      document.getElementById('itemOrig').textContent = item.orig.toLocaleString('en-US') + '원';
+      document.getElementById('itemRating').textContent = item.rating;
+
+      var unitPrice = item.vols[0].price;
+      var qty = 1;
+      var cartCnt = 0;
+      var delMethod = '오늘드림 3시간 배송 (오늘 오후 3:40 도착)';
+
+      var mainImg = document.getElementById('mainImg');
+      var mainCap = document.getElementById('mainCap');
+      var thumbGrid = document.getElementById('thumbGrid');
+
+      function setThumb(idx) {
+        var t = item.thumbs[idx] || item.thumbs[0];
+        mainImg.src = t.img;
+        mainImg.alt = t.alt;
+        mainCap.textContent = t.cap;
+        thumbGrid.querySelectorAll('.oy-thumb-btn').forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
+      }
+      thumbGrid.innerHTML = item.thumbs.map(function (t, i) {
+        return '<button type="button" class="oy-thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-ti="' + i + '" aria-label="이미지 ' + (i + 1) + '"><img src="' + t.img + '" alt="' + t.alt + '" /></button>';
+      }).join('');
+      thumbGrid.querySelectorAll('[data-ti]').forEach(function (b) {
+        b.addEventListener('click', function () { setThumb(Number(b.dataset.ti)); });
+      });
+      setThumb(0);
+
+      var volPills = document.getElementById('volPills');
+      volPills.innerHTML = item.vols.map(function (v, i) {
+        return '<button type="button" class="oy-opt-btn" data-vp="' + v.price + '" aria-pressed="' + String(i === 0) + '">' + v.label + '</button>';
+      }).join('');
+
+      function refreshPrice() {
+        document.getElementById('qtyVal').textContent = String(qty);
+        document.getElementById('itemSale').textContent = unitPrice.toLocaleString('en-US') + '원';
+        document.getElementById('totalPrice').textContent = (unitPrice * qty).toLocaleString('en-US') + '원';
+      }
+
+      volPills.querySelectorAll('[data-vp]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unitPrice = Number(b.dataset.vp);
+          volPills.querySelectorAll('[data-vp]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          refreshPrice();
+        });
+      });
+
+      document.querySelectorAll('[data-del]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          delMethod = b.dataset.del;
+          document.querySelectorAll('[data-del]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+      });
+
+      document.getElementById('qtyMinus').addEventListener('click', function () { if (qty > 1) { qty -= 1; refreshPrice(); } });
+      document.getElementById('qtyPlus').addEventListener('click', function () { if (qty < 10) { qty += 1; refreshPrice(); } });
+
+      function pushCart(msg) {
+        cartCnt += qty;
+        document.getElementById('cartCount').textContent = String(cartCnt);
+        document.getElementById('toastMsg').textContent = msg + ' · ' + delMethod + ' (' + qty + '개)';
+      }
+
+      document.getElementById('addCartBtn').addEventListener('click', function () { pushCart('장바구니에 담겼습니다'); });
+      document.getElementById('buyNowBtn').addEventListener('click', function () { pushCart('오늘드림 바로구매 주문서가 준비되었습니다 (예시)'); });
+      refreshPrice();
+
+      function syncModeLinks() {
+        var root = document.documentElement;
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>닥터나우 (Dr.Now) — 제휴 의료기관 · 약국 네트워크 &amp; 안전 기준 (kr-hlth-drnow)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-clinical: #EEF1F4;
+      --surface-soft: #F7F8FA;
+      --ink: #23262C;
+      --ink-muted: #5A606B;
+      --hairline: #E2E6EB;
+      --orange: #FD7E14;
+      --orange-deep: #F76707;
+      --orange-ink: #B94700;
+      --trust-blue: #007AFF;
+      --trust-blue-deep: #1C7ED6;
+      --trust-ink: #005EC4;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --r-btn: 8px;
+      --r-card: 12px;
+      --r-pill: 100px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #14161A;
+      --surface-clinical: #1E2128;
+      --surface-soft: #262A33;
+      --ink: #F4F6F8;
+      --ink-muted: #B6BCC7;
+      --hairline: #2E333D;
+      --orange-ink: #FF9A44;
+      --trust-ink: #66B2FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .drnow-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .header-inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .brand-cross { width: 28px; height: 28px; border-radius: 8px; background: var(--orange); color: #1A1D22; display: grid; place-items: center; font-weight: 900; font-size: 16px; flex-shrink: 0; }
+    .drnow-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .drnow-nav::-webkit-scrollbar { display: none; }
+    .drnow-nav-link { min-height: 44px; padding: 0 12px; border-radius: var(--r-btn); font-size: 13.5px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; display: inline-flex; align-items: center; }
+    .drnow-nav-link:hover, .drnow-nav-link[aria-current="page"] { background: var(--surface-clinical); color: var(--ink); font-weight: 700; }
+    .btn-triage { min-height: 44px; padding: 0 18px; border-radius: var(--r-btn); background: var(--orange); color: #16181D; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .btn-trust { min-height: 44px; padding: 0 16px; border-radius: var(--r-btn); background: var(--trust-blue-deep); color: #FFFFFF; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+
+    .clinic-wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 40px; }
+
+    .mission-hero {
+      background: var(--surface-clinical);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+
+    .mission-copy {
+      padding: 36px 32px;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .mission-copy h1 { font-size: clamp(24px, 2.8vw, 33px); font-weight: 800; line-height: 1.25; letter-spacing: -0.025em; }
+    .mission-media { position: relative; min-height: 280px; border-left: 1px solid var(--hairline); }
+    .mission-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-pill { position: absolute; bottom: 12px; left: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(20, 22, 26, 0.84); color: #FFFFFF; font-size: 11.5px; font-weight: 600; }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .space-card { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; display: flex; flex-direction: column; }
+    .space-media { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--hairline); overflow: hidden; }
+    .space-media img { width: 100%; height: 100%; object-fit: cover; }
+    .space-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .space-body h3 { font-size: 17px; font-weight: 800; }
+    .space-body p { font-size: 13.5px; color: var(--ink-muted); }
+
+    .ledger-wrap { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 24px; overflow-x: auto; }
+    .ledger-table { width: 100%; border-collapse: collapse; min-width: 560px; margin-top: 12px; }
+    .ledger-table th, .ledger-table td { padding: 13px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13.5px; }
+    .ledger-table th { width: 200px; background: var(--surface-clinical); color: var(--ink-muted); font-weight: 700; }
+
+    .drnow-footer { border-top: 1px solid var(--hairline); background: var(--surface-soft); padding: 24px; font-size: 13px; color: var(--ink-muted); }
+    .footer-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .mission-hero, .space-grid { grid-template-columns: 1fr; }
+      .mission-media { border-left: 0; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .drnow-nav { order: 3; width: 100%; padding-bottom: 4px; }
+      .clinic-wrap { padding: 20px 16px 56px; gap: 28px; }
+      .mission-copy { padding: 22px 18px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="drnow-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-drnow.html" class="brand-logo">
+        <span class="brand-cross" aria-hidden="true">+</span>
+        닥터나우 (Dr.Now)
+      </a>
+      <nav class="drnow-nav" aria-label="닥터나우 주요 페이지">
+        <a href="./kr-hlth-drnow.html" class="drnow-nav-link">홈 · 비대면 진료</a>
+        <a href="./kr-hlth-drnow-category.html" class="drnow-nav-link">진료과목 · 약국</a>
+        <a href="./kr-hlth-drnow-detail.html?item=pediatrics" class="drnow-nav-link">진료·처방 상세</a>
+        <a href="./kr-hlth-drnow-company.html" class="drnow-nav-link" aria-current="page">제휴 네트워크</a>
+      </nav>
+      <a href="./kr-hlth-drnow-category.html" class="btn-triage">진료과목 찾기</a>
+    </div>
+  </header>
+
+  <main class="clinic-wrap">
+    <section class="mission-hero" aria-label="닥터나우 의료 미션">
+      <div class="mission-copy">
+        <span style="font-size:12px;font-weight:700;color:var(--trust-ink);letter-spacing:0.02em;">DR.NOW TELEHEALTH INFRASTRUCTURE</span>
+        <h1>의료 사각지대 없는 1차 진료와 안전한 약국 조제 연계</h1>
+        <p style="color:var(--ink-muted);">
+          닥터나우(Dr.Now)는 900만 이용자가 신뢰하는 국내 1위 비대면 진료 플랫폼으로서, 면허 인증 전문의 네트워크와 전국 4,800여 제휴 약국 재고 시스템을 실시간으로 연결합니다.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <a href="./kr-hlth-drnow-category.html" class="btn-triage">진료과목 전체 보기</a>
+          <a href="./kr-hlth-drnow-detail.html?item=pediatrics" class="btn-trust">소아청소년과 진료 상세</a>
+        </div>
+      </div>
+      <figure class="mission-media">
+        <img src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — 환자의 회복 지표와 복약 순응도를 연결하는 웰니스 링 및 헬스케어 모니터링" />
+        <span class="ai-pill">AI 생성 이미지 · 디지털 헬스 모니터링</span>
+      </figure>
+    </section>
+
+    <section aria-label="닥터나우 핵심 의료·약국 공간 3선">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <h2 style="font-size:22px;font-weight:800;">비대면 트리아지 · 제휴 의원 · 진단·조제 네트워크</h2>
+        <span style="font-size:12.5px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <div class="space-grid">
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — 태블릿 화면을 통한 실시간 화상 비대면 진료 트리아지" />
+            <span class="ai-pill">AI 생성 이미지</span>
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--orange-ink);">01 · CLINICAL TRIAGE HUB</span>
+            <h3>실시간 증상 트리아지 · 화상 문진</h3>
+            <p>AI 생성 이미지 기반 연출 · 10초 문진표와 실시간 의사 대기열을 매칭해 야간·공휴일에도 평균 3.8분 내 연결합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/med-clinic-lobby.jpg" alt="닥터나우와 연동된 오프라인 제휴 의원의 청결한 로비와 안내 데스크" />
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--trust-ink);">02 · PARTNER CLINIC NETWORK</span>
+            <h3>전국 제휴 1차 의료기관 · 약국</h3>
+            <p>대면 진료와 연속성을 유지하는 전국 제휴 병·의원과 4,800여 약국이 처방전 전자 전송 및 재고 확인을 지원합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/med-diagnostic-suite.jpg" alt="표준 임상 프로토콜과 영상·생체 판독 장비를 갖춘 제휴 진단실" />
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--trust-ink);">03 · CLINICAL QUALITY SUITE</span>
+            <h3>전문의 검증 및 안전 처방 거버넌스</h3>
+            <p>처방 제한 의약품 자동 필터링과 복약 지도 표준화를 통해 비대면 진료의 임상 안전성을 상시 점검합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ledger-wrap" aria-label="의료 컴플라이언스 및 운영 지표 원장">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:20px;font-weight:800;">닥터나우 (Dr.Now) 임상·보안 컴플라이언스 원장</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="ledger-table tabular">
+        <tbody>
+          <tr><th scope="row">법적·제도 기준</th><td>보건복지부 비대면 진료 시범사업 지침 및 처방 제한 의약품 가이드라인 준수</td></tr>
+          <tr><th scope="row">누적 이용자 (예시)</th><td>900만+ 다운로드 · 소아청소년과/내과/안과/피부과 전 과목 지원</td></tr>
+          <tr><th scope="row">약국 네트워크</th><td>전국 4,800+ 제휴 약국 처방전 실시간 전송 및 비급여 약가 비교</td></tr>
+          <tr><th scope="row">개인건강정보 보호</th><td>의료데이터 종단간 암호화(E2EE) 및 ISMS-P 보안 인증 체계 적용</td></tr>
+          <tr><th scope="row">운영 정보</th><td>주식회사 닥터나우 (Dr.Now) · 서울특별시 강남구 (시안 예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="drnow-footer">
+    <div class="footer-inner">
+      <div><strong>닥터나우 (Dr.Now)</strong> · 제휴 의료 네트워크 · 예시 데이터 · Sample dataset</div>
+      <div class="tabular">Pretendard Variable · #FD7E14 / #007AFF</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopify — POS Terminal &amp; Checkout Architecture (gl-com-shopify)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas-night: #000000;
+      --canvas-night-elev: #0a0a0a;
+      --dark-forest: #0d291c;
+      --canvas-light: #ffffff;
+      --canvas-cream: #fbfbf5;
+      --aloe: #c1fbd4;
+      --pistachio: #d4f9e0;
+      --emerald-signal: #36f4a4;
+      --shade-30: #d4d4d8;
+      --shade-60: #52525b;
+      --hairline-dark: #1e2c31;
+      --hairline-light: #e4e4e7;
+      --link-cool-1: #9dabad;
+      --link-cool-2: #9797a2;
+      --page-bg: #000000;
+      --page-ink: #ffffff;
+      --card-bg: #0a0a0a;
+      --card-border: rgba(255, 255, 255, 0.14);
+      --muted-ink: #a1a1aa;
+    }
+    html[data-mode="light"] {
+      --page-bg: #fbfbf5;
+      --page-ink: #000000;
+      --card-bg: #ffffff;
+      --card-border: #e4e4e7;
+      --muted-ink: #52525b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden; max-width: 100%;
+      background: var(--page-bg); color: var(--page-ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-feature-settings: "ss03";
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 9999px; padding: 11px 22px; font-size: 15px; font-weight: 500;
+      border: 1px solid transparent; transition: transform 0.14s ease; white-space: nowrap;
+    }
+    .pill:active { transform: scale(0.97); }
+    .pill-emerald { background: var(--emerald-signal); color: #000000; border-color: var(--emerald-signal); font-weight: 600; }
+    .pill-outline-dark { background: #000000; color: #ffffff; border: 2px solid #ffffff; }
+    html[data-mode="light"] .pill-outline-dark { background: #000000; color: #ffffff; border-color: #000000; }
+    .pill-sm { padding: 8px 16px; font-size: 13px; }
+
+    .top-nav { position: sticky; top: 0; z-index: 40; background: rgba(0,0,0,0.9); color: #ffffff; backdrop-filter: blur(16px); border-bottom: 1px solid var(--hairline-dark); }
+    html[data-mode="light"] .top-nav { background: rgba(251,251,245,0.92); color: #000000; border-bottom-color: var(--hairline-light); }
+    .nav-inner { max-width: 1440px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .shopify-wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; flex-shrink: 0; }
+    .shopify-bag-mark { width: 26px; height: 26px; border-radius: 9999px; background: var(--dark-forest); color: var(--emerald-signal); border: 1px solid rgba(54,244,164,0.45); display: inline-flex; align-items: center; justify-content: center; }
+    .nav-menu { display: flex; align-items: center; gap: 28px; list-style: none; margin: 0; padding: 0; }
+    .nav-menu a { font-size: 15px; font-weight: 500; opacity: 0.82; white-space: nowrap; }
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .mobile-menu-btn { display: none; border-radius: 9999px; padding: 8px 14px; background: transparent; border: 1px solid currentColor; color: inherit; font-size: 13px; }
+    .mobile-nav-drawer { display: none; padding: 12px 24px 20px; border-top: 1px solid var(--hairline-dark); }
+    .mobile-nav-drawer.is-open { display: block; }
+    .mobile-nav-drawer a { display: block; padding: 10px 0; font-size: 16px; }
+
+    .detail-wrap { max-width: 1440px; margin: 0 auto; padding: 36px 32px 72px; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted-ink); margin-bottom: 28px; }
+    .breadcrumb a { color: var(--emerald-signal); }
+    html[data-mode="light"] .breadcrumb a { color: #000000; text-decoration: underline; }
+
+    .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 40px; align-items: start; }
+    .gallery-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 20px; min-width: 0; }
+    .main-frame { border-radius: 14px; overflow: hidden; background: #000000; position: relative; }
+    .main-frame img { width: 100%; height: 420px; object-fit: cover; transition: filter 0.25s ease; }
+    .stage-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted-ink); padding: 12px 2px 14px; }
+    .thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .thumb-btn { padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: #000000; min-height: 44px; }
+    .thumb-btn.is-active { border-color: var(--emerald-signal); }
+    html[data-mode="light"] .thumb-btn.is-active { border-color: #000000; }
+    .thumb-btn img { width: 100%; height: 84px; object-fit: cover; }
+
+    .config-side { min-width: 0; }
+    .eyebrow-cap { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 9999px; background: rgba(54,244,164,0.12); border: 1px solid rgba(54,244,164,0.32); color: var(--emerald-signal); font-size: 12px; font-weight: 500; letter-spacing: 0.72px; text-transform: uppercase; margin-bottom: 14px; }
+    html[data-mode="light"] .eyebrow-cap { background: var(--pistachio); border-color: rgba(0,0,0,0.12); color: #000000; }
+    .detail-h1 { margin: 0 0 12px; font-size: clamp(32px, 3.8vw, 52px); font-weight: 300; line-height: 1.06; }
+    .detail-lead { margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: var(--muted-ink); }
+
+    .opt-block { margin-bottom: 22px; }
+    .opt-title { display: block; font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--muted-ink); text-transform: uppercase; letter-spacing: 0.04em; }
+    .opt-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .opt-pill {
+      min-height: 44px; padding: 10px 18px; border-radius: 9999px; border: 1px solid var(--card-border);
+      background: var(--card-bg); color: var(--page-ink); font-size: 14px; font-weight: 500;
+    }
+    .opt-pill.is-selected { background: var(--emerald-signal); color: #000000; border-color: var(--emerald-signal); font-weight: 600; }
+    html[data-mode="light"] .opt-pill.is-selected { background: #000000; color: #ffffff; border-color: #000000; }
+
+    .summary-card {
+      background: var(--dark-forest); color: #ffffff; border: 1px solid rgba(54,244,164,0.28);
+      border-radius: 20px; padding: 24px;
+    }
+    html[data-mode="light"] .summary-card { background: var(--aloe); color: #000000; border-color: rgba(0,0,0,0.12); }
+    .summary-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .summary-price { font-size: 36px; font-weight: 300; }
+    .feedback-line { margin-top: 12px; font-size: 13px; font-weight: 600; min-height: 18px; color: var(--emerald-signal); }
+    html[data-mode="light"] .feedback-line { color: #0d291c; }
+
+    /* 3 Alternating Detail Bands */
+    .alt-band { padding: 72px 32px; border-top: 1px solid var(--card-border); }
+    .alt-band--forest { background: var(--dark-forest); color: #ffffff; }
+    html[data-mode="light"] .alt-band--forest { background: var(--pistachio); color: #000000; }
+    .alt-grid { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; align-items: center; }
+    .alt-grid.is-rev .alt-media { order: 2; }
+    .alt-media { border-radius: 20px; overflow: hidden; border: 1px solid var(--card-border); background: #000000; }
+    .alt-media img { width: 100%; height: 340px; object-fit: cover; }
+    .alt-cap { padding: 10px 16px; font-size: 12px; color: var(--shade-30); background: rgba(0,0,0,0.72); }
+    .alt-copy h2 { margin: 0 0 12px; font-size: clamp(28px, 3.2vw, 42px); font-weight: 300; line-height: 1.12; }
+    .alt-copy p { margin: 0 0 18px; font-size: 16px; line-height: 1.6; opacity: 0.86; }
+
+    /* Spec Table */
+    .specs-band { padding: 72px 32px; border-top: 1px solid var(--card-border); }
+    .specs-wrap { max-width: 1080px; margin: 0 auto; }
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 24px; border-top: 1px solid var(--card-border); }
+    .spec-table th, .spec-table td { padding: 16px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 14px; }
+    .spec-table th { width: 220px; color: var(--muted-ink); font-weight: 600; }
+
+    .shopify-footer { background: #000000; color: #ffffff; padding: 64px 32px 96px; border-top: 1px solid var(--hairline-dark); }
+    .footer-grid { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .footer-grid h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+    .footer-grid ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-grid a { font-size: 14px; color: var(--link-cool-1); }
+    .footer-bottom { max-width: 1440px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--hairline-dark); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--link-cool-2); }
+
+    @media (max-width: 980px) {
+      .pdp-grid, .alt-grid { grid-template-columns: 1fr; }
+      .alt-grid.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 768px) {
+      .nav-menu, .nav-right .pill-outline-dark { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-inner { padding: 12px 16px; }
+      .detail-wrap, .alt-band, .specs-band, .shopify-footer { padding-left: 16px; padding-right: 16px; }
+      .main-frame img, .alt-media img { height: 260px; }
+      .spec-table th { width: 130px; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="./gl-com-shopify.html" class="shopify-wordmark">
+        <span class="shopify-bag-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 7h12l1 13H5L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+        </span>
+        <span>shopify</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="./gl-com-shopify.html">Overview</a></li>
+        <li><a href="./gl-com-shopify-category.html">Solutions</a></li>
+        <li><a href="./gl-com-shopify-detail.html?item=pos-terminal" aria-current="page">POS &amp; Checkout</a></li>
+        <li><a href="./gl-com-shopify-company.html">Company</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <a href="./gl-com-shopify-category.html" class="pill pill-outline-dark pill-sm">All Modules</a>
+        <a href="#orderBox" class="pill pill-emerald pill-sm">Deploy Stack</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+    <nav class="mobile-nav-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-com-shopify.html">Overview</a>
+      <a href="./gl-com-shopify-category.html">Solutions Catalog</a>
+      <a href="./gl-com-shopify-detail.html?item=pos-terminal">POS &amp; Checkout Detail</a>
+      <a href="./gl-com-shopify-company.html">Company &amp; Merchants</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="detail-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./gl-com-shopify.html">Shopify</a>
+        <span>/</span>
+        <a href="./gl-com-shopify-category.html">Solutions</a>
+        <span>/</span>
+        <span id="crumbItem">Shopify POS Terminal</span>
+      </nav>
+
+      <div class="pdp-grid">
+        <div class="gallery-card">
+          <div class="main-frame">
+            <img id="mainImg" src="./img/gen-pos-payment-terminal.jpg" alt="AI 생성 이미지 — Countertop Shopify POS payment terminal" />
+          </div>
+          <div class="stage-cap">
+            <span id="stageCaption">AI 생성 이미지 · Shopify POS Terminal Countertop View</span>
+            <span class="tabular" id="stageEdition">Obsidian Kit · POS Pro</span>
+          </div>
+          <div class="thumbs" role="group" aria-label="Module views">
+            <button type="button" class="thumb-btn is-active" data-t="0"><img id="tImg0" src="./img/gen-pos-payment-terminal.jpg" alt="AI 생성 이미지 — POS terminal view" /></button>
+            <button type="button" class="thumb-btn" data-t="1"><img id="tImg1" src="./img/unixshop-brand-hq.jpg" alt="Flagship retail space view" /></button>
+            <button type="button" class="thumb-btn" data-t="2"><img id="tImg2" src="./img/ed-ceramic-craft.jpg" alt="Independent artisan merchant counter" /></button>
+          </div>
+        </div>
+
+        <div class="config-side">
+          <div class="eyebrow-cap">Sample dataset · 예시 데이터</div>
+          <h1 class="detail-h1" id="itemTitle">Shopify POS Terminal</h1>
+          <p class="detail-lead" id="itemDesc">
+            Dedicated countertop payment hardware with NFC tap-to-pay, instant customer-facing receipts, and real-time online inventory synchronization.
+          </p>
+
+          <div class="opt-block">
+            <span class="opt-title">Select Hardware Finish</span>
+            <div class="opt-row" role="radiogroup" aria-label="Finish">
+              <button type="button" class="opt-pill is-selected" data-fin="Obsidian Matte" data-filter="none">Obsidian Matte</button>
+              <button type="button" class="opt-pill" data-fin="Aloe Anodized" data-filter="hue-rotate(95deg) saturate(1.08)">Aloe Anodized</button>
+              <button type="button" class="opt-pill" data-fin="Chalk White" data-filter="brightness(1.08) contrast(0.95)">Chalk White</button>
+            </div>
+          </div>
+
+          <div class="opt-block">
+            <span class="opt-title">Deployment Plan</span>
+            <div class="opt-row" role="radiogroup" aria-label="Plan tier">
+              <button type="button" class="opt-pill" data-tier="Single Counter" data-delta="0">Single Counter (Base)</button>
+              <button type="button" class="opt-pill is-selected" data-tier="Flagship Fleet (5x)" data-delta="1100">Flagship Fleet 5x (+$1,100)</button>
+              <button type="button" class="opt-pill" data-tier="Global Pop-Up Kit" data-delta="450">Global Pop-Up (+$450)</button>
+            </div>
+          </div>
+
+          <div class="summary-card" id="orderBox">
+            <div class="summary-top">
+              <span style="font-size:15px;font-weight:600;">Estimated Stack Total</span>
+              <span class="summary-price tabular" id="totalCost">$1,449</span>
+            </div>
+            <p style="margin:0 0 18px;font-size:13px;opacity:0.86;" class="tabular" id="subSummary">
+              Includes 290ms Shop Pay Tap authorization &amp; 99.99% uptime SLA.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="pill pill-emerald" id="deployBtn">Add to Deployment</button>
+              <a href="./gl-com-shopify-category.html" class="pill pill-outline-dark">Back to Catalog</a>
+            </div>
+            <div class="feedback-line" id="deployFeedback" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Alternating Visual + Detailed Explanation Sections -->
+    <section class="alt-band alt-band--forest" aria-label="Unified Countertop Checkout">
+      <div class="alt-grid">
+        <div class="alt-media">
+          <img src="./img/gen-pos-payment-terminal.jpg" alt="AI 생성 이미지 — Countertop POS payment terminal accepting contactless tap" />
+          <div class="alt-cap">01 · AI 생성 이미지 · Contactless EMV &amp; Biometric Tap Terminal</div>
+        </div>
+        <div class="alt-copy">
+          <h2>Tap, verify, and sync inventory in 290 milliseconds.</h2>
+          <p>
+            Every in-person transaction updates regional warehouse counts immediately, enabling buy-online-pickup-in-store and endless-aisle ship-to-home without manual reconciliation.
+          </p>
+          <a href="./gl-com-shopify-category.html?cat=hardware" class="pill pill-emerald pill-sm">Explore Hardware</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band" aria-label="Artisan & Boutique Retail">
+      <div class="alt-grid is-rev">
+        <div class="alt-media">
+          <img src="./img/ed-ceramic-craft.jpg" alt="Artisan ceramic craft store managing orders on Shopify" />
+          <div class="alt-cap">02 · Independent Ateliers Running Omnichannel Drops</div>
+        </div>
+        <div class="alt-copy">
+          <h2>Built for boutique ateliers and high-volume drops alike.</h2>
+          <p>
+            Independent makers run identical Hydrogen edge infrastructure as enterprise flagships, scaling seamlessly from 100 daily orders to 40,000 checkouts per minute.
+          </p>
+          <a href="./gl-com-shopify-company.html" class="pill pill-outline-dark pill-sm">Meet Shopify Merchants</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band alt-band--forest" aria-label="Global Flagship Operations">
+      <div class="alt-grid">
+        <div class="alt-media">
+          <img src="./img/unixshop-brand-hq.jpg" alt="Global flagship brand headquarters running Shopify Plus" />
+          <div class="alt-cap">03 · Multi-Market Storefront &amp; Flagship Headquarters</div>
+        </div>
+        <div class="alt-copy">
+          <h2>Localized duties, languages, and currencies out of the box.</h2>
+          <p>
+            Shopify Markets Pro calculates import taxes upfront across 175+ countries while settling payouts in your preferred domestic currency.
+          </p>
+          <a href="./gl-com-shopify.html#studio" class="pill pill-emerald pill-sm">Open Live Simulator</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="specs-band" aria-label="Technical SLA Specifications">
+      <div class="specs-wrap">
+        <div class="eyebrow-cap">Platform Specification Ledger · 예시 데이터</div>
+        <h2 class="detail-h1" style="font-size:36px;">Enterprise Infrastructure Specs.</h2>
+        <table class="spec-table tabular">
+          <tbody>
+            <tr><th>Payment Authorization</th><td id="specAuth">290 ms average · PCI-DSS Level 1 &amp; EMV L3 certified</td></tr>
+            <tr><th>Connectivity</th><td>Dual-band Wi-Fi 6 · Gigabit Ethernet Dock · Offline Queue Mode</td></tr>
+            <tr><th>Edge Rendering</th><td>38 ms global TTFB via 300+ Hydrogen edge nodes</td></tr>
+            <tr><th>Peak Checkout Rate</th><td>Up to 40,000 checkouts / min per merchant flash drop</td></tr>
+            <tr><th>Supported Currencies</th><td>130+ localized currencies with guaranteed FX lock</td></tr>
+            <tr><th>Uptime SLA</th><td>99.99% verified global platform availability</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shopify-footer">
+    <div class="footer-grid">
+      <div>
+        <div class="shopify-wordmark" style="margin-bottom:14px;">
+          <span class="shopify-bag-mark" aria-hidden="true">S</span>
+          <span>shopify</span>
+        </div>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:var(--link-cool-1);">
+          Global commerce infrastructure. Sample dataset / 예시 데이터 used for hardware &amp; SLA specs.
+        </p>
+      </div>
+      <div>
+        <h4>Shopify</h4>
+        <ul>
+          <li><a href="./gl-com-shopify.html">Overview</a></li>
+          <li><a href="./gl-com-shopify-company.html">Company</a></li>
+          <li><a href="./gl-com-shopify.html#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="./gl-com-shopify-category.html">All Solutions</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=pos-terminal">POS Terminal</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=hydrogen-edge">Hydrogen Edge</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Checkout</h4>
+        <ul>
+          <li><a href="./gl-com-shopify-detail.html?item=shop-pay">Shop Pay</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=markets-pro">Markets Pro</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>gl-com-shopify Design System Preview</span>
+      <span>Terms of Service · Privacy Policy · Global (USD)</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var CATALOG = {
+        'pos-terminal': {
+          name: 'Shopify POS Terminal',
+          base: 349,
+          desc: 'Dedicated countertop payment hardware with NFC tap-to-pay, instant customer-facing receipts, and real-time online inventory synchronization.',
+          auth: '290 ms average · PCI-DSS Level 1 & EMV L3 certified',
+          thumbs: [
+            { src: './img/gen-pos-payment-terminal.jpg', alt: 'AI 생성 이미지 — Countertop Shopify POS payment terminal', cap: 'AI 생성 이미지 · Shopify POS Terminal Countertop View' },
+            { src: './img/unixshop-brand-hq.jpg', alt: 'Flagship retail space running unified POS', cap: 'Flagship Store Counter Deployment' },
+            { src: './img/ed-ceramic-craft.jpg', alt: 'Artisan retail studio checkout counter', cap: 'Boutique Studio Counter Integration' }
+          ]
+        },
+        'hydrogen-edge': {
+          name: 'Hydrogen Edge Storefront',
+          base: 299,
+          desc: 'React-based headless storefronts deployed across 300+ global edge PoPs for sub-40ms product page hydration and custom editorial commerce.',
+          auth: '38 ms Edge TTFB · 99.99% Global Storefront SLA',
+          thumbs: [
+            { src: './img/unixshop-brand-hq.jpg', alt: 'Flagship brand HQ powered by Hydrogen Edge', cap: 'Hydrogen Edge Flagship Architecture' },
+            { src: './img/gen-pos-payment-terminal.jpg', alt: 'AI 생성 이미지 — Unified POS and Hydrogen sync', cap: 'AI 생성 이미지 · Omnichannel POS Hardware Sync' },
+            { src: './img/neo-creative-loft.jpg', alt: 'Design studio running headless commerce', cap: 'Creative Studio Headless Drop' }
+          ]
+        },
+        'shop-pay': {
+          name: 'Shop Pay Express',
+          base: 79,
+          desc: 'Biometric one-tap checkout engineered to boost mobile conversion by +15.4% across 175+ localized countries.',
+          auth: '290 ms Biometric Tokenization · 40k checkouts/min',
+          thumbs: [
+            { src: './img/ed-ceramic-craft.jpg', alt: 'Ceramic merchant storefront using Shop Pay', cap: 'Merchant Shop Pay Checkout Flow' },
+            { src: './img/gen-pos-payment-terminal.jpg', alt: 'AI 생성 이미지 — Shop Pay contactless terminal', cap: 'AI 생성 이미지 · Contactless Tap Terminal' },
+            { src: './img/unixshop-brand-hq.jpg', alt: 'Global merchant flagship studio', cap: 'Global Flagship Fulfillment' }
+          ]
+        },
+        'markets-pro': {
+          name: 'Shopify Markets Pro',
+          base: 149,
+          desc: 'Automatic duty & import tax calculation, 130+ local currencies, and guaranteed landed-cost protection at checkout.',
+          auth: 'Real-time FX & Duty Lock · 175+ Markets',
+          thumbs: [
+            { src: './img/neo-creative-loft.jpg', alt: 'Apparel studio managing global cross-border orders', cap: 'Cross-Border Creative Loft Studio' },
+            { src: './img/unixshop-brand-hq.jpg', alt: 'Brand headquarters logistics overview', cap: 'Multi-Region Warehouse Routing' },
+            { src: './img/gen-pos-payment-terminal.jpg', alt: 'AI 생성 이미지 — Multi-currency POS terminal', cap: 'AI 생성 이미지 · Multi-Currency Terminal' }
+          ]
+        }
+      };
+
+      var p = new URLSearchParams(window.location.search || '');
+      var itemKey = p.get('item') || 'pos-terminal';
+      var item = CATALOG[itemKey] || CATALOG['pos-terminal'];
+
+      var state = { t: 0, fin: 'Obsidian Matte', filter: 'none', tier: 'Flagship Fleet (5x)', delta: 1100 };
+
+      document.getElementById('crumbItem').textContent = item.name;
+      document.getElementById('itemTitle').textContent = item.name;
+      document.getElementById('itemDesc').textContent = item.desc;
+      document.getElementById('specAuth').textContent = item.auth;
+
+      item.thumbs.forEach(function (t, i) {
+        var el = document.getElementById('tImg' + i);
+        el.src = t.src;
+        el.alt = t.alt;
+      });
+
+      var mainImg = document.getElementById('mainImg');
+      var stageCaption = document.getElementById('stageCaption');
+      var stageEdition = document.getElementById('stageEdition');
+      var totalCost = document.getElementById('totalCost');
+      var deployFeedback = document.getElementById('deployFeedback');
+
+      function render() {
+        var th = item.thumbs[state.t];
+        mainImg.src = th.src;
+        mainImg.alt = th.alt;
+        mainImg.style.filter = state.filter;
+        stageCaption.textContent = th.cap;
+        stageEdition.textContent = state.fin + ' · ' + state.tier;
+        totalCost.textContent = '$' + (item.base + state.delta).toLocaleString('en-US');
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          state.t = Number(b.dataset.t);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-fin]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-fin]').forEach(function (x) { x.classList.remove('is-selected'); });
+          b.classList.add('is-selected');
+          state.fin = b.dataset.fin;
+          state.filter = b.dataset.filter;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-tier]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-tier]').forEach(function (x) { x.classList.remove('is-selected'); });
+          b.classList.add('is-selected');
+          state.tier = b.dataset.tier;
+          state.delta = Number(b.dataset.delta);
+          render();
+        });
+      });
+
+      document.getElementById('deployBtn').addEventListener('click', function () {
+        var total = item.base + state.delta;
+        deployFeedback.textContent = 'Deployment queued: ' + item.name + ' (' + state.fin + ', ' + state.tier + ') — $' + total.toLocaleString('en-US');
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

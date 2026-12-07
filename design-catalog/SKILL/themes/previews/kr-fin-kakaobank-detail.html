@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상품 상세 · 금리 계산기 — 카카오뱅크</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --primary: #FFE300;
+      --primary-ink: #000000;
+      --accent-blue: #007BFF;
+      --accent-mint: #00D080;
+      --accent-mint-ink: #006B42;
+      --bg-canvas: #FFFFFF;
+      --bg-soft: #F7F7F7;
+      --bg-muted: #F4F4F4;
+      --ink-main: #000000;
+      --ink-body: #444444;
+      --ink-mute: #666666;
+      --line-main: #DDDDDD;
+      --line-soft: #EEEEEE;
+      --r-card: 16px;
+      --r-panel: 20px;
+      --r-btn: 12px;
+      --r-sm: 8px;
+      --r-pill: 30px;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #0F131A;
+      --bg-soft: #161C26;
+      --bg-muted: #19202B;
+      --ink-main: #FAFAFA;
+      --ink-body: #D1D5DB;
+      --ink-mute: #BBBBBB;
+      --line-main: #2D3748;
+      --line-soft: #232B38;
+      --accent-blue: #4DA3FF;
+      --accent-mint-ink: #34E89E;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .kb-header {
+      position: sticky; top: 0; z-index: 40;
+      min-height: 72px; background: var(--bg-canvas); border-bottom: 1px solid var(--line-soft);
+    }
+    .kb-header-inner {
+      max-width: 1160px; margin: 0 auto; min-height: 72px; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .kb-brand {
+      display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700;
+      letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0;
+    }
+    .kb-brand-badge {
+      width: 26px; height: 26px; border-radius: 8px; background: var(--primary); color: var(--primary-ink);
+      display: grid; place-items: center; font-size: 14px; font-weight: 800;
+    }
+    .kb-nav {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
+    .kb-nav::-webkit-scrollbar { display: none; }
+    .kb-nav a {
+      padding: 10px 14px; font-size: 15px; font-weight: 500; color: var(--ink-body);
+      border-radius: var(--r-sm); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center;
+    }
+    .kb-nav a:hover { background: var(--bg-soft); color: var(--ink-main); }
+    .kb-nav a[aria-current="page"] { background: var(--primary); color: var(--primary-ink); font-weight: 700; }
+    .kb-sample-tag {
+      font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: var(--r-pill);
+      background: var(--bg-soft); border: 1px solid var(--line-main); color: var(--ink-mute); white-space: nowrap;
+    }
+
+    /* Main */
+    .kb-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 24px; }
+    .item-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+    .item-pill {
+      min-height: 44px; padding: 0 18px; border-radius: var(--r-pill);
+      background: var(--bg-canvas); border: 1px solid var(--line-main);
+      font-size: 14px; font-weight: 600; color: var(--ink-body);
+    }
+    .item-pill[aria-pressed="true"] {
+      background: var(--primary); color: var(--primary-ink); border-color: #000000; font-weight: 700;
+    }
+
+    .panel {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-panel);
+      padding: 28px;
+    }
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .detail-hero > *, .alt-row > * { min-width: 0; }
+
+    .stage-frame {
+      border-radius: var(--r-card);
+      overflow: hidden;
+      border: 1px solid var(--line-main);
+      background: var(--bg-soft);
+    }
+    .stage-frame img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .stage-cap {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--ink-mute);
+      background: var(--bg-soft);
+      border-top: 1px solid var(--line-soft);
+    }
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .thumb-btn {
+      border-radius: var(--r-btn);
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: var(--bg-soft);
+      min-height: 44px;
+      padding: 0;
+    }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--accent-blue); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .kb-kicker {
+      display: inline-flex; padding: 5px 12px; border-radius: var(--r-pill);
+      background: var(--primary); color: var(--primary-ink); font-size: 12px; font-weight: 700; width: fit-content;
+    }
+    .calc-box {
+      margin-top: 14px;
+      padding: 20px;
+      border-radius: var(--r-card);
+      background: var(--bg-soft);
+      border: 1px solid var(--line-main);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    input[type="range"] { width: 100%; accent-color: #007BFF; height: 8px; cursor: pointer; }
+    .yellow-result {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-radius: var(--r-card);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-kakao-yellow {
+      background: var(--primary); color: var(--primary-ink);
+      font-size: 15px; font-weight: 700; padding: 0 22px; min-height: 48px;
+      border-radius: var(--r-btn); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-soft {
+      background: var(--bg-soft); color: var(--ink-main); border: 1px solid var(--line-main);
+      font-size: 15px; font-weight: 600; padding: 0 20px; min-height: 48px;
+      border-radius: var(--r-btn); display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Alternating Explanation Sections */
+    .alt-row {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .alt-row.is-rev .alt-media { order: 2; }
+    .alt-media {
+      border-radius: var(--r-card);
+      overflow: hidden;
+      border: 1px solid var(--line-main);
+      background: var(--bg-soft);
+    }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .mint-badge {
+      display: inline-flex; padding: 5px 12px; border-radius: 6px;
+      background: rgba(0, 208, 128, 0.14); color: var(--accent-mint-ink);
+      font-size: 13px; font-weight: 700; width: fit-content; margin-top: 10px;
+    }
+
+    /* Spec Table */
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .spec-table th, .spec-table td {
+      padding: 14px 16px; border-bottom: 1px solid var(--line-soft); text-align: left; font-size: 15px;
+    }
+    .spec-table th { width: 210px; color: var(--ink-mute); background: var(--bg-soft); font-weight: 600; }
+
+    /* Footer */
+    .kb-footer {
+      background: var(--bg-canvas); border-top: 1px solid var(--line-soft);
+      padding: 36px 0 88px; font-size: 13px; color: var(--ink-mute);
+    }
+    .kb-footer-grid { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .kb-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .kb-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 920px) {
+      .detail-hero, .alt-row { grid-template-columns: 1fr; }
+      .alt-row.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .wrap, .kb-header-inner { padding-left: 16px; padding-right: 16px; }
+      .panel { padding: 20px; }
+      .spec-table th { width: 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kb-header">
+    <div class="kb-header-inner">
+      <a href="./kr-fin-kakaobank.html" class="kb-brand">
+        <span class="kb-brand-badge" aria-hidden="true">B</span>
+        <span>카카오뱅크</span>
+      </a>
+      <nav class="kb-nav" aria-label="카카오뱅크 주요 메뉴">
+        <a href="./kr-fin-kakaobank.html">홈</a>
+        <a href="./kr-fin-kakaobank-category.html">금융상품</a>
+        <a href="./kr-fin-kakaobank-detail.html?item=week26" aria-current="page">상품 상세 · 계산</a>
+        <a href="./kr-fin-kakaobank-company.html">은행 소개 · 안전금융</a>
+      </nav>
+      <span class="kb-sample-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="wrap kb-main">
+    <div class="item-switcher" role="group" aria-label="상품 전환">
+      <button type="button" class="item-pill" data-item="week26" aria-pressed="true">26주적금 (연 5.50%)</button>
+      <button type="button" class="item-pill" data-item="group" aria-pressed="false">모임통장 (연 2.40%)</button>
+      <button type="button" class="item-pill" data-item="safebox" aria-pressed="false">세이프박스 (연 2.10%)</button>
+      <button type="button" class="item-pill" data-item="emergency" aria-pressed="false">비상금대출 (연 4.65%~)</button>
+    </div>
+
+    <section class="panel detail-hero" aria-label="카카오뱅크 상품 상세 및 시뮬레이터">
+      <div>
+        <figure class="stage-frame">
+          <img id="heroImg" src="./img/fin-private-lounge.jpg" alt="카카오뱅크 26주적금 리테일 금융 공간 이미지" />
+          <figcaption class="stage-cap" id="heroCap">친화형 리테일 라운지 무드 · 26주적금 (예시 데이터)</figcaption>
+        </figure>
+        <div class="thumb-grid" role="group" aria-label="상품 이미지 갤러리 썸네일">
+          <button type="button" class="thumb-btn" data-idx="0" aria-pressed="true">
+            <img id="th0" src="./img/fin-private-lounge.jpg" alt="상품 갤러리 썸네일 1" />
+          </button>
+          <button type="button" class="thumb-btn" data-idx="1" aria-pressed="false">
+            <img id="th1" src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 카카오뱅크 체크카드 및 계좌 연동 썸네일 2" />
+          </button>
+          <button type="button" class="thumb-btn" data-idx="2" aria-pressed="false">
+            <img id="th2" src="./img/fin-sculpture-vault.jpg" alt="세이프박스 자산 보존 금고 썸네일 3" />
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <span class="kb-kicker" id="prodTag">SAVING CHALLENGE · KAKAOBANK</span>
+        <h1 style="font-size:30px;font-weight:700;line-height:1.25;" id="prodTitle">카카오뱅크 26주적금</h1>
+        <p style="color:var(--ink-body);" id="prodDesc">
+          매주 1,000원·3,000원·5,000원·10,000원 중 원하는 금액으로 시작해 26주 동안 매주 증액 납입하는 챌린지 적금입니다.
+        </p>
+
+        <div class="calc-box">
+          <div class="calc-row">
+            <label for="amountRange" id="sliderLabel">매주 증액 기준 금액</label>
+            <span class="num" style="color:var(--accent-blue);font-size:18px;" id="sliderVal">10,000원</span>
+          </div>
+          <input type="range" id="amountRange" min="1" max="10" step="1" value="10" />
+
+          <div class="calc-row">
+            <span>우대조건 적용 여부 (자동이체 연속 달성)</span>
+            <button type="button" class="item-pill" id="bonusBtn" aria-pressed="true" style="min-height:38px;padding:0 14px;">우대금리 +2.50%p 적용</button>
+          </div>
+        </div>
+
+        <div class="yellow-result" aria-live="polite">
+          <div>
+            <div style="font-size:12px;font-weight:700;" id="resLabel">26주 만기 세후 예상 수령액 (예시 데이터)</div>
+            <div class="num" style="font-size:28px;font-weight:800;" id="resAmount">3,573,254원</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="num" style="font-size:15px;font-weight:700;" id="resRate">연 5.50%</div>
+            <div class="num" style="font-size:12px;" id="resInterest">세후 순이자 +63,254원</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <a href="./kr-fin-kakaobank-category.html" class="btn-kakao-yellow">전체 금융상품 보기</a>
+          <a href="./kr-fin-kakaobank-company.html" class="btn-soft">안전금융 · 보안 안내 ›</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel alt-row" aria-label="상세 설명 1">
+      <figure class="alt-media">
+        <img src="./img/fin-private-lounge.jpg" alt="카카오뱅크 26주적금과 모임통장 목표 관리 경험" />
+        <figcaption class="stage-cap">01 · 생활 리듬에 맞춘 자동이체 챌린지 설계</figcaption>
+      </figure>
+      <div>
+        <span class="kb-kicker">01 · HABIT BUILDING</span>
+        <h2 style="font-size:24px;font-weight:700;margin-top:12px;">부담 없는 첫 주 납입으로 저축 습관을 만듭니다</h2>
+        <p style="color:var(--ink-body);margin-top:10px;">
+          첫 주에는 소액으로 가볍게 시작해 매주 자동으로 납입액이 늘어나는 구조입니다. 목표 주차에 도달할 때마다 캐릭터 배지와 우대금리가 단계적으로 열립니다.
+        </p>
+        <div class="mint-badge num">우대금리 최대 +2.50%p · 자동이체 연속 성공 기준</div>
+      </div>
+    </section>
+
+    <section class="panel alt-row is-rev" aria-label="상세 설명 2">
+      <figure class="alt-media">
+        <img src="./img/gen-crypto-security-hardware.jpg" alt="AI 생성 이미지 — 카카오뱅크 제1금융권 예금자보호 및 FDS 보안 모듈" />
+        <figcaption class="stage-cap">02 · AI 생성 이미지 — 1금융권 예금자보호 및 24시간 FDS 탐지</figcaption>
+      </figure>
+      <div>
+        <span class="kb-kicker">02 · SECURITY &amp; PROTECTION</span>
+        <h2 style="font-size:24px;font-weight:700;margin-top:12px;">제1금융권 예금자보호와 24시간 이상거래 차단</h2>
+        <p style="color:var(--ink-body);margin-top:10px;">
+          카카오뱅크의 모든 예·적금 및 모임통장 잔액은 예금자보호법에 따라 1인당 최고 5천만원까지 보호되며(예시 기준), AI 이상거래 탐지 시스템이 24시간 계좌를 지킵니다.
+        </p>
+        <div class="mint-badge num">제1금융권 예금자보호 · FDS 24H 실시간 모니터링</div>
+      </div>
+    </section>
+
+    <section class="panel alt-row" aria-label="상세 설명 3">
+      <figure class="alt-media">
+        <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 카카오뱅크 체크카드 및 계좌 즉시 정산" />
+        <figcaption class="stage-cap">03 · AI 생성 이미지 — 체크카드 캐시백 및 모임통장 즉시 연결</figcaption>
+      </figure>
+      <div>
+        <span class="kb-kicker">03 · ECOSYSTEM LINK</span>
+        <h2 style="font-size:24px;font-weight:700;margin-top:12px;">모임통장·세이프박스·체크카드와 즉시 연결됩니다</h2>
+        <p style="color:var(--ink-body);margin-top:10px;">
+          만기 수령액이나 여유자금을 세이프박스로 한 번에 옮겨 하루 단위로 이자를 받고, 체크카드 캐시백까지 같은 입출금 계좌로 통합 정산할 수 있습니다.
+        </p>
+        <div class="mint-badge num">원탭 세이프박스 이체 · 수수료 0원 즉시 정산</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="상품 주요 약관 및 금리 요약표">
+      <h2 style="font-size:22px;font-weight:700;">상품 주요 사양 및 금리 조건 (예시 데이터)</h2>
+      <table class="spec-table">
+        <tbody id="specRows">
+          <tr><th scope="row">가입 대상</th><td>만 17세 이상 실명의 개인 (카카오뱅크 입출금통장 보유 고객)</td></tr>
+          <tr><th scope="row">가입 기간</th><td class="num">26주 (만기 자동해지 또는 재예치 선택 가능)</td></tr>
+          <tr><th scope="row">기본 / 최고 금리</th><td class="num">기본 연 3.00% · 우대 적용 시 최고 연 5.50% (세전 · 예시)</td></tr>
+          <tr><th scope="row">이자 지급 방식</th><td>만기 일시지급식 (원천징수 세율 15.4% 적용)</td></tr>
+          <tr><th scope="row">예금자보호</th><td class="num">예금자보호법 적용 (원금과 소정의 이자 합산 1인당 최고 5천만원)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="kb-footer">
+    <div class="wrap kb-footer-grid">
+      <div><strong>카카오뱅크 (KakaoBank)</strong> · 상품 상세 및 금리 계산 시안 · 예시 데이터(Sample dataset)</div>
+      <nav class="kb-footer-links" aria-label="푸터 페이지 이동">
+        <a href="./kr-fin-kakaobank.html">홈</a>
+        <a href="./kr-fin-kakaobank-category.html">금융상품</a>
+        <a href="./kr-fin-kakaobank-detail.html?item=week26">상품 상세</a>
+        <a href="./kr-fin-kakaobank-company.html">은행 소개</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const params = new URLSearchParams(window.location.search || '');
+      const initMode = (params.get('mode') || '').toLowerCase();
+      if (initMode === 'dark' || initMode === 'light') root.setAttribute('data-mode', initMode);
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      const GALLERY = [
+        { src: './img/fin-private-lounge.jpg', alt: '카카오뱅크 리테일 라운지 무드 이미지', cap: '친화형 리테일 라운지 무드 (예시 데이터)' },
+        { src: './img/gen-fintech-metal-card.jpg', alt: 'AI 생성 이미지 — 카카오뱅크 체크카드 및 계좌 연동 오브제', cap: 'AI 생성 이미지 — 체크카드·모임통장 연동 플레이트' },
+        { src: './img/fin-sculpture-vault.jpg', alt: '카카오뱅크 세이프박스 안전 금고 조형 이미지', cap: '세이프박스 · 자산 분리 보관 아카이브' }
+      ];
+
+      let activeThumb = 0;
+      const heroImg = document.getElementById('heroImg');
+      const heroCap = document.getElementById('heroCap');
+      document.querySelectorAll('.thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeThumb = Number(btn.dataset.idx);
+          const g = GALLERY[activeThumb];
+          heroImg.src = g.src;
+          heroImg.alt = g.alt;
+          heroCap.textContent = g.cap;
+          document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.idx) === activeThumb)));
+        });
+      });
+
+      const ITEMS = {
+        week26: {
+          tag: 'SAVING CHALLENGE · 26주적금',
+          title: '카카오뱅크 26주적금',
+          desc: '매주 최초 가입 금액만큼 자동으로 증액 저축하며 26주 완주시 우대금리를 받는 대표 상품입니다.',
+          sliderLabel: '매주 증액 기준 금액',
+          min: 1, max: 10, val: 10,
+          bonusText: '우대금리 +2.50%p 적용',
+          mode: 'saving',
+          rows: [
+            ['가입 대상', '만 17세 이상 실명의 개인 (입출금통장 보유 고객)'],
+            ['가입 기간', '26주 (182일)'],
+            ['기본 / 최고 금리', '기본 연 3.00% · 최고 연 5.50% (세전 · 예시)'],
+            ['이자 지급 방식', '만기 일시지급식 (15.4% 이자소득세 차감)']
+          ]
+        },
+        group: {
+          tag: 'SHARED ACCOUNT · 모임통장',
+          title: '카카오뱅크 모임통장',
+          desc: '카카오톡 친구들과 회비 내역을 투명하게 공유하고, 세이프박스 연계로 파킹 이자까지 챙기는 모임 전용 통장입니다.',
+          sliderLabel: '모임 총 적립 예정 원금 (백만원)',
+          min: 1, max: 50, val: 12,
+          bonusText: '세이프박스 파킹 +0.90%p',
+          mode: 'parking',
+          rows: [
+            ['참여 가능 인원', '모임원 최대 100명 동시 초대'],
+            ['적용 금리', '연 0.10% ~ 세이프박스 연계 최대 연 2.40% (예시)'],
+            ['모임체크카드', '모임 전용 카드 발급 및 회비 리포트 자동 생성'],
+            ['예금자보호', '1인당 최고 5천만원 예금자보호']
+          ]
+        },
+        safebox: {
+          tag: 'PARKING VAULT · 세이프박스',
+          title: '카카오뱅크 세이프박스',
+          desc: '하루만 맡겨도 이자가 쌓이고 필요할 때 즉시 꺼내 쓰는 계좌 속 안전 금고입니다.',
+          sliderLabel: '세이프박스 보관 금액 (백만원)',
+          min: 1, max: 100, val: 30,
+          bonusText: '급여이체 우대 +0.30%p',
+          mode: 'safebox',
+          rows: [
+            ['보관 한도', '계좌당 최대 1억원 (예시 기준)'],
+            ['적용 금리', '기본 연 1.80% · 우대 적용 연 2.10% (세전 · 예시)'],
+            ['이자 지급', '매월 넷째 주 토요일 결산 또는 지금 이자 받기'],
+            ['출금 자유도', '24시간 365일 수수료 없이 즉시 입출금']
+          ]
+        },
+        emergency: {
+          tag: 'MOBILE CREDIT · 비상금대출',
+          title: '카카오뱅크 비상금대출',
+          desc: '서류 제출 없이 90초 만에 한도를 확인하고, 사용한 금액과 기간만큼만 이자를 내는 마이너스 통장입니다.',
+          sliderLabel: '예상 사용 금액 (백만원)',
+          min: 1, max: 3, val: 2,
+          bonusText: '신용 우대 -0.40%p',
+          mode: 'loan',
+          rows: [
+            ['대출 한도', '최소 50만원 ~ 최대 300만원'],
+            ['대출 금리', '최저 연 4.65% ~ 최고 12.00% (예시)'],
+            ['대출 기간', '1년 (만기 시 1년 단위로 연장 신청 가능)'],
+            ['중도상환해약금', '면제 (언제든 원금 상환 가능)']
+          ]
+        }
+      };
+
+      const rawItem = params.get('item') || params.get('id') || 'week26';
+      let curItemKey = ITEMS[rawItem] ? rawItem : (rawItem === 'checkcard' ? 'safebox' : (rawItem === 'jeonse' ? 'emergency' : 'week26'));
+      let bonusOn = true;
+
+      const amountRange = document.getElementById('amountRange');
+      const bonusBtn = document.getElementById('bonusBtn');
+
+      function computeCalc() {
+        const it = ITEMS[curItemKey];
+        const v = Number(amountRange.value);
+        if (it.mode === 'saving') {
+          const step = v * 1000;
+          const rate = bonusOn ? 0.055 : 0.030;
+          const principal = step * (26 * 27 / 2);
+          let gross = 0;
+          for (let k = 1; k <= 26; k++) gross += (k * step) * rate * ((27 - k) / 52);
+          const net = Math.round(Math.round(gross) * (1 - 0.154));
+          document.getElementById('sliderVal').textContent = `${step.toLocaleString('ko-KR')}원 / 주`;
+          document.getElementById('resLabel').textContent = '26주 만기 세후 예상 수령액 (예시 데이터)';
+          document.getElementById('resAmount').textContent = `${(principal + net).toLocaleString('ko-KR')}원`;
+          document.getElementById('resRate').textContent = `연 ${(rate * 100).toFixed(2)}%`;
+          document.getElementById('resInterest').textContent = `원금 ${principal.toLocaleString('ko-KR')}원 · 세후 이자 +${net.toLocaleString('ko-KR')}원`;
+        } else if (it.mode === 'parking' || it.mode === 'safebox') {
+          const principal = v * 1000000;
+          const rate = it.mode === 'parking' ? (bonusOn ? 0.024 : 0.015) : (bonusOn ? 0.021 : 0.018);
+          const net = Math.round(principal * rate * (1 - 0.154));
+          document.getElementById('sliderVal').textContent = `${v.toLocaleString('ko-KR')}백만원`;
+          document.getElementById('resLabel').textContent = '1년 예치 시 세후 예상 수령액 (예시 데이터)';
+          document.getElementById('resAmount').textContent = `${(principal + net).toLocaleString('ko-KR')}원`;
+          document.getElementById('resRate').textContent = `연 ${(rate * 100).toFixed(2)}%`;
+          document.getElementById('resInterest').textContent = `세후 순이자 +${net.toLocaleString('ko-KR')}원 / 년`;
+        } else {
+          const principal = v * 1000000;
+          const rate = bonusOn ? 0.0465 : 0.0505;
+          const monthlyInt = Math.round((principal * rate) / 12);
+          document.getElementById('sliderVal').textContent = `${v.toLocaleString('ko-KR')}백만원`;
+          document.getElementById('resLabel').textContent = '월 예상 이자 부담액 (예시 데이터)';
+          document.getElementById('resAmount').textContent = `월 ${monthlyInt.toLocaleString('ko-KR')}원`;
+          document.getElementById('resRate').textContent = `연 ${(rate * 100).toFixed(2)}%`;
+          document.getElementById('resInterest').textContent = `사용액 ${principal.toLocaleString('ko-KR')}원 기준`;
+        }
+      }
+
+      function applyItem(key) {
+        curItemKey = key;
+        const it = ITEMS[key];
+        document.querySelectorAll('[data-item]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.item === key)));
+        document.getElementById('prodTag').textContent = it.tag;
+        document.getElementById('prodTitle').textContent = it.title;
+        document.getElementById('prodDesc').textContent = it.desc;
+        document.getElementById('sliderLabel').textContent = it.sliderLabel;
+        amountRange.min = it.min;
+        amountRange.max = it.max;
+        amountRange.value = it.val;
+        bonusBtn.textContent = bonusOn ? `${it.bonusText} 적용 중` : '기본금리만 적용';
+        document.getElementById('specRows').innerHTML = it.rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td class="num">${v}</td></tr>`).join('');
+        computeCalc();
+      }
+
+      document.querySelectorAll('[data-item]').forEach((btn) => {
+        btn.addEventListener('click', () => applyItem(btn.dataset.item));
+      });
+      amountRange.addEventListener('input', computeCalc);
+      bonusBtn.addEventListener('click', () => {
+        bonusOn = !bonusOn;
+        bonusBtn.setAttribute('aria-pressed', String(bonusOn));
+        bonusBtn.textContent = bonusOn ? `${ITEMS[curItemKey].bonusText} 적용 중` : '기본금리만 적용';
+        computeCalc();
+      });
+
+      applyItem(curItemKey);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

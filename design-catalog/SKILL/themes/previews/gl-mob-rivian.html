@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIVIAN — Electric Vehicles Designed For Adventure (gl-mob-rivian)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root {
+      --canvas: #E6E5DF;
+      --surface: #FFFFFF;
+      --surface-stone: #F2F2F2;
+      --surface-slate: #2B333F;
+      --ink: #151515;
+      --ink-body: #292929;
+      --ink-muted: #494949;
+      --hairline: #CBCBCB;
+      --amber: #FFAC00;
+      --amber-hover: #FFB51B;
+      --trail-blue: #73859F;
+      --forest-moss: #465243;
+      --canyon-clay: #A15842;
+      --nav-bg: rgba(230, 229, 223, 0.9);
+      --font-display: "Adventure", "Space Grotesk", "Pretendard", Arial, sans-serif;
+      --font-body: "Adventure", "Inter", "Pretendard", Arial, sans-serif;
+      --font-mono: "Adventure Mono", "JetBrains Mono", monospace;
+      --r-xs: 4px;
+      --r-btn: 12px;
+      --r-panel: 12px;
+      --r-card: 16px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #151515;
+      --surface: #1E232B;
+      --surface-stone: #2B333F;
+      --surface-slate: #2B333F;
+      --ink: #E6E5DF;
+      --ink-body: #D6D5CE;
+      --ink-muted: #A9B2BF;
+      --hairline: #3F4348;
+      --nav-bg: rgba(21, 21, 21, 0.9);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, figcaption { word-break: keep-all; }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Top Navigation */
+    .rivian-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 32px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      min-height: 44px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .compass-emblem {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    html[data-mode="dark"] .compass-emblem {
+      background: var(--amber);
+      color: #151515;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      min-height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-body);
+      border-radius: var(--r-xs);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a[aria-current="page"] {
+      background: rgba(115, 133, 159, 0.14);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-compass {
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--r-btn);
+      background: var(--amber);
+      color: #151515;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 140ms ease;
+    }
+
+    .btn-compass:hover {
+      background: var(--amber-hover);
+    }
+
+    .btn-slate {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--r-btn);
+      background: var(--surface-slate);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    /* Full-bleed Adventure Hero */
+    .adventure-hero {
+      position: relative;
+      width: 100%;
+      min-height: 580px;
+      display: flex;
+      align-items: flex-end;
+      background: #151515;
+      overflow: hidden;
+    }
+
+    .adventure-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(21, 21, 21, 0.14) 0%, rgba(21, 21, 21, 0.42) 52%, rgba(21, 21, 21, 0.88) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 56px 32px 36px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: end;
+      color: #F2F2F2;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--r-xs);
+      background: rgba(21, 21, 21, 0.72);
+      border: 1px solid rgba(255, 172, 0, 0.55);
+      color: #FFAC00;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero-content h1 {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.4vw, 56px);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      max-width: 16ch;
+    }
+
+    .hero-sub {
+      margin-top: 14px;
+      font-size: 16px;
+      line-height: 1.55;
+      color: rgba(242, 242, 242, 0.9);
+      max-width: 52ch;
+    }
+
+    .hero-cta-row {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hero-ai-cap {
+      background: rgba(21, 21, 21, 0.78);
+      border: 1px solid rgba(203, 203, 203, 0.25);
+      border-radius: var(--r-panel);
+      padding: 16px 18px;
+      color: #E6E5DF;
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-ai-cap strong {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FFAC00;
+    }
+
+    .hero-mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-mini-metrics span {
+      font-size: 11px;
+      color: #CBCBCB;
+      display: block;
+    }
+
+    .hero-mini-metrics b {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Workspace Container */
+    .trail-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 56px 32px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    html[data-mode="dark"] .eyebrow {
+      color: var(--amber);
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .sample-pill {
+      padding: 6px 12px;
+      border-radius: var(--r-xs);
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive R1S / R2 & Drive Mode Console */
+    .telemetry-console {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .console-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .console-slate {
+      background: var(--surface-slate);
+      color: #F2F2F2;
+      border: 1px solid #3F4348;
+      border-radius: var(--r-card);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .vehicle-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .veh-btn {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--r-btn);
+      border: 1px solid var(--hairline);
+      background: var(--surface-stone);
+      color: var(--ink);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .veh-btn strong {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .veh-btn span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .veh-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+      border-color: var(--ink);
+    }
+
+    .veh-btn[aria-pressed="true"] span {
+      color: var(--amber);
+    }
+
+    html[data-mode="dark"] .veh-btn[aria-pressed="true"] {
+      background: var(--amber);
+      color: #151515;
+      border-color: var(--amber);
+    }
+
+    html[data-mode="dark"] .veh-btn[aria-pressed="true"] span {
+      color: #151515;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mode-btn {
+      min-height: 68px;
+      padding: 14px 16px;
+      border-radius: var(--r-panel);
+      border: 1px solid var(--hairline);
+      background: var(--surface-stone);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+
+    .mode-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .mode-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .mode-btn strong {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .mode-btn small {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      border: 2px solid var(--ink);
+      background: var(--surface);
+    }
+
+    html[data-mode="dark"] .mode-btn[aria-pressed="true"] {
+      border-color: var(--amber);
+    }
+
+    .mode-summary-box {
+      padding: 16px;
+      border-radius: var(--r-panel);
+      background: var(--surface-stone);
+      border: 1px solid var(--hairline);
+      font-size: 14px;
+      color: var(--ink-body);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clearance-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .clearance-track {
+      height: 10px;
+      border-radius: var(--r-xs);
+      background: rgba(115, 133, 159, 0.25);
+      overflow: hidden;
+    }
+
+    .clearance-fill {
+      height: 100%;
+      border-radius: var(--r-xs);
+      background: var(--amber);
+      transition: width 240ms ease, background-color 240ms ease;
+    }
+
+    /* Telemetry Slate Output */
+    .slate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 16px;
+    }
+
+    .slate-badge {
+      padding: 5px 10px;
+      border-radius: var(--r-xs);
+      background: rgba(255, 172, 0, 0.16);
+      color: #FFAC00;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .metric-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .tel-cell {
+      background: rgba(21, 21, 21, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--r-panel);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tel-cell span {
+      font-size: 12px;
+      color: #CBCBCB;
+    }
+
+    .tel-cell strong {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 600;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .tel-cell small {
+      font-size: 12px;
+      color: #8BA8BD;
+    }
+
+    .slate-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Cockpit & Ecosystem */
+    .ecosystem-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .cockpit-figure {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cockpit-figure img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .cockpit-figure figcaption {
+      padding: 16px 20px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .eco-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .eco-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eco-card h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .eco-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: var(--r-xs);
+      background: var(--surface-stone);
+      border: 1px solid var(--hairline);
+      color: var(--ink-muted);
+    }
+
+    .eco-card p {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .rivian-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface-stone);
+      padding: 28px 32px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .demo-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #151515;
+      color: #F2F2F2;
+      border: 1px solid #FFAC00;
+      border-radius: var(--r-btn);
+      padding: 12px 18px;
+      font-size: 13.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 60;
+      max-width: 90vw;
+    }
+
+    .demo-toast.is-open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-content,
+      .telemetry-console,
+      .ecosystem-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .nav-links a {
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 13px;
+      }
+      .hero-content {
+        padding: 40px 16px 24px;
+      }
+      .trail-container {
+        padding: 36px 16px 56px;
+        gap: 40px;
+      }
+      .console-card,
+      .console-slate {
+        padding: 20px;
+      }
+      .vehicle-tabs {
+        grid-template-columns: 1fr;
+      }
+      .mode-grid,
+      .metric-grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .rivian-footer {
+        padding: 24px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="rivian-header">
+    <div class="header-inner">
+      <a href="./gl-mob-rivian.html" class="brand-mark" aria-label="RIVIAN Home">
+        <span class="compass-emblem" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1L14.5 8L8 15L1.5 8L8 1Z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M8 4.8L11.2 8L8 11.2L4.8 8L8 4.8Z" fill="currentColor" />
+          </svg>
+        </span>
+        RIVIAN
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./gl-mob-rivian.html" aria-current="page">Showroom</a>
+        <a href="./gl-mob-rivian-category.html">Vehicles &amp; Gear</a>
+        <a href="./gl-mob-rivian-detail.html?item=r1s-quad">Telemetry Detail</a>
+        <a href="./gl-mob-rivian-company.html">Mission</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" id="demoDriveBtn" class="btn-compass">Demo drive</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="adventure-hero">
+      <img
+        src="./img/gen-ev-adventure-suv.jpg"
+        alt="AI 생성 이미지 — 고원 산악 트레일을 주행 중인 Rivian 전기 어드벤처 SUV"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div>
+          <div class="hero-tag">R2 is the Edmunds Top Rated 2027 Electric SUV</div>
+          <h1>Year-end offers on select R1</h1>
+          <p class="hero-sub">
+            Designing the next direction — Discover Rivian’s long-range electric vehicles built for alpine switchbacks, gravel trails, and everyday utility with quad-motor torque vectoring and adaptive air suspension.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#drive-console" class="btn-compass">Configure R1S / R2</a>
+            <a href="#adventure-ecosystem" class="btn-slate">Explore Autonomy+</a>
+          </div>
+        </div>
+
+        <figure class="hero-ai-cap">
+          <strong>Visual Note · AI 생성 이미지</strong>
+          <figcaption>
+            고원 지대 어드벤처 SUV 주행 씬은 <code>gen-ev-adventure-suv.jpg</code> (AI 생성 이미지)를 적용했습니다.
+          </figcaption>
+          <div class="hero-mini-metrics">
+            <div>
+              <span>Max Est. Range</span>
+              <b class="tabular">660 km</b>
+            </div>
+            <div>
+              <span>Ground Clearance</span>
+              <b class="tabular">378 mm</b>
+            </div>
+            <div>
+              <span>0–100 km/h</span>
+              <b class="tabular">2.6 s</b>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <div class="trail-container">
+      <section id="drive-console" aria-labelledby="console-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">R1S / R2 Telemetry &amp; Drive Mode Switcher</p>
+            <h2 id="console-heading">Find your Rivian trail calibration</h2>
+          </div>
+          <span class="sample-pill">예시 데이터 · Sample dataset</span>
+        </div>
+
+        <div class="telemetry-console">
+          <div class="console-card">
+            <div>
+              <p class="eyebrow">1. Select Vehicle Platform</p>
+              <div class="vehicle-tabs" role="group" aria-label="Vehicle Platform">
+                <button type="button" class="veh-btn" data-veh="r1s-quad" aria-pressed="true">
+                  <strong>R1S Quad</strong>
+                  <span>1,025 hp · 7 Seats</span>
+                </button>
+                <button type="button" class="veh-btn" data-veh="r1s-max" aria-pressed="false">
+                  <strong>R1S Dual Max</strong>
+                  <span>660 km Range</span>
+                </button>
+                <button type="button" class="veh-btn" data-veh="r2-awd" aria-pressed="false">
+                  <strong>R2 Dual AWD</strong>
+                  <span>Compact Adventure</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="eyebrow">2. Select Drive Mode</p>
+              <div class="mode-grid" role="group" aria-label="Drive Mode">
+                <button type="button" class="mode-btn" data-mode-key="all-purpose" aria-pressed="true">
+                  <div class="mode-btn-top">
+                    <strong>All-Purpose</strong>
+                    <span class="mode-dot" style="background:#FFAC00;"></span>
+                  </div>
+                  <small>Balanced daily &amp; highway</small>
+                </button>
+                <button type="button" class="mode-btn" data-mode-key="conserve" aria-pressed="false">
+                  <div class="mode-btn-top">
+                    <strong>Conserve</strong>
+                    <span class="mode-dot" style="background:#465243;"></span>
+                  </div>
+                  <small>Extended range priority</small>
+                </button>
+                <button type="button" class="mode-btn" data-mode-key="rock-crawl" aria-pressed="false">
+                  <div class="mode-btn-top">
+                    <strong>Rock Crawl</strong>
+                    <span class="mode-dot" style="background:#A15842;"></span>
+                  </div>
+                  <small>Max clearance &amp; low-speed lock</small>
+                </button>
+                <button type="button" class="mode-btn" data-mode-key="rally" aria-pressed="false">
+                  <div class="mode-btn-top">
+                    <strong>Rally</strong>
+                    <span class="mode-dot" style="background:#73859F;"></span>
+                  </div>
+                  <small>Loose gravel torque vectoring</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="mode-summary-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong id="modeNarrativeTitle">All-Purpose Calibration</strong>
+                <span class="tabular" id="clearanceLabel" style="font-size:13px;font-weight:600;">292 mm Clearance</span>
+              </div>
+              <p id="modeNarrativeText">
+                Standard ride height and responsive four-wheel torque delivery tuned for tarmac transitions and mountain passes.
+              </p>
+              <div class="clearance-bar-wrap">
+                <div class="clearance-track">
+                  <div class="clearance-fill" id="clearanceFill" style="width: 68%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="console-slate">
+            <div>
+              <div class="slate-header">
+                <div>
+                  <p style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;color:#8BA8BD;text-transform:uppercase;">Live Telemetry Output</p>
+                  <h3 id="slateVehicleTitle" style="font-family:var(--font-display);font-size:26px;font-weight:600;margin-top:4px;">R1S Quad-Motor</h3>
+                </div>
+                <span class="slate-badge" id="slateModeBadge">ALL-PURPOSE</span>
+              </div>
+
+              <div class="metric-grid-4" style="margin-top:18px;">
+                <div class="tel-cell">
+                  <span>Estimated Range</span>
+                  <strong id="telRange">545 km</strong>
+                  <small id="telRangeNote">WLTP / EPA combined est.</small>
+                </div>
+                <div class="tel-cell">
+                  <span>Ground Clearance</span>
+                  <strong id="telClearance">292 mm</strong>
+                  <small id="telSuspension">Standard Air Suspension</small>
+                </div>
+                <div class="tel-cell">
+                  <span>0–100 km/h</span>
+                  <strong id="telAccel">2.6 s</strong>
+                  <small id="telTorque">1,490 Nm peak torque</small>
+                </div>
+                <div class="tel-cell">
+                  <span>Torque Split (F / R)</span>
+                  <strong id="telSplit">50 / 50</strong>
+                  <small id="telRegen">Regen: High</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="slate-footer-row">
+              <div>
+                <span style="font-size:12px;color:#CBCBCB;display:block;">Estimated MSRP (Sample dataset)</span>
+                <strong class="tabular" id="telPrice" style="font-size:24px;color:#FFFFFF;">$96,900</strong>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="./gl-mob-rivian-detail.html?item=r1s-quad" id="detailSpecLink" class="btn-slate" style="border:1px solid rgba(255,255,255,0.2);">Full Specs</a>
+                <button type="button" id="reserveConfigBtn" class="btn-compass">Save Build &amp; Demo Drive</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="adventure-ecosystem" aria-labelledby="eco-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Designing the next direction</p>
+            <h2 id="eco-heading">Skateboard Architecture &amp; Connected Cabin</h2>
+          </div>
+        </div>
+
+        <div class="ecosystem-split">
+          <figure class="cockpit-figure">
+            <img
+              src="./img/ev-cockpit-interior.jpg"
+              alt="자연 채광 아래 Rivian 타입 디지털 콕핏 및 천연 우드·비건 가죽 인테리어"
+            />
+            <figcaption>
+              <strong>Connected Adventure Cabin</strong> — 대형 중앙 드라이브 텔레메트리 화면과 물리 다이얼이 오프로드 조작성을 높입니다.
+            </figcaption>
+          </figure>
+
+          <div class="eco-stack">
+            <figure class="cockpit-figure">
+              <img
+                src="./img/gen-ev-chassis-battery.jpg"
+                alt="AI 생성 이미지 — Rivian 스케이트보드 배터리 팩과 듀얼·쿼드 모터 구동 섀시"
+              />
+              <figcaption>
+                <strong>AI 생성 이미지 · Skateboard Platform</strong> — 저중심 141.5 kWh Max Pack 구조와 독립 에어 서스펜션이 온로드·오프로드 균형을 완성합니다.
+              </figcaption>
+            </figure>
+            <article class="eco-card">
+              <h3>Rivian Adventure Network <span class="eco-chip tabular">300 kW DC</span></h3>
+              <p>국립공원과 주요 트레일 길목에 배치된 고속 DC 충전 네트워크로 20분 만에 약 225 km 주행거리를 확보합니다.</p>
+            </article>
+            <article class="eco-card">
+              <h3>OTA Autonomy+ &amp; Gear Guard <span class="eco-chip tabular">OTA v2026.4</span></h3>
+              <p>무선 소프트웨어 업데이트로 드라이브 모드 감쇠력, 트레일러 어시스트, 캠핑 평탄화(Camp Leveling) 기능이 지속 진화합니다.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="rivian-footer">
+    <div class="footer-inner">
+      <div><strong>RIVIAN</strong> · Electric Vehicles Designed For Adventure (`rivian.com` Telemetry Benchmark)</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="./gl-mob-rivian.html">Showroom</a>
+        <a href="./gl-mob-rivian-category.html">Vehicles &amp; Gear</a>
+        <a href="./gl-mob-rivian-detail.html?item=r1s-quad">Telemetry Detail</a>
+        <a href="./gl-mob-rivian-company.html">Mission</a>
+      </div>
+      <div>표시된 주행거리·지상고·가격 수치는 예시 데이터(Sample dataset)이며 실제 출고 사양과 다를 수 있습니다.</div>
+    </div>
+  </footer>
+
+  <div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const VEHICLES = {
+        'r1s-quad': {
+          title: 'R1S Quad-Motor',
+          price: '$96,900',
+          accel: '2.6 s',
+          torque: '1,490 Nm peak torque',
+          baseRange: 545,
+          isAir: true
+        },
+        'r1s-max': {
+          title: 'R1S Dual-Motor Max',
+          price: '$83,900',
+          accel: '3.4 s',
+          torque: '1,124 Nm peak torque',
+          baseRange: 660,
+          isAir: true
+        },
+        'r2-awd': {
+          title: 'R2 Dual-Motor AWD',
+          price: '$48,500',
+          accel: '3.2 s',
+          torque: '840 Nm est. torque',
+          baseRange: 530,
+          isAir: false
+        }
+      };
+
+      const MODES = {
+        'all-purpose': {
+          badge: 'ALL-PURPOSE',
+          title: 'All-Purpose Calibration',
+          text: 'Standard ride height and responsive four-wheel torque delivery tuned for tarmac transitions and mountain passes.',
+          rangeFactor: 1.0,
+          clearanceAir: 292,
+          clearanceCoil: 249,
+          suspension: 'Standard Air Suspension',
+          split: '50 / 50',
+          regen: 'Regen: High',
+          fillPct: 68,
+          color: '#FFAC00'
+        },
+        'conserve': {
+          badge: 'CONSERVE',
+          title: 'Conserve Highway Efficiency',
+          text: 'Lowers chassis aerodynamic profile and decouples rear drive units on steady cruises to stretch long-distance range.',
+          rangeFactor: 1.12,
+          clearanceAir: 245,
+          clearanceCoil: 235,
+          suspension: 'Low Aero Ride Height',
+          split: '100 / 0 FWD',
+          regen: 'Regen: Max',
+          fillPct: 48,
+          color: '#465243'
+        },
+        'rock-crawl': {
+          badge: 'ROCK CRAWL',
+          title: 'Rock Crawl High-Clearance',
+          text: 'Lifts suspension to maximum articulation with softened throttle mapping for steep boulders and deep rut crossings.',
+          rangeFactor: 0.78,
+          clearanceAir: 378,
+          clearanceCoil: 274,
+          suspension: 'Highest Off-Road Lift',
+          split: '50 / 50 Locked',
+          regen: 'Hill Descent Control',
+          fillPct: 98,
+          color: '#A15842'
+        },
+        'rally': {
+          badge: 'RALLY',
+          title: 'Rally Loose-Surface Handling',
+          text: 'Sharper rear-biased torque vectoring and stiffened damping engineered for predictable slides on gravel and snow.',
+          rangeFactor: 0.88,
+          clearanceAir: 272,
+          clearanceCoil: 249,
+          suspension: 'Stiffened Rally Damper',
+          split: '30 / 70 RWD Bias',
+          regen: 'Regen: Standard',
+          fillPct: 60,
+          color: '#73859F'
+        }
+      };
+
+      let activeVeh = 'r1s-quad';
+      let activeMode = 'all-purpose';
+
+      function renderConsole() {
+        const v = VEHICLES[activeVeh];
+        const m = MODES[activeMode];
+        const estRange = Math.round(v.baseRange * m.rangeFactor);
+        const clearance = v.isAir ? m.clearanceAir : m.clearanceCoil;
+
+        document.querySelectorAll('[data-veh]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.veh === activeVeh));
+        });
+        document.querySelectorAll('[data-mode-key]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.modeKey === activeMode));
+        });
+
+        document.getElementById('slateVehicleTitle').textContent = v.title;
+        document.getElementById('slateModeBadge').textContent = m.badge;
+        document.getElementById('modeNarrativeTitle').textContent = m.title;
+        document.getElementById('modeNarrativeText').textContent = m.text;
+        document.getElementById('clearanceLabel').textContent = clearance + ' mm Clearance';
+        const fill = document.getElementById('clearanceFill');
+        fill.style.width = m.fillPct + '%';
+        fill.style.backgroundColor = m.color;
+
+        document.getElementById('telRange').textContent = estRange + ' km';
+        document.getElementById('telClearance').textContent = clearance + ' mm';
+        document.getElementById('telSuspension').textContent = v.isAir ? m.suspension : 'Fixed Adventure Coil';
+        document.getElementById('telAccel').textContent = v.accel;
+        document.getElementById('telTorque').textContent = v.torque;
+        document.getElementById('telSplit').textContent = m.split;
+        document.getElementById('telRegen').textContent = m.regen;
+        document.getElementById('telPrice').textContent = v.price;
+        const specLink = document.getElementById('detailSpecLink');
+        if (specLink) specLink.href = './gl-mob-rivian-detail.html?item=' + activeVeh;
+      }
+
+      document.querySelectorAll('[data-veh]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeVeh = btn.dataset.veh;
+          renderConsole();
+        });
+      });
+
+      document.querySelectorAll('[data-mode-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.dataset.modeKey;
+          renderConsole();
+        });
+      });
+
+      const toast = document.getElementById('demoToast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('is-open');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-open'), 3600);
+      }
+
+      document.getElementById('demoDriveBtn').addEventListener('click', () => {
+        showToast('Rivian Spaces 시승 예약 데모가 준비되었습니다. (Sample dataset)');
+      });
+
+      document.getElementById('reserveConfigBtn').addEventListener('click', () => {
+        const v = VEHICLES[activeVeh];
+        const m = MODES[activeMode];
+        showToast(v.title + ' · ' + m.badge + ' 구성을 저장했습니다. (Sample dataset)');
+      });
+
+      renderConsole();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

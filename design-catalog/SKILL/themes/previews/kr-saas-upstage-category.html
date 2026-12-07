@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Models &amp; APIs Catalog — Upstage AI DocParse &amp; Solar (kr-saas-upstage)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --canvas: #FAFAFA;
+      --surface-1: #FFFFFF;
+      --surface-2: #F9FAFB;
+      --surface-3: #EFF0F6;
+      --ink: #0A0D14;
+      --ink-muted: #475467;
+      --ink-subtle: #525866;
+      --hairline: #E2E4E9;
+      --hairline-strong: #D2D5DB;
+      --primary: #5B52FF;
+      --primary-ink: #5B52FF;
+      --primary-hover: #4840E0;
+      --primary-soft: #ECF0FF;
+      --cyan: #3898EC;
+      --cyan-ink: #0F67B5;
+      --lime: #D2FF95;
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --font-sans: "Geist", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0A0D14;
+      --surface-1: #121622;
+      --surface-2: #191722;
+      --surface-3: #222638;
+      --ink: #FAFAFA;
+      --ink-muted: #CDD0D5;
+      --ink-subtle: #9CA3AF;
+      --hairline: #272E3F;
+      --hairline-strong: #374151;
+      --primary-ink: #A5A0FF;
+      --primary-hover: #726AFF;
+      --primary-soft: rgba(91, 82, 255, 0.16);
+      --cyan-ink: #64B5FF;
+      --nav-bg: rgba(10, 13, 20, 0.88);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .up-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .up-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .up-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .up-brand-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #5B52FF 0%, #3898EC 100%);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .up-nav { display: flex; align-items: center; gap: 20px; }
+    .up-nav a { font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+    .up-nav a:hover, .up-nav a.is-active { color: var(--primary-ink); }
+    .up-nav a.is-active { font-weight: 600; }
+
+    .up-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .up-btn-primary { background: var(--primary); border: 1px solid transparent; color: #FFFFFF; }
+    .up-btn-primary:hover { background: var(--primary-hover); }
+    .up-btn-secondary { background: var(--surface-1); border: 1px solid var(--hairline-strong); color: var(--ink); }
+
+    .up-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-1);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .up-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+    .up-mobile-drawer.is-open { display: flex; }
+    .up-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .up-mobile-drawer a:last-child { border-bottom: none; }
+
+    .up-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .up-hero-box {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 28px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .up-lime-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: var(--lime);
+      color: #0A0D14;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .up-hero-box h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .up-toolbar {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .up-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .up-doc-tab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .up-doc-tab[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .up-search { flex: 1 1 240px; max-width: 340px; min-width: 0; }
+    .up-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+    .up-input:focus { border-color: var(--primary); }
+
+    .up-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .up-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+    .up-card:hover { border-color: var(--primary); }
+    .up-media { border-bottom: 1px solid var(--hairline); background: var(--surface-3); }
+    .up-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .up-cap {
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--ink-subtle);
+      background: var(--surface-2);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .up-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+    .up-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    html[data-mode="dark"] .up-tag { color: #C4BFFF; }
+    .up-body h2 { margin: 10px 0 6px; font-size: 19px; font-weight: 600; }
+    .up-body p { margin: 0; font-size: 13.5px; color: var(--ink-muted); }
+    .up-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+    }
+    .up-specs span { display: block; font-size: 11px; color: var(--ink-subtle); }
+
+    .up-empty {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 36px 24px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .up-empty.is-visible { display: flex; }
+
+    .up-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    @media (max-width: 1024px) {
+      .up-nav { display: none; }
+      .up-mobile-btn { display: inline-flex; align-items: center; }
+      .up-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .up-header-inner { padding: 0 16px; }
+      .up-wrap { padding: 24px 16px 40px; }
+      .up-hero-box { padding: 20px 16px; }
+      .up-grid { grid-template-columns: 1fr; }
+      .up-search { max-width: 100%; }
+      .up-footer { padding: 20px 16px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="up-header">
+    <div class="up-header-inner">
+      <a href="./kr-saas-upstage.html" class="up-brand">
+        <span class="up-brand-badge" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        </span>
+        <span>Upstage · DocParse</span>
+      </a>
+
+      <nav class="up-nav" aria-label="Upstage primary navigation">
+        <a href="./kr-saas-upstage.html">Workbench</a>
+        <a href="./kr-saas-upstage-category.html" class="is-active" aria-current="page">Models &amp; APIs</a>
+        <a href="./kr-saas-upstage-detail.html">DocParse &amp; Solar</a>
+        <a href="./kr-saas-upstage-company.html">Enterprise &amp; Lab</a>
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="./kr-saas-upstage-company.html" class="up-btn up-btn-secondary">On-Prem Lab</a>
+        <a href="./kr-saas-upstage-detail.html" class="up-btn up-btn-primary">ROI &amp; Spec</a>
+        <button type="button" class="up-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="up-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-upstage.html">Workbench 홈</a>
+      <a href="./kr-saas-upstage-category.html" aria-current="page">Models &amp; APIs 카탈로그</a>
+      <a href="./kr-saas-upstage-detail.html">DocParse &amp; Solar 상세</a>
+      <a href="./kr-saas-upstage-company.html">Enterprise &amp; Lab 소개</a>
+    </div>
+  </header>
+
+  <main class="up-wrap">
+    <section class="up-hero-box" aria-label="Upstage Models and Document AI Suite">
+      <div>
+        <div class="up-lime-pill mono">UPSTAGE AI ENTERPRISE SUITE · 예시 데이터</div>
+        <h1>Document AI &amp; Solar LLM Enterprise Module Suite</h1>
+        <p style="margin:0;color:var(--ink-muted);max-width:650px;">
+          보험·의료·제조·금융 문서 구조화(Document Parse)와 고효율 파운데이션 모델(Solar Pro / Mini), 에이전트 워크플로우까지 8px 모듈형 API로 도입하세요.
+        </p>
+      </div>
+      <div class="mono tabular" style="font-size:13px;color:var(--ink-subtle);">
+        Modules: <strong id="visibleCount" style="color: var(--primary-ink);">6</strong> · Sample dataset
+      </div>
+    </section>
+
+    <section class="up-toolbar" aria-label="모델 필터 및 검색">
+      <div class="up-tabs" role="group" aria-label="카테고리 필터">
+        <button type="button" class="up-doc-tab" data-cat="all" aria-pressed="true">All Models (6)</button>
+        <button type="button" class="up-doc-tab" data-cat="doc" aria-pressed="false">Document AI · OCR</button>
+        <button type="button" class="up-doc-tab" data-cat="llm" aria-pressed="false">Solar LLM · Agent</button>
+        <button type="button" class="up-doc-tab" data-cat="infra" aria-pressed="false">On-Prem · VPC</button>
+      </div>
+
+      <div class="up-search">
+        <label for="upSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">모듈 검색</label>
+        <input type="search" id="upSearch" class="up-input" placeholder="Search Document Parse, Solar Pro, Embedding, VPC..." />
+      </div>
+    </section>
+
+    <section class="up-grid" id="upGrid" aria-label="Upstage AI 모델 목록"></section>
+
+    <div class="up-empty" id="emptyState">
+      <strong>조건에 일치하는 업스테이지 모델이 없습니다.</strong>
+      <span style="color:var(--ink-muted);">검색어를 지우거나 전체 필터를 선택하세요.</span>
+      <button type="button" class="up-btn up-btn-primary" id="resetBtn">Reset Filters</button>
+    </div>
+  </main>
+
+  <footer class="up-footer">
+    <span>DocParse Studio · Upstage AI Catalog (`kr-saas-upstage`)</span>
+    <span class="mono">예시 데이터 · Sample dataset · #5B52FF &amp; #3898EC</span>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      var ITEMS = [
+        {
+          id: 'doc-parse',
+          cat: 'doc',
+          tag: 'DOCUMENT AI · OCR',
+          name: 'Document Parse (Layout & Table)',
+          desc: '병합된 표, 다단 레이아웃, 직인·손글씨 서명 스캔 문서를 LLM 친화적인 HTML/JSON 구조로 0.64초 만에 변환합니다.',
+          img: './img/bench-perplexity-terminal.jpg',
+          alt: 'Document Parse 레이아웃 구조화 및 바운딩 박스 분석 터미널',
+          cap: 'Document Parse v2 · 99.4% Accuracy',
+          m1k: 'Parse Speed',
+          m1v: '0.64s / page',
+          m2k: 'Table F1',
+          m2v: '98.7%',
+          price: '₩18 / page'
+        },
+        {
+          id: 'solar-pro',
+          cat: 'llm',
+          tag: 'SOLAR LLM · FLAGSHIP',
+          name: 'Solar Pro 2 (Depth Up-Scaled)',
+          desc: '단일 GPU 서버에서도 고성능 한국어·영문 추론과 규정 기반 요약, 구조화 JSON 추출을 수행하는 엔터프라이즈 LLM입니다.',
+          img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'Solar Pro LLM 프롬프트 및 JSON 스키마 검증 워크스테이션 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · 예시 데이터',
+          m1k: 'Context',
+          m1v: '64K tokens',
+          m2k: 'JSON Accuracy',
+          m2v: '99.1%',
+          price: '₩1,200 / 1M tok'
+        },
+        {
+          id: 'info-extract',
+          cat: 'doc',
+          tag: 'KEY-VALUE EXTRACTOR',
+          name: 'Information Extract (Zero-Shot)',
+          desc: '사전 학습 템플릿 없이도 자동차 보험 청구서, 진료비 영수증, 웨이퍼 품질 성적서에서 핵심 키-값 필드를 자동 추출합니다.',
+          img: './img/term-control-room.jpg',
+          alt: '보험 및 의료 문서 키-값 자동 추출 검증 관제 화면',
+          cap: 'Zero-Shot Field Extraction',
+          m1k: 'Stamp Verify',
+          m1v: '99.8%',
+          m2k: 'Industries',
+          m2v: '보험·의료·제조',
+          price: '₩24 / page'
+        },
+        {
+          id: 'solar-mini',
+          cat: 'llm',
+          tag: 'SOLAR LLM · HIGH SPEED',
+          name: 'Solar Mini (Low-Latency)',
+          desc: '대량 문서 분류, 실시간 검색 요약, 엔터프라이즈 RAG 라우팅에 최적화된 초고속 경량 모델입니다.',
+          img: './img/term-hardware-module.jpg',
+          alt: '고속 경량 추론을 처리하는 Solar Mini 연산 하드웨어 모듈',
+          cap: 'High-Throughput Inference',
+          m1k: 'TTFT Latency',
+          m1v: '110 ms',
+          m2k: 'Throughput',
+          m2v: '132 tok/s',
+          price: '₩320 / 1M tok'
+        },
+        {
+          id: 'solar-embedding',
+          cat: 'llm',
+          tag: 'SOLAR EMBEDDING · RAG',
+          name: 'Solar Embedding & Groundedness Check',
+          desc: '문서 파싱 결과와 사내 지식베이스를 고차원 벡터로 색인하고, 추출 응답의 원문 근거(Groundedness)를 자동 검증합니다.',
+          img: './img/bench-mistral-studio.jpg',
+          alt: '멀티 프롬프트 에이전트 워크플로우 및 RAG 평가 스튜디오',
+          cap: 'Multi-Prompt Studio',
+          m1k: 'Groundedness',
+          m1v: '96.4%',
+          m2k: 'Connectors',
+          m2v: '25+ Enterprise',
+          price: '₩950 / 1M tok'
+        },
+        {
+          id: 'airgapped-vpc',
+          cat: 'infra',
+          tag: 'AIR-GAPPED ON-PREM',
+          name: 'On-Premises & Air-Gapped Appliance',
+          desc: '외부 네트워크가 완전히 차단된 금융·공공·제조 팹 환경에 Document Parse와 Solar 컨테이너를 단일 랙으로 배포합니다.',
+          img: './img/term-datacenter-rack.jpg',
+          alt: '망분리 온프레미스 AI 추론 서버 클러스터',
+          cap: 'Air-Gapped VPC Deployment',
+          m1k: 'Isolation',
+          m1v: '100% Offline',
+          m2k: 'Hardware',
+          m2v: 'H100 / L40S',
+          price: '연간 라이선스'
+        }
+      ];
+
+      var activeCat = 'all';
+      var qText = '';
+      var grid = document.getElementById('upGrid');
+      var emptyState = document.getElementById('emptyState');
+      var visibleCount = document.getElementById('visibleCount');
+      var searchInput = document.getElementById('upSearch');
+
+      function render() {
+        var list = ITEMS.filter(function (it) {
+          var okCat = activeCat === 'all' || it.cat === activeCat;
+          var q = qText.trim().toLowerCase();
+          var okQ = !q ||
+            it.name.toLowerCase().indexOf(q) !== -1 ||
+            it.desc.toLowerCase().indexOf(q) !== -1 ||
+            it.tag.toLowerCase().indexOf(q) !== -1;
+          return okCat && okQ;
+        });
+
+        visibleCount.textContent = String(list.length);
+        emptyState.classList.toggle('is-visible', list.length === 0);
+
+        grid.innerHTML = list.map(function (it) {
+          return (
+            '<article class="up-card">' +
+              '<div class="up-media">' +
+                '<img src="' + it.img + '" alt="' + it.alt + '" />' +
+                '<div class="up-cap mono">' +
+                  '<span>' + it.cap + '</span>' +
+                  '<span>예시 데이터</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="up-body">' +
+                '<div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                    '<span class="up-tag mono">' + it.tag + '</span>' +
+                    '<span class="mono tabular" style="font-size:12px;color: var(--primary-ink);font-weight:600;">' + it.price + '</span>' +
+                  '</div>' +
+                  '<h2>' + it.name + '</h2>' +
+                  '<p>' + it.desc + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="up-specs tabular">' +
+                    '<div><span>' + it.m1k + '</span><strong class="mono">' + it.m1v + '</strong></div>' +
+                    '<div><span>' + it.m2k + '</span><strong class="mono">' + it.m2v + '</strong></div>' +
+                  '</div>' +
+                  '<a href="./kr-saas-upstage-detail.html?item=' + it.id + '" class="up-btn up-btn-primary" style="width:100%;margin-top:14px;">Architecture &amp; ROI →</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('[data-cat]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', function () {
+        qText = searchInput.value;
+        render();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        activeCat = 'all';
+        qText = '';
+        searchInput.value = '';
+        document.querySelectorAll('[data-cat]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-cat') === 'all' ? 'true' : 'false');
+        });
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

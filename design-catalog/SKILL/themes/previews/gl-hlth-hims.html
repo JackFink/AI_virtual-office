@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hims &amp; Hers — Personalized D2C Telehealth &amp; Care Matcher (gl-hlth-hims)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --oat-cream: #F7F4EF;
+      --sand-surface: #EFEAE1;
+      --card-white: #FFFFFF;
+      --ink: #111111;
+      --body: #3A3733;
+      --muted: #645F59;
+      --hairline: #E3DDD3;
+      --terracotta: #C86D51;
+      --terracotta-aa: #9E472D;
+      --terracotta-wash: #F8ECE7;
+      --sage: #5B7A67;
+      --sage-deep: #3F5A4A;
+      --sage-wash: #EBF1ED;
+    }
+
+    html[data-mode="dark"] {
+      --oat-cream: #141210;
+      --sand-surface: #1E1B18;
+      --card-white: #221E1A;
+      --ink: #F7F4EF;
+      --body: #DCD5CB;
+      --muted: #B6ADA2;
+      --hairline: #3A342E;
+      --terracotta: #E08B6F;
+      --terracotta-aa: #F0A389;
+      --terracotta-wash: rgba(200, 109, 81, 0.16);
+      --sage: #87B097;
+      --sage-deep: #A5CEB5;
+      --sage-wash: rgba(91, 122, 103, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--oat-cream);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif-accent {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p, figcaption { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; padding: 0; }
+
+    /* Header */
+    .hh-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--oat-cream);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hh-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hh-wordmark {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hh-wordmark span {
+      color: var(--terracotta-aa);
+      font-weight: 500;
+    }
+
+    .hh-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .hh-nav a {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--body);
+      white-space: nowrap;
+    }
+
+    .hh-nav a:hover { color: var(--terracotta-aa); }
+
+    .hh-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 180ms ease, transform 160ms ease;
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      color: var(--oat-cream);
+    }
+
+    .btn-ink:hover { opacity: 0.9; }
+
+    .btn-outline {
+      border: 1px solid var(--hairline);
+      background: var(--card-white);
+      color: var(--ink);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: var(--card-white);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 16px 18px;
+      border-top: 1px solid var(--hairline);
+      background: var(--oat-cream);
+    }
+
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      background: var(--card-white);
+      border: 1px solid var(--hairline);
+      display: inline-flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 28px 80px;
+    }
+
+    /* Hero + Category Tiles */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .sage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: var(--sage-wash);
+      color: var(--sage-deep);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .hero-h1 {
+      font-size: clamp(34px, 4.2vw, 54px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-top: 14px;
+    }
+
+    .hero-h1 em {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--terracotta-aa);
+    }
+
+    .hero-lead {
+      margin-top: 14px;
+      font-size: 16.5px;
+      color: var(--body);
+      max-width: 48ch;
+      line-height: 1.6;
+    }
+
+    .cat-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .cat-tile {
+      text-align: left;
+      background: var(--card-white);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .cat-tile:hover {
+      border-color: var(--terracotta);
+      transform: translateY(-1px);
+    }
+
+    .cat-tile.is-selected {
+      border-color: var(--terracotta);
+      background: var(--terracotta-wash);
+    }
+
+    .cat-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .cat-dot-terra { background: var(--terracotta-wash); color: var(--terracotta-aa); border: 1px solid rgba(200, 109, 81, 0.35); }
+    .cat-dot-sage { background: var(--sage-wash); color: var(--sage-deep); border: 1px solid rgba(91, 122, 103, 0.35); }
+
+    .cat-tile strong { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .cat-tile small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .hero-media-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--card-white);
+    }
+
+    .hero-media-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .hero-media-cap {
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* 3-Step Treatment Matcher */
+    .matcher-section {
+      margin-top: 48px;
+      background: var(--card-white);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 32px;
+    }
+
+    .matcher-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .step-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--terracotta-aa);
+    }
+
+    .progress-track {
+      margin-top: 14px;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--sand-surface);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 33.33%;
+      background: var(--terracotta);
+      border-radius: 9999px;
+      transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .matcher-body {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .matcher-question {
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .option-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .option-btn {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--hairline);
+      background: var(--oat-cream);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .option-btn:hover { border-color: var(--terracotta); }
+    .option-btn.is-active {
+      background: var(--terracotta-wash);
+      border-color: var(--terracotta);
+    }
+
+    .option-btn strong { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .option-btn span { font-size: 12.5px; color: var(--muted); }
+
+    .matcher-nav {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-summary-card {
+      background: var(--sand-surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13.5px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .summary-row span { color: var(--muted); }
+    .summary-row strong { color: var(--ink); font-weight: 700; }
+
+    .plan-box {
+      background: var(--card-white);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .plan-price {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--terracotta-aa);
+    }
+
+    /* Trust Pillars */
+    .trust-grid {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .trust-card {
+      background: var(--card-white);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .trust-card h3 { font-size: 17px; font-weight: 700; margin-top: 10px; }
+    .trust-card p { font-size: 13.5px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
+
+    /* Footer */
+    .hh-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--sand-surface);
+      padding: 36px 28px 52px;
+    }
+
+    .hh-footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .matcher-body, .trust-grid { grid-template-columns: 1fr; }
+      .hh-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+    }
+
+    @media (max-width: 640px) {
+      .hh-header-inner { padding: 0 16px; }
+      .hh-actions .btn-ink { display: none; }
+      .container { padding: 20px 16px 56px; }
+      .matcher-section { padding: 20px; }
+      .option-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hh-header">
+    <div class="hh-header-inner">
+      <a href="./gl-hlth-hims.html" class="hh-wordmark">hims <span>&amp;</span> hers</a>
+      <nav class="hh-nav" aria-label="Hims and Hers categories">
+        <a href="./gl-hlth-hims.html" aria-current="page">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+      </nav>
+      <div class="hh-actions">
+        <a href="./gl-hlth-hims-category.html" class="btn-pill btn-ink">Start Assessment</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-hims.html">Overview</a>
+        <a href="./gl-hlth-hims-category.html">Treatments</a>
+        <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+        <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero-grid" aria-label="Hims and Hers D2C Care Categories">
+      <div>
+        <span class="sage-pill">Board-Certified Providers · 100% Online Intake</span>
+        <h1 class="hero-h1">Healthcare that feels <em>personal,</em> not clinical.</h1>
+        <p class="hero-lead">Skip awkward waiting rooms. Explore evidence-based care for Hair, Weight Loss, Anxiety, and Skin—guided by a quick 3-step treatment matcher and reviewed by licensed providers.</p>
+
+        <div class="cat-grid" role="group" aria-label="Select wellness category">
+          <button type="button" class="cat-tile is-selected" data-cat="Hair">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="cat-dot cat-dot-terra">H</span>
+              <div><strong>Hair</strong><small>Fuller density &amp; scalp care</small></div>
+            </div>
+            <span style="color:var(--terracotta-aa);font-weight:700;">→</span>
+          </button>
+
+          <button type="button" class="cat-tile" data-cat="Weight Loss">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="cat-dot cat-dot-terra">W</span>
+              <div><strong>Weight Loss</strong><small>Metabolic &amp; nutrition plans</small></div>
+            </div>
+            <span style="color:var(--terracotta-aa);font-weight:700;">→</span>
+          </button>
+
+          <button type="button" class="cat-tile" data-cat="Anxiety">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="cat-dot cat-dot-sage">A</span>
+              <div><strong>Anxiety</strong><small>Daily calm &amp; mental clarity</small></div>
+            </div>
+            <span style="color:var(--sage-deep);font-weight:700;">→</span>
+          </button>
+
+          <button type="button" class="cat-tile" data-cat="Skin">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="cat-dot cat-dot-sage">S</span>
+              <div><strong>Skin</strong><small>Clear texture &amp; daily Rx</small></div>
+            </div>
+            <span style="color:var(--sage-deep);font-weight:700;">→</span>
+          </button>
+        </div>
+      </div>
+
+      <figure class="hero-media-card">
+        <img src="./img/med-clinic-lobby.jpg" alt="Warm sunlit telehealth studio and reception lounge representing Hims and Hers modern care" />
+        <figcaption class="hero-media-cap">
+          <span>Trusted clinical consultation · Discreet doorstep delivery</span>
+          <span class="num">Sample dataset / 예시 데이터</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="matcher-section" id="matcher" aria-label="Interactive 3-Step Treatment Matcher">
+      <div class="matcher-top">
+        <div>
+          <span class="step-badge num" id="stepCounter">STEP 1 OF 3 · FOCUS AREA</span>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;">Progressive disclosure intake · Sample dataset / 예시 데이터</div>
+        </div>
+        <button type="button" class="btn-pill btn-outline" id="resetMatcherBtn">Reset Matcher</button>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="matcher-body">
+        <div>
+          <h2 class="matcher-question" id="matcherQuestion">What health goal would you like to prioritize first?</h2>
+          <div class="option-grid" id="optionGrid"></div>
+          <div class="matcher-nav">
+            <button type="button" class="btn-pill btn-outline" id="prevStepBtn" style="display:none;">← Back</button>
+            <button type="button" class="btn-pill btn-ink" id="nextStepBtn">Continue →</button>
+          </div>
+        </div>
+
+        <aside class="live-summary-card" aria-label="Live personalized care summary">
+          <strong style="font-size:15px;">Your Personalized Care Preview</strong>
+          <div class="summary-row"><span>Focus</span><strong id="sumFocus">Hair</strong></div>
+          <div class="summary-row"><span>Primary Goal</span><strong id="sumGoal">Thicker, fuller crown</strong></div>
+          <div class="summary-row"><span>Routine Format</span><strong id="sumFormat">Daily Chewable / Tablet</strong></div>
+
+          <div class="plan-box">
+            <span class="sage-pill" id="planTag">Provider Review Included</span>
+            <div style="margin-top:10px;font-weight:700;font-size:15.5px;" id="planTitle">2-in-1 Hair Density Plan</div>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px;" id="planDesc">Custom provider-prescribed blend with unlimited follow-up messaging.</p>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;">
+              <span class="plan-price num" id="planPrice">$35/mo</span>
+              <span class="num" style="font-size:12px;color:var(--muted);">Free discreet shipping</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="trust-grid" aria-label="Hims and Hers clinical standards">
+      <article class="trust-card">
+        <span class="sage-pill">01 · Clinical Rigor</span>
+        <h3>Board-Certified Provider Review</h3>
+        <p>Every intake form is asynchronously or synchronously evaluated by a licensed clinician before any prescription is issued.</p>
+      </article>
+      <article class="trust-card">
+        <span class="sage-pill" style="background:var(--terracotta-wash);color:var(--terracotta-aa);">02 · Transparent Pricing</span>
+        <h3>No Surprise Clinic Co-Pays</h3>
+        <p>Clear monthly subscription pricing covers provider check-ins, pharmacy compounding or fulfillment, and discreet delivery.</p>
+      </article>
+      <article class="trust-card">
+        <span class="sage-pill">03 · Ongoing Care</span>
+        <h3>Adjust Formulas Anytime</h3>
+        <p>Message your care team directly from your portal to fine-tune dosage, side-effect support, or shipping cadence.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="hh-footer">
+    <div class="hh-footer-inner">
+      <div>
+        <strong style="color:var(--ink);font-size:15px;">Hims &amp; Hers · D2C Telehealth Design System (gl-hlth-hims)</strong>
+        <p style="margin-top:6px;">Warm Oat Cream (#F7F4EF), Ink (#111111), Terracotta (#C86D51), Sage (#5B7A67), 16px~24px tactile cards &amp; 3-step treatment matcher.</p>
+      </div>
+      <div class="num" style="text-align:right;">
+        <div style="display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:6px;font-weight:600;color:var(--ink);">
+          <a href="./gl-hlth-hims.html">Overview</a>
+          <a href="./gl-hlth-hims-category.html">Treatments</a>
+          <a href="./gl-hlth-hims-detail.html?item=hair-density-rx">Care Dossier</a>
+          <a href="./gl-hlth-hims-company.html">Clinical Care</a>
+        </div>
+        <div>Sample dataset / 예시 데이터 · Illustrative prices &amp; plans</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var catalog = {
+        'Hair': {
+          goals: [
+            { title: 'Thicker, fuller crown', sub: 'Boost density & slow shedding' },
+            { title: 'Defend hairline', sub: 'Target early temple recession' }
+          ],
+          formats: [
+            { title: 'Daily Chewable / Tablet', sub: 'Once-a-day convenient oral routine' },
+            { title: 'Targeted Scalp Serum', sub: 'Topical spray or dropper formula' }
+          ],
+          planTitle: '2-in-1 Hair Density Plan',
+          planDesc: 'Provider-guided hair regrowth blend with unlimited clinician check-ins.',
+          price: '$35/mo'
+        },
+        'Weight Loss': {
+          goals: [
+            { title: 'Steady metabolic reset', sub: 'Appetite & craving support' },
+            { title: 'Sustainable nutrition habit', sub: 'Protein & portion coaching' }
+          ],
+          formats: [
+            { title: 'Oral Kit + Nutrition Plan', sub: 'Personalized daily oral regimen' },
+            { title: 'Clinician-Guided GLP-1 Track', sub: 'Weekly support if medically eligible' }
+          ],
+          planTitle: 'Personalized Weight Care Kit',
+          planDesc: 'Includes clinician evaluation, metabolic tracking, and macro guidance.',
+          price: '$79/mo'
+        },
+        'Anxiety': {
+          goals: [
+            { title: 'Daily calm & steady focus', sub: 'Manage recurring stress waves' },
+            { title: 'Restful evening wind-down', sub: 'Ease racing thoughts before sleep' }
+          ],
+          formats: [
+            { title: 'Daily Non-Habit Rx Option', sub: 'Evaluated via mental health intake' },
+            { title: 'Provider Care + Check-ins', sub: 'Bi-weekly symptom review' }
+          ],
+          planTitle: 'Mental Wellness & Calm Plan',
+          planDesc: 'Confidential online psychiatric evaluation with ongoing provider support.',
+          price: '$49/mo'
+        },
+        'Skin': {
+          goals: [
+            { title: 'Clear stubborn breakouts', sub: 'Unclog pores & calm redness' },
+            { title: 'Smooth fine lines & tone', sub: 'Nighttime retinoid renewal' }
+          ],
+          formats: [
+            { title: 'Custom Night Cream Rx', sub: 'Tailored active strength for your skin' },
+            { title: 'AM + PM Complete Kit', sub: 'Cleanser, moisturizer & Rx treatment' }
+          ],
+          planTitle: 'Custom Dermatology Rx Cream',
+          planDesc: 'Formulated to match your skin sensitivity and dermatology goals.',
+          price: '$29/mo'
+        }
+      };
+
+      var state = {
+        step: 1,
+        focus: 'Hair',
+        goal: 'Thicker, fuller crown',
+        format: 'Daily Chewable / Tablet'
+      };
+
+      function syncSummary() {
+        var c = catalog[state.focus];
+        document.getElementById('sumFocus').textContent = state.focus;
+        document.getElementById('sumGoal').textContent = state.goal;
+        document.getElementById('sumFormat').textContent = state.format;
+        document.getElementById('planTitle').textContent = c.planTitle;
+        document.getElementById('planDesc').textContent = c.planDesc;
+        document.getElementById('planPrice').textContent = c.price;
+
+        document.querySelectorAll('.cat-tile').forEach(function (tile) {
+          tile.classList.toggle('is-selected', tile.dataset.cat === state.focus);
+        });
+      }
+
+      function renderStep() {
+        var stepCounter = document.getElementById('stepCounter');
+        var progressFill = document.getElementById('progressFill');
+        var question = document.getElementById('matcherQuestion');
+        var optionGrid = document.getElementById('optionGrid');
+        var prevBtn = document.getElementById('prevStepBtn');
+        var nextBtn = document.getElementById('nextStepBtn');
+
+        prevBtn.style.display = state.step > 1 ? 'inline-flex' : 'none';
+        progressFill.style.width = (state.step / 3 * 100).toFixed(2) + '%';
+
+        if (state.step === 1) {
+          stepCounter.textContent = 'STEP 1 OF 3 · FOCUS AREA';
+          question.textContent = 'What health goal would you like to prioritize first?';
+          nextBtn.textContent = 'Continue to Goals →';
+          var areas = [
+            { title: 'Hair', sub: 'Density, crown & hairline support' },
+            { title: 'Weight Loss', sub: 'Metabolic & appetite support' },
+            { title: 'Anxiety', sub: 'Daily calm & emotional balance' },
+            { title: 'Skin', sub: 'Acne clarity & anti-aging Rx' }
+          ];
+          optionGrid.innerHTML = areas.map(function (a) {
+            return '<button type="button" class="option-btn' + (state.focus === a.title ? ' is-active' : '') + '" data-val="' + a.title + '"><strong>' + a.title + '</strong><span>' + a.sub + '</span></button>';
+          }).join('');
+          optionGrid.querySelectorAll('.option-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state.focus = btn.dataset.val;
+              state.goal = catalog[state.focus].goals[0].title;
+              state.format = catalog[state.focus].formats[0].title;
+              renderStep();
+              syncSummary();
+            });
+          });
+        } else if (state.step === 2) {
+          stepCounter.textContent = 'STEP 2 OF 3 · PRIMARY GOAL (' + state.focus.toUpperCase() + ')';
+          question.textContent = 'Which outcome matters most for your ' + state.focus.toLowerCase() + ' routine?';
+          nextBtn.textContent = 'Continue to Routine →';
+          var goals = catalog[state.focus].goals;
+          optionGrid.innerHTML = goals.map(function (g) {
+            return '<button type="button" class="option-btn' + (state.goal === g.title ? ' is-active' : '') + '" data-val="' + g.title + '"><strong>' + g.title + '</strong><span>' + g.sub + '</span></button>';
+          }).join('');
+          optionGrid.querySelectorAll('.option-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state.goal = btn.dataset.val;
+              renderStep();
+              syncSummary();
+            });
+          });
+        } else {
+          stepCounter.textContent = 'STEP 3 OF 3 · ROUTINE PREFERENCE';
+          question.textContent = 'How do you prefer to take or apply your treatment?';
+          nextBtn.textContent = 'Lock In Sample Match ✓';
+          var formats = catalog[state.focus].formats;
+          optionGrid.innerHTML = formats.map(function (f) {
+            return '<button type="button" class="option-btn' + (state.format === f.title ? ' is-active' : '') + '" data-val="' + f.title + '"><strong>' + f.title + '</strong><span>' + f.sub + '</span></button>';
+          }).join('');
+          optionGrid.querySelectorAll('.option-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state.format = btn.dataset.val;
+              renderStep();
+              syncSummary();
+            });
+          });
+        }
+      }
+
+      document.getElementById('nextStepBtn').addEventListener('click', function () {
+        if (state.step < 3) {
+          state.step += 1;
+          renderStep();
+        } else {
+          document.getElementById('planTag').textContent = 'Match Complete · Ready for Provider Review';
+        }
+      });
+
+      document.getElementById('prevStepBtn').addEventListener('click', function () {
+        if (state.step > 1) {
+          state.step -= 1;
+          renderStep();
+        }
+      });
+
+      document.getElementById('resetMatcherBtn').addEventListener('click', function () {
+        state.step = 1;
+        state.focus = 'Hair';
+        state.goal = catalog['Hair'].goals[0].title;
+        state.format = catalog['Hair'].formats[0].title;
+        document.getElementById('planTag').textContent = 'Provider Review Included';
+        renderStep();
+        syncSummary();
+      });
+
+      document.querySelectorAll('.cat-tile').forEach(function (tile) {
+        tile.addEventListener('click', function () {
+          state.focus = tile.dataset.cat;
+          state.goal = catalog[state.focus].goals[0].title;
+          state.format = catalog[state.focus].formats[0].title;
+          state.step = 2;
+          renderStep();
+          syncSummary();
+          document.getElementById('matcher').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.querySelectorAll('[data-jump-focus]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          var f = link.dataset.jumpFocus;
+          if (catalog[f]) {
+            state.focus = f;
+            state.goal = catalog[f].goals[0].title;
+            state.format = catalog[f].formats[0].title;
+            state.step = 2;
+            renderStep();
+            syncSummary();
+          }
+        });
+      });
+
+      renderStep();
+      syncSummary();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peloton — Connected Studio Broadcast &amp; Hardware Lab (gl-hlth-peloton)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="dark"] {
+      --canvas: #181A1D;
+      --panel: #222529;
+      --ink: #FFFFFF;
+      --ink-body: #E2E5EA;
+      --muted: #B2B6BE;
+      --hairline: #34383F;
+      --red-cta: #DF1C2F;
+      --red-accent: #FF5C6C;
+      --sky: #84B6E1;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --panel: #F5F7F9;
+      --ink: #181A1D;
+      --ink-body: #2C2F35;
+      --muted: #65666A;
+      --hairline: #DFE3E8;
+      --red-cta: #DF1C2F;
+      --red-accent: #C81427;
+      --sky: #1D5B94;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Inter", "Barlow", "Brandon Grotesque", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p { margin: 0; word-break: keep-all; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    img { display: block; max-width: 100%; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    .peloton-nav { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 19px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; flex-shrink: 0; }
+    .brand-ring { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--red-cta); display: inline-grid; place-items: center; }
+    .brand-ring::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+    .nav-menu { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .nav-menu a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); border-radius: 6px; white-space: nowrap; }
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { background: var(--panel); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-carnelian { min-height: 44px; padding: 0 20px; border-radius: 6px; background: var(--red-cta); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .btn-ghost { min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--panel); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--canvas); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--panel); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    .mission-band { padding: 36px 0 32px; }
+    .mission-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 24px; align-items: stretch; }
+    .mission-copy { background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-accent); }
+    .kicker-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-cta); }
+    .hero-h1 { font-size: clamp(32px, 4.2vw, 48px); font-weight: 800; line-height: 1.08; margin: 12px 0; }
+    .hero-lead { font-size: 15.5px; color: var(--ink-body); max-width: 50ch; }
+    .mission-media { background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .mission-media img { width: 100%; height: 100%; min-height: 290px; max-height: 360px; object-fit: cover; }
+    .ai-cap { padding: 10px 16px; font-size: 12px; color: var(--muted); background: var(--canvas); border-top: 1px solid var(--hairline); }
+
+    .spaces-band { padding: 16px 0 40px; }
+    .spaces-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .space-card { background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; min-width: 0; }
+    .space-card img { width: 100%; height: 210px; object-fit: cover; }
+    .space-body { padding: 20px; }
+    .space-body h3 { font-size: 19px; font-weight: 800; margin: 8px 0; }
+    .space-body p { font-size: 13.5px; color: var(--ink-body); }
+
+    .metrics-band { padding: 12px 0 64px; }
+    .table-panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; padding: 24px; }
+    .table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--hairline); border-radius: 8px; }
+    .st-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .st-table th, .st-table td { padding: 14px 16px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .st-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--canvas); }
+
+    .peloton-footer { border-top: 1px solid var(--hairline); padding: 28px 0 48px; font-size: 13px; color: var(--muted); }
+    .footer-flex { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) {
+      .mission-grid, .spaces-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container, .nav-inner { padding-left: 16px; padding-right: 16px; }
+      .nav-menu, .nav-actions .btn-carnelian { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .mission-copy, .table-panel { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="peloton-nav">
+    <div class="nav-inner">
+      <a href="./gl-hlth-peloton.html" class="brand-wordmark" aria-label="Peloton Studio">
+        <span class="brand-ring" aria-hidden="true"></span>
+        <span>PELOTON</span>
+      </a>
+      <nav aria-label="Peloton Navigation">
+        <ul class="nav-menu">
+          <li><a href="./gl-hlth-peloton.html">Studio HUD</a></li>
+          <li><a href="./gl-hlth-peloton-category.html">Lineup &amp; Classes</a></li>
+          <li><a href="./gl-hlth-peloton-detail.html?item=bike-plus">Bike+ &amp; Tread Specs</a></li>
+          <li><a href="./gl-hlth-peloton-company.html" aria-current="page">Studio Lab</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="./gl-hlth-peloton-category.html" class="btn-carnelian">Explore Lineup</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-peloton.html">Studio HUD</a>
+        <a href="./gl-hlth-peloton-category.html">Lineup &amp; Classes</a>
+        <a href="./gl-hlth-peloton-detail.html?item=bike-plus">Bike+ &amp; Tread Specs</a>
+        <a href="./gl-hlth-peloton-company.html">Studio Lab</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="mission-band">
+      <div class="container mission-grid">
+        <div class="mission-copy">
+          <div>
+            <span class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>Peloton Connected Studio Architecture</span></span>
+            <h1 class="hero-h1">Live Studios, Precision Hardware &amp; Output Telemetry.</h1>
+            <p class="hero-lead">
+              뉴욕과 런던의 라이브 스튜디오 방송 시스템, Bike+ 자동 저항 로드 셀, 그리고 실시간 리더보드 엔진이 하나의 옵시디언 스튜디오 인터페이스로 통합됩니다.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="./gl-hlth-peloton-category.html" class="btn-carnelian">Hardware Lineup</a>
+            <a href="./gl-hlth-peloton-detail.html?item=bike-plus" class="btn-ghost">Bike+ Telemetry →</a>
+          </div>
+        </div>
+        <figure class="mission-media" style="margin:0;">
+          <img src="./img/gen-peloton-indoor-cycle.jpg" alt="AI 생성 이미지 — Peloton 스튜디오 사이클링 하드웨어와 24인치 터치스크린" />
+          <figcaption class="ai-cap">AI 생성 이미지 · Obsidian Studio Hardware &amp; Live Broadcast · Sample dataset</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="spaces-band" aria-label="Peloton Studio and Engineering Pillars">
+      <div class="container">
+        <span class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>Studio Infrastructure · Sample dataset / 예시 데이터</span></span>
+        <h2 style="font-size:26px;font-weight:800;margin-top:8px;">Three Connected Studio Pillars</h2>
+
+        <div class="spaces-grid">
+          <article class="space-card">
+            <img src="./img/gen-peloton-indoor-cycle.jpg" alt="AI 생성 이미지 — Peloton Bike+ 자동 저항 캘리브레이션" />
+            <div class="ai-cap">AI 생성 이미지 · Auto-Resistance Calibration</div>
+            <div class="space-body">
+              <span class="kicker">01 · HARDWARE R&amp;D</span>
+              <h3>Bike+ Load-Cell Calibration</h3>
+              <p>전자기 저항 플라이휠과 디지털 로드 셀이 실시간 케이던스(RPM) 대비 정밀한 Output(W)을 산출합니다 (AI 생성 이미지).</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/bench-lando-helmet.jpg" alt="고강도 인터벌 클래스와 실시간 리더보드 동기화 환경" />
+            <div class="space-body">
+              <span class="kicker">02 · LIVE BROADCAST</span>
+              <h3>NYC &amp; London Studios</h3>
+              <p>저지연 4K 라이브 스트리밍과 인스트럭터 큐 메타데이터가 수천 명의 동시 접속 라이더 리더보드를 동기화합니다.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/detail-dark-hero.jpg" alt="Tread+ 슬랫 벨트 구동 모듈과 스튜디오 오디오 시스템" />
+            <div class="space-body">
+              <span class="kicker">03 · ACOUSTICS &amp; DRIVE</span>
+              <h3>Tread+ &amp; Studio Sound</h3>
+              <p>저소음 벨트 드라이브와 4채널 스튜디오 음향 설계가 실내 환경에서도 몰입감 높은 사운드스케이프를 제공합니다.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-band" aria-label="Peloton Studio Standards">
+      <div class="container">
+        <div class="table-panel">
+          <span class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>Studio Broadcast &amp; Telemetry Milestones · Sample dataset</span></span>
+          <h2 style="font-size:24px;font-weight:800;margin-top:8px;">Peloton Engineering Timeline</h2>
+          <div class="table-wrap">
+            <table class="st-table tabular">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Milestone</th>
+                  <th>Key Capability</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>2012</strong></td>
+                  <td>Connected Indoor Cycle Concept</td>
+                  <td>22" HD console + live leaderboard streaming</td>
+                </tr>
+                <tr>
+                  <td><strong>2018</strong></td>
+                  <td>Peloton Tread Launch</td>
+                  <td>Slat belt deck + rolling speed/incline dials</td>
+                </tr>
+                <tr>
+                  <td><strong>2020</strong></td>
+                  <td>Bike+ Auto-Resistance Debut</td>
+                  <td>24" 360° swivel display + automatic target resistance</td>
+                </tr>
+                <tr>
+                  <td><strong>2026</strong></td>
+                  <td>Obsidian Studio Design System</td>
+                  <td>#181A1D studio canvas + #DF1C2F + #84B6E1 live metrics</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="peloton-footer">
+    <div class="container footer-flex">
+      <span><strong>PELOTON</strong> — Studio Lab &amp; Engineering (`gl-hlth-peloton` · Sample dataset)</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-weight:700;color:var(--ink);">
+        <a href="./gl-hlth-peloton.html">Studio HUD</a>
+        <a href="./gl-hlth-peloton-category.html">Lineup &amp; Classes</a>
+        <a href="./gl-hlth-peloton-detail.html?item=bike-plus">Bike+ &amp; Tread Specs</a>
+        <a href="./gl-hlth-peloton-company.html">Studio Lab</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

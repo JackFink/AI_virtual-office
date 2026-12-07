@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prime Custody &amp; Staking Configurator — Coinbase</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0052ff;
+      --primary-active: #003ecc;
+      --ink: #0a0b0d;
+      --body: #5b616e;
+      --muted: #7c828a;
+      --canvas: #ffffff;
+      --surface-soft: #f7f7f7;
+      --surface-strong: #eef0f3;
+      --hairline: #dee1e6;
+      --surface-dark: #0a0b0d;
+      --surface-dark-elevated: #16181c;
+      --on-dark: #ffffff;
+      --on-dark-soft: #a8acb3;
+      --up: #05b169;
+    }
+    html[data-mode="dark"] {
+      --canvas: #0a0b0d;
+      --ink: #ffffff;
+      --body: #b8bdc7;
+      --muted: #8b919c;
+      --surface-soft: #121418;
+      --surface-strong: #1b1e24;
+      --hairline: rgba(255, 255, 255, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 400;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .top-nav {
+      height: 68px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+    .cb-wordmark {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-pill-secondary {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 100px;
+      border: none;
+      background: var(--surface-strong);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .btn-pill-blue {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 100px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 100px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-soft);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .mobile-drawer.open { display: grid; }
+
+    .hero-band { padding: 32px 0 64px; }
+    .breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .hero-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .gallery-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .gallery-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .gallery-cap {
+      padding: 10px 20px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      background: var(--canvas);
+    }
+    .thumb-btn {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0;
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+
+    .config-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+    .cb-eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(0, 82, 255, 0.08);
+      padding: 5px 12px;
+      border-radius: 100px;
+    }
+    .config-card h1 {
+      margin: 0;
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-pill {
+      border: 1px solid var(--hairline);
+      background: var(--surface-strong);
+      color: var(--ink);
+      border-radius: 100px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .opt-pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .summary-grid {
+      background: var(--surface-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .sum-k { font-size: 12px; color: var(--muted); }
+    .sum-v { font-size: 22px; font-weight: 500; margin-top: 2px; }
+
+    .market-band {
+      background: var(--surface-soft);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 72px 0;
+    }
+    .alt-stack { display: grid; gap: 32px; }
+    .alt-row {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .alt-row.is-rev .alt-media { order: 2; }
+    .alt-media {
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .alt-cap { padding: 8px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--hairline); }
+    .alt-copy h2 { margin: 10px 0 8px; font-size: 26px; font-weight: 400; letter-spacing: -0.015em; }
+    .alt-copy p { margin: 0 0 14px; font-size: 15px; color: var(--body); }
+    .alt-list { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink); display: grid; gap: 6px; }
+
+    .spec-card {
+      margin-top: 40px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 28px;
+      overflow-x: auto;
+    }
+    .spec-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    .spec-table th, .spec-table td { padding: 14px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .spec-table th { color: var(--muted); font-weight: 600; width: 220px; }
+    .spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: none; }
+
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-2col, .alt-row { grid-template-columns: 1fr; }
+      .alt-row.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 760px) {
+      .nav-links, .nav-actions .btn-pill-secondary { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="container top-nav">
+    <div class="nav-left">
+      <a href="./gl-fin-coinbase.html" class="cb-wordmark">coinbase</a>
+      <ul class="nav-links" aria-label="Primary Navigation">
+        <li><a href="./gl-fin-coinbase.html">홈</a></li>
+        <li><a href="./gl-fin-coinbase-category.html">상품·마켓</a></li>
+        <li><a href="./gl-fin-coinbase-detail.html" aria-current="page">커스터디·스테이킹</a></li>
+        <li><a href="./gl-fin-coinbase-company.html">회사·신뢰</a></li>
+      </ul>
+    </div>
+    <div class="nav-actions">
+      <a href="./gl-fin-coinbase-category.html" class="btn-pill-secondary">Markets</a>
+      <a href="./gl-fin-coinbase-company.html" class="btn-pill-blue">Trust Center</a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-fin-coinbase.html">홈 (Home)</a>
+      <a href="./gl-fin-coinbase-category.html">상품·마켓 목록</a>
+      <a href="./gl-fin-coinbase-detail.html">커스터디·스테이킹 상세</a>
+      <a href="./gl-fin-coinbase-company.html">회사·신뢰 소개</a>
+    </nav>
+  </div>
+
+  <section class="hero-band">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./gl-fin-coinbase.html">Coinbase</a>
+        <span>/</span>
+        <a href="./gl-fin-coinbase-category.html">Products</a>
+        <span>/</span>
+        <strong id="crumbTitle" style="color:var(--ink);">Coinbase Prime Custody</strong>
+      </nav>
+
+      <div class="hero-2col">
+        <div class="gallery-card">
+          <img id="mainImg" src="./img/gen-crypto-security-hardware.jpg" alt="Coinbase Prime 콜드 커스터디 하드웨어 키 볼트 (AI 생성 이미지)" />
+          <div class="gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · Air-Gapped Cold Key Custody</span>
+            <span>Sample dataset</span>
+          </div>
+          <div class="thumb-strip" role="group" aria-label="Gallery thumbnails">
+            <button type="button" class="thumb-btn" data-idx="0" aria-pressed="true">
+              <img src="./img/gen-crypto-security-hardware.jpg" alt="썸네일 1: 콜드 커스터디 하드웨어 키 (AI 생성 이미지)" />
+            </button>
+            <button type="button" class="thumb-btn" data-idx="1" aria-pressed="false">
+              <img src="./img/term-hardware-module.jpg" alt="썸네일 2: FIPS 140-3 보안 하드웨어 모듈" />
+            </button>
+            <button type="button" class="thumb-btn" data-idx="2" aria-pressed="false">
+              <img src="./img/gen-fintech-metal-card.jpg" alt="썸네일 3: Coinbase One 메탈 리워드 카드 (AI 생성 이미지)" />
+            </button>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <span class="cb-eyebrow" id="detEyebrow">Qualified Cold Custody &amp; Staking</span>
+          <h1 id="detTitle">Coinbase Prime Custody</h1>
+          <p style="margin:0;color:var(--body);font-size:15px;">
+            예치 자산과 규모를 선택하면 Coinbase Prime 분리 콜드 커스터디 기반의 연간 예상 스테이킹·보상 수익과 거버넌스 SLA를 시뮬레이션합니다.
+          </p>
+
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Asset &amp; Rewards Rail</div>
+            <div class="pill-row" role="group" aria-label="Asset selection">
+              <button type="button" class="opt-pill" data-asset="usdc" aria-pressed="true">USDC (4.70% APY)</button>
+              <button type="button" class="opt-pill" data-asset="eth" aria-pressed="false">ETH (3.18% APY)</button>
+              <button type="button" class="opt-pill" data-asset="sol" aria-pressed="false">SOL (5.42% APY)</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+              <span style="color:var(--muted);">Custody Allocation (USD eq.)</span>
+              <strong id="allocLbl" class="mono">$2,500,000</strong>
+            </div>
+            <input type="range" id="allocSlider" min="100000" max="10000000" step="100000" value="2500000" aria-label="Custody Allocation" style="width:100%;accent-color:var(--primary);" />
+          </div>
+
+          <div class="summary-grid tnum">
+            <div>
+              <div class="sum-k">Net Rewards APY</div>
+              <div class="sum-v mono" id="apyVal" style="color:var(--up);">4.70%</div>
+            </div>
+            <div>
+              <div class="sum-k">Est. Annual Rewards</div>
+              <div class="sum-v mono" id="rewVal">+$117,500</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-pill-blue" id="lockCustodyBtn" style="width:100%;height:48px;">Request Custody Quorum</button>
+          <div id="custodyMsg" class="mono" style="font-size:12px;color:var(--up);min-height:18px;">Sample dataset · 예시 커스터디 보상 시뮬레이션</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="market-band">
+    <div class="container">
+      <div class="alt-stack">
+        <article class="alt-row">
+          <div class="alt-media">
+            <img src="./img/gen-crypto-security-hardware.jpg" alt="Coinbase 오프라인 샤딩 하드웨어 키 볼트 (AI 생성 이미지)" />
+            <div class="alt-cap">AI 생성 이미지 · Segregated 1:1 On-Chain Cold Vaults</div>
+          </div>
+          <div class="alt-copy">
+            <span class="cb-eyebrow">01 · Segregated Cold Storage</span>
+            <h2>Air-gapped vaults with 1:1 on-chain segregation</h2>
+            <p>각 기관 고객의 자산은 온체인 고유 주소에 1:1 분리 보관되며, 개인키는 FIPS 140-3 등급 하드웨어 보안 모듈에서 샤딩되어 오프라인 보관됩니다.</p>
+            <ul class="alt-list tnum">
+              <li>다중 지역 물리 금고 분산 저장 및 24시간 생체·화상 합의</li>
+              <li>출금 시 M-of-N 기관 승인 정책 및 화이트리스트 주소 잠금</li>
+              <li>정기 외부 회계법인 SOC 1 &amp; SOC 2 Type II 감사 완료</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="alt-row is-rev">
+          <div class="alt-media">
+            <img src="./img/term-datacenter-rack.jpg" alt="Coinbase Prime 기관용 유동성 라우팅 및 매칭 엔진 데이터센터" />
+            <div class="alt-cap">Smart Order Routing Across 10+ Venues &amp; Cold Staking</div>
+          </div>
+          <div class="alt-copy">
+            <span class="cb-eyebrow">02 · Smart Order Routing</span>
+            <h2>Deep aggregated liquidity with minimal slippage</h2>
+            <p>대규모 블록 주문 실행 시 10+ 글로벌 유동성 풀에 주문을 자동 분할 라우팅하여 시장 충격과 슬리피지를 최소화합니다.</p>
+            <ul class="alt-list tnum">
+              <li>FIX 4.4 · REST · WebSocket 저지연 기관 전용 API</li>
+              <li>콜드 볼트 자산을 이동하지 않고 직접 스테이킹 위임</li>
+              <li>거래 후 T+1 지연 정산(Post-trade Credit) 지원</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="alt-row">
+          <div class="alt-media">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="Coinbase Developer Platform 및 Base L2 SDK 워크스테이션 (AI 생성 이미지)" />
+            <div class="alt-cap">AI 생성 이미지 · Base L2 &amp; Smart Wallet Passkey SDK</div>
+          </div>
+          <div class="alt-copy">
+            <span class="cb-eyebrow">03 · Base L2 &amp; Onchain Tools</span>
+            <h2>Build fast, low-cost onchain payments on Base</h2>
+            <p>시드 구문 없이 패스키(Passkey)로 서명하는 Smart Wallet과 수수료 대납 Paymaster로 일반 소비자 수준의 온체인 결제 UX를 제공합니다.</p>
+            <ul class="alt-list tnum">
+              <li>$0.01 미만의 초저비용 Ethereum Layer 2 정산</li>
+              <li>USDC 무수수료 글로벌 온체인 전송 지원</li>
+              <li>Onramp &amp; Offramp 위젯으로 즉시 법정화폐 전환</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <section class="spec-card" aria-label="Custody and trading specifications">
+        <h2 style="margin:0 0 12px;font-size:24px;font-weight:400;">Custody &amp; Market Specifications (Sample dataset)</h2>
+        <table class="spec-table tnum">
+          <tbody>
+            <tr><th scope="row">Custody Entity</th><td>Coinbase Custody Trust Company, LLC (NYDFS Qualified Custodian)</td></tr>
+            <tr><th scope="row">Hardware Standard</th><td class="mono">FIPS 140-3 Level 3 HSM · Air-gapped MPC / Cold Shards</td></tr>
+            <tr><th scope="row">Supported Rewards</th><td class="mono">USDC 4.70% · ETH 3.18% · SOL 5.42% APY (Sample dataset)</td></tr>
+            <tr><th scope="row">Audit Attestations</th><td class="mono">SOC 1 Type II · SOC 2 Type II · Deloitte Annual Audit</td></tr>
+            <tr><th scope="row">Institutional API</th><td class="mono">FIX 4.4 · Prime REST v1 · WebSocket Market Data</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <div><strong style="color:var(--primary);">coinbase</strong> &middot; Theme Preview</div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;color:var(--ink);" aria-label="Footer navigation">
+      <a href="./gl-fin-coinbase.html">홈 (Home)</a>
+      <a href="./gl-fin-coinbase-category.html">상품·마켓</a>
+      <a href="./gl-fin-coinbase-detail.html">커스터디·스테이킹</a>
+      <a href="./gl-fin-coinbase-company.html">회사·신뢰</a>
+    </nav>
+    <div>Spot prices, APY &amp; simulated orders are Sample dataset (예시 데이터)</div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+
+      const GALLERY = [
+        { src: './img/gen-crypto-security-hardware.jpg', alt: 'Coinbase Prime 콜드 커스터디 하드웨어 키 볼트 (AI 생성 이미지)', cap: 'AI 생성 이미지 · Air-Gapped Cold Key Custody' },
+        { src: './img/term-hardware-module.jpg', alt: 'FIPS 140-3 보안 하드웨어 모듈 및 키 샤딩 시스템', cap: 'FIPS 140-3 Level 3 Security Hardware' },
+        { src: './img/gen-fintech-metal-card.jpg', alt: 'Coinbase One 메탈 리워드 카드 (AI 생성 이미지)', cap: 'AI 생성 이미지 · Coinbase One Rewards Card' }
+      ];
+
+      document.querySelectorAll('.thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const g = GALLERY[Number(btn.dataset.idx)] || GALLERY[0];
+          const mainImg = document.getElementById('mainImg');
+          mainImg.src = g.src;
+          mainImg.alt = g.alt;
+          document.getElementById('mainCap').textContent = g.cap;
+          document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      const ITEMS = {
+        'prime-custody': { title: 'Coinbase Prime Custody', eye: 'Qualified Cold Custody & Staking', asset: 'usdc' },
+        'advanced-trade': { title: 'Coinbase Advanced Trade', eye: 'Order Book & Maker Tiers', asset: 'eth' },
+        'one-card': { title: 'Coinbase One & Metal Card', eye: 'Crypto Cashback & Rewards', asset: 'usdc' },
+        'base-cloud': { title: 'Base L2 & Developer Platform', eye: 'Ethereum L2 & Smart Wallet', asset: 'eth' },
+        'matching-engine': { title: 'Institutional Exchange Engine', eye: 'FIX 4.4 & Prime Liquidity', asset: 'sol' },
+        'private-vault': { title: 'Coinbase Private Vault', eye: 'Time-Locked Family Office Custody', asset: 'sol' }
+      };
+
+      const APY = { usdc: 0.047, eth: 0.0318, sol: 0.0542 };
+      let curAsset = 'usdc';
+      const slider = document.getElementById('allocSlider');
+
+      function updateCalc() {
+        const amt = Number(slider.value);
+        const rate = APY[curAsset] || 0.047;
+        const annual = Math.round(amt * rate);
+        document.getElementById('allocLbl').textContent = '$' + amt.toLocaleString('en-US');
+        document.getElementById('apyVal').textContent = (rate * 100).toFixed(2) + '%';
+        document.getElementById('rewVal').textContent = '+$' + annual.toLocaleString('en-US');
+      }
+
+      function selectAsset(key) {
+        curAsset = APY[key] ? key : 'usdc';
+        document.querySelectorAll('[data-asset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.asset === curAsset)));
+        updateCalc();
+      }
+
+      const qItem = new URLSearchParams(window.location.search).get('item');
+      if (qItem && ITEMS[qItem]) {
+        document.getElementById('detTitle').textContent = ITEMS[qItem].title;
+        document.getElementById('crumbTitle').textContent = ITEMS[qItem].title;
+        document.getElementById('detEyebrow').textContent = ITEMS[qItem].eye;
+        selectAsset(ITEMS[qItem].asset);
+      } else {
+        updateCalc();
+      }
+
+      document.querySelectorAll('[data-asset]').forEach((btn) => {
+        btn.addEventListener('click', () => selectAsset(btn.dataset.asset));
+      });
+      slider.addEventListener('input', updateCalc);
+      document.getElementById('lockCustodyBtn').addEventListener('click', () => {
+        document.getElementById('custodyMsg').textContent =
+          `Quorum draft: ${curAsset.toUpperCase()} $${Number(slider.value).toLocaleString('en-US')} · ${document.getElementById('rewVal').textContent}/yr (Sample dataset)`;
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

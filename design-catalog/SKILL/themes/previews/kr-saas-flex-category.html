@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR 모듈 카탈로그 — 플렉스 (flex) CoreHR OS (kr-saas-flex)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-1: #FDFDFD;
+      --surface-2: #F8F9F9;
+      --surface-3: #F6F6F7;
+      --ink: #242A30;
+      --ink-secondary: #3E4449;
+      --ink-muted: #61666A;
+      --hairline: #E5E7E9;
+      --hairline-strong: #CACCCD;
+      --brand-green: #09BB1B;
+      --primary: #068514;
+      --primary-hover: #056F11;
+      --primary-deep: #034C0B;
+      --primary-soft: #EBFBEF;
+      --blue-deep: #1E5F9E;
+      --blue-bg: #F0F6FF;
+      --orange-deep: #C43408;
+      --orange-bg: #FFF2EE;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #111111;
+      --surface-1: #171718;
+      --surface-2: #1E1F21;
+      --surface-3: #262627;
+      --ink: #FFFFFF;
+      --ink-secondary: #E2E4E6;
+      --ink-muted: #A4A4A5;
+      --hairline: #2E2F31;
+      --hairline-strong: #3F4043;
+      --primary: #09BB1B;
+      --primary-hover: #14D128;
+      --primary-deep: #86EFAC;
+      --primary-soft: rgba(9, 187, 27, 0.14);
+      --blue-deep: #93C5FD;
+      --blue-bg: rgba(74, 148, 220, 0.14);
+      --orange-deep: #FCA58B;
+      --orange-bg: rgba(242, 75, 23, 0.16);
+      --nav-bg: rgba(17, 17, 17, 0.9);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .fx-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 60px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .fx-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .fx-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .fx-brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+    .fx-nav { display: flex; align-items: center; gap: 20px; }
+    .fx-nav a { font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+    .fx-nav a:hover, .fx-nav a.is-active { color: var(--ink); }
+    .fx-nav a.is-active { font-weight: 700; color: var(--primary); }
+
+    .fx-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .fx-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fx-btn-secondary { background: var(--surface-2); border: 1px solid var(--hairline-strong); color: var(--ink); }
+    .fx-btn-primary { background: var(--primary); border: 1px solid transparent; color: #FFFFFF; }
+    html[data-mode="dark"] .fx-btn-primary { color: #052809; }
+    .fx-btn-primary:hover { background: var(--primary-hover); }
+
+    .fx-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fx-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+    .fx-mobile-drawer.is-open { display: flex; }
+    .fx-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .fx-mobile-drawer a:last-child { border-bottom: none; }
+
+    .fx-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .fx-hero-box {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .fx-eyebrow {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .fx-hero-box h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    .fx-toolbar {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .fx-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fx-mod-tab {
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fx-mod-tab[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--canvas);
+    }
+
+    .fx-search { flex: 1 1 240px; max-width: 340px; min-width: 0; }
+    .fx-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .fx-input:focus { border-color: var(--primary); }
+
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .fx-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+    .fx-card:hover { border-color: var(--primary); }
+    .fx-media { border-bottom: 1px solid var(--hairline); background: var(--surface-2); }
+    .fx-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .fx-cap {
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: var(--surface-2);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fx-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+    .fx-tag {
+      display: inline-flex;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .fx-tag-green { background: var(--primary-soft); color: var(--primary-deep); }
+    .fx-tag-blue { background: var(--blue-bg); color: var(--blue-deep); }
+    .fx-tag-orange { background: var(--orange-bg); color: var(--orange-deep); }
+
+    .fx-body h2 { margin: 10px 0 6px; font-size: 18px; font-weight: 700; }
+    .fx-body p { margin: 0; font-size: 13.5px; color: var(--ink-muted); }
+    .fx-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+    }
+    .fx-specs span { display: block; font-size: 11px; color: var(--ink-muted); }
+
+    .fx-empty {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 36px 24px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .fx-empty.is-visible { display: flex; }
+
+    .fx-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .fx-nav, .fx-actions .fx-btn-secondary { display: none; }
+      .fx-mobile-btn { display: inline-flex; align-items: center; }
+      .fx-header-inner { padding: 0 16px; }
+      .fx-wrap { padding: 24px 16px 40px; }
+      .fx-hero-box { padding: 20px 16px; }
+      .fx-grid { grid-template-columns: 1fr; }
+      .fx-search { max-width: 100%; }
+      .fx-footer { padding: 20px 16px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="fx-header">
+    <div class="fx-header-inner">
+      <a href="./kr-saas-flex.html" class="fx-brand">
+        <span class="fx-brand-dot" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>flex · CoreHR OS</span>
+      </a>
+
+      <nav class="fx-nav" aria-label="HR Modules">
+        <a href="./kr-saas-flex.html">홈 · 워크스페이스</a>
+        <a href="./kr-saas-flex-category.html" class="is-active" aria-current="page">HR 모듈</a>
+        <a href="./kr-saas-flex-detail.html">급여·근태 상세</a>
+        <a href="./kr-saas-flex-company.html">플렉스 팀 소개</a>
+      </nav>
+
+      <div class="fx-actions">
+        <a href="./kr-saas-flex-company.html" class="fx-btn fx-btn-secondary">보안 · 회사 소개</a>
+        <a href="./kr-saas-flex-detail.html" class="fx-btn fx-btn-primary">요금 시뮬레이터</a>
+        <button type="button" class="fx-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="fx-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-flex.html">홈 · HR 워크스페이스</a>
+      <a href="./kr-saas-flex-category.html" aria-current="page">HR 모듈 카탈로그</a>
+      <a href="./kr-saas-flex-detail.html">급여·근태 상세 스펙</a>
+      <a href="./kr-saas-flex-company.html">플렉스 팀 소개</a>
+    </div>
+  </header>
+
+  <main class="fx-wrap">
+    <section class="fx-hero-box" aria-label="flex HR 모듈 카탈로그">
+      <div>
+        <span class="fx-eyebrow">FLEX PEOPLE PLATFORM · 예시 데이터 (Sample dataset)</span>
+        <h1>단일 구성원 원장으로 연결되는 6대 엔터프라이즈 HR 모듈</h1>
+        <p style="margin:0;color:var(--ink-muted);max-width:62ch;">
+          근태 관리부터 전자계약, 4대 보험 급여 정산, 성과 리뷰, HR AI 에이전트까지 기업 성장 단계에 맞춰 모듈을 선택하세요.
+        </p>
+      </div>
+      <div class="tabular" style="font-size:13px;color:var(--ink-muted);">
+        표시 모듈 <strong id="visibleCount" style="color:var(--primary);">6</strong>개
+      </div>
+    </section>
+
+    <section class="fx-toolbar" aria-label="HR 모듈 필터 및 검색">
+      <div class="fx-tabs" role="group" aria-label="모듈 카테고리">
+        <button type="button" class="fx-mod-tab" data-cat="all" aria-pressed="true">전체 모듈 (6)</button>
+        <button type="button" class="fx-mod-tab" data-cat="ops" aria-pressed="false">근태 · 전자계약</button>
+        <button type="button" class="fx-mod-tab" data-cat="payroll" aria-pressed="false">급여 · 정산</button>
+        <button type="button" class="fx-mod-tab" data-cat="talent" aria-pressed="false">성과 · AI · 채용</button>
+      </div>
+
+      <div class="fx-search">
+        <label for="fxSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">모듈 검색</label>
+        <input type="search" id="fxSearch" class="fx-input" placeholder="근태, 급여정산, 전자계약, AI 검색..." />
+      </div>
+    </section>
+
+    <section class="fx-grid" id="fxGrid" aria-label="flex HR 모듈 카드 목록"></section>
+
+    <div class="fx-empty" id="emptyState">
+      <strong>검색 조건에 일치하는 HR 모듈이 없습니다.</strong>
+      <span style="color:var(--ink-muted);">필터를 초기화하거나 다른 키워드를 입력해 보세요.</span>
+      <button type="button" class="fx-btn fx-btn-primary" id="resetBtn">전체 모듈 보기</button>
+    </div>
+  </main>
+
+  <footer class="fx-footer">
+    <span>CoreHR OS · flex Module Catalog (`kr-saas-flex`)</span>
+    <span class="tabular">예시 데이터 · Sample dataset · Pretendard Variable</span>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      var ITEMS = [
+        {
+          id: 'payroll',
+          cat: 'payroll',
+          tone: 'fx-tag-green',
+          tag: 'PAYROLL & TAX',
+          name: '4대 보험 · 급여 정산 자동화',
+          desc: '근태·연차·식대·성과급 데이터를 자동 집계해 원천세와 4대 보험 공제를 계산하고 이체 파일까지 한 번에 생성합니다.',
+          img: './img/soft-modular-3d.jpg',
+          alt: '근태와 인사 변동이 자동 반영되는 플렉스 모듈형 급여 정산 구조',
+          cap: 'flex Payroll Engine · 4대 보험 자동 반영',
+          m1k: '정산 소요시간',
+          m1v: '-82% 단축',
+          m2k: '원천세 검증',
+          m2v: '자동 체크',
+          price: '인당 ₩3,500 / 월'
+        },
+        {
+          id: 'attendance',
+          cat: 'ops',
+          tone: 'fx-tag-blue',
+          tag: 'TIME & ATTENDANCE',
+          name: '유연근무 · 근태 휴가 관리',
+          desc: '시차출퇴근, 코어타임, 리모트 근무 체크인과 연차 촉진 알림을 주 52시간 근로기준법에 맞춰 자동 관리합니다.',
+          img: './img/soft-workspace-hero.jpg',
+          alt: '하이브리드 오피스 및 유연근무 체크인을 지원하는 플렉스 워크스페이스',
+          cap: 'Hybrid Time & Leave OS',
+          m1k: '주 52시간 경고',
+          m1v: '실시간 알람',
+          m2k: '연차 서명률',
+          m2v: '98.6%',
+          price: 'Core HR 기본 포함'
+        },
+        {
+          id: 'contracts',
+          cat: 'ops',
+          tone: 'fx-tag-orange',
+          tag: 'E-CONTRACTS',
+          name: '전자계약 · 온보딩 서명',
+          desc: '연봉 근로계약서, 비밀유지서약서(NDA), 스톡옵션 부여 계약서를 대량 발송하고 미서명 리마인드를 자동화합니다.',
+          img: './img/bench-toss-clean.jpg',
+          alt: '전자계약 서명 현황과 온보딩 문서를 확인하는 깔끔한 HR 대시보드',
+          cap: 'Digital Contract & NDA',
+          m1k: '평균 서명 완료',
+          m1v: '1.8일',
+          m2k: '법적 효력',
+          m2v: '전자서명법 준수',
+          price: '건당 / 번들 제공'
+        },
+        {
+          id: 'performance',
+          cat: 'talent',
+          tone: 'fx-tag-green',
+          tag: 'OKR & 1:1 REVIEW',
+          name: '성과 리뷰 · 1:1 피드백',
+          desc: '분기별 OKR 진척도 추적과 다면 동료 피드백, 상시 1:1 체크인 노트를 구성원 성장 타임라인으로 통합합니다.',
+          img: './img/gen-modern-hr-collaboration.jpg',
+          alt: '성과 리뷰와 1:1 피드백 미팅을 진행하는 조직 구성원 모습 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · 예시 데이터',
+          m1k: '리뷰 제출률',
+          m1v: '86.4%',
+          m2k: '다면 피드백',
+          m2v: '템플릿 30+',
+          price: '인당 ₩2,500 / 월'
+        },
+        {
+          id: 'flex-ai',
+          cat: 'talent',
+          tone: 'fx-tag-blue',
+          tag: 'RELATIONS DRIVEN AX',
+          name: 'flex AI 노무 · 피플 코파일럿',
+          desc: '사내 취업규칙과 근로기준법 판례를 학습한 AI가 연차 산정, 퇴직금 시뮬레이션, 1:1 면담 가이드를 즉시 제안합니다.',
+          img: './img/neo-creative-loft.jpg',
+          alt: 'flex AI 코파일럿과 함께 피플 데이터 인사이트를 분석하는 오피스',
+          cap: 'flex AI HR Copilot',
+          m1k: '노무 질의 응답',
+          m1v: '< 2.0초',
+          m2k: '규정 근거 인용',
+          m2v: '100% 출처 표기',
+          price: 'Enterprise AX 포함'
+        },
+        {
+          id: 'recruiting-ats',
+          cat: 'talent',
+          tone: 'fx-tag-orange',
+          tag: 'TALENT & ATS',
+          name: '채용 파이프라인 · 입사 연계',
+          desc: '지원자 면접 일정 조율부터 합격자 처우 협의, 입사 후 근로계약 및 사번 발급까지 원장 데이터 끊김 없이 이어집니다.',
+          img: './img/bench-plusx-hall.jpg',
+          alt: '채용 및 온보딩 세션을 운영하는 모던 기업 오피스 라운지',
+          cap: 'ATS to Onboarding Sync',
+          m1k: '전환 입력 공수',
+          m1v: '0회 (자동 승계)',
+          m2k: '채용 리드타임',
+          m2v: '-34% 단축',
+          price: '채용 공고 무제한'
+        }
+      ];
+
+      var activeCat = 'all';
+      var qText = '';
+      var grid = document.getElementById('fxGrid');
+      var emptyState = document.getElementById('emptyState');
+      var visibleCount = document.getElementById('visibleCount');
+      var searchInput = document.getElementById('fxSearch');
+
+      function render() {
+        var list = ITEMS.filter(function (it) {
+          var okCat = activeCat === 'all' || it.cat === activeCat;
+          var q = qText.trim().toLowerCase();
+          var okQ = !q ||
+            it.name.toLowerCase().indexOf(q) !== -1 ||
+            it.desc.toLowerCase().indexOf(q) !== -1 ||
+            it.tag.toLowerCase().indexOf(q) !== -1;
+          return okCat && okQ;
+        });
+
+        visibleCount.textContent = String(list.length);
+        emptyState.classList.toggle('is-visible', list.length === 0);
+
+        grid.innerHTML = list.map(function (it) {
+          return (
+            '<article class="fx-card">' +
+              '<div class="fx-media">' +
+                '<img src="' + it.img + '" alt="' + it.alt + '" />' +
+                '<div class="fx-cap">' +
+                  '<span>' + it.cap + '</span>' +
+                  '<span>예시 데이터</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="fx-body">' +
+                '<div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                    '<span class="fx-tag ' + it.tone + '">' + it.tag + '</span>' +
+                    '<span class="tabular" style="font-size:12px;font-weight:700;color:var(--primary);">' + it.price + '</span>' +
+                  '</div>' +
+                  '<h2>' + it.name + '</h2>' +
+                  '<p>' + it.desc + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="fx-specs tabular">' +
+                    '<div><span>' + it.m1k + '</span><strong>' + it.m1v + '</strong></div>' +
+                    '<div><span>' + it.m2k + '</span><strong>' + it.m2v + '</strong></div>' +
+                  '</div>' +
+                  '<a href="./kr-saas-flex-detail.html?item=' + it.id + '" class="fx-btn fx-btn-primary" style="width:100%;margin-top:14px;">상세 스펙 · 요금 계산 →</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('[data-cat]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', function () {
+        qText = searchInput.value;
+        render();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        activeCat = 'all';
+        qText = '';
+        searchInput.value = '';
+        document.querySelectorAll('[data-cat]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-cat') === 'all' ? 'true' : 'false');
+        });
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

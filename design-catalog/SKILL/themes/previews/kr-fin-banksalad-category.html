@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>카드·대출·건강 상품 목록 — 뱅크샐러드</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FAFAFA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F5F5F5;
+      --ink-main: #191F28;
+      --ink-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #008552;
+      --primary-on: #FFFFFF;
+      --emerald: #13BD7E;
+      --emerald-soft: #EAFAF3;
+      --sky-soft: #E6F8FC;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D1411;
+      --bg-card: #151F1B;
+      --bg-subtle: #1B2923;
+      --ink-main: #F8FAFC;
+      --ink-muted: #A3B8AE;
+      --border: #22332B;
+      --primary: #34D399;
+      --primary-on: #0F172A;
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --sky-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.58; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "ss01", "ss07"; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .bs-header { position: sticky; top: 0; z-index: 40; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+    .bs-header-inner {
+      max-width: 1200px; margin: 0 auto; min-height: 68px; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .bs-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .bs-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--emerald); color: #0F172A; display: grid; place-items: center; font-size: 14px; font-weight: 900; }
+    .bs-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .bs-nav::-webkit-scrollbar { display: none; }
+    .bs-nav a { min-height: 44px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+    .bs-nav a:hover { background: var(--bg-subtle); color: var(--ink-main); }
+    .bs-nav a[aria-current="page"] { background: var(--emerald-soft); color: var(--primary); font-weight: 700; }
+    .bs-pill-tag { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 100px; background: var(--emerald-soft); color: var(--primary); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .bs-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 22px; }
+    .bs-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+    .bs-search {
+      width: 100%; min-height: 48px; padding: 0 16px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-subtle); color: var(--ink-main); font-size: 15px; outline: none;
+    }
+    .bs-search:focus { border-color: var(--primary); background: var(--bg-card); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-pill { min-height: 44px; padding: 0 18px; border-radius: 100px; border: 1px solid var(--border); background: var(--bg-subtle); font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+    .f-pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .item-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .item-cover { position: relative; aspect-ratio: 16 / 10; background: var(--bg-subtle); overflow: hidden; border-bottom: 1px solid var(--border); }
+    .item-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .item-tag { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 6px; background: #191F28; color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .ai-badge { position: absolute; bottom: 10px; right: 10px; padding: 4px 9px; border-radius: 6px; background: rgba(13, 20, 17, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .item-body { padding: 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .item-kpi { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .item-title { font-size: 18px; font-weight: 700; }
+    .item-desc { font-size: 14px; color: var(--ink-muted); flex: 1; }
+    .item-foot { padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .btn-primary { min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--primary); color: var(--primary-on); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+
+    .bs-footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 30px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .bs-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .bs-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .bs-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 960px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .container, .bs-header-inner { padding-left: 16px; padding-right: 16px; }
+      .bs-card { padding: 20px; }
+      .cat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="bs-header">
+    <div class="bs-header-inner">
+      <a href="./kr-fin-banksalad.html" class="bs-brand">
+        <span class="bs-mark">B</span>
+        <span>뱅크샐러드</span>
+      </a>
+      <nav class="bs-nav" aria-label="뱅크샐러드 주요 화면">
+        <a href="./kr-fin-banksalad.html">마이데이터 홈</a>
+        <a href="./kr-fin-banksalad-category.html" aria-current="page">카드·대출·보험</a>
+        <a href="./kr-fin-banksalad-detail.html?item=health">건강·자산 진단</a>
+        <a href="./kr-fin-banksalad-company.html">기업 · 보안</a>
+      </nav>
+      <span class="bs-pill-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container bs-main">
+    <section class="bs-card" style="display:grid;gap:16px;" aria-label="생활금융 상품 필터">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div>
+          <span class="bs-pill-tag">MYDATA FINANCIAL &amp; HEALTH CATALOG</span>
+          <h1 style="font-size:clamp(24px,3vw,32px);font-weight:800;margin-top:8px;">카드 · 대출 · 예적금 · 무료 건강 검사</h1>
+        </div>
+        <span class="num" id="countLabel" style="font-size:13px;font-weight:700;color:var(--ink-muted);">6 ITEMS (예시 데이터)</span>
+      </div>
+
+      <input type="search" id="searchInput" class="bs-search" placeholder="예: 캐시백, 대환, 예적금, 유전자, 건강보험, 자동차보험" aria-label="금융 및 건강 상품 검색" />
+
+      <div class="pill-row" role="group" aria-label="카테고리 필터">
+        <button type="button" class="f-pill" data-cat="all" aria-pressed="true">전체 (6)</button>
+        <button type="button" class="f-pill" data-cat="card" aria-pressed="false">카드 · 예적금</button>
+        <button type="button" class="f-pill" data-cat="loan" aria-pressed="false">대출 비교</button>
+        <button type="button" class="f-pill" data-cat="health" aria-pressed="false">무료 건강 검사</button>
+        <button type="button" class="f-pill" data-cat="ins" aria-pressed="false">건강·자동차보험</button>
+      </div>
+    </section>
+
+    <section class="cat-grid" id="catGrid" aria-label="뱅크샐러드 추천 상품 목록"></section>
+  </main>
+
+  <footer class="bs-footer">
+    <div class="container bs-footer-inner">
+      <div><strong>뱅크샐러드 (BankSalad)</strong> · 마이데이터 금융·건강 카탈로그 · 예시 데이터(Sample dataset)</div>
+      <nav class="bs-footer-links" aria-label="푸터 이동">
+        <a href="./kr-fin-banksalad.html">마이데이터 홈</a>
+        <a href="./kr-fin-banksalad-category.html">카드·대출·보험</a>
+        <a href="./kr-fin-banksalad-detail.html?item=health">건강·자산 진단</a>
+        <a href="./kr-fin-banksalad-company.html">기업 · 보안</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      var ITEMS = [
+        {
+          id: 'card',
+          cat: 'card',
+          tag: '카드 · 캐시백 매칭',
+          kpi: '월 +84,000원 예상 순혜택 (예시)',
+          title: '소비패턴 기반 신용·체크카드 추천',
+          desc: '최근 6개월 결제 내역을 분석해 연회비 차감 후 실혜택이 가장 큰 카드를 제안합니다.',
+          meta: '전 카드사 비교',
+          img: './img/gen-fintech-metal-card.jpg',
+          alt: 'AI 생성 이미지 — 소비 데이터 매칭 메탈 신용카드',
+          ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'loan',
+          cat: 'loan',
+          tag: '대출 · 금리 비교',
+          kpi: '연 0.45%p 금리 인하 후보 (예시)',
+          title: '신용·주택담보 대출 갈아타기',
+          desc: '신용점수 변동 없이 1금융권·저축은행 최저금리 대환 조건을 1분 만에 확인합니다.',
+          meta: '30+ 금융사 연동',
+          img: './img/fin-private-lounge.jpg',
+          alt: '대출 금리 비교 및 자산 상담 라운지',
+          ai: ''
+        },
+        {
+          id: 'health',
+          cat: 'health',
+          tag: '무료 건강 검사',
+          kpi: '65종 유전자 · 장내 미생물 무료',
+          title: '무료 유전자 · 미생물 건강 검사',
+          desc: '영양·수면·체지방·카페인 대사 지표를 분석해 맞춤형 건강자산 루틴을 제공합니다.',
+          meta: '매일 선착순 오픈',
+          img: './img/gen-wellness-smart-ring.jpg',
+          alt: 'AI 생성 이미지 — 웰니스 건강 지표를 측정하는 스마트 링',
+          ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'deposit',
+          cat: 'card',
+          tag: '예적금 · 파킹통장',
+          kpi: '세후 연 3.6% 우대금리 (예시)',
+          title: '고금리 예적금 · 파킹통장 랭킹',
+          desc: '복잡한 우대 조건 없이 목돈을 굴릴 수 있는 예금과 자유입출금 통장을 비교합니다.',
+          meta: '예금자보호 5천만',
+          img: './img/fin-sculpture-vault.jpg',
+          alt: '예적금 자산 보호를 상징하는 금고 조형물',
+          ai: ''
+        },
+        {
+          id: 'healthins',
+          cat: 'ins',
+          tag: '건강 보험 분석',
+          kpi: '건강체 최대 12% 보험료 할인 (예시)',
+          title: '건강검진 연동 실손 · 암보험 진단',
+          desc: '국민건강보험공단 검진 기록으로 중복 담보를 걸러내고 월 보험료를 절감합니다.',
+          meta: '중복 담보 스캔',
+          img: './img/fin-private-lounge.jpg',
+          alt: '건강 보험 보장 분석 상담 공간',
+          ai: ''
+        },
+        {
+          id: 'auto',
+          cat: 'ins',
+          tag: '자동차보험 비교',
+          kpi: '주행거리·안전운전 특약 반영 (예시)',
+          title: '다이렉트 자동차보험 한눈에 비교',
+          desc: '연간 주행거리와 티맵·내비 안전운전 점수를 반영해 주요 손보사 보험료를 비교합니다.',
+          meta: '만기 30일 알림',
+          img: './img/gen-fintech-metal-card.jpg',
+          alt: 'AI 생성 이미지 — 자동차보험 결제 할인 카드 비교',
+          ai: 'AI 생성 이미지'
+        }
+      ];
+
+      var curCat = 'all';
+      var curQ = '';
+      var grid = document.getElementById('catGrid');
+      var countLabel = document.getElementById('countLabel');
+      var searchInput = document.getElementById('searchInput');
+
+      function render() {
+        var mode = root.getAttribute('data-mode') || 'light';
+        var list = ITEMS.filter(function (x) {
+          var okCat = curCat === 'all' || x.cat === curCat;
+          var okQ = !curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ) || x.tag.toLowerCase().includes(curQ);
+          return okCat && okQ;
+        });
+
+        countLabel.textContent = list.length + ' ITEMS (예시 데이터)';
+
+        if (!list.length) {
+          grid.innerHTML =
+            '<div class="bs-card" style="grid-column:1/-1;text-align:center;display:grid;gap:12px;justify-items:center;">' +
+              '<strong>검색 결과와 일치하는 상품이 없습니다</strong>' +
+              '<p style="color:var(--ink-muted);font-size:14px;">전체 보기로 돌아가 뱅크샐러드 6개 생활금융·건강 상품을 확인하세요.</p>' +
+              '<button type="button" class="btn-primary" id="resetBtn">전체 보기</button>' +
+            '</div>';
+          document.getElementById('resetBtn').addEventListener('click', function () {
+            curCat = 'all';
+            curQ = '';
+            searchInput.value = '';
+            document.querySelectorAll('.f-pill').forEach(function (b) {
+              b.setAttribute('aria-pressed', String(b.dataset.cat === 'all'));
+            });
+            render();
+          });
+          return;
+        }
+
+        grid.innerHTML = list.map(function (x) {
+          var targetId = (x.id === 'deposit') ? 'card' : (x.id === 'healthins' ? 'health' : x.id);
+          return (
+            '<article class="item-card">' +
+              '<div class="item-cover">' +
+                '<img src="' + x.img + '" alt="' + x.alt + '" />' +
+                '<span class="item-tag">' + x.tag + '</span>' +
+                (x.ai ? '<span class="ai-badge">' + x.ai + '</span>' : '') +
+              '</div>' +
+              '<div class="item-body">' +
+                '<div class="item-kpi num">' + x.kpi + '</div>' +
+                '<h2 class="item-title">' + x.title + '</h2>' +
+                '<p class="item-desc">' + x.desc + '</p>' +
+                '<div class="item-foot">' +
+                  '<span class="num" style="font-size:12px;color:var(--ink-muted);font-weight:700;">' + x.meta + '</span>' +
+                  '<a href="./kr-fin-banksalad-detail.html?item=' + targetId + '&mode=' + mode + '" class="btn-primary">진단하기 ›</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.f-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.f-pill').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', function (e) {
+        curQ = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRAVA — 구간 고도 · 심박 존 텔레메트리 상세 (gl-hlth-strava)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #F7F7FA;
+      --panel: #FFFFFF;
+      --stone: #F2F2F0;
+      --ink: #21211F;
+      --charcoal: #43423F;
+      --muted: #64635E;
+      --hairline: #E0E0DE;
+      --blaze: #FC5200;
+      --blaze-safe: #C23E00;
+      --blaze-soft: rgba(252, 82, 0, 0.12);
+      --beacon-blue: #0060D0;
+      --charcoal-band: #21211F;
+    }
+    html[data-mode="dark"] {
+      --canvas: #141413;
+      --panel: #21211F;
+      --stone: #2B2B28;
+      --ink: #FAFAFA;
+      --charcoal: #D8D8D2;
+      --muted: #B0AEA8;
+      --hairline: #383834;
+      --blaze: #FC5200;
+      --blaze-safe: #C23E00;
+      --blaze-soft: rgba(252, 82, 0, 0.18);
+      --beacon-blue: #5AA3FF;
+      --charcoal-band: #181816;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Noto Sans KR", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { margin: 0; word-break: keep-all; }
+    .condensed { font-family: "Barlow Condensed", "Noto Sans Condensed", Pretendard, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    img { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    .strava-nav { position: sticky; top: 0; z-index: 40; background: var(--panel); border-bottom: 1px solid var(--hairline); }
+    .strava-nav-inner { max-width: 1280px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .strava-wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: "Barlow Condensed", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: 0.04em; color: var(--blaze); flex-shrink: 0; }
+    .strava-mark-svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .nav-menu { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .nav-menu a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--charcoal); border-radius: 4px; white-space: nowrap; }
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { background: var(--stone); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-blaze-cta { min-height: 44px; padding: 0 20px; border-radius: 4px; background: var(--blaze-safe); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .btn-outline-sm { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--panel); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--stone); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--panel); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 4px; background: var(--stone); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 700; }
+
+    /* Detail Hero */
+    .detail-shell { padding: 28px 0 48px; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .breadcrumb a { border-bottom: 1px solid var(--hairline); }
+
+    .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 28px; align-items: start; }
+    .gallery-panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden; min-width: 0; }
+    .main-stage img { width: 100%; height: 370px; object-fit: cover; }
+    .stage-cap { padding: 10px 16px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--stone); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .thumb-btn { padding: 0; border-right: 1px solid var(--hairline); opacity: 0.72; }
+    .thumb-btn:last-child { border-right: 0; }
+    .thumb-btn.is-active { opacity: 1; outline: 2px solid var(--blaze); outline-offset: -2px; }
+    .thumb-btn img { width: 100%; height: 86px; object-fit: cover; }
+
+    .hud-panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 8px; padding: 26px; min-width: 0; }
+    .kicker-bar { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blaze-safe); }
+    .kicker-accent { width: 18px; height: 3px; background: var(--blaze); display: inline-block; }
+    .pdp-h1 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.08; text-transform: uppercase; margin: 10px 0; }
+    .pdp-lead { font-size: 15px; color: var(--charcoal); }
+
+    .opt-label { display: block; margin-top: 18px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .pill-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .hud-opt { min-height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--stone); font-size: 13px; font-weight: 700; color: var(--charcoal); }
+    .hud-opt.is-active { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+
+    .kpi-mini { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .kpi-tile { background: var(--stone); border-radius: 4px; padding: 12px; }
+    .kpi-tile small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-tile strong { display: block; font-size: 24px; font-weight: 800; margin-top: 2px; }
+
+    .goal-box { margin-top: 18px; padding: 16px; border-radius: 4px; background: var(--blaze-soft); border: 1px solid var(--blaze); }
+    .goal-feedback { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--blaze-safe); min-height: 18px; }
+
+    /* 3 Alternating Visual + Detailed Telemetry Explanation Sections */
+    .alt-band { border-top: 1px solid var(--hairline); padding: 56px 0; }
+    .alt-band--panel { background: var(--panel); }
+    .alt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: center; }
+    .alt-grid.is-rev .alt-media { order: 2; }
+    .alt-media { border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden; background: var(--panel); min-width: 0; }
+    .alt-media img { width: 100%; height: 300px; object-fit: cover; }
+    .alt-cap { padding: 9px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--hairline); background: var(--stone); }
+    .alt-copy h2 { font-size: clamp(22px, 2.5vw, 30px); font-weight: 800; line-height: 1.22; margin: 10px 0 12px; }
+    .alt-copy p { font-size: 15px; color: var(--charcoal); margin-bottom: 16px; }
+
+    /* Spec Table */
+    .spec-band { border-top: 1px solid var(--hairline); padding: 56px 0 68px; }
+    .table-panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 8px; padding: 24px; }
+    .table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--hairline); border-radius: 4px; }
+    .st-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .st-table th, .st-table td { padding: 14px 16px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .st-table th { width: 210px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--stone); }
+
+    .strava-footer { border-top: 1px solid var(--hairline); padding: 28px 0 48px; font-size: 13px; color: var(--muted); }
+    .footer-flex { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 700; color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .pdp-grid, .alt-grid { grid-template-columns: 1fr; }
+      .alt-grid.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 720px) {
+      .nav-menu, .nav-actions .btn-blaze-cta { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .container, .strava-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .main-stage img, .alt-media img { height: 240px; }
+      .kpi-mini { grid-template-columns: 1fr; }
+      .st-table th { width: 130px; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="strava-nav">
+    <div class="strava-nav-inner">
+      <a href="./gl-hlth-strava.html" class="strava-wordmark" aria-label="STRAVA">
+        <svg class="strava-mark-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10.8 2L4.2 15h3.9l2.7-5.4 2.7 5.4h3.9L10.8 2zm5.6 13l-1.9 3.8L12.6 15H9.6l4.9 9 4.9-9h-3z"/>
+        </svg>
+        <span>STRAVA</span>
+      </a>
+      <nav aria-label="Strava Navigation">
+        <ul class="nav-menu">
+          <li><a href="./gl-hlth-strava.html">HUD 홈</a></li>
+          <li><a href="./gl-hlth-strava-category.html">종목·챌린지</a></li>
+          <li><a href="./gl-hlth-strava-detail.html?item=namsan-loop" aria-current="page">구간 분석</a></li>
+          <li><a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="./gl-hlth-strava-category.html" class="btn-blaze-cta">전체 종목 보기</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-strava.html">HUD 홈</a>
+        <a href="./gl-hlth-strava-category.html">종목·챌린지</a>
+        <a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a>
+        <a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="detail-shell">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./gl-hlth-strava.html">STRAVA</a>
+          <span>/</span>
+          <a href="./gl-hlth-strava-category.html">종목·챌린지</a>
+          <span>/</span>
+          <span id="crumbTitle">Namsan South Loop Uphill</span>
+        </nav>
+
+        <div class="pdp-grid">
+          <div class="gallery-panel">
+            <div class="main-stage">
+              <img id="mainImg" src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — 새벽 해안 업힐 도로를 주행하는 인듀어런스 사이클리스트" />
+            </div>
+            <div class="stage-cap">
+              <span id="stageCap">AI 생성 이미지 · Segment #04 · Namsan South Loop Visual</span>
+              <span class="tabular" id="stageMeta">PR 05:12 · Avg Grade 6.4%</span>
+            </div>
+            <div class="thumb-strip" role="group" aria-label="구간 및 훈련 뷰 선택">
+              <button type="button" class="thumb-btn is-active" data-t="0">
+                <img src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — 새벽 해안 인듀어런스 사이클리스트" />
+              </button>
+              <button type="button" class="thumb-btn" data-t="1">
+                <img src="./img/jeju-seongsan.jpg" alt="제주 성산일출봉 해안 업힐 트레일 코스" />
+              </button>
+              <button type="button" class="thumb-btn" data-t="2">
+                <img src="./img/jeju-forest.jpg" alt="숲길 지구력 러닝 및 워킹 트레일 루트" />
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-panel">
+            <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span id="itemTag">CYCLING SEGMENT · #04</span></span>
+            <h1 class="pdp-h1 condensed" id="itemTitle">Namsan South Loop Uphill</h1>
+            <p class="pdp-lead" id="itemDesc">
+              평균 경사도 6.4%의 도심 업힐 대표 구간입니다. 목표 훈련 강도와 Beacon 안전 위치 공유 설정을 선택해 주간 훈련 계획에 추가하세요.
+            </p>
+
+            <span class="opt-label">1. 훈련 강도 &amp; 심박 존 목표</span>
+            <div class="pill-row" role="radiogroup" aria-label="심박 존 목표">
+              <button type="button" class="hud-opt is-active" data-zone="Z2 Endurance (142 bpm)" data-pace="4:32 /km">Z2 유산소</button>
+              <button type="button" class="hud-opt" data-zone="Z4 Threshold (174 bpm)" data-pace="4:04 /km">Z4 역치</button>
+              <button type="button" class="hud-opt" data-zone="Z5 PR Attack (184 bpm)" data-pace="3:55 /km">Z5 PR 어택</button>
+            </div>
+
+            <span class="opt-label">2. Beacon 실시간 안전 위치 공유</span>
+            <div class="pill-row" role="radiogroup" aria-label="Beacon 설정">
+              <button type="button" class="hud-opt is-active" data-beacon="Beacon ON · 비상연락처 공유">Beacon ON</button>
+              <button type="button" class="hud-opt" data-beacon="Beacon OFF · 로컬 기록만">Beacon OFF</button>
+            </div>
+
+            <div class="kpi-mini">
+              <div class="kpi-tile">
+                <small>Target Pace</small>
+                <strong class="condensed" id="kpiPace">4:32 /km</strong>
+              </div>
+              <div class="kpi-tile">
+                <small>Elev Gain</small>
+                <strong class="condensed" id="kpiElev">+116 m</strong>
+              </div>
+              <div class="kpi-tile">
+                <small>Target Zone</small>
+                <strong class="condensed" id="kpiZone">Z2</strong>
+              </div>
+            </div>
+
+            <div class="goal-box">
+              <div style="font-size:12px;font-weight:800;color:var(--blaze-safe);">SELECTED SEGMENT PLAN (SAMPLE DATASET)</div>
+              <div class="tabular" id="goalSummary" style="font-size:14px;font-weight:700;margin-top:4px;">Z2 Endurance (142 bpm) · Beacon ON · 비상연락처 공유</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+                <button type="button" class="btn-blaze-cta" id="saveGoalBtn">훈련 목표 저장 →</button>
+                <a href="./gl-hlth-strava-category.html" class="btn-outline-sm">카탈로그로</a>
+              </div>
+              <div class="goal-feedback" id="goalFeedback" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Alternating Visual + Detailed Telemetry Explanation Sections -->
+    <section class="alt-band alt-band--panel" aria-label="구간 페이스 및 경사도 텔레메트리">
+      <div class="container alt-grid">
+        <div class="alt-media">
+          <img src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — 새벽 도로에서 페이스와 경사도 텔레메트리를 유지하는 사이클리스트" />
+          <div class="alt-cap">01 · AI 생성 이미지 · Split Pace &amp; Grade Matched Effort</div>
+        </div>
+        <div class="alt-copy">
+          <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span>01 · Grade-Adjusted Pace</span></span>
+          <h2>경사도 보정 페이스(GAP)와 파워 프로파일 분석.</h2>
+          <p>
+            오르막 구간에서는 단순 속도보다 경사도(%)와 심박 반응을 함께 읽어야 합니다. Strava HUD는 1km 스플릿마다 고도 상승과 케이던스 변화를 직관적인 블레이즈 오렌지(#FC5200) 선으로 시각화합니다 (AI 생성 이미지).
+          </p>
+          <a href="./gl-hlth-strava.html#telemetry" class="btn-outline-sm">실시간 고도 그래프 열기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band" aria-label="Heart Rate Zone Z1-Z5 분배">
+      <div class="container alt-grid is-rev">
+        <div class="alt-media">
+          <img src="./img/jeju-seongsan.jpg" alt="가파른 제주 성산 능선 트레일과 심박 존 Z2~Z5 훈련 코스" />
+          <div class="alt-cap">02 · Heart Rate Zone 1–5 · #129398(Z2) ~ #DF2626(Z5)</div>
+        </div>
+        <div class="alt-copy">
+          <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span>02 · Heart Rate Zones</span></span>
+          <h2>Z2 유산소 기반부터 Z5 무산소 스프린트까지 균형 관리.</h2>
+          <p>
+            장거리 완주를 위해서는 전체 운동 시간의 30~40%를 Zone 2(#129398)에 머무르고, 핵심 업힐 구간에서만 Zone 4~5 역치 부하를 집중시키는 분배 전략이 유효합니다.
+          </p>
+          <a href="./gl-hlth-strava-category.html?cat=trail" class="btn-outline-sm">트레일 코스 더 보기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band alt-band--panel" aria-label="Beacon 안전 위치 공유 및 루트 맵 동기화">
+      <div class="container alt-grid">
+        <div class="alt-media">
+          <img src="./img/jeju-forest.jpg" alt="숲길 러닝 트레일과 Beacon 실시간 GPS 위치 공유 루트" />
+          <div class="alt-cap">03 · Maps &amp; Beacon Safety (#0060D0) · Forest Trail Route</div>
+        </div>
+        <div class="alt-copy">
+          <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span>03 · Beacon &amp; Maps</span></span>
+          <h2>야외 주행 안전 공유와 지역 루트 히트맵 연결.</h2>
+          <p>
+            야간이나 산악 라이딩 시 Beacon Blue(#0060D0) 링크로 실시간 GPS 좌표를 공유하고, 숲길과 해안 능선의 검증된 루트를 따라 안전하게 지구력 블록을 완주합니다.
+          </p>
+          <a href="./gl-hlth-strava-company.html" class="btn-blaze-cta">퍼포먼스 랩 보기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-band" aria-label="구간 텔레메트리 명세표">
+      <div class="container">
+        <div class="table-panel">
+          <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span>Segment Specification · Sample dataset / 예시 데이터</span></span>
+          <h2 style="font-size:24px;font-weight:800;margin-top:8px;">구간 기록 및 텔레메트리 규격</h2>
+          <div class="table-wrap">
+            <table class="st-table tabular">
+              <tbody>
+                <tr><th>구간 거리 / 평균 경사</th><td>1.82 km · Avg Grade 6.4% (최대 순간 경사 11.2%)</td></tr>
+                <tr><th>표준 PR 기록</th><td>05:12 (평균 심박 174 bpm · Zone 4 Threshold)</td></tr>
+                <tr><th>GPS 샘플링 주기</th><td>1 Hz 연속 트래킹 · 고도 기압계 보정 지원</td></tr>
+                <tr><th>안전 공유 기능</th><td>Beacon 실시간 링크 (#0060D0) · 배터리 잔량 자동 전송</td></tr>
+                <tr><th>패널 UI 규격</th><td>Barlow Condensed 800 수치 · 4px~8px 각진 텔레메트리 카드</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="strava-footer">
+    <div class="container footer-flex">
+      <span><strong>STRAVA</strong> — 구간 텔레메트리 상세 (`gl-hlth-strava` · Sample dataset)</span>
+      <div class="footer-links">
+        <a href="./gl-hlth-strava.html">HUD 홈</a>
+        <a href="./gl-hlth-strava-category.html">종목·챌린지</a>
+        <a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a>
+        <a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var ITEMS = {
+        'namsan-loop': { tag: 'CYCLING SEGMENT · #04', title: 'Namsan South Loop Uphill', desc: '평균 경사도 6.4%의 도심 업힐 대표 구간입니다. 목표 훈련 강도와 Beacon 안전 위치 공유 설정을 선택해 주간 훈련 계획에 추가하세요.', elev: '+116 m', meta: 'PR 05:12 · Avg Grade 6.4%' },
+        'dawn-coastal-ride': { tag: 'GRAN FONDO · 130 KM', title: '새벽 해안 그란폰도 130 km', desc: '130km 장거리 라이딩과 누적 획득 고도 +1,850m 완주를 위한 페이스·존 분배 분석입니다.', elev: '+1,850 m', meta: '31.5 km/h · 130 km' },
+        'seongsan-trail': { tag: 'TRAIL CLIMB · JEJU', title: '제주 성산 · 오름 트레일 어센트', desc: '거친 화산송이 오르막과 해안 능선 트레일 구간의 경사도 보정 페이스를 점검합니다.', elev: '+640 m', meta: '5:48 /km · 12.8 km' },
+        'monthly-100k': { tag: 'RUNNING CHALLENGE · 100K', title: 'Monthly 100K Consistency', desc: '월 누적 100km 달성을 목표로 Z2~Z4 심박 밸런스를 유지하는 주간 러닝 플랜입니다.', elev: '+1,420 m', meta: '78.4 / 100 km' },
+        'hr-recovery-sync': { tag: 'RECOVERY · HRV + ZONE 2', title: '야간 회복 & 심박 존 동기화', desc: '고강도 훈련 다음 날 야간 HRV 회복도 기반으로 적정 심박 존을 자동 조율합니다.', elev: '+420 m', meta: 'Readiness 88 · Z2' },
+        'elevation-2000': { tag: 'CLIMBING CHALLENGE · 2,000M', title: 'Elevation 2,000m Climb', desc: '누적 고도 2,000m 목표를 달성하기 위한 업힐 스플릿 텔레메트리입니다.', elev: '+2,000 m', meta: '71% Complete' }
+      };
+
+      var THUMBS = [
+        { src: './img/gen-endurance-cyclist-dawn.jpg', alt: 'AI 생성 이미지 — 새벽 해안 도로를 달리는 인듀어런스 사이클리스트', cap: 'AI 생성 이미지 · Dawn Endurance Training Visual' },
+        { src: './img/jeju-seongsan.jpg', alt: '제주 성산일출봉 해안 능선과 트레일 러닝 코스', cap: 'Trail Elevation Profile · Jeju Coastal Ridge' },
+        { src: './img/jeju-forest.jpg', alt: '숲길 러닝 및 워킹 트레일 히트맵 구간', cap: 'Maps & Routes · Forest Endurance Corridor' }
+      ];
+
+      var p = new URLSearchParams(window.location.search || '');
+      var item = ITEMS[p.get('item')] || ITEMS['namsan-loop'];
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('itemTag').textContent = item.tag;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemDesc').textContent = item.desc;
+      document.getElementById('kpiElev').textContent = item.elev;
+      document.getElementById('stageMeta').textContent = item.meta;
+
+      var state = { t: 0, zone: 'Z2 Endurance (142 bpm)', pace: '4:32 /km', beacon: 'Beacon ON · 비상연락처 공유' };
+
+      function render() {
+        var th = THUMBS[state.t];
+        var mainImg = document.getElementById('mainImg');
+        mainImg.src = th.src;
+        mainImg.alt = th.alt;
+        document.getElementById('stageCap').textContent = th.cap;
+        document.getElementById('kpiPace').textContent = state.pace;
+        document.getElementById('kpiZone').textContent = state.zone.split(' ')[0];
+        document.getElementById('goalSummary').textContent = state.zone + ' · ' + state.beacon;
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.t = Number(btn.dataset.t);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-zone]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-zone]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.zone = btn.dataset.zone;
+          state.pace = btn.dataset.pace;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-beacon]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-beacon]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.beacon = btn.dataset.beacon;
+          render();
+        });
+      });
+
+      document.getElementById('saveGoalBtn').addEventListener('click', function () {
+        document.getElementById('goalFeedback').textContent = '저장 완료 (Sample dataset): ' + item.title + ' — ' + state.zone + ' (' + state.beacon + ')';
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

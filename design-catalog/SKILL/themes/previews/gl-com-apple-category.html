@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple Store — Pro Studio Hardware Catalog (gl-com-apple)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0066cc;
+      --primary-focus: #0071e3;
+      --primary-on-dark: #2997ff;
+      --ink: #1d1d1f;
+      --ink-muted-80: #333333;
+      --ink-muted-48: #7a7a7a;
+      --canvas: #ffffff;
+      --parchment: #f5f5f7;
+      --pearl: #fafafc;
+      --tile-dark-1: #272729;
+      --black: #000000;
+      --hairline: #e0e0e0;
+      --divider-soft: #f0f0f0;
+      --product-shadow: 3px 5px 30px 0 rgba(0, 0, 0, 0.22);
+      --subnav-bg: rgba(245, 245, 247, 0.82);
+      --subnav-border: rgba(0, 0, 0, 0.08);
+      --card-bg: #ffffff;
+      --footer-bg: #f5f5f7;
+      --footer-ink: #333333;
+      --footer-muted: #7a7a7a;
+    }
+
+    html[data-mode="dark"] {
+      --ink: #f5f5f7;
+      --ink-muted-80: #d2d2d7;
+      --ink-muted-48: #86868b;
+      --canvas: #121214;
+      --parchment: #1d1d1f;
+      --pearl: #272729;
+      --hairline: #333336;
+      --divider-soft: #2a2a2e;
+      --subnav-bg: rgba(29, 29, 31, 0.82);
+      --subnav-border: rgba(255, 255, 255, 0.12);
+      --card-bg: #1d1d1f;
+      --footer-bg: #1d1d1f;
+      --footer-ink: #d2d2d7;
+      --footer-muted: #86868b;
+      --primary: #2997ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      max-width: 100%;
+      background: var(--parchment);
+      color: var(--ink);
+      font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+      font-feature-settings: "ss03";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* Global Nav */
+    .global-nav {
+      background: var(--black);
+      color: #ffffff;
+      height: 44px;
+      width: 100%;
+      position: relative;
+      z-index: 40;
+    }
+
+    .global-nav-inner {
+      max-width: 1024px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.12px;
+      color: rgba(255, 255, 255, 0.82);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a[aria-current="page"] {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-icon-btn {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      padding: 0;
+      position: relative;
+    }
+
+    .nav-bag-count {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: var(--primary-focus);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-mobile-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: var(--black);
+      color: #ffffff;
+      padding: 12px 24px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer a {
+      display: block;
+      padding: 12px 0;
+      font-size: 17px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f5f5f7;
+    }
+
+    /* Frosted Sub-Nav */
+    .sub-nav {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      height: 52px;
+      background: var(--subnav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--subnav-border);
+    }
+
+    .sub-nav-inner {
+      max-width: 1024px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sub-nav-title {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.231px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .sub-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .sub-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .sub-nav-links a {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted-80);
+      white-space: nowrap;
+    }
+
+    .sub-nav-links a[aria-current="page"],
+    .sub-nav-links a:hover {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 9999px;
+      padding: 11px 22px;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.374px;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn-primary {
+      background: var(--primary-focus);
+      color: #ffffff;
+      border-color: var(--primary-focus);
+    }
+    .pill-btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .pill-btn-compact {
+      padding: 7px 14px;
+      font-size: 12px;
+      letter-spacing: -0.12px;
+    }
+
+    /* Catalog Header & Filter Controls */
+    .catalog-hero {
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+      padding: 64px 24px 48px;
+    }
+
+    .catalog-container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted-48);
+      letter-spacing: -0.224px;
+      margin-bottom: 10px;
+    }
+
+    .hero-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .display-lg {
+      margin: 0;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .lead-copy {
+      margin: 12px 0 0;
+      font-size: 17px;
+      line-height: 1.47;
+      letter-spacing: -0.374px;
+      color: var(--ink-muted-48);
+      max-width: 600px;
+    }
+
+    .sample-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--parchment);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--ink-muted-80);
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.224px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .filter-chip:active { transform: scale(0.95); }
+    .filter-chip.is-selected {
+      border: 2px solid var(--primary-focus);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 340px;
+      min-width: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 10px 18px 10px 40px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: var(--parchment);
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary-focus);
+      background: var(--canvas);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted-48);
+      pointer-events: none;
+    }
+
+    /* Product Utility Grid */
+    .catalog-grid-section {
+      padding: 48px 24px 80px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: var(--ink-muted-48);
+      flex-wrap: wrap;
+    }
+
+    .utility-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .store-card {
+      background: var(--card-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card-img-stage {
+      background: var(--parchment);
+      border-radius: 12px;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .card-img-stage img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: var(--product-shadow);
+    }
+
+    .card-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+      letter-spacing: -0.12px;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: -0.224px;
+      color: var(--ink-muted-48);
+    }
+
+    .ai-note {
+      font-size: 11px;
+      color: var(--ink-muted-48);
+      margin-top: 8px;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--divider-soft);
+      flex-wrap: wrap;
+    }
+
+    .card-price {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.374px;
+    }
+
+    .card-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .text-link {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .text-link:hover { text-decoration: underline; }
+
+    /* Spec Matrix Band */
+    .matrix-section {
+      background: var(--canvas);
+      border-top: 1px solid var(--hairline);
+      padding: 64px 24px 80px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      background: var(--card-bg);
+    }
+
+    .apple-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    .apple-table th,
+    .apple-table td {
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--divider-soft);
+      font-size: 14px;
+      letter-spacing: -0.224px;
+    }
+
+    .apple-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted-48);
+      background: var(--parchment);
+    }
+
+    .apple-table tr:last-child td { border-bottom: 0; }
+
+    /* Footer */
+    .apple-footer {
+      background: var(--footer-bg);
+      color: var(--footer-ink);
+      padding: 56px 24px 96px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .footer-inner { max-width: 1024px; margin: 0 auto; }
+    .footer-notes {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--footer-muted);
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 28px;
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    .footer-col h4 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .footer-col ul { list-style: none; margin: 0; padding: 0; }
+    .footer-col a { font-size: 14px; line-height: 2.2; color: var(--footer-ink); }
+    .footer-col a:hover { text-decoration: underline; }
+    .footer-legal {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--footer-muted);
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    @media (max-width: 1024px) {
+      .utility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 834px) {
+      .nav-links, .sub-nav-links { display: none; }
+      .nav-mobile-toggle { display: inline-flex; }
+      .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .catalog-hero, .catalog-grid-section, .matrix-section { padding-left: 16px; padding-right: 16px; }
+      .utility-grid { grid-template-columns: 1fr; }
+      .search-wrap { max-width: 100%; }
+      .footer-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="global-nav">
+    <div class="global-nav-inner">
+      <button type="button" class="nav-mobile-toggle" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 7h16M4 17h16" />
+        </svg>
+      </button>
+
+      <a href="./gl-com-apple.html" class="brand-mark" aria-label="Apple Home">
+        <svg width="14" height="17" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true">
+          <path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2 1 0 1.4-.7 2.6-.7 1.2 0 1.5.7 2.6.7 1.1 0 1.8-.9 2.5-1.9.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1zM9.6 3.1c.6-.7 1-1.7.9-2.7-.8 0-1.9.5-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z" />
+        </svg>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="./gl-com-apple.html">Store</a></li>
+        <li><a href="./gl-com-apple-category.html" aria-current="page">Hardware</a></li>
+        <li><a href="./gl-com-apple-detail.html?item=optic-pro">Studio Optic Pro</a></li>
+        <li><a href="./gl-com-apple-company.html">Apple 2030</a></li>
+        <li><a href="./gl-com-apple-category.html?cat=audio">Acoustics</a></li>
+        <li><a href="./gl-com-apple-category.html?cat=care">Accessories</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="./gl-com-apple-category.html" class="nav-icon-btn" aria-label="Search store catalog">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </a>
+        <a href="./gl-com-apple-detail.html?item=optic-pro" class="nav-icon-btn" aria-label="Shopping Bag">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 7h12l1 13H5L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+          <span class="nav-bag-count tabular" id="bagCount">0</span>
+        </a>
+      </div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-com-apple.html">Store</a>
+      <a href="./gl-com-apple-category.html">Hardware Lineup</a>
+      <a href="./gl-com-apple-detail.html?item=optic-pro">Studio Optic Pro</a>
+      <a href="./gl-com-apple-company.html">Apple 2030 &amp; Values</a>
+    </nav>
+  </header>
+
+  <div class="sub-nav">
+    <div class="sub-nav-inner">
+      <div class="sub-nav-title">Pro Studio Hardware</div>
+      <div class="sub-nav-right">
+        <div class="sub-nav-links">
+          <a href="./gl-com-apple.html">Overview</a>
+          <a href="./gl-com-apple-category.html" aria-current="page">Catalog</a>
+          <a href="./gl-com-apple-detail.html?item=optic-pro">Tech Specs</a>
+          <a href="./gl-com-apple-company.html">Company</a>
+        </div>
+        <a href="./gl-com-apple-detail.html?item=optic-pro" class="pill-btn pill-btn-primary pill-btn-compact">Configure</a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="catalog-hero">
+      <div class="catalog-container">
+        <div class="eyebrow">Apple Store · Hardware &amp; Accessories</div>
+        <div class="hero-head-row">
+          <div>
+            <h1 class="display-lg">Studio Hardware Lineup.</h1>
+            <p class="lead-copy">
+              Every instrument is machined from recycled aluminum and optical glass. Select a hardware series to inspect specifications and configure finishes.
+            </p>
+          </div>
+          <span class="sample-tag">Sample dataset · 예시 데이터 (실시간 필터링)</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="chip-row" role="group" aria-label="Category Filter">
+            <button type="button" class="filter-chip is-selected" data-cat="all">All Hardware</button>
+            <button type="button" class="filter-chip" data-cat="optics">Optics &amp; Displays</button>
+            <button type="button" class="filter-chip" data-cat="audio">Acoustics &amp; Airflow</button>
+            <button type="button" class="filter-chip" data-cat="care">Cases &amp; Care</button>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <label for="catalogSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search hardware</label>
+            <input type="search" id="catalogSearch" class="search-input" placeholder="Search Optic, AirFlow, Acoustic..." />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-grid-section" aria-label="Hardware Catalog Grid">
+      <div class="catalog-container">
+        <div class="status-row">
+          <span class="tabular" id="resultCount">6 models available</span>
+          <span>Click any product to open full technical specifications &amp; finish configurator</span>
+        </div>
+
+        <div class="utility-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <section class="matrix-section" aria-label="Technical Lineup Comparison">
+      <div class="catalog-container">
+        <div class="eyebrow">Apple Store Spec Comparison</div>
+        <h2 class="display-lg" style="font-size:34px;margin-bottom:24px;">Compare Studio Hardware.</h2>
+        <div class="table-scroll">
+          <table class="apple-table tabular">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Category</th>
+                <th>Architecture</th>
+                <th>Enclosure</th>
+                <th>Starting Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><a href="./gl-com-apple-detail.html?item=optic-pro" class="text-link">Studio Optic Pro</a></strong></td>
+                <td>Optics &amp; Displays</td>
+                <td>12-element glass · Neural ISP</td>
+                <td>100% recycled titanium</td>
+                <td>$1,299</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-apple-detail.html?item=airflow-ring" class="text-link">AirFlow Acoustic Ring</a></strong></td>
+                <td>Acoustics &amp; Airflow</td>
+                <td>21 dBA laminar stator</td>
+                <td>Bead-blasted aluminum</td>
+                <td>$599</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-apple-detail.html?item=acoustic-driver" class="text-link">Acoustic Wave Driver</a></strong></td>
+                <td>Acoustics &amp; Airflow</td>
+                <td>Dual-force woofer + tweeter</td>
+                <td>Acoustic mesh &amp; alloy</td>
+                <td>$899</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-apple-detail.html?item=showroom-hub" class="text-link">Spatial Showroom Hub</a></strong></td>
+                <td>Optics &amp; Displays</td>
+                <td>Ultra-wideband spatial array</td>
+                <td>Anodized unibody</td>
+                <td>$1,999</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-apple-detail.html?item=storage-case" class="text-link">Machined Storage Case</a></strong></td>
+                <td>Cases &amp; Care</td>
+                <td>Magnetic precision dock</td>
+                <td>Woven micro-fiber shell</td>
+                <td>$179</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-apple-detail.html?item=styler-kit" class="text-link">Studio Calibration Kit</a></strong></td>
+                <td>Cases &amp; Care</td>
+                <td>Modular calibration heads</td>
+                <td>Recycled alloy core</td>
+                <td>$349</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="apple-footer">
+    <div class="footer-inner">
+      <div class="footer-notes">
+        Sample dataset / 예시 데이터: Product prices, specifications, and availability displayed on this page are simulated for the gl-com-apple design system preview.
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Shop and Learn</h4>
+          <ul>
+            <li><a href="./gl-com-apple.html">Store Home</a></li>
+            <li><a href="./gl-com-apple-category.html">All Hardware</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=optic-pro">Studio Optic Pro</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=airflow-ring">AirFlow Ring</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Acoustics &amp; Care</h4>
+          <ul>
+            <li><a href="./gl-com-apple-detail.html?item=acoustic-driver">Acoustic Wave Driver</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=showroom-hub">Spatial Showroom Hub</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=storage-case">Machined Storage Case</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=styler-kit">Studio Calibration Kit</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Apple Store</h4>
+          <ul>
+            <li><a href="./gl-com-apple-company.html">Showroom Spaces</a></li>
+            <li><a href="./gl-com-apple.html#configure">Online Configurator</a></li>
+            <li><a href="./gl-com-apple-company.html#milestones">Supply Chain</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Apple Values</h4>
+          <ul>
+            <li><a href="./gl-com-apple-company.html">Apple 2030</a></li>
+            <li><a href="./gl-com-apple-company.html#spaces">Accessibility</a></li>
+            <li><a href="./gl-com-apple-company.html#milestones">Recycled Materials</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>gl-com-apple Design System Preview · Apple Design Language</span>
+        <span>United States · English</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var CATALOG = [
+        {
+          id: 'optic-pro',
+          cat: 'optics',
+          kicker: 'New · Flagship Optics',
+          name: 'Studio Optic Pro',
+          desc: '12-element custom sapphire-coated glass lens paired with a dedicated Neural ISP for 4K 60fps reference capture.',
+          price: 1299,
+          img: './img/bench-opal-cam.jpg',
+          alt: 'Studio Optic Pro precision hardware camera module on neutral studio surface',
+          isAi: false
+        },
+        {
+          id: 'airflow-ring',
+          cat: 'audio',
+          kicker: 'Thermal & Acoustic',
+          name: 'AirFlow Acoustic Ring',
+          desc: 'Whisper-quiet 21 dBA laminar airflow stator milled from solid anodized aluminum for studio thermal balance.',
+          price: 599,
+          img: './img/prd-ring-dryer.jpg',
+          alt: 'AirFlow Acoustic Ring sculpted hardware resting on light studio surface',
+          isAi: false
+        },
+        {
+          id: 'acoustic-driver',
+          cat: 'audio',
+          kicker: 'Spatial Engineering',
+          name: 'Acoustic Wave Driver',
+          desc: 'Dual-force cancelling woofer and precision waveguide tweeter engineered for zero-resonance desk playback.',
+          price: 899,
+          img: './img/gen-acoustic-driver-cutaway.jpg',
+          alt: 'AI 생성 이미지 — Acoustic Wave Driver precision internal cutaway render',
+          isAi: true
+        },
+        {
+          id: 'showroom-hub',
+          cat: 'optics',
+          kicker: 'Architectural Array',
+          name: 'Spatial Showroom Hub',
+          desc: 'Multi-room ultra-wideband spatial controller with real-time ambient acoustic mapping across glass galleries.',
+          price: 1999,
+          img: './img/hero-showroom.jpg',
+          alt: 'Spatial Showroom Hub in daylight-lit minimalist Apple flagship gallery',
+          isAi: false
+        },
+        {
+          id: 'storage-case',
+          cat: 'care',
+          kicker: 'Travel Protection',
+          name: 'Machined Storage Case',
+          desc: 'Custom-molded protective shell with magnetic pass-through charging and soft microfiber cradle.',
+          price: 179,
+          img: './img/prd-storage-case.jpg',
+          alt: 'Machined precision hardware storage case',
+          isAi: false
+        },
+        {
+          id: 'styler-kit',
+          cat: 'care',
+          kicker: 'Modular Instruments',
+          name: 'Studio Calibration Kit',
+          desc: 'Magnetic precision attachment suite for color-temperature matching, optical dust care, and mount alignment.',
+          price: 349,
+          img: './img/prd-styler-kit.jpg',
+          alt: 'Studio Calibration Kit modular hardware instruments',
+          isAi: false
+        }
+      ];
+
+      var params = new URLSearchParams(window.location.search || '');
+      var initialCat = params.get('cat') || 'all';
+      if (['all', 'optics', 'audio', 'care'].indexOf(initialCat) === -1) {
+        initialCat = 'all';
+      }
+
+      var state = { cat: initialCat, query: '' };
+      var grid = document.getElementById('productGrid');
+      var resultCount = document.getElementById('resultCount');
+      var searchInput = document.getElementById('catalogSearch');
+
+      function syncCategoryButtons() {
+        document.querySelectorAll('.filter-chip').forEach(function (btn) {
+          btn.classList.toggle('is-selected', btn.dataset.cat === state.cat);
+        });
+      }
+
+      function renderCatalog() {
+        var filtered = CATALOG.filter(function (item) {
+          if (state.cat !== 'all' && item.cat !== state.cat) return false;
+          if (state.query) {
+            var q = state.query.toLowerCase();
+            if ((item.name + ' ' + item.desc + ' ' + item.kicker).toLowerCase().indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        resultCount.textContent = filtered.length + (filtered.length === 1 ? ' model available' : ' models available');
+
+        if (!filtered.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;background:var(--card-bg);border:1px solid var(--hairline);border-radius:18px;color:var(--ink-muted-48);">No hardware matches your filter in this Sample dataset.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function (item) {
+          var aiCaption = item.isAi ? '<div class="ai-note">AI 생성 이미지 · Cutaway Architecture Render</div>' : '';
+          return (
+            '<article class="store-card">' +
+              '<div>' +
+                '<a href="./gl-com-apple-detail.html?item=' + item.id + '" class="card-img-stage" style="display:block;">' +
+                  '<img src="' + item.img + '" alt="' + item.alt + '" />' +
+                  aiCaption +
+                '</a>' +
+                '<div style="margin-top:18px;">' +
+                  '<div class="card-kicker">' + item.kicker + '</div>' +
+                  '<h2 class="card-title"><a href="./gl-com-apple-detail.html?item=' + item.id + '">' + item.name + '</a></h2>' +
+                  '<p class="card-desc">' + item.desc + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-foot">' +
+                '<span class="card-price tabular">$' + item.price.toLocaleString('en-US') + '</span>' +
+                '<div class="card-links">' +
+                  '<a href="./gl-com-apple-detail.html?item=' + item.id + '" class="text-link">Learn more</a>' +
+                  '<a href="./gl-com-apple-detail.html?item=' + item.id + '" class="pill-btn pill-btn-primary pill-btn-compact">Buy</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.filter-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.cat = btn.dataset.cat;
+          syncCategoryButtons();
+          renderCatalog();
+        });
+      });
+
+      searchInput.addEventListener('input', function (e) {
+        state.query = e.target.value.trim();
+        renderCatalog();
+      });
+
+      syncCategoryButtons();
+      renderCatalog();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

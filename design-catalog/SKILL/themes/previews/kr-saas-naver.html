@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAVER CLOVA — HyperCLOVA X 한국어 소버린 AI 포털 (kr-saas-naver)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+        <style>
+    :root {
+      --canvas: #F8F8F8;
+      --surface: #FFFFFF;
+      --surface-muted: #F0F0F0;
+      --surface-tint: #EFF7F4;
+      --ink: #1C1C1C;
+      --ink-body: #3D3D3D;
+      --ink-muted: #595959;
+      --hairline: #E5E7EB;
+      --hairline-strong: #D9D9D9;
+      --naver-green: #03C75A;
+      --search-green: #03AA5A;
+      --teal-green: #008F76;
+      --teal-btn: #007560;
+      --clova-blue: #0085FF;
+      --clova-deep: #0147B5;
+      --clova-violet: #6842FF;
+      --clova-cyan: #00CFFF;
+      --midnight: #080026;
+      --midnight-card: #120E36;
+      --font-main: "NanumSquareNeo", "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #080026;
+      --surface: #120E36;
+      --surface-muted: #1B1648;
+      --surface-tint: #0E2326;
+      --ink: #F8FAFC;
+      --ink-body: #D6DFEE;
+      --ink-muted: #B0BDD4;
+      --hairline: #282359;
+      --hairline-strong: #3A3378;
+      --teal-btn: #008F76;
+      --clova-deep: #2563EB;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    h1, h2, h3, p {
+      word-break: keep-all;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .clova-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    .naver-n {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      background: var(--naver-green);
+      color: #0B1B10;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .clova-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--surface-muted);
+      color: var(--clova-deep);
+      border: 1px solid var(--hairline);
+    }
+
+    html[data-mode="dark"] .clova-tag {
+      color: var(--clova-cyan);
+    }
+
+    .gnb-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .gnb-links a {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 0;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+
+    .gnb-links a.is-active,
+    .gnb-links a:hover {
+      border-bottom-color: var(--search-green);
+    }
+
+    .header-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-naver {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--teal-btn);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-clova {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 3px;
+      border: 0;
+      background: var(--clova-deep);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-outline {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 12px 16px 20px;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 28px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .spectrum-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: var(--surface-tint);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-btn);
+      width: fit-content;
+    }
+
+    html[data-mode="dark"] .spectrum-pill {
+      color: #4ADE80;
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--naver-green);
+      display: inline-block;
+    }
+
+    .hero-h1 {
+      font-size: clamp(26px, 3.2vw, 38px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin: 14px 0;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: var(--ink-muted);
+      margin: 0 0 24px;
+      max-width: 54ch;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .kpi-cell strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--clova-deep);
+    }
+
+    html[data-mode="dark"] .kpi-cell strong {
+      color: var(--clova-cyan);
+    }
+
+    .kpi-cell span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .hero-visual {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--surface-muted);
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+    }
+
+    .visual-caption {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Sovereign LLM Prompt Studio & Benchmark */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 28px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .model-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .model-tab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .model-tab.is-active {
+      background: var(--clova-deep);
+      border-color: var(--clova-deep);
+      color: #FFFFFF;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-chip {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 100px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip.is-active {
+      border-color: var(--search-green);
+      background: var(--surface-tint);
+      color: var(--teal-btn);
+    }
+
+    html[data-mode="dark"] .preset-chip.is-active {
+      color: #4ADE80;
+    }
+
+    .prompt-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-input {
+      width: 100%;
+      min-height: 86px;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      font-size: 14px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .prompt-input:focus {
+      border-color: var(--search-green);
+    }
+
+    .studio-output {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 8px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+    }
+
+    .output-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    /* Benchmark Bars */
+    .bench-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .bench-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--surface-muted);
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-hcx {
+      background: linear-gradient(90deg, var(--clova-deep), var(--clova-blue));
+      height: 100%;
+    }
+
+    .bar-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Sovereign Datacenter Band */
+    .sovereign-band {
+      background: var(--midnight);
+      color: #F8FAFC;
+      border-radius: 14px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 32px;
+      align-items: center;
+      border: 1px solid #282359;
+    }
+
+    .sovereign-band img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #2E2A63;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .spec-box {
+      background: var(--midnight-card);
+      border: 1px solid #2E2A63;
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .spec-box span {
+      display: block;
+      font-size: 11px;
+      color: #B0BDD4;
+    }
+
+    .spec-box strong {
+      font-size: 16px;
+      color: var(--clova-cyan);
+    }
+
+    /* Use Case & Tech Blog 3-Column */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cat-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: var(--surface-muted);
+      color: var(--clova-violet);
+      width: fit-content;
+    }
+
+    html[data-mode="dark"] .cat-pill {
+      color: #C4B5FD;
+    }
+
+    .naver-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 28px;
+    }
+
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1040px) {
+      .gnb-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .hero-card,
+      .studio-grid,
+      .sovereign-band,
+      .cards-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner,
+      .container,
+      .naver-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .hero-card,
+      .panel,
+      .sovereign-band {
+        padding: 22px 18px;
+      }
+      .kpi-strip,
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-cta-group .btn-clova {
+        display: none;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="clova-header">
+    <div class="header-inner">
+      <a href="./kr-saas-naver.html" class="brand-mark">
+        <span class="naver-n">N</span>
+        <span>CLOVA</span>
+        <span class="clova-tag">HyperCLOVA X</span>
+      </a>
+
+      <nav aria-label="CLOVA 주요 내비게이션">
+        <ul class="gnb-links">
+          <li><a href="./kr-saas-naver.html" class="is-active" aria-current="page">HyperCLOVA X</a></li>
+          <li><a href="./kr-saas-naver-category.html">AI 모델 · API</a></li>
+          <li><a href="./kr-saas-naver-detail.html">HCX-003 상세</a></li>
+          <li><a href="./kr-saas-naver-company.html">각 세종 · 소개</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-cta-group">
+        <a href="./kr-saas-naver-detail.html" class="btn-clova">CLOVA Studio 스펙</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-naver.html" aria-current="page">HyperCLOVA X 홈</a>
+      <a href="./kr-saas-naver-category.html">AI 모델 · API 카탈로그</a>
+      <a href="./kr-saas-naver-detail.html">HCX-003 모델 상세</a>
+      <a href="./kr-saas-naver-company.html">각 세종 · CLOVA 소개</a>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero Section -->
+    <section class="hero-card" aria-label="HyperCLOVA X 소개">
+      <div>
+        <span class="spectrum-pill">
+          <span class="dot-pulse" aria-hidden="true"></span>
+          Sovereign Korean LLM · 예시 데이터
+        </span>
+        <h1 class="hero-h1">한국어와 산업의 문맥을 가장 깊이 이해하는 하이퍼스케일 AI</h1>
+        <p class="hero-desc">
+          네이버 포털의 신뢰도 높은 검색 구조와 CLOVA AI 스펙트럼(#0085FF · #6842FF)이 결합된 엔터프라이즈 파운데이션 모델 허브입니다.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="#studio" class="btn-naver">프롬프트 스튜디오 실행 →</a>
+          <a href="#sovereign" class="btn-outline">소버린 인프라 사양</a>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <strong class="tabular">128K tok</strong>
+            <span>한국어 장문 컨텍스트 처리</span>
+          </div>
+          <div class="kpi-cell">
+            <strong class="tabular">94.6 tok/s</strong>
+            <span>HCX-DASH-002 응답 속도 (예시 데이터)</span>
+          </div>
+          <div class="kpi-cell">
+            <strong class="tabular">99.95%</strong>
+            <span>각 세종 프라이빗 클라우드 SLA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img
+          src="./img/bench-mistral-studio.jpg"
+          alt="CLOVA AI 연구 및 엔지니어링 워크스페이스 환경"
+        />
+        <div class="visual-caption">
+          <span>NAVER CLOVA AI Research Workspace</span>
+          <span>예시 데이터 (Sample dataset)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Sovereign LLM Prompt Studio & Benchmark -->
+    <section class="studio-grid" id="studio" aria-label="HyperCLOVA X 프롬프트 스튜디오 및 벤치마크">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">HyperCLOVA X 프롬프트 스튜디오</h2>
+          <span class="clova-tag tabular" id="activeModelSpec">HCX-003 · 128K Context</span>
+        </div>
+
+        <div class="model-tabs" role="tablist" aria-label="모델 선택">
+          <button type="button" class="model-tab is-active" role="tab" aria-selected="true" data-model="hcx003">HCX-003 (Flagship)</button>
+          <button type="button" class="model-tab" role="tab" aria-selected="false" data-model="dash002">HCX-DASH-002 (Fast)</button>
+          <button type="button" class="model-tab" role="tab" aria-selected="false" data-model="vision">HCX-Vision (Multimodal)</button>
+        </div>
+
+        <div class="preset-row" aria-label="한국어 도메인 프롬프트 예시">
+          <button type="button" class="preset-chip is-active" data-preset="legal">한국어 계약 조항 요약</button>
+          <button type="button" class="preset-chip" data-preset="civil">공공 민원 자동 분류</button>
+          <button type="button" class="preset-chip" data-preset="commerce">커머스 리뷰 핵심 추출</button>
+        </div>
+
+        <form class="prompt-box" id="studioForm">
+          <label for="promptInput" style="font-size:12px;font-weight:700;color:var(--ink-muted);">입력 프롬프트 (한국어 문맥 최적화)</label>
+          <textarea id="promptInput" class="prompt-input">SaaS B2B 공급 계약서 제14조(데이터 주권 및 파기 의무)의 핵심 의무 사항과 발주사 리스크 3가지를 조목조목 요약해 주세요.</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <span style="font-size:12px;color:var(--ink-muted);">Safety Guardrail: 개인정보 마스킹 활성 · 예시 데이터</span>
+            <button type="submit" class="btn-clova">HyperCLOVA X 추론 실행 →</button>
+          </div>
+        </form>
+
+        <div class="studio-output" aria-live="polite">
+          <div class="output-meta">
+            <strong id="outModelName">HCX-003 · 한국어 법무 RAG 파이프라인</strong>
+            <span class="tabular" id="outMetrics">지연 412 ms · 68.4 tok/s · 신뢰도 98.2%</span>
+          </div>
+          <div id="outBody" style="font-size:14px;color:var(--ink-body);white-space:pre-line;">1) 데이터 국내 저장 의무: 모든 고객 원천 데이터는 대한민국 리전 내 전용 스토리지에 보관합니다.
+2) 계약 종료 후 파기 기한: 해지 통보일로부터 영업일 기준 5일 이내 복구 불가 방식으로 완전 파기합니다.
+3) 하도급 통지 리스크: 제3자 클라우드 위탁 시 사전 서면 동의 누락 여부에 대한 위약벌 조항을 재검토해야 합니다.</div>
+        </div>
+      </div>
+
+      <!-- Benchmark Comparison -->
+      <aside class="panel" aria-label="한국어 소버린 LLM 벤치마크">
+        <div class="panel-head">
+          <h2 class="panel-title">한국어 벤치마크 비교</h2>
+          <span style="font-size:12px;color:var(--ink-muted);">예시 데이터</span>
+        </div>
+
+        <div class="bench-list" id="benchList"></div>
+
+        <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--hairline);font-size:12px;color:var(--ink-muted);">
+          ※ 위 지표는 한국어 어휘·문맥 평가 세트(KMMLU, KoBEST 등)를 시뮬레이션으로 재구성한 예시 데이터입니다.
+        </div>
+      </aside>
+    </section>
+
+    <!-- Sovereign Infrastructure Band -->
+    <section class="sovereign-band" id="sovereign" aria-label="소버린 데이터센터 각 세종">
+      <div>
+        <img
+          src="./img/term-datacenter-rack.jpg"
+          alt="네이버 클라우드 각 세종 데이터센터 고집적 AI 서버 랙"
+        />
+      </div>
+      <div>
+        <span style="font-size:12px;font-weight:700;color:var(--clova-cyan);letter-spacing:0.06em;">SOVEREIGN AI INFRASTRUCTURE</span>
+        <h2 style="font-size:clamp(24px,2.6vw,32px);font-weight:800;margin:10px 0 14px;line-height:1.25;">데이터 주권과 보안을 지키는 각 세종 전용 클러스터</h2>
+        <p style="color:#CBD5E1;margin:0;">
+          외부 망과 분리된 엔터프라이즈 전용 VPC 환경에서 사내 문서 학습(LoRA)과 실시간 추론을 운영해 금융·공공 규제 요건을 충족합니다.
+        </p>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <span>전력 효율 PUE</span>
+            <strong class="tabular">1.09</strong>
+          </div>
+          <div class="spec-box">
+            <span>국내 리전 격리</span>
+            <strong>100% On-Shore</strong>
+          </div>
+          <div class="spec-box">
+            <span>금융보안원 가이드</span>
+            <strong>완전 준수</strong>
+          </div>
+          <div class="spec-box">
+            <span>전용 GPU 클러스터</span>
+            <strong class="tabular">600,000+ sq·m</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest news / Use Case / Tech Blog (clova telemetry headings) -->
+    <section id="editorial" aria-label="CLOVA 뉴스 및 기술 블로그">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <h2 style="font-size:24px;font-weight:800;margin:0;">Latest news · Use Case · Tech Blog</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">clova.ai 실측 정보 구조 반영 · 예시 데이터</span>
+      </div>
+
+      <div class="cards-3">
+        <article class="news-card">
+          <div>
+            <span class="cat-pill">Latest news</span>
+            <h3 style="font-size:18px;font-weight:700;margin:12px 0 8px;">한국어 멀티모달 비전 엔진 차세대 업데이트 공개</h3>
+            <p style="color:var(--ink-muted);margin:0;">표·도표·한글 영수증 OCR 인식률을 대폭 끌어올린 문서 이해 파이프라인을 소개합니다.</p>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--ink-muted);">2026.11 · AI Research</span>
+        </article>
+
+        <article class="news-card">
+          <div>
+            <span class="cat-pill">Use Case</span>
+            <h3 style="font-size:18px;font-weight:700;margin:12px 0 8px;">금융권 약관 비교·심사 자동화 에이전트 구축 사례</h3>
+            <p style="color:var(--ink-muted);margin:0;">금감원 표준 약관과 사내 규정을 대조해 심사 리드타임을 단축한 구축 아키텍처입니다.</p>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--ink-muted);">도입 기업 평균 응답 62% 단축 (예시)</span>
+        </article>
+
+        <article class="news-card">
+          <div>
+            <span class="cat-pill">Tech Blog</span>
+            <h3 style="font-size:18px;font-weight:700;margin:12px 0 8px;">한국어 토크나이저 압축률 개선과 추론 비용 절감기</h3>
+            <p style="color:var(--ink-muted);margin:0;">음절·형태소 혼합 토크나이징으로 동일 문장 대비 토큰 소모를 28% 줄인 엔지니어링 노트입니다.</p>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--ink-muted);">CLOVA Engineering · 8 min read</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="naver-footer" id="footer">
+    <div class="footer-inner">
+      <span>© NAVER CLOVA · HyperCLOVA X Design Reference (kr-saas-naver) · 예시 데이터</span>
+      <span class="tabular">#03C75A / #008F76 Naver Green · #0085FF / #0147B5 / #6842FF CLOVA Spectrum · NanumSquareNeo</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileMenuBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      var MODELS = {
+        hcx003: {
+          name: 'HCX-003 (Flagship)',
+          spec: 'HCX-003 · 128K Context',
+          latency: '412 ms',
+          speed: '68.4 tok/s',
+          scores: [
+            { label: 'KMMLU (한국어 전문 지식)', val: 84.2, note: '법률·행정·의학 45개 과목' },
+            { label: 'KoBEST (문맥 추론)', val: 91.5, note: '감정·인과·대조 추론' },
+            { label: '한국어 RAG 근거 정확도', val: 94.1, note: '사내 규정 인용 환각 억제' },
+            { label: 'Tool Calling / JSON 준수율', val: 96.8, note: '엔터프라이즈 API 스키마' }
+          ]
+        },
+        dash002: {
+          name: 'HCX-DASH-002 (Fast)',
+          spec: 'HCX-DASH-002 · Low Latency',
+          latency: '148 ms',
+          speed: '94.6 tok/s',
+          scores: [
+            { label: 'KMMLU (한국어 전문 지식)', val: 76.8, note: '경량 고효율 추론' },
+            { label: 'KoBEST (문맥 추론)', val: 86.4, note: '실시간 상담 분류 최적화' },
+            { label: '한국어 RAG 근거 정확도', val: 89.7, note: '고속 검색 증강 응답' },
+            { label: 'Tool Calling / JSON 준수율', val: 93.2, note: '분류·라우팅 자동화' }
+          ]
+        },
+        vision: {
+          name: 'HCX-Vision (Multimodal)',
+          spec: 'HCX-Vision · Document & Image',
+          latency: '520 ms',
+          speed: '54.0 tok/s',
+          scores: [
+            { label: '한글 표·영수증 OCR 정확도', val: 95.4, note: '복합 문서 레이아웃 파싱' },
+            { label: '차트·도표 질의응답', val: 89.2, note: '재무제표 수치 추출' },
+            { label: '한국어 RAG 근거 정확도', val: 92.6, note: '이미지+텍스트 멀티모달 검색' },
+            { label: 'Tool Calling / JSON 준수율', val: 94.5, note: '구조화 데이터 변환' }
+          ]
+        }
+      };
+
+      var PRESETS = {
+        legal: {
+          prompt: 'SaaS B2B 공급 계약서 제14조(데이터 주권 및 파기 의무)의 핵심 의무 사항과 발주사 리스크 3가지를 조목조목 요약해 주세요.',
+          out: '1) 데이터 국내 저장 의무: 모든 고객 원천 데이터는 대한민국 리전 내 전용 스토리지에 보관합니다.\n2) 계약 종료 후 파기 기한: 해지 통보일로부터 영업일 기준 5일 이내 복구 불가 방식으로 완전 파기합니다.\n3) 하도급 통지 리스크: 제3자 클라우드 위탁 시 사전 서면 동의 누락 여부에 대한 위약벌 조항을 재검토해야 합니다.'
+        },
+        civil: {
+          prompt: '주민센터 복합 민원 접수 텍스트("도로 파손 신고 및 가로등 점멸 민원 동시 접수")를 담당 부서 코드와 우선순위로 JSON 분류해 주세요.',
+          out: '{\n  "primary_dept": "도로관리과 (RD-02)",\n  "secondary_dept": "도시안전조명팀 (LT-04)",\n  "priority": "HIGH (야간 보행 안전)",\n  "sla_target_hours": 24\n}'
+        },
+        commerce: {
+          prompt: '스마트스토어 겨울 아우터 리뷰 120건에서 반복 언급되는 사이즈감, 보온성, 배송 만족도를 3줄로 정량 요약해 주세요.',
+          out: '• 사이즈감: 정사이즈 착용 추천 비율 78% (어깨 라인 여유 있음)\n• 보온성: 영하권 체감 보온 만족도 4.8/5.0, 목 카라 방풍 설계 호평\n• 배송·포장: 당일 출고율 94%, 박스 구김 관련 개선 요청 4건'
+        }
+      };
+
+      var activeModel = 'hcx003';
+      var activePreset = 'legal';
+
+      var activeModelSpec = document.getElementById('activeModelSpec');
+      var promptInput = document.getElementById('promptInput');
+      var outModelName = document.getElementById('outModelName');
+      var outMetrics = document.getElementById('outMetrics');
+      var outBody = document.getElementById('outBody');
+      var benchList = document.getElementById('benchList');
+
+      function renderBenchmarks() {
+        var m = MODELS[activeModel];
+        activeModelSpec.textContent = m.spec;
+        outModelName.textContent = m.name + ' · 한국어 추론 엔진';
+        outMetrics.textContent = '지연 ' + m.latency + ' · ' + m.speed + ' · 예시 데이터';
+
+        benchList.innerHTML = m.scores.map(function (s) {
+          return (
+            '<div>' +
+              '<div class="bench-row-head">' +
+                '<span>' + s.label + '</span>' +
+                '<span class="tabular" style="color:var(--clova-blue);">' + s.val.toFixed(1) + '%</span>' +
+              '</div>' +
+              '<div class="bar-track">' +
+                '<div class="bar-hcx" style="width:' + s.val + '%;"></div>' +
+              '</div>' +
+              '<div class="bar-sub">' + s.note + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.model-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeModel = tab.getAttribute('data-model');
+          document.querySelectorAll('.model-tab').forEach(function (t) {
+            var on = t.getAttribute('data-model') === activeModel;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          renderBenchmarks();
+        });
+      });
+
+      document.querySelectorAll('.preset-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activePreset = chip.getAttribute('data-preset');
+          document.querySelectorAll('.preset-chip').forEach(function (c) {
+            c.classList.toggle('is-active', c.getAttribute('data-preset') === activePreset);
+          });
+          promptInput.value = PRESETS[activePreset].prompt;
+          outBody.textContent = PRESETS[activePreset].out;
+        });
+      });
+
+      document.getElementById('studioForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var q = promptInput.value.trim();
+        var m = MODELS[activeModel];
+        outModelName.textContent = m.name + ' · 실시간 추론 완료';
+        outMetrics.textContent = '지연 ' + m.latency + ' · ' + m.speed + ' · 예시 데이터';
+        if (q === PRESETS[activePreset].prompt) {
+          outBody.textContent = PRESETS[activePreset].out;
+        } else {
+          outBody.textContent = '[추론 요약 — ' + m.name + ']\n요청 문맥("' + q.slice(0, 48) + '...")에 대해 한국어 규정·문맥 정합성 검증을 완료했습니다.\n• 핵심 엔티티 추출 완료 (안전 필터 통과 · 예시 데이터)';
+        }
+      });
+
+      renderBenchmarks();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

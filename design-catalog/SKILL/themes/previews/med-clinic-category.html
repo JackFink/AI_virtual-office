@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #FFFFFF;
       --bg-subtle: #F0FDFA;
@@ -67,6 +66,11 @@
     .web-col { display: flex; flex-direction: column; gap: 24px; }
     .med-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 24px; }
     .med-panel { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 22px; }
+    .med-media-card { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .med-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .med-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .med-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
     .hero-2col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; }
     .kpi-4col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
@@ -79,6 +83,7 @@
     .med-input { width: 100%; height: 46px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-btn); background-color: var(--bg-base); color: var(--text-main); }
     .sk { height: 18px; background-color: var(--bg-panel); border-radius: 6px; width: 100%; }
     .mobile-shell { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .m-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-panel); display: flex; flex-direction: column; }
     .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #0F172A; color: #FFFFFF; border-radius: 8px; padding: 12px 18px; font-size: 13px; font-weight: 600; display: none; }
     .toast.is-show { display: block; }
 
@@ -88,6 +93,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="helpline-bar">
@@ -119,7 +125,10 @@
   <main class="stage-wrap">
     <div class="web-col">
       <section class="med-card" style="display:flex;flex-direction:column;gap:14px;" aria-label="진료과 및 증상 검색">
-        <h1 style="font-size:26px;font-weight:800;">진료과 · 전문 의료진 찾기</h1>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h1 style="font-size:26px;font-weight:800;">진료과 · 전문 의료진 찾기</h1>
+          <span style="font-size:12px;color:var(--text-muted);">전담 전문의 협진 · 6개 특화 클리닉</span>
+        </div>
         <input id="qInput" type="search" class="med-input" placeholder="증상 또는 진료과 입력 (예: 내시경, 심전도, 두통, 종합검진)" aria-label="진료과 검색" />
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div class="pill-bar" role="group" aria-label="센터 분류">
@@ -139,11 +148,43 @@
       <section id="mount" aria-live="polite"></section>
     </div>
     <aside class="mobile-shell" aria-label="모바일 진료과 목록">
-      <div style="padding:12px 16px;background:#0F766E;color:#FFFFFF;font-weight:700;">진료과 빠른 선택</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <a href="./med-clinic-detail.html?view=mobile&id=checkup-premium" class="med-btn med-btn-primary" style="width:100%;">정밀 종합검진센터 ›</a>
-        <a href="./med-clinic-detail.html?view=mobile&id=cardio-center" class="med-btn" style="width:100%;">심뇌혈관 예방센터 ›</a>
-        <a href="./med-clinic-company.html?view=mobile" class="med-btn" style="width:100%;">병원소개 · 위치 ›</a>
+      <div style="padding:12px 16px;background:#0F766E;color:#FFFFFF;font-weight:700;display:flex;justify-content:space-between;">
+        <span>진료과 빠른 선택</span>
+        <span style="font-size:12px;">6 CENTERS</span>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <article class="m-card">
+          <img src="./img/med-diagnostic-suite.jpg" alt="정밀 종합검진센터 영상 진단실" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;font-weight:700;color:var(--primary);">종합건강검진센터</span>
+            <strong style="font-size:16px;">정밀 종합검진센터 ›</strong>
+            <a href="./med-clinic-detail.html?view=mobile&id=checkup-premium" class="med-btn med-btn-primary" style="width:100%;margin-top:4px;">검진 상세 예약 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/med-clinic-lobby.jpg" alt="심뇌혈관 예방센터 외래 상담 라운지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;font-weight:700;color:var(--primary);">순환기내과 협진</span>
+            <strong style="font-size:16px;">심뇌혈관 예방센터</strong>
+            <a href="./med-clinic-detail.html?view=mobile&id=cardio-center" class="med-btn" style="width:100%;margin-top:4px;">클리닉 안내 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — 모바일 사전 문진 및 원격 결과 상담 태블릿" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--text-muted);">사전 문진·원격 상담 (AI 생성 이미지)</span>
+            <strong style="font-size:16px;">스마트 당일 판독 브리핑</strong>
+            <a href="./med-clinic-detail.html?view=mobile&id=checkup-premium" class="med-btn" style="width:100%;margin-top:4px;">프로그램 보기 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — 스마트 링 기반 생체신호·수면 리듬 회복 추적" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--text-muted);">웨어러블 생체 추적 (AI 생성 이미지)</span>
+            <strong style="font-size:16px;">병원소개 · 재활센터 안내</strong>
+            <a href="./med-clinic-company.html?view=mobile" class="med-btn" style="width:100%;margin-top:4px;">병원소개 · 위치 ›</a>
+          </div>
+        </article>
       </div>
     </aside>
   </main>
@@ -167,19 +208,19 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const LIST = [
-        { id: "checkup-premium", cat: "checkup", dept: "종합건강검진센터", doc: "정민우 센터장", sub: "당일 수면 위·대장내시경 및 저선량 정밀 영상 검진", sched: "월~토 오전 진료" },
-        { id: "cardio-center", cat: "internal", dept: "심뇌혈관·순환기내과", doc: "이수진 전문의", sub: "심장초음파, 경동맥초음파, 고혈압·부정맥 정밀 관리", sched: "월·화·목·금 전일" },
-        { id: "checkup-premium", cat: "internal", dept: "소화기·내분비내과", doc: "김도현 수석원장", sub: "소화기 질환, 당뇨·갑상선 대사질환 맞춤 치료", sched: "월~금 전일 / 토 오전" },
-        { id: "spine-rehab", cat: "rehab", dept: "척추·관절 재활클리닉", doc: "한재원 원장", sub: "비수술 도수·체외충격파 치료 및 자세 교정 재활", sched: "월·수·금 야간진료" },
-        { id: "cardio-center", cat: "checkup", dept: "뇌신경·두통 클리닉", doc: "박지영 전문의", sub: "만성 편두통, 어지럼증, 수면다원검사 협진", sched: "화·목·토 진료" },
-        { id: "spine-rehab", cat: "rehab", dept: "스포츠의학·통증센터", doc: "최윤석 전문의", sub: "초음파 유도 주사치료 및 수술 후 기능 회복 프로그램", sched: "월~금 전일" }
+        { id: "checkup-premium", cat: "checkup", dept: "종합건강검진센터", doc: "정민우 센터장", sub: "당일 수면 위·대장내시경 및 저선량 정밀 영상 검진", sched: "월~토 오전 진료", img: "./img/med-diagnostic-suite.jpg", cap: "저선량 정밀 영상 진단실 전경" },
+        { id: "cardio-center", cat: "internal", dept: "심뇌혈관·순환기내과", doc: "이수진 전문의", sub: "심장초음파, 경동맥초음파, 고혈압·부정맥 정밀 관리", sched: "월·화·목·금 전일", img: "./img/med-clinic-lobby.jpg", cap: "외래 협진 상담 라운지" },
+        { id: "checkup-premium", cat: "internal", dept: "소화기·내분비내과", doc: "김도현 수석원장", sub: "소화기 질환, 당뇨·갑상선 대사질환 맞춤 데이터 추적 치료", sched: "월~금 전일 / 토 오전", img: "./img/gen-telemed-tablet.jpg", cap: "모바일 사전 문진·결과 리포트 연동 (AI 생성 이미지)" },
+        { id: "spine-rehab", cat: "rehab", dept: "척추·관절 재활클리닉", doc: "한재원 원장", sub: "비수술 도수·체외충격파 치료 및 생체리듬 기반 자세 교정 재활", sched: "월·수·금 야간진료", img: "./img/gen-wellness-smart-ring.jpg", cap: "회복기 수면·심박변이도 추적 케어 (AI 생성 이미지)" },
+        { id: "cardio-center", cat: "checkup", dept: "뇌신경·두통 클리닉", doc: "박지영 전문의", sub: "만성 편두통, 어지럼증, 수면다원검사 협진", sched: "화·목·토 진료", img: "./img/med-diagnostic-suite.jpg", cap: "정밀 뇌혈류·신경계 영상 판독실" },
+        { id: "spine-rehab", cat: "rehab", dept: "스포츠의학·통증센터", doc: "최윤석 전문의", sub: "초음파 유도 주사치료 및 수술 후 기능 회복 프로그램", sched: "월~금 전일", img: "./img/med-clinic-lobby.jpg", cap: "1:1 재활 상담 및 회복 라운지" }
       ];
       let curCat = "all", curQ = "", curSt = "ready";
       const mount = document.getElementById("mount");
       const qInput = document.getElementById("qInput");
       function render() {
         if (curSt === "loading") {
-          mount.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="med-panel"><div class="sk" style="width:50%;margin-bottom:10px;"></div><div class="sk" style="height:24px;margin-bottom:10px;"></div><div class="sk"></div></div>`).join("")}</div>`;
+          mount.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="med-panel"><div class="sk" style="height:140px;margin-bottom:14px;"></div><div class="sk" style="width:50%;margin-bottom:10px;"></div><div class="sk" style="height:24px;margin-bottom:10px;"></div><div class="sk"></div></div>`).join("")}</div>`;
           return;
         }
         if (curSt === "error") {
@@ -193,7 +234,22 @@
           document.getElementById("resetBtn").addEventListener("click", () => { curCat = "all"; curQ = ""; curSt = "ready"; qInput.value = ""; render(); });
           return;
         }
-        mount.innerHTML = `<div class="grid-3col">${items.map((x) => `<article class="med-panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;"><div><span style="font-size:12px;font-weight:700;color:var(--primary);">${x.dept}</span><h2 style="font-size:19px;font-weight:800;margin-top:4px;">${x.doc} (시안 예시)</h2><p style="font-size:14px;color:var(--text-muted);margin-top:6px;">${x.sub}</p></div><div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:var(--text-muted);">${x.sched}</span><a href="./med-clinic-detail.html?id=${x.id}" class="med-btn med-btn-primary" style="padding:0 14px;">예약·상세 ›</a></div></article>`).join("")}</div>`;
+        mount.innerHTML = `<div class="grid-3col">${items.map((x) => `
+          <article class="med-media-card">
+            <div>
+              <img src="${x.img}" alt="${x.dept} — ${x.cap}" class="med-thumb" loading="lazy" />
+              <div class="med-body">
+                <span style="font-size:11px;color:var(--text-muted);">${x.cap}</span>
+                <span style="font-size:12px;font-weight:700;color:var(--primary);">${x.dept}</span>
+                <h2 style="font-size:19px;font-weight:800;">${x.doc} (시안 예시)</h2>
+                <p style="font-size:14px;color:var(--text-muted);">${x.sub}</p>
+              </div>
+            </div>
+            <div class="med-foot">
+              <span style="font-size:12px;color:var(--text-muted);">${x.sched}</span>
+              <a href="./med-clinic-detail.html?id=${x.id}" class="med-btn med-btn-primary" style="padding:0 14px;">예약·상세 ›</a>
+            </div>
+          </article>`).join("")}</div>`;
       }
       document.querySelectorAll(".f-btn").forEach((b) => b.addEventListener("click", () => { curCat = b.dataset.cat; curSt = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
       document.querySelectorAll(".st-btn").forEach((b) => b.addEventListener("click", () => { curSt = b.dataset.st; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
@@ -302,6 +358,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company, Safeguarding &amp; Trust — Mercury</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #5266eb;
+      --periwinkle: #9cb4e8;
+      --obsidian: #19191b;
+      --obsidian-raised: #202026;
+      --obsidian-border: rgba(255, 255, 255, 0.1);
+      --ivory: #f7f7fa;
+      --ivory-card: #ffffff;
+      --ivory-border: #e1e2ea;
+      --ink-dark: #28253b;
+      --ink-dark-muted: #554e7b;
+      --on-dark: #ededf3;
+      --fog: #b6b6c2;
+    }
+    html[data-mode="light"] {
+      --obsidian: #f7f7fa;
+      --obsidian-raised: #ffffff;
+      --obsidian-border: #e1e2ea;
+      --on-dark: #19191b;
+      --fog: #5c5c6b;
+      --ivory: #19191b;
+      --ivory-card: #222229;
+      --ivory-border: rgba(255, 255, 255, 0.12);
+      --ink-dark: #ededf3;
+      --ink-dark-muted: #b6b6c2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--obsidian);
+      color: var(--on-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      font-weight: 400;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .top-nav {
+      height: 72px;
+      border-bottom: 1px solid var(--obsidian-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .mercury-orb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--on-dark);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { font-size: 14px; color: var(--fog); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-dark); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-glass {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--obsidian-border);
+      background: rgba(156, 180, 232, 0.14);
+      color: var(--on-dark);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .btn-indigo {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid var(--obsidian-border);
+      background: var(--obsidian-raised);
+      color: var(--on-dark);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      border: 1px solid var(--obsidian-border);
+      background: var(--obsidian-raised);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 10px 0;
+      gap: 10px;
+    }
+    .mobile-drawer.open { display: grid; }
+
+    .hero-section { padding: 56px 0 64px; }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--periwinkle);
+      margin-bottom: 12px;
+    }
+    h1.arcadia-display {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 4.2vw, 52px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+    }
+    .hero-copy { margin: 0; font-size: 16px; font-weight: 300; color: var(--fog); max-width: 54ch; }
+    .mission-fig {
+      margin: 0;
+      border: 1px solid var(--obsidian-border);
+      border-radius: 14px;
+      background: var(--obsidian-raised);
+      overflow: hidden;
+    }
+    .mission-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .mission-fig figcaption {
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--fog);
+      border-top: 1px solid var(--obsidian-border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-4 {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      border: 1px solid var(--obsidian-border);
+      background: var(--obsidian-raised);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .kpi-val { font-size: 32px; font-weight: 400; }
+    .kpi-lbl { font-size: 12px; color: var(--fog); margin-top: 4px; }
+
+    .ivory-band {
+      background: var(--ivory);
+      color: var(--ink-dark);
+      border-top: 1px solid var(--obsidian-border);
+      padding: 72px 0;
+    }
+    .gallery-3 {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .craft-card {
+      background: var(--ivory-card);
+      border: 1px solid var(--ivory-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .craft-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--ivory-border); }
+    .craft-body { padding: 20px; display: grid; gap: 6px; }
+    .craft-cap { font-size: 11px; font-weight: 500; color: var(--primary); }
+    .craft-body h3 { margin: 0; font-size: 18px; font-weight: 500; }
+    .craft-body p { margin: 0; font-size: 14px; color: var(--ink-dark-muted); }
+
+    .ledger-card {
+      margin-top: 44px;
+      background: var(--ivory-card);
+      border: 1px solid var(--ivory-border);
+      border-radius: 12px;
+      padding: 28px;
+      overflow-x: auto;
+    }
+    .ledger-table { width: 100%; border-collapse: collapse; min-width: 560px; margin-top: 12px; }
+    .ledger-table th, .ledger-table td { padding: 13px 12px; border-bottom: 1px solid var(--ivory-border); text-align: left; font-size: 14px; }
+    .ledger-table th { color: var(--ink-dark-muted); font-weight: 500; width: 220px; }
+    .ledger-table tr:last-child th, .ledger-table tr:last-child td { border-bottom: none; }
+
+    .site-footer {
+      border-top: 1px solid var(--obsidian-border);
+      padding: 36px 0;
+      font-size: 12px;
+      color: var(--fog);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .mission-grid, .gallery-3 { grid-template-columns: 1fr; }
+      .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .nav-links, .nav-actions .btn-glass { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="container top-nav">
+    <div class="nav-left">
+      <a href="./gl-fin-mercury.html" class="brand-lockup"><span class="mercury-orb">M</span>MERCURY</a>
+      <ul class="nav-links" aria-label="Primary Navigation">
+        <li><a href="./gl-fin-mercury.html">홈</a></li>
+        <li><a href="./gl-fin-mercury-category.html">상품·서비스</a></li>
+        <li><a href="./gl-fin-mercury-detail.html">트레저리·카드 상세</a></li>
+        <li><a href="./gl-fin-mercury-company.html" aria-current="page">회사·신뢰</a></li>
+      </ul>
+    </div>
+    <div class="nav-actions">
+      <a href="./gl-fin-mercury-category.html" class="btn-glass">Products</a>
+      <a href="./gl-fin-mercury-detail.html" class="btn-indigo">Open account</a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-fin-mercury.html">홈 (Overview)</a>
+      <a href="./gl-fin-mercury-category.html">상품·서비스 목록</a>
+      <a href="./gl-fin-mercury-detail.html">트레저리·카드 상세</a>
+      <a href="./gl-fin-mercury-company.html">회사·신뢰 소개</a>
+    </nav>
+  </div>
+
+  <section class="hero-section">
+    <div class="container">
+      <div class="mission-grid">
+        <div>
+          <div class="eyebrow">Obsidian Precision &amp; Partner Custody</div>
+          <h1 class="arcadia-display">A quiet, high-clarity financial partner for ambitious builders</h1>
+          <p class="hero-copy">
+            샌프란시스코 본사를 중심으로 200,000+ 스타트업과 혁신 기업에게 스윕 기반 FDIC 예금 보호, 듀얼 승인 거버넌스, 그리고 소프트웨어 장인정신이 담긴 뱅킹 경험을 제공합니다. (Sample dataset)
+          </p>
+        </div>
+        <figure class="mission-fig">
+          <img src="./img/gen-startup-glass-prism.jpg" alt="Mercury 샌프란시스코 본사 프리즘 아키텍처 콘셉트 (AI 생성 이미지)" />
+          <figcaption>
+            <span>AI 생성 이미지 · San Francisco Mission St HQ Concept</span>
+            <span>Sample dataset</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="kpi-4 tnum">
+        <div class="kpi-card">
+          <div class="kpi-val">200K+</div>
+          <div class="kpi-lbl">Startups &amp; businesses onboarded (예시 데이터)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">$5M+</div>
+          <div class="kpi-lbl">FDIC sweep coverage via partner banks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">5.19%</div>
+          <div class="kpi-lbl">Mercury Treasury net APY (Sample)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">SOC 2</div>
+          <div class="kpi-lbl">Type II continuous security assurance</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="ivory-band">
+    <div class="container">
+      <h2 style="margin:0 0 8px;font-size:clamp(26px,3.2vw,38px);font-weight:400;">Campus, Security &amp; Craft</h2>
+      <p style="margin:0;font-size:15px;color:var(--ink-dark-muted);max-width:56ch;">
+        파트너 은행 스윕 구조와 암호화 원장, 그리고 절제된 타이포그래피로 완성된 엔지니어링 품질 기준입니다.
+      </p>
+
+      <div class="gallery-3">
+        <article class="craft-card">
+          <img src="./img/bench-ai-venture-campus.jpg" alt="Mercury 샌프란시스코 및 뉴욕 글로벌 캠퍼스" />
+          <div class="craft-body">
+            <span class="craft-cap">San Francisco · Portland · NYC</span>
+            <h3>Founder-aligned product studio</h3>
+            <p>프라이빗 뱅킹의 신뢰감과 모던 소프트웨어의 속도를 결합한 금융 인터페이스를 설계합니다.</p>
+          </div>
+        </article>
+
+        <article class="craft-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="Mercury 멀티리전 암호화 원장 및 스윕 인프라" />
+          <div class="craft-body">
+            <span class="craft-cap">SOC 2 Type II &amp; FIDO2</span>
+            <h3>Zero-trust ledger architecture</h3>
+            <p>모든 송금 승인과 API 토큰은 하드웨어 보안 키(Passkey/WebAuthn)와 이상 징후 감지로 보호됩니다.</p>
+          </div>
+        </article>
+
+        <article class="craft-card">
+          <img src="./img/gen-modern-hr-collaboration.jpg" alt="Mercury 리스크 심사 및 스타트업 전담 지원 팀 (AI 생성 이미지)" />
+          <div class="craft-body">
+            <span class="craft-cap">AI 생성 이미지 · Dedicated Support</span>
+            <h3>Precision onboarding &amp; risk review</h3>
+            <p>미국 법인(C-Corp/LLC) 설립 직후의 초기 스타트업도 명확한 심사 기준으로 빠르게 계좌를 개설합니다.</p>
+          </div>
+        </article>
+      </div>
+
+      <section class="ledger-card" aria-label="Custody and compliance ledger">
+        <h2 style="margin:0 0 6px;font-size:22px;font-weight:400;">Partner Custody &amp; Security Ledger (Sample dataset · 예시 데이터)</h2>
+        <table class="ledger-table tnum">
+          <tbody>
+            <tr><th scope="row">Entity Profile</th><td>Mercury Technologies, Inc. (Financial Technology Company)</td></tr>
+            <tr><th scope="row">Partner Banks</th><td>Choice Financial Group · Column N.A. · Evolve Bank &amp; Trust (Members FDIC)</td></tr>
+            <tr><th scope="row">Treasury Custodian</th><td>Apex Clearing Corp. · Vanguard / Morgan Stanley U.S. Treasury Funds</td></tr>
+            <tr><th scope="row">Security Assurance</th><td class="mono">SOC 2 Type II · PCI-DSS · Hardware Passkey Enforcement</td></tr>
+            <tr><th scope="row">Wire Safeguard</th><td>Configurable dual-control founder + CFO approval rules</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <div>MERCURY &middot; Precision Startup Banking Theme Preview</div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+      <a href="./gl-fin-mercury.html">홈 (Home)</a>
+      <a href="./gl-fin-mercury-category.html">상품·서비스</a>
+      <a href="./gl-fin-mercury-detail.html">트레저리·카드 상세</a>
+      <a href="./gl-fin-mercury-company.html">회사·신뢰</a>
+    </nav>
+    <div>All account figures &amp; wires are Sample dataset (예시 데이터)</div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

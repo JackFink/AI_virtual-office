@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oura Ring — Science Lab &amp; Clinical Validation (gl-hlth-oura)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sandstone: #f6f3ec;
+      --cream-paper: #f7f1e8;
+      --nocturnal: #1b2029;
+      --surface: #ffffff;
+      --ink: #1c1b1a;
+      --stone: #4a4741;
+      --ash: #838280;
+      --hairline: #e1dcd3;
+      --action-blue: #2a72de;
+      --gold: #af751b;
+      --page-bg: #f7f1e8;
+      --page-ink: #1c1b1a;
+      --card-bg: #ffffff;
+    }
+    html[data-mode="dark"] {
+      --page-bg: #1b2029;
+      --page-ink: #f6f3ec;
+      --card-bg: #232934;
+      --hairline: rgba(246, 243, 236, 0.14);
+      --stone: #d8d2c7;
+      --ash: #b7b3ab;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--page-bg); color: var(--page-ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .serif { font-family: "Newsreader", Georgia, serif; font-weight: 300; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+
+    .announce-bar {
+      background: var(--sandstone); color: #1c1b1a; text-align: center;
+      padding: 10px 16px; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; border-bottom: 1px solid #e1dcd3;
+    }
+    html[data-mode="dark"] .announce-bar { background: #141820; color: #f6f3ec; border-bottom-color: rgba(246, 243, 236, 0.12); }
+
+    .oura-nav { position: sticky; top: 0; z-index: 40; background: var(--page-bg); border-bottom: 1px solid var(--hairline); }
+    .nav-inner { max-width: 1360px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .wordmark { font-size: 20px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--stone); flex-shrink: 0; min-height: 44px; display: inline-flex; align-items: center; }
+    .nav-links { display: flex; align-items: center; gap: 26px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { font-size: 14px; color: var(--stone); white-space: nowrap; padding: 8px 0; border-bottom: 2px solid transparent; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--page-ink); border-bottom-color: var(--stone); font-weight: 600; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .mobile-menu-btn { display: none; min-height: 44px; border: 1px solid var(--hairline); border-radius: 9999px; padding: 8px 16px; font-size: 13px; }
+    .mobile-drawer { display: none; padding: 12px 20px 20px; border-top: 1px solid var(--hairline); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer a { display: flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--stone); border-bottom: 1px solid var(--hairline); }
+
+    .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 9999px; padding: 14px 28px; min-height: 48px; font-size: 15px; font-weight: 600; line-height: 1; border: 1px solid transparent; white-space: nowrap; }
+    .btn-primary-blue { background: var(--action-blue); color: #ffffff; }
+    .btn-stone-outline { background: transparent; color: var(--stone); border-color: var(--stone); }
+    .btn-sm { padding: 10px 18px; min-height: 44px; font-size: 14px; }
+
+    /* Mission Hero */
+    .mission-band { max-width: 1360px; margin: 0 auto; padding: 64px 32px 72px; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+    .hero-title { margin: 0 0 18px; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.08; }
+    .hero-lead { margin: 0 0 28px; font-size: 17px; line-height: 1.6; color: var(--stone); max-width: 48ch; }
+    .hero-frame { border-radius: 32px; overflow: hidden; border: 1px solid var(--hairline); background: var(--card-bg); }
+    .hero-frame img { width: 100%; height: 420px; object-fit: cover; }
+    .hero-cap { padding: 12px 20px; font-size: 12.5px; color: var(--ash); border-top: 1px solid var(--hairline); }
+
+    /* 3 Visual Lab & Craft Cards */
+    .spaces-band { background: var(--sandstone); color: #1c1b1a; padding: 76px 32px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+    html[data-mode="dark"] .spaces-band { background: #141820; color: #f6f3ec; }
+    .inner { max-width: 1360px; margin: 0 auto; }
+    .spaces-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+    .space-card { background: var(--card-bg); color: var(--page-ink); border: 1px solid var(--hairline); border-radius: 24px; overflow: hidden; min-width: 0; }
+    .space-card img { width: 100%; height: 230px; object-fit: cover; }
+    .ai-cap { padding: 8px 18px; font-size: 11.5px; color: var(--ash); border-bottom: 1px solid var(--hairline); }
+    .space-body { padding: 24px; }
+    .space-body h3 { margin: 6px 0 8px; font-size: 26px; line-height: 1.18; }
+    .space-body p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ash); }
+
+    /* Outcome Metrics Table */
+    .metrics-band { padding: 76px 32px; }
+    .table-wrap { overflow-x: auto; margin-top: 24px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--card-bg); }
+    .oura-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    .oura-table th, .oura-table td { padding: 16px 20px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14.5px; }
+    .oura-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ash); }
+
+    .oura-footer { background: var(--nocturnal); color: #ffffff; padding: 64px 32px 84px; }
+    .footer-grid { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); gap: 28px; }
+    .footer-col h4 { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #a8a5a0; }
+    .footer-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { font-size: 14px; color: #f6f3ec; }
+
+    @media (max-width: 1023px) {
+      .mission-band, .spaces-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .nav-links, .nav-right .btn-primary-blue { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .nav-inner, .mission-band, .spaces-band, .metrics-band, .oura-footer { padding-left: 16px; padding-right: 16px; }
+      .hero-frame img { height: 270px; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <div class="announce-bar">Oura Science · Oulu, Finland &amp; San Francisco · Sample dataset / 예시 데이터</div>
+
+  <header class="oura-nav">
+    <div class="nav-inner">
+      <a href="./gl-hlth-oura.html" class="wordmark">OURA</a>
+      <ul class="nav-links">
+        <li><a href="./gl-hlth-oura.html">Overview</a></li>
+        <li><a href="./gl-hlth-oura-category.html">Collection</a></li>
+        <li><a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4">Ring Studio</a></li>
+        <li><a href="./gl-hlth-oura-company.html" aria-current="page">Science Lab</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="./gl-hlth-oura-category.html" class="btn-pill btn-primary-blue btn-sm">Shop Collection</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-hlth-oura.html">Overview</a>
+      <a href="./gl-hlth-oura-category.html">Collection</a>
+      <a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4">Ring Studio</a>
+      <a href="./gl-hlth-oura-company.html">Science Lab</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="mission-band">
+      <div>
+        <div class="eyebrow">Oura Health · Founded in Oulu 2013</div>
+        <h1 class="hero-title serif">Quiet health technology built to <em>serve</em> your circadian rhythm.</h1>
+        <p class="hero-lead">
+          Oura pairs Finnish sensor engineering with academic sleep medicine—translating continuous nocturnal physiology into calm daily readiness without demanding your screen time.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="./gl-hlth-oura-category.html" class="btn-pill btn-primary-blue">Explore Ring Collection</a>
+          <a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4" class="btn-pill btn-stone-outline">Inspect Ring Studio</a>
+        </div>
+      </div>
+      <div class="hero-frame">
+        <img src="./img/stay-cliff-pool.jpg" alt="Calm Nordic-inspired coastal cliff pool reflecting quiet circadian recovery" />
+        <div class="hero-cap">Circadian recovery philosophy · Sample dataset / 예시 데이터</div>
+      </div>
+    </section>
+
+    <section class="spaces-band" aria-label="Oura Clinical and Engineering Spaces">
+      <div class="inner">
+        <div class="eyebrow">Research &amp; Hardware Craft · Sample dataset / 예시 데이터</div>
+        <h2 class="serif" style="margin:0;font-size:clamp(28px,3.4vw,44px);">Three Pillars of Oura Science</h2>
+
+        <div class="spaces-grid">
+          <article class="space-card">
+            <img src="./img/med-diagnostic-suite.jpg" alt="Oulu Biometric Validation Lab with polysomnography equipment" />
+            <div class="space-body">
+              <div class="eyebrow">01 · Clinical Lab</div>
+              <h3 class="serif">Oulu Sensor Validation Suite</h3>
+              <p>Continuous benchmarking of infrared PPG waveforms against hospital-grade 12-lead ECG and overnight polysomnography.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — Titanium PVD and DLC smart ring craft study" />
+            <div class="ai-cap">AI 생성 이미지 · Titanium PVD &amp; DLC Craft Study</div>
+            <div class="space-body">
+              <div class="eyebrow">02 · Materials</div>
+              <h3 class="serif">Titanium Milling &amp; PVD Studio</h3>
+              <p>Aerospace-grade titanium shells finished with scratch-resistant PVD and DLC layers over medical inner molding (AI 생성 이미지).</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/ed-ceramic-craft.jpg" alt="Quiet architectural research workspace and stoneware forms" />
+            <div class="space-body">
+              <div class="eyebrow">03 · Advisory</div>
+              <h3 class="serif">Medical &amp; Sleep Consortium</h3>
+              <p>Collaborations with university sleep clinics and women’s health researchers studying temperature and recovery patterns.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-band" aria-label="Research and Outcome Benchmarks">
+      <div class="inner">
+        <div class="eyebrow">Validation Ledger · Sample dataset / 예시 데이터</div>
+        <h2 class="serif" style="margin:0;font-size:clamp(28px,3.2vw,40px);">Clinical &amp; Research Benchmarks</h2>
+        <div class="table-wrap">
+          <table class="oura-table tabular">
+            <thead>
+              <tr>
+                <th>Biometric Metric</th>
+                <th>Reference Standard</th>
+                <th>Observed Accuracy</th>
+                <th>Sampling Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Resting Heart Rate (RHR)</strong></td>
+                <td>Medical-Grade Overnight ECG</td>
+                <td>99% correlation</td>
+                <td>Palmar digital artery infrared PPG</td>
+              </tr>
+              <tr>
+                <td><strong>Heart Rate Variability (HRV)</strong></td>
+                <td>5-Lead Clinical ECG</td>
+                <td>95% agreement</td>
+                <td>RMSSD nocturnal recovery window</td>
+              </tr>
+              <tr>
+                <td><strong>4-Stage Sleep Architecture</strong></td>
+                <td>Lab Polysomnography (PSG)</td>
+                <td>92% sensitivity</td>
+                <td>Wake, Light, Deep, and REM classification</td>
+              </tr>
+              <tr>
+                <td><strong>Skin Temperature Delta</strong></td>
+                <td>Calibrated NTC Reference</td>
+                <td>0.1 °C resolution</td>
+                <td>1-minute overnight baseline drift tracking</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="oura-footer">
+    <div class="footer-grid">
+      <div>
+        <div class="wordmark" style="color:#f6f3ec;margin-bottom:10px;">OURA</div>
+        <p style="margin:0;font-size:14px;color:#a8a5a0;line-height:1.5;">
+          Oura Ring research &amp; engineering overview. Sample dataset / 예시 데이터.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="./gl-hlth-oura.html">Overview</a></li>
+          <li><a href="./gl-hlth-oura-category.html">Collection</a></li>
+          <li><a href="./gl-hlth-oura-detail.html?item=oura-ring-gen4">Ring Studio</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Research</h4>
+        <ul>
+          <li><a href="./gl-hlth-oura-company.html">Science Lab</a></li>
+          <li><a href="./gl-hlth-oura-detail.html?item=sleep-staging-suite">Sleep Staging</a></li>
+          <li><a href="./gl-hlth-oura-detail.html?item=cardiovascular-age">Cardiovascular Age</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>System</h4>
+        <ul>
+          <li><a href="./gl-hlth-oura.html">gl-hlth-oura</a></li>
+          <li><a href="./gl-hlth-oura-category.html">All Editions</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

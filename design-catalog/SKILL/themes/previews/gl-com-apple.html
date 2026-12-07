@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple — Studio Hardware &amp; Configurator (gl-com-apple)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0066cc;
+      --primary-focus: #0071e3;
+      --primary-on-dark: #2997ff;
+      --ink: #1d1d1f;
+      --ink-muted-80: #333333;
+      --ink-muted-48: #7a7a7a;
+      --canvas: #ffffff;
+      --parchment: #f5f5f7;
+      --pearl: #fafafc;
+      --tile-dark-1: #272729;
+      --tile-dark-2: #2a2a2c;
+      --tile-dark-3: #252527;
+      --black: #000000;
+      --hairline: #e0e0e0;
+      --divider-soft: #f0f0f0;
+      --chip-translucent: rgba(210, 210, 215, 0.64);
+      --product-shadow: 3px 5px 30px 0 rgba(0, 0, 0, 0.22);
+      --subnav-bg: rgba(245, 245, 247, 0.82);
+      --subnav-border: rgba(0, 0, 0, 0.08);
+      --card-bg: #ffffff;
+      --tile-light-bg: #ffffff;
+      --tile-parchment-bg: #f5f5f7;
+      --footer-bg: #f5f5f7;
+      --footer-ink: #333333;
+      --footer-muted: #7a7a7a;
+    }
+
+    html[data-mode="dark"] {
+      --ink: #f5f5f7;
+      --ink-muted-80: #d2d2d7;
+      --ink-muted-48: #86868b;
+      --canvas: #121214;
+      --parchment: #1d1d1f;
+      --pearl: #272729;
+      --hairline: #333336;
+      --divider-soft: #2a2a2e;
+      --subnav-bg: rgba(29, 29, 31, 0.82);
+      --subnav-border: rgba(255, 255, 255, 0.12);
+      --card-bg: #1d1d1f;
+      --tile-light-bg: #161618;
+      --tile-parchment-bg: #1d1d1f;
+      --footer-bg: #1d1d1f;
+      --footer-ink: #d2d2d7;
+      --footer-muted: #86868b;
+      --primary: #0071e3;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      max-width: 100%;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+      font-feature-settings: "ss03";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Global Nav */
+    .global-nav {
+      background: var(--black);
+      color: #ffffff;
+      height: 44px;
+      width: 100%;
+      position: relative;
+      z-index: 40;
+    }
+
+    .global-nav-inner {
+      max-width: 1024px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.12px;
+      color: rgba(255, 255, 255, 0.86);
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.is-active {
+      color: #ffffff;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-icon-btn {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      padding: 0;
+      position: relative;
+    }
+
+    .nav-bag-count {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: var(--primary-focus);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-mobile-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: var(--black);
+      color: #ffffff;
+      padding: 12px 24px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer a {
+      display: block;
+      padding: 12px 0;
+      font-size: 17px;
+      font-weight: 400;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f5f5f7;
+    }
+
+    /* Frosted Sub-Nav */
+    .sub-nav {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      height: 52px;
+      background: var(--subnav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--subnav-border);
+    }
+
+    .sub-nav-inner {
+      max-width: 1024px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sub-nav-title {
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.19;
+      letter-spacing: 0.231px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .sub-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .sub-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .sub-nav-links a {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted-80);
+      white-space: nowrap;
+    }
+
+    .sub-nav-links a:hover {
+      color: var(--primary);
+    }
+
+    /* Buttons (Single Action Blue Grammar) */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 9999px;
+      padding: 11px 22px;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.374px;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn:focus-visible {
+      outline: 2px solid var(--primary-focus);
+      outline-offset: 2px;
+    }
+
+    .pill-btn-primary {
+      background: var(--primary-focus);
+      color: #ffffff;
+      border-color: var(--primary-focus);
+    }
+
+    .pill-btn-ghost {
+      background: transparent;
+      color: var(--primary-focus);
+      border-color: var(--primary-focus);
+    }
+
+    .pill-btn-ghost-on-dark {
+      background: transparent;
+      color: var(--primary-on-dark);
+      border-color: var(--primary-on-dark);
+    }
+
+    .pill-btn-compact {
+      padding: 7px 14px;
+      font-size: 12px;
+      letter-spacing: -0.12px;
+    }
+
+    /* Theatrical Full-Bleed Hardware Tiles */
+    .tile-band {
+      width: 100%;
+      padding: 76px 24px 0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .tile-band--black {
+      background: var(--black);
+      color: #ffffff;
+    }
+
+    .tile-band--parchment {
+      background: var(--tile-parchment-bg);
+      color: var(--ink);
+    }
+
+    .tile-band--light {
+      background: var(--tile-light-bg);
+      color: var(--ink);
+    }
+
+    .tile-band--dark1 {
+      background: var(--tile-dark-1);
+      color: #ffffff;
+    }
+
+    .tile-band--dark2 {
+      background: var(--tile-dark-2);
+      color: #ffffff;
+    }
+
+    .tile-copy {
+      max-width: 720px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-display {
+      margin: 0 0 10px;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 1.07;
+      letter-spacing: -0.025em;
+    }
+
+    .display-lg {
+      margin: 0 0 8px;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+    }
+
+    .tile-lead {
+      margin: 0 0 22px;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.18;
+      letter-spacing: 0.007em;
+    }
+
+    .tile-band--black .tile-lead,
+    .tile-band--dark1 .tile-lead,
+    .tile-band--dark2 .tile-lead {
+      color: #cccccc;
+    }
+
+    .tile-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tile-stage {
+      max-width: 1080px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .tile-stage img {
+      width: 100%;
+      height: 460px;
+      object-fit: cover;
+      object-position: center;
+      margin: 0 auto;
+    }
+
+    .tile-stage--floating {
+      padding-bottom: 64px;
+    }
+
+    .tile-stage--floating img {
+      max-width: 780px;
+      height: 420px;
+      border-radius: 8px;
+      box-shadow: var(--product-shadow);
+    }
+
+    /* Interactive Configurator Section */
+    .config-section {
+      background: var(--canvas);
+      color: var(--ink);
+      padding: 80px 24px 88px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .config-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .config-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+
+    .config-eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted-48);
+      margin-bottom: 6px;
+      letter-spacing: -0.224px;
+    }
+
+    .config-title {
+      margin: 0;
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+    }
+
+    .sample-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--parchment);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--ink-muted-80);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .config-stage-sticky {
+      position: sticky;
+      top: 76px;
+      background: var(--parchment);
+      border-radius: 18px;
+      padding: 28px;
+      border: 1px solid var(--hairline);
+    }
+
+    .config-image-frame {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--canvas);
+    }
+
+    .config-image-frame img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+      box-shadow: var(--product-shadow);
+      transition: transform 0.35s ease, filter 0.3s ease;
+    }
+
+    .config-stage-meta {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .config-stage-caption {
+      font-size: 14px;
+      color: var(--ink-muted-80);
+      letter-spacing: -0.224px;
+    }
+
+    .finish-pill-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--card-bg);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+
+    .config-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    .step-block {
+      min-width: 0;
+    }
+
+    .step-heading {
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.24;
+      letter-spacing: 0.01em;
+      margin: 0 0 14px;
+    }
+
+    .step-heading span {
+      color: var(--ink-muted-48);
+      font-weight: 400;
+    }
+
+    .model-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .utility-choice {
+      width: 100%;
+      text-align: left;
+      background: var(--card-bg);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease;
+    }
+
+    .utility-choice.is-selected {
+      border: 2px solid var(--primary-focus);
+      padding: 17px 19px;
+    }
+
+    .utility-choice-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.374px;
+      margin-bottom: 4px;
+    }
+
+    .utility-choice-sub {
+      font-size: 14px;
+      color: var(--ink-muted-48);
+      letter-spacing: -0.224px;
+    }
+
+    .utility-choice-price {
+      font-size: 17px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .finish-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .option-chip {
+      background: var(--card-bg);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.224px;
+      min-width: 0;
+    }
+
+    .option-chip.is-selected {
+      border: 2px solid var(--primary-focus);
+      padding: 11px 15px;
+      font-weight: 600;
+    }
+
+    .storage-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .storage-chip {
+      background: var(--card-bg);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      letter-spacing: -0.224px;
+    }
+
+    .storage-chip.is-selected {
+      border: 2px solid var(--primary-focus);
+      padding: 13px 17px;
+    }
+
+    .storage-chip strong {
+      font-weight: 600;
+    }
+
+    .summary-box {
+      background: var(--parchment);
+      border-radius: 18px;
+      padding: 24px;
+      border: 1px solid var(--hairline);
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .summary-price {
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.374px;
+    }
+
+    .summary-installment {
+      font-size: 14px;
+      color: var(--ink-muted-48);
+      margin-bottom: 18px;
+      line-height: 1.43;
+    }
+
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bag-feedback {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--primary);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    /* Two-Up Dark Grid */
+    .split-tiles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .split-tile {
+      padding: 72px 32px 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .split-tile--1 {
+      background: var(--tile-dark-1);
+      color: #ffffff;
+    }
+
+    .split-tile--2 {
+      background: var(--tile-dark-2);
+      color: #ffffff;
+    }
+
+    .split-tile img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      margin-top: 32px;
+      border-radius: 8px 8px 0 0;
+    }
+
+    /* Environment Editorial Band */
+    .env-band {
+      background: var(--black);
+      color: #ffffff;
+      padding: 80px 24px;
+      text-align: center;
+    }
+
+    .env-inner {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .env-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2997ff;
+      margin-bottom: 16px;
+    }
+
+    .env-lead {
+      font-size: 24px;
+      font-weight: 300;
+      line-height: 1.5;
+      color: #cccccc;
+      max-width: 720px;
+      margin: 14px auto 28px;
+    }
+
+    .env-photo {
+      margin-top: 40px;
+      border-radius: 0;
+      overflow: hidden;
+    }
+
+    .env-photo img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+    }
+
+    /* Floating Sticky Order Bar */
+    .sticky-order-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      background: var(--subnav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--subnav-border);
+      padding: 12px 24px;
+    }
+
+    .sticky-order-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sticky-order-spec {
+      font-size: 14px;
+      color: var(--ink-muted-80);
+    }
+
+    .sticky-order-spec strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .sticky-order-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Footer */
+    .apple-footer {
+      background: var(--footer-bg);
+      color: var(--footer-ink);
+      padding: 56px 24px 96px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .footer-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+    }
+
+    .footer-notes {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--footer-muted);
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 28px;
+    }
+
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.224px;
+      color: var(--ink);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .footer-col a {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 2.2;
+      color: var(--footer-ink);
+    }
+
+    .footer-col a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-legal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--footer-muted);
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+      .config-stage-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 834px) {
+      .nav-links {
+        display: none;
+      }
+      .nav-mobile-toggle {
+        display: inline-flex;
+      }
+      .sub-nav-links {
+        display: none;
+      }
+      .split-tiles {
+        grid-template-columns: 1fr;
+      }
+      .footer-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tile-band {
+        padding: 48px 16px 0;
+      }
+      .hero-display {
+        font-size: 34px;
+      }
+      .display-lg, .config-title {
+        font-size: 28px;
+      }
+      .tile-lead {
+        font-size: 20px;
+      }
+      .tile-stage img,
+      .tile-stage--floating img {
+        height: 260px;
+      }
+      .config-section {
+        padding: 48px 16px 56px;
+      }
+      .config-stage-sticky {
+        padding: 16px;
+      }
+      .config-image-frame img {
+        height: 260px;
+      }
+      .finish-chips,
+      .storage-chips {
+        grid-template-columns: 1fr;
+      }
+      .env-photo img {
+        height: 260px;
+      }
+      .footer-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="global-nav">
+    <div class="global-nav-inner">
+      <button type="button" class="nav-mobile-toggle" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 7h16M4 17h16" />
+        </svg>
+      </button>
+
+      <a href="./gl-com-apple.html" class="brand-mark" aria-label="Apple Home">
+        <svg width="14" height="17" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true">
+          <path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2 1 0 1.4-.7 2.6-.7 1.2 0 1.5.7 2.6.7 1.1 0 1.8-.9 2.5-1.9.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1zM9.6 3.1c.6-.7 1-1.7.9-2.7-.8 0-1.9.5-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z" />
+        </svg>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="./gl-com-apple.html" class="is-active" aria-current="page">Store</a></li>
+        <li><a href="./gl-com-apple-category.html">Hardware</a></li>
+        <li><a href="./gl-com-apple-detail.html?item=optic-pro">Studio Optic Pro</a></li>
+        <li><a href="./gl-com-apple-company.html">Apple 2030</a></li>
+        <li><a href="./gl-com-apple-category.html?cat=audio">Acoustics</a></li>
+        <li><a href="./gl-com-apple-category.html?cat=care">Accessories</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="./gl-com-apple-category.html" class="nav-icon-btn" aria-label="Search store catalog">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </a>
+        <button type="button" class="nav-icon-btn" id="bagNavBtn" aria-label="Shopping Bag">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 7h12l1 13H5L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+          <span class="nav-bag-count" id="bagCount">0</span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-com-apple.html">Store</a>
+      <a href="./gl-com-apple-category.html">Hardware Lineup</a>
+      <a href="./gl-com-apple-detail.html?item=optic-pro">Studio Optic Pro</a>
+      <a href="./gl-com-apple-company.html">Apple 2030 &amp; Values</a>
+    </nav>
+  </header>
+
+  <div class="sub-nav">
+    <div class="sub-nav-inner">
+      <div class="sub-nav-title">Pro Studio Hardware</div>
+      <div class="sub-nav-right">
+        <div class="sub-nav-links">
+          <a href="./gl-com-apple.html" aria-current="page">Overview</a>
+          <a href="./gl-com-apple-category.html">Catalog</a>
+          <a href="./gl-com-apple-detail.html?item=optic-pro">Tech Specs</a>
+          <a href="./gl-com-apple-company.html">Company</a>
+        </div>
+        <a href="./gl-com-apple-detail.html?item=optic-pro" class="pill-btn pill-btn-primary pill-btn-compact">Buy</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- Band 1: Black Hero Theatrical Tile -->
+    <section class="tile-band tile-band--black" id="hero">
+      <div class="tile-copy">
+        <h1 class="hero-display">Studio Optic Pro</h1>
+        <p class="tile-lead">Machined glass. Zero-latency 4K optics.</p>
+        <div class="tile-cta-row">
+          <a href="./gl-com-apple-detail.html?item=optic-pro" class="pill-btn pill-btn-primary">Learn more</a>
+          <a href="#configure" class="pill-btn pill-btn-ghost-on-dark">Buy</a>
+        </div>
+      </div>
+      <div class="tile-stage">
+        <img src="./img/bench-opal-cam.jpg" alt="Studio Optic Pro precision hardware camera module on black theatrical pedestal" />
+      </div>
+    </section>
+
+    <!-- Band 2: Parchment Full-Bleed Tile -->
+    <section class="tile-band tile-band--parchment" id="airflow">
+      <div class="tile-copy">
+        <h2 class="display-lg">AirFlow Acoustic Ring</h2>
+        <p class="tile-lead">Whisper-quiet precision thermal control.</p>
+        <div class="tile-cta-row">
+          <a href="./gl-com-apple-detail.html?item=airflow-ring" class="pill-btn pill-btn-primary">Learn more</a>
+          <a href="./gl-com-apple-category.html" class="pill-btn pill-btn-ghost">Explore Lineup</a>
+        </div>
+      </div>
+      <div class="tile-stage tile-stage--floating">
+        <img src="./img/prd-ring-dryer.jpg" alt="AirFlow Acoustic Ring sculpted hardware resting on light studio surface" />
+      </div>
+    </section>
+
+    <!-- Band 3: Interactive Finish & Storage Configurator (White Canvas) -->
+    <section class="config-section" id="configure">
+      <div class="config-container">
+        <div class="config-header">
+          <div>
+            <div class="config-eyebrow">Apple Store Configurator</div>
+            <h2 class="config-title">Buy Studio Hardware.</h2>
+          </div>
+          <span class="sample-tag">Sample dataset · 예시 데이터 (실시간 구성 가격 시뮬레이터)</span>
+        </div>
+
+        <div class="config-grid">
+          <div class="config-stage-sticky">
+            <div class="config-image-frame">
+              <img id="configImage" src="./img/bench-opal-cam.jpg" alt="Selected Studio Optic Pro hardware finish preview" />
+            </div>
+            <div class="config-stage-meta">
+              <div class="config-stage-caption" id="configCaption">Studio Optic Pro · Natural Titanium · 512GB</div>
+              <div class="finish-pill-preview">
+                <span class="swatch-dot" id="previewSwatch" style="background:#b7b5af;"></span>
+                <span id="previewFinishLabel">Natural Titanium</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-controls">
+            <!-- Step 1: Hardware Model -->
+            <div class="step-block">
+              <h3 class="step-heading">Model. <span>Which hardware fits your desk?</span></h3>
+              <div class="model-list" role="radiogroup" aria-label="Hardware Model">
+                <button type="button" class="utility-choice is-selected" data-model="optic" data-img="./img/bench-opal-cam.jpg" data-name="Studio Optic Pro" data-base="1299">
+                  <div>
+                    <div class="utility-choice-title">Studio Optic Pro</div>
+                    <div class="utility-choice-sub">12-element glass lens · Neural ISP</div>
+                  </div>
+                  <div class="utility-choice-price tabular">From $1,299</div>
+                </button>
+
+                <button type="button" class="utility-choice" data-model="airflow" data-img="./img/prd-ring-dryer.jpg" data-name="AirFlow Acoustic Ring" data-base="599">
+                  <div>
+                    <div class="utility-choice-title">AirFlow Acoustic Ring</div>
+                    <div class="utility-choice-sub">Anodized aluminum stator · 21 dBA</div>
+                  </div>
+                  <div class="utility-choice-price tabular">From $599</div>
+                </button>
+
+                <button type="button" class="utility-choice" data-model="showroom" data-img="./img/hero-showroom.jpg" data-name="Spatial Showroom Hub" data-base="1999">
+                  <div>
+                    <div class="utility-choice-title">Spatial Showroom Hub</div>
+                    <div class="utility-choice-sub">Architectural acoustic array · Ultra-wideband</div>
+                  </div>
+                  <div class="utility-choice-price tabular">From $1,999</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Finish -->
+            <div class="step-block">
+              <h3 class="step-heading">Finish. <span>Pick your favorite.</span></h3>
+              <div class="finish-chips" role="radiogroup" aria-label="Hardware Finish">
+                <button type="button" class="option-chip is-selected" data-finish="Natural Titanium" data-hex="#b7b5af" data-filter="none">
+                  <span class="swatch-dot" style="background:#b7b5af;"></span>
+                  <span>Natural Titanium</span>
+                </button>
+                <button type="button" class="option-chip" data-finish="Space Black" data-hex="#272729" data-filter="contrast(1.06) brightness(0.92)">
+                  <span class="swatch-dot" style="background:#272729;"></span>
+                  <span>Space Black</span>
+                </button>
+                <button type="button" class="option-chip" data-finish="Starlight Silver" data-hex="#e8e8ed" data-filter="brightness(1.04) saturate(0.88)">
+                  <span class="swatch-dot" style="background:#e8e8ed;"></span>
+                  <span>Starlight Silver</span>
+                </button>
+                <button type="button" class="option-chip" data-finish="Deep Cobalt" data-hex="#26476d" data-filter="saturate(1.12) hue-rotate(-8deg)">
+                  <span class="swatch-dot" style="background:#26476d;"></span>
+                  <span>Deep Cobalt</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 3: Storage -->
+            <div class="step-block">
+              <h3 class="step-heading">Storage. <span>How much space do you need?</span></h3>
+              <div class="storage-chips" role="radiogroup" aria-label="Storage Capacity">
+                <button type="button" class="storage-chip" data-storage="256GB" data-delta="0">
+                  <strong>256GB</strong>
+                  <span class="tabular">Base</span>
+                </button>
+                <button type="button" class="storage-chip is-selected" data-storage="512GB" data-delta="200">
+                  <strong>512GB</strong>
+                  <span class="tabular">+$200</span>
+                </button>
+                <button type="button" class="storage-chip" data-storage="1TB" data-delta="400">
+                  <strong>1TB</strong>
+                  <span class="tabular">+$400</span>
+                </button>
+                <button type="button" class="storage-chip" data-storage="2TB" data-delta="800">
+                  <strong>2TB</strong>
+                  <span class="tabular">+$800</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary Box -->
+            <div class="summary-box">
+              <div class="summary-row">
+                <span style="font-size:17px;font-weight:600;">Configured Total</span>
+                <span class="summary-price tabular" id="totalPrice">$1,499</span>
+              </div>
+              <div class="summary-installment tabular" id="installmentCopy">
+                Or $62.46/mo. for 24 mo. at 0% APR. Free pickup available today at Apple Showroom.
+              </div>
+              <div class="summary-actions">
+                <button type="button" class="pill-btn pill-btn-primary" id="addToBagBtn">Add to Bag</button>
+                <button type="button" class="pill-btn pill-btn-ghost" id="resetConfigBtn">Reset selection</button>
+              </div>
+              <div class="bag-feedback" id="bagFeedback" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Two-Up Dark Tiles -->
+    <section class="split-tiles" id="tiles">
+      <article class="split-tile split-tile--1">
+        <div>
+          <h2 class="display-lg">Architectural Acoustics</h2>
+          <p class="tile-lead" style="font-size:21px;">Spatial sound calibrated to the room.</p>
+          <div class="tile-cta-row">
+            <a href="#configure" class="pill-btn pill-btn-primary pill-btn-compact">Learn more</a>
+            <a href="#configure" class="pill-btn pill-btn-ghost-on-dark pill-btn-compact">Buy</a>
+          </div>
+        </div>
+        <img src="./img/hero-showroom.jpg" alt="Architectural gallery showroom interior" />
+      </article>
+
+      <article class="split-tile split-tile--2">
+        <div>
+          <h2 class="display-lg">Precision Care Kit</h2>
+          <p class="tile-lead" style="font-size:21px;">Machined travel case &amp; magnetic modules.</p>
+          <div class="tile-cta-row">
+            <a href="#configure" class="pill-btn pill-btn-primary pill-btn-compact">Learn more</a>
+            <a href="#configure" class="pill-btn pill-btn-ghost-on-dark pill-btn-compact">Buy</a>
+          </div>
+        </div>
+        <img src="./img/prd-storage-case.jpg" alt="Machined precision hardware storage case" />
+      </article>
+    </section>
+
+    <!-- Band 5: Environment 2030 Editorial Band -->
+    <section class="env-band" id="environment">
+      <div class="env-inner">
+        <div class="env-badge">Apple 2030 · Carbon Neutral Goal</div>
+        <h2 class="display-lg">100% recycled aluminum enclosures.</h2>
+        <p class="env-lead">
+          Every Studio Optic and AirFlow chassis is milled from certified recycled aerospace alloy, powered by renewable manufacturing energy across the supply chain.
+        </p>
+        <a href="./gl-com-apple-company.html" class="pill-btn pill-btn-primary">Read the 2030 Report</a>
+        <div class="env-photo">
+          <img src="./img/hero-showroom.jpg" alt="Minimalist daylight-lit Apple flagship gallery" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-order-bar" aria-label="Quick Bag Bar">
+    <div class="sticky-order-inner">
+      <div class="sticky-order-spec">
+        <strong id="stickyModel">Studio Optic Pro</strong> · <span id="stickySpec">Natural Titanium, 512GB</span>
+      </div>
+      <div class="sticky-order-right">
+        <span class="tabular" style="font-size:17px;font-weight:600;" id="stickyPrice">$1,499</span>
+        <button type="button" class="pill-btn pill-btn-primary pill-btn-compact" id="stickyAddBtn">Add to Bag</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="apple-footer">
+    <div class="footer-inner">
+      <div class="footer-notes">
+        Sample dataset / 예시 데이터: Prices, storage tiers, and financing estimates shown in this interactive configurator are simulated for design-system preview purposes.
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Shop and Learn</h4>
+          <ul>
+            <li><a href="./gl-com-apple.html">Store Home</a></li>
+            <li><a href="./gl-com-apple-category.html">Hardware Catalog</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=optic-pro">Studio Optic Pro</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=airflow-ring">AirFlow Ring</a></li>
+            <li><a href="./gl-com-apple-category.html?cat=audio">Acoustics</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Apple Wallet</h4>
+          <ul>
+            <li><a href="#configure">Wallet</a></li>
+            <li><a href="#configure">Apple Card</a></li>
+            <li><a href="#configure">Apple Pay</a></li>
+            <li><a href="#configure">Apple Cash</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Apple Store</h4>
+          <ul>
+            <li><a href="./gl-com-apple-company.html#spaces">Find a Store</a></li>
+            <li><a href="./gl-com-apple-detail.html?item=showroom-hub">Spatial Showroom</a></li>
+            <li><a href="./gl-com-apple-category.html">All Products</a></li>
+            <li><a href="#configure">Configurator</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Apple Values</h4>
+          <ul>
+            <li><a href="./gl-com-apple-company.html">Apple 2030</a></li>
+            <li><a href="./gl-com-apple-company.html#milestones">Environment</a></li>
+            <li><a href="./gl-com-apple-company.html">Privacy</a></li>
+            <li><a href="./gl-com-apple-company.html#milestones">Supply Chain</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>gl-com-apple Design System Preview · Apple Design Language</span>
+        <span>United States · English</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var state = {
+        model: 'Studio Optic Pro',
+        img: './img/bench-opal-cam.jpg',
+        basePrice: 1299,
+        finish: 'Natural Titanium',
+        finishHex: '#b7b5af',
+        finishFilter: 'none',
+        storage: '512GB',
+        storageDelta: 200,
+        bagCount: 0
+      };
+
+      var configImage = document.getElementById('configImage');
+      var configCaption = document.getElementById('configCaption');
+      var previewSwatch = document.getElementById('previewSwatch');
+      var previewFinishLabel = document.getElementById('previewFinishLabel');
+      var totalPrice = document.getElementById('totalPrice');
+      var installmentCopy = document.getElementById('installmentCopy');
+      var stickyModel = document.getElementById('stickyModel');
+      var stickySpec = document.getElementById('stickySpec');
+      var stickyPrice = document.getElementById('stickyPrice');
+      var bagCount = document.getElementById('bagCount');
+      var bagFeedback = document.getElementById('bagFeedback');
+
+      function formatUSD(n) {
+        return '$' + n.toLocaleString('en-US');
+      }
+
+      function render() {
+        var total = state.basePrice + state.storageDelta;
+        var monthly = (total / 24).toFixed(2);
+        configImage.src = state.img;
+        configImage.alt = state.model + ' in ' + state.finish;
+        configImage.style.filter = state.finishFilter;
+        configCaption.textContent = state.model + ' · ' + state.finish + ' · ' + state.storage;
+        previewSwatch.style.background = state.finishHex;
+        previewFinishLabel.textContent = state.finish;
+        totalPrice.textContent = formatUSD(total);
+        installmentCopy.textContent = 'Or $' + monthly + '/mo. for 24 mo. at 0% APR. Free pickup available today at Apple Showroom.';
+        stickyModel.textContent = state.model;
+        stickySpec.textContent = state.finish + ', ' + state.storage;
+        stickyPrice.textContent = formatUSD(total);
+      }
+
+      document.querySelectorAll('.utility-choice').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.utility-choice').forEach(function (b) { b.classList.remove('is-selected'); });
+          btn.classList.add('is-selected');
+          state.model = btn.dataset.name;
+          state.img = btn.dataset.img;
+          state.basePrice = Number(btn.dataset.base);
+          render();
+        });
+      });
+
+      document.querySelectorAll('.option-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.option-chip').forEach(function (b) { b.classList.remove('is-selected'); });
+          btn.classList.add('is-selected');
+          state.finish = btn.dataset.finish;
+          state.finishHex = btn.dataset.hex;
+          state.finishFilter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.storage-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.storage-chip').forEach(function (b) { b.classList.remove('is-selected'); });
+          btn.classList.add('is-selected');
+          state.storage = btn.dataset.storage;
+          state.storageDelta = Number(btn.dataset.delta);
+          render();
+        });
+      });
+
+      function addToBag() {
+        state.bagCount += 1;
+        bagCount.textContent = String(state.bagCount);
+        bagFeedback.textContent = 'Added to Bag: ' + state.model + ' (' + state.finish + ', ' + state.storage + ') — ' + formatUSD(state.basePrice + state.storageDelta);
+      }
+
+      document.getElementById('addToBagBtn').addEventListener('click', addToBag);
+      document.getElementById('stickyAddBtn').addEventListener('click', addToBag);
+      document.getElementById('resetConfigBtn').addEventListener('click', function () {
+        document.querySelector('.utility-choice[data-model="optic"]').click();
+        document.querySelector('.option-chip[data-finish="Natural Titanium"]').click();
+        document.querySelector('.storage-chip[data-storage="512GB"]').click();
+        bagFeedback.textContent = '';
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

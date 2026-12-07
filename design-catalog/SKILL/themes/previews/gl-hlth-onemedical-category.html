@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Medical — Care Programs &amp; Clinical Directory (gl-hlth-onemedical)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal-deep: #005450;
+      --teal-darker: #004D49;
+      --clinical-green: #068466;
+      --lime: #ABCC76;
+      --lime-soft: #BCDE85;
+      --dandelion: #FFC776;
+      --dandelion-wash: #FFF7EB;
+      --mint-wash: #EEF6F4;
+      --bg-canvas: #FFFFFF;
+      --bg-stone: #F4F4F4;
+      --bg-cream: #F7F6F2;
+      --hairline: #E2E0DE;
+      --ink: #141414;
+      --charcoal: #2A2927;
+      --muted: #606161;
+      --card-bg: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --bg-canvas: #081C1B;
+      --bg-stone: #0E2927;
+      --bg-cream: #133330;
+      --hairline: #224B47;
+      --ink: #F4F7F6;
+      --charcoal: #E4ECEA;
+      --muted: #B4C9C6;
+      --card-bg: #0E2927;
+      --mint-wash: rgba(6, 132, 102, 0.24);
+      --clinical-green: #10B981;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-canvas); color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Ginto", Helvetica, Arial, sans-serif;
+      font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .gt-serif { font-family: "GT Super Display", "Fraunces", "Times New Roman", serif; font-weight: 400; }
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .om-header { position: sticky; top: 0; z-index: 40; background: var(--teal-darker); color: #FFFFFF; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+    .om-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 28px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .om-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; white-space: nowrap; flex-shrink: 0; min-height: 44px; }
+    .om-mark { width: 28px; height: 28px; border-radius: 36px; background: var(--lime); color: #004D49; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+    .om-nav { display: flex; align-items: center; gap: 22px; }
+    .om-nav a { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.9); white-space: nowrap; padding: 6px 0; border-bottom: 2px solid transparent; }
+    .om-nav a:hover, .om-nav a[aria-current="page"] { color: var(--dandelion); border-bottom-color: var(--dandelion); }
+    .om-auth { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-pill { min-height: 44px; padding: 0 22px; border-radius: 36px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+    .btn-pill-dandelion { background: var(--dandelion); color: #141414; }
+    .btn-pill-green { background: var(--clinical-green); color: #FFFFFF; }
+    html[data-mode="dark"] .btn-pill-green { color: #051A14; }
+    .btn-pill-outline { border: 1px solid var(--hairline); background: var(--card-bg); color: var(--ink); }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 36px; border: 1px solid rgba(255, 255, 255, 0.35); color: #FFFFFF; font-size: 13px; font-weight: 600; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; background: var(--teal-darker); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 36px; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    /* Hero Filter Band */
+    .cat-hero { background: var(--teal-deep); color: #FFFFFF; padding: 52px 28px 44px; }
+    .inner { max-width: 1320px; margin: 0 auto; }
+    .hero-pill-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 36px; background: rgba(171, 204, 118, 0.18); color: var(--lime-soft); font-size: 12.5px; font-weight: 700; }
+    .cat-h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.08; margin-top: 14px; }
+    .cat-lead { font-size: 16.5px; color: rgba(255, 255, 255, 0.88); max-width: 56ch; margin-top: 12px; }
+
+    .filter-panel {
+      margin-top: 28px; padding: 18px 20px; border-radius: 24px;
+      background: var(--card-bg); color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-tab { min-height: 44px; padding: 0 18px; border-radius: 36px; background: var(--bg-stone); border: 1px solid var(--hairline); font-size: 13.5px; font-weight: 700; color: var(--charcoal); }
+    .filter-tab.is-active { background: var(--teal-deep); border-color: var(--teal-deep); color: #FFFFFF; }
+    .search-box { width: 290px; max-width: 100%; height: 44px; padding: 0 16px; border-radius: 36px; border: 1px solid var(--hairline); background: var(--bg-stone); font-size: 14px; }
+
+    /* Programs Grid */
+    .programs-band { padding: 56px 28px 72px; }
+    .status-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-bottom: 22px; }
+    .prog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .prog-card {
+      background: var(--card-bg); border: 1px solid var(--hairline); border-radius: 24px;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
+    }
+    .prog-img-wrap { border-bottom: 1px solid var(--hairline); background: var(--bg-stone); }
+    .prog-img-wrap img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-cap { padding: 7px 16px; font-size: 11.5px; color: var(--muted); background: var(--bg-cream); border-top: 1px solid var(--hairline); }
+    .prog-body { padding: 22px 24px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .prog-badge { align-self: flex-start; padding: 5px 12px; border-radius: 36px; background: var(--mint-wash); color: var(--clinical-green); font-size: 12px; font-weight: 700; }
+    .prog-body h2 { font-size: 22px; line-height: 1.24; }
+    .prog-body p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+    .prog-foot { padding: 0 24px 24px; }
+    .prog-meta { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid var(--hairline); font-size: 13.5px; font-weight: 700; }
+
+    /* Matrix Table */
+    .matrix-band { background: var(--bg-stone); padding: 64px 28px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+    .table-wrap { overflow-x: auto; margin-top: 22px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--card-bg); }
+    .om-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    .om-table th, .om-table td { padding: 15px 18px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .om-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--bg-cream); }
+
+    .om-footer { background: var(--teal-darker); color: rgba(255, 255, 255, 0.85); padding: 44px 28px 56px; }
+    .om-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13.5px; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links a:hover { color: var(--dandelion); }
+
+    @media (max-width: 1020px) {
+      .om-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .prog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .om-header-inner, .cat-hero, .programs-band, .matrix-band, .om-footer { padding-left: 16px; padding-right: 16px; }
+      .prog-grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="om-header">
+    <div class="om-header-inner">
+      <a href="./gl-hlth-onemedical.html" class="om-brand">
+        <span class="om-mark" aria-hidden="true">+</span>
+        One Medical
+      </a>
+      <nav class="om-nav" aria-label="One Medical primary navigation">
+        <a href="./gl-hlth-onemedical.html">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html" aria-current="page">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+      </nav>
+      <div class="om-auth">
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary" class="btn-pill btn-pill-dandelion">Book Visit</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-onemedical.html">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="cat-hero">
+      <div class="inner">
+        <span class="hero-pill-tag num">200+ Offices &amp; 24/7 Virtual Care · Sample dataset / 예시 데이터</span>
+        <h1 class="cat-h1 gt-serif">Care programs built for every stage of life.</h1>
+        <p class="cat-lead">
+          Browse in-person primary care visits, round-the-clock digital urgent care, senior Medicare tracks, and on-site lab services.
+        </p>
+
+        <div class="filter-panel">
+          <div class="filter-tabs" role="tablist" aria-label="Filter care programs">
+            <button type="button" class="filter-tab is-active" data-cat="all">All Programs</button>
+            <button type="button" class="filter-tab" data-cat="clinic">In-Person Offices</button>
+            <button type="button" class="filter-tab" data-cat="virtual">24/7 Virtual Care</button>
+            <button type="button" class="filter-tab" data-cat="membership">Membership &amp; Seniors</button>
+          </div>
+          <div>
+            <label for="omSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search care programs</label>
+            <input type="search" id="omSearch" class="search-box" placeholder="Search Physical, Video, 65+, Labs..." />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="programs-band" aria-label="One Medical Programs Grid">
+      <div class="inner">
+        <div class="status-line">
+          <span class="num" id="progCount">6 Programs</span>
+          <span>Select any track to configure appointment time and visit type</span>
+        </div>
+        <div class="prog-grid" id="progGrid"></div>
+      </div>
+    </section>
+
+    <section class="matrix-band" aria-label="Care Access Comparison Table">
+      <div class="inner">
+        <span class="prog-badge">Access &amp; Coverage Matrix · Sample dataset / 예시 데이터</span>
+        <h2 class="gt-serif" style="font-size:clamp(26px,3vw,36px);margin-top:10px;">Compare Care Channels</h2>
+        <div class="table-wrap">
+          <table class="om-table num">
+            <thead>
+              <tr>
+                <th>Program</th>
+                <th>Channel</th>
+                <th>Typical Wait / Duration</th>
+                <th>Insurance &amp; Membership</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="./gl-hlth-onemedical-detail.html?item=same-day-primary" style="text-decoration:underline;"><strong>Same-Day Primary Care</strong></a></td>
+                <td>In-Person Office</td>
+                <td>Same/Next-Day · 30 min</td>
+                <td>$199/yr Membership + Most PPO/HMO</td>
+              </tr>
+              <tr>
+                <td><a href="./gl-hlth-onemedical-detail.html?item=virtual-video-247" style="text-decoration:underline;"><strong>24/7 Video Chat</strong></a></td>
+                <td>Encrypted HD Video</td>
+                <td>~4 min average wait</td>
+                <td>Included with Membership ($0 copay)</td>
+              </tr>
+              <tr>
+                <td><a href="./gl-hlth-onemedical-detail.html?item=seniors-care-65" style="text-decoration:underline;"><strong>One Medical Seniors (65+)</strong></a></td>
+                <td>Dedicated Senior Clinic</td>
+                <td>40-min unhurried visits</td>
+                <td>Medicare Advantage &amp; Original</td>
+              </tr>
+              <tr>
+                <td><a href="./gl-hlth-onemedical-detail.html?item=onsite-lab-draw" style="text-decoration:underline;"><strong>On-Site Blood &amp; Lab Suite</strong></a></td>
+                <td>Walk-In Phlebotomy</td>
+                <td>Under 10 min draw</td>
+                <td>Billed to standard lab network</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="om-footer">
+    <div class="om-footer-inner">
+      <div>
+        <strong style="color:#FFFFFF;">One Medical · Care Programs Directory (gl-hlth-onemedical)</strong>
+        <p style="margin-top:4px;">Sample dataset / 예시 데이터 · Simulated clinic availability and wait metrics.</p>
+      </div>
+      <div class="footer-links">
+        <a href="./gl-hlth-onemedical.html">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var PROGRAMS = [
+        {
+          id: 'same-day-primary',
+          cat: 'clinic',
+          badge: 'In-Person · 30 min',
+          title: 'Same-Day Primary Care',
+          desc: 'Unhurried annual physicals, preventive screenings, and urgent sick visits at calm neighborhood clinics.',
+          metaLeft: '200+ Neighborhood Offices',
+          metaRight: 'Next: 10:30 AM',
+          img: './img/med-diagnostic-suite.jpg',
+          alt: 'One Medical calm clinical diagnostic suite with warm lighting',
+          isAi: false
+        },
+        {
+          id: 'virtual-video-247',
+          cat: 'virtual',
+          badge: '24/7 Virtual · ~4 min',
+          title: '24/7 On-Demand Video Chat',
+          desc: 'Connect face-to-face with a licensed clinician day or night for urgent symptoms and direct pharmacy Rx.',
+          metaLeft: 'Included in Membership',
+          metaRight: '$0 Video Copay',
+          img: './img/gen-telemed-tablet.jpg',
+          alt: 'AI 생성 이미지 — Clinician conducting 24/7 telehealth video consultation on tablet',
+          isAi: true
+        },
+        {
+          id: 'seniors-care-65',
+          cat: 'membership',
+          badge: 'Adults 65+ · 40 min',
+          title: 'One Medical Seniors Care',
+          desc: 'Longer visits, proactive chronic care coordination, and Medicare-aligned support teams.',
+          metaLeft: 'Medicare Advantage & Original',
+          metaRight: 'Dedicated Care Team',
+          img: './img/med-clinic-lobby.jpg',
+          alt: 'Warm hospitality-inspired One Medical reception lounge',
+          isAi: false
+        },
+        {
+          id: 'treat-me-now',
+          cat: 'virtual',
+          badge: 'Digital Intake · Fast Rx',
+          title: 'Treat Me Now · App Care',
+          desc: 'Rapid asynchronous care plans for UTIs, cold sores, seasonal allergies, and common skin rashes.',
+          metaLeft: 'In-App Assessment',
+          metaRight: 'Under 2 hrs Rx',
+          img: './img/gen-telemed-tablet.jpg',
+          alt: 'AI 생성 이미지 — Digital medical questionnaire and virtual care tablet interface',
+          isAi: true
+        },
+        {
+          id: 'onsite-lab-draw',
+          cat: 'clinic',
+          badge: 'On-Site Labs · Walk-In',
+          title: 'On-Site Blood Draws & Screening',
+          desc: 'Skip external lab waiting rooms with in-clinic phlebotomy and plain-language results in your app.',
+          metaLeft: 'Same-Visit Lab Suite',
+          metaRight: 'Results in 24–48h',
+          img: './img/med-diagnostic-suite.jpg',
+          alt: 'Clean modern One Medical phlebotomy and clinical testing suite',
+          isAi: false
+        },
+        {
+          id: 'employer-benefit',
+          cat: 'membership',
+          badge: 'Enterprise · 11,600+ Cos',
+          title: 'Employer & Team Care Benefit',
+          desc: 'Turnkey primary and mental health access sponsored by forward-thinking workplaces nationwide.',
+          metaLeft: '11,600+ Partner Companies',
+          metaRight: 'Sponsored Access',
+          img: './img/gen-modern-hr-collaboration.jpg',
+          alt: 'AI 생성 이미지 — Modern workplace team collaborating on employee health benefits',
+          isAi: true
+        }
+      ];
+
+      var p = new URLSearchParams(window.location.search || '');
+      var initCat = p.get('cat') || 'all';
+      if (['all', 'clinic', 'virtual', 'membership'].indexOf(initCat) === -1) initCat = 'all';
+      var state = { cat: initCat, q: '' };
+
+      var grid = document.getElementById('progGrid');
+      var countEl = document.getElementById('progCount');
+      var searchEl = document.getElementById('omSearch');
+
+      function syncTabs() {
+        document.querySelectorAll('.filter-tab').forEach(function (t) {
+          t.classList.toggle('is-active', t.dataset.cat === state.cat);
+        });
+      }
+
+      function render() {
+        var list = PROGRAMS.filter(function (item) {
+          if (state.cat !== 'all' && item.cat !== state.cat) return false;
+          if (state.q) {
+            var hay = (item.title + ' ' + item.desc + ' ' + item.badge).toLowerCase();
+            if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = list.length + (list.length === 1 ? ' Program' : ' Programs');
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;color:var(--muted);">No care programs match your filter in Sample dataset.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (item) {
+          var aiCap = item.isAi ? '<div class="ai-cap">AI 생성 이미지 · Digital &amp; Workplace Care Visual</div>' : '';
+          return (
+            '<article class="prog-card">' +
+              '<div>' +
+                '<a href="./gl-hlth-onemedical-detail.html?item=' + item.id + '" class="prog-img-wrap" style="display:block;">' +
+                  '<img src="' + item.img + '" alt="' + item.alt + '" />' +
+                  aiCap +
+                '</a>' +
+                '<div class="prog-body">' +
+                  '<span class="prog-badge num">' + item.badge + '</span>' +
+                  '<h2 class="gt-serif"><a href="./gl-hlth-onemedical-detail.html?item=' + item.id + '">' + item.title + '</a></h2>' +
+                  '<p>' + item.desc + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="prog-foot">' +
+                '<div class="prog-meta num">' +
+                  '<span style="color:var(--muted);font-weight:500;">' + item.metaLeft + '</span>' +
+                  '<span style="color:var(--clinical-green);">' + item.metaRight + '</span>' +
+                '</div>' +
+                '<a href="./gl-hlth-onemedical-detail.html?item=' + item.id + '" class="btn-pill btn-pill-green" style="width:100%;">Select &amp; Schedule →</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.filter-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.cat = btn.dataset.cat;
+          syncTabs();
+          render();
+        });
+      });
+
+      searchEl.addEventListener('input', function (e) {
+        state.q = e.target.value.trim();
+        render();
+      });
+
+      syncTabs();
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>컬리 (Kurly) — 상품 상세 &amp; 풀콜드체인 스펙</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --cool-surface: #F2F5F8;
+      --cool-subtle: #ECEFF3;
+      --cool-border: #DFE4EB;
+      --cool-border-strong: #CBD1D7;
+      --purple: #5F0080;
+      --purple-bright: #8D4CC4;
+      --purple-hover: #672091;
+      --purple-soft: #F5EFFA;
+      --purple-border: #E8DBF3;
+      --cold: #4DBED7;
+      --cold-soft: #D8F1F6;
+      --cold-tint: #F4FBFD;
+      --cold-text: #0E6B7E;
+      --coral: #FA622F;
+      --coral-text: #C43E12;
+      --fresh-green: #029568;
+      --ink: #1E2228;
+      --body: #404752;
+      --muted: #646E7A;
+      --muted-cool: #848F9A;
+    }
+    html[data-mode="dark"] {
+      --canvas: #120F17;
+      --cool-surface: #1B1622;
+      --cool-subtle: #241E2E;
+      --cool-border: #362D45;
+      --cool-border-strong: #493D5C;
+      --purple: #9E5AE0;
+      --purple-bright: #BD76FF;
+      --purple-hover: #8D4CC4;
+      --purple-soft: #291D38;
+      --purple-border: #44315C;
+      --cold: #4DBED7;
+      --cold-soft: #153139;
+      --cold-tint: #10252C;
+      --cold-text: #7CD8EB;
+      --coral: #FA622F;
+      --coral-text: #FF8A65;
+      --fresh-green: #22C58B;
+      --ink: #F8F6FC;
+      --body: #D0C9DB;
+      --muted: #A49CB3;
+      --muted-cool: #7D748E;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, button, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .kl-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--cool-border); }
+    .kl-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .kl-brand-group { display: flex; align-items: center; gap: 20px; min-width: 0; }
+    .kl-logo { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--purple); white-space: nowrap; }
+    .kl-channel-switch { display: inline-flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 700; overflow-x: auto; scrollbar-width: none; }
+    .kl-channel-switch::-webkit-scrollbar { display: none; }
+    .kl-channel-item { color: var(--muted); min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .kl-channel-item[aria-current="page"] { color: var(--purple); border-bottom-color: var(--purple); }
+    .kl-header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .kl-sample-pill { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; background: var(--cool-surface); color: var(--muted); border: 1px solid var(--cool-border); }
+    .kl-cart-pill { min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--purple); color: #FFFFFF; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+    .kl-cart-num { background: rgba(255, 255, 255, 0.22); padding: 2px 7px; border-radius: 100px; font-size: 11px; }
+
+    .kl-main { max-width: 1280px; margin: 0 auto; padding: 24px 24px 80px; display: flex; flex-direction: column; gap: 36px; }
+    .kl-crumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+
+    .kl-pdp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    .kl-gallery { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .kl-gallery-main { border: 1px solid var(--cool-border); border-radius: 10px; overflow: hidden; background: var(--cool-surface); }
+    .kl-gallery-main img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .kl-gallery-cap { padding: 10px 14px; background: var(--canvas); border-top: 1px solid var(--cool-border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .kl-thumb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .kl-thumb-btn { padding: 0; border-radius: 6px; overflow: hidden; border: 2px solid var(--cool-border); background: var(--cool-surface); min-height: 44px; }
+    .kl-thumb-btn.is-active { border-color: var(--purple); }
+    .kl-thumb-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+    .kl-buybox { border: 1px solid var(--cool-border); border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 18px; min-width: 0; background: var(--canvas); }
+    .kl-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .kl-badge-cold { background: var(--cold-soft); color: var(--cold-text); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .kl-badge-purple { background: var(--purple-soft); color: var(--purple); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .kl-buybox h1 { font-size: clamp(20px, 2.3vw, 26px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.28; }
+
+    .kl-price-row { padding: 14px 0; border-top: 1px solid var(--cool-border); border-bottom: 1px solid var(--cool-border); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .kl-pct { color: var(--coral-text); font-size: 22px; font-weight: 800; }
+    .kl-sale { font-size: 26px; font-weight: 800; }
+    .kl-orig { font-size: 14px; color: var(--muted-cool); text-decoration: line-through; }
+
+    .kl-opt-label { font-size: 12px; font-weight: 700; margin-bottom: 8px; display: block; }
+    .kl-opt-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+    .kl-opt-btn { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--cool-border-strong); background: var(--cool-surface); font-size: 13px; font-weight: 600; }
+    .kl-opt-btn[aria-pressed="true"] { background: var(--purple); color: #FFFFFF; border-color: var(--purple); font-weight: 700; }
+
+    .kl-eta-box { padding: 12px 14px; border-radius: 8px; background: var(--cold-tint); border: 1px solid var(--cold-soft); font-size: 12px; color: var(--cold-text); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .kl-qty-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 8px; background: var(--cool-surface); border: 1px solid var(--cool-border); }
+    .kl-stepper { display: inline-flex; align-items: center; border: 1px solid var(--cool-border-strong); border-radius: 4px; background: var(--canvas); }
+    .kl-stepper button { width: 40px; height: 40px; font-size: 16px; font-weight: 700; }
+    .kl-stepper span { min-width: 36px; text-align: center; font-weight: 700; }
+
+    .kl-cta-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+    .kl-btn-outline { min-height: 48px; border-radius: 4px; border: 1px solid var(--purple); color: var(--purple); font-size: 14px; font-weight: 700; }
+    .kl-btn-solid { min-height: 48px; border-radius: 4px; background: var(--purple); color: #FFFFFF; font-size: 14px; font-weight: 700; }
+    .kl-toast { font-size: 12px; font-weight: 700; color: var(--purple); min-height: 18px; }
+
+    /* 3 Alternating Origin / Cold-Chain / Plating Blocks */
+    .kl-alt-list { display: flex; flex-direction: column; gap: 22px; }
+    .kl-alt-block { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; background: var(--cool-surface); border: 1px solid var(--cool-border); border-radius: 10px; padding: 24px; }
+    .kl-alt-block.is-rev .kl-alt-media { order: 2; }
+    .kl-alt-media { border-radius: 8px; overflow: hidden; border: 1px solid var(--cool-border); background: var(--canvas); }
+    .kl-alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .kl-alt-cap { padding: 8px 12px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--cool-border); background: var(--canvas); }
+    .kl-alt-copy { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .kl-alt-copy h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .kl-alt-copy p { font-size: 14px; color: var(--body); line-height: 1.65; }
+
+    .kl-spec-wrap { border: 1px solid var(--cool-border); border-radius: 10px; padding: 24px; overflow-x: auto; }
+    .kl-spec-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 12px; }
+    .kl-table-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+    .kl-spec-table th, .kl-spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--cool-border); text-align: left; font-size: 13px; }
+    .kl-spec-table th { width: 170px; background: var(--cool-surface); color: var(--muted); font-weight: 700; }
+
+    .kl-footer { border-top: 1px solid var(--cool-border); background: var(--cool-surface); padding: 24px; font-size: 12px; color: var(--muted); }
+    .kl-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .kl-pdp-hero, .kl-alt-block { grid-template-columns: 1fr; }
+      .kl-alt-block.is-rev .kl-alt-media { order: 0; }
+    }
+    @media (max-width: 680px) {
+      .kl-header-inner, .kl-main { padding-left: 16px; padding-right: 16px; }
+      .kl-header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 6px; gap: 8px; }
+      .kl-brand-group { flex-wrap: wrap; width: 100%; justify-content: space-between; gap: 8px; }
+      .kl-channel-switch { width: 100%; gap: 14px; order: 3; border-top: 1px solid var(--cool-border); }
+      .kl-sample-pill { display: none; }
+      .kl-buybox, .kl-alt-block { padding: 18px; }
+      .kl-cta-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kl-header">
+    <div class="kl-header-inner">
+      <div class="kl-brand-group">
+        <a href="./kr-com-kurly.html" class="kl-logo">컬리 (Kurly)</a>
+        <nav class="kl-channel-switch" aria-label="컬리 주요 탐색">
+          <a href="./kr-com-kurly.html" class="kl-channel-item">홈 · 샛별배송</a>
+          <a href="./kr-com-kurly-category.html" class="kl-channel-item">신선 특가</a>
+          <a href="./kr-com-kurly-detail.html?item=k1" class="kl-channel-item" aria-current="page">상품 상세</a>
+          <a href="./kr-com-kurly-company.html" class="kl-channel-item">컬리 소개</a>
+        </nav>
+      </div>
+      <div class="kl-header-right">
+        <span class="kl-sample-pill">예시 데이터 · Sample dataset</span>
+        <a href="./kr-com-kurly-category.html" class="kl-cart-pill">
+          <span>장바구니</span>
+          <span class="kl-cart-num tabular" id="headerQty">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="kl-main">
+    <nav class="kl-crumb" aria-label="브레드크럼">
+      <a href="./kr-com-kurly.html">컬리 홈</a>
+      <span>/</span>
+      <a href="./kr-com-kurly-category.html">신선 특가</a>
+      <span>/</span>
+      <strong id="crumbCat" style="color:var(--ink);">냉장 신선</strong>
+      <span>/</span>
+      <span id="crumbTitle">[농장직송] 친환경 유정란 15구</span>
+    </nav>
+
+    <section class="kl-pdp-hero" aria-label="상품 화보 및 구매 옵션">
+      <div class="kl-gallery">
+        <figure class="kl-gallery-main">
+          <img id="mainImg" src="./img/gen-fresh-grocery-morning.jpg" alt="AI 생성 이미지 — 아침 식탁 위 친환경 유정란과 제철 채소" />
+          <figcaption class="kl-gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · 샛별배송 아침 식탁 컷 (01/03)</span>
+            <span class="tabular">4 : 5</span>
+          </figcaption>
+        </figure>
+        <div class="kl-thumb-grid" id="thumbGrid" role="group" aria-label="상품 이미지 3종"></div>
+      </div>
+
+      <div class="kl-buybox">
+        <div class="kl-badges">
+          <span class="kl-badge-cold" id="itemTemp">풀콜드체인 0~5°C</span>
+          <span class="kl-badge-purple">Kurly Only</span>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--cold-text);margin-bottom:4px;">샛별배송 · 밤 11시 전 주문 시 내일 새벽 7시 도착</div>
+          <h1 id="itemTitle">[농장직송] 친환경 유정란 15구 · 산란일자 표기</h1>
+          <p style="font-size:13px;color:var(--muted);margin-top:6px;" id="itemDesc">예시 데이터 · 무항생제 방사 사육 농장에서 당일 산란 후 24시간 이내 냉장 직송하는 1등급 유정란</p>
+        </div>
+
+        <div class="kl-price-row">
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span class="kl-pct tabular" id="itemPct">20%</span>
+            <span class="kl-sale tabular" id="itemSale">7,900원</span>
+            <span class="kl-orig tabular" id="itemOrig">9,900원</span>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--muted);" id="itemOrigin">국산(여주) · 900g</span>
+        </div>
+
+        <div>
+          <span class="kl-opt-label">1. 중량 / 세트 선택 (Pack)</span>
+          <div class="kl-opt-grid" id="packPills" role="group" aria-label="중량 선택"></div>
+        </div>
+
+        <div>
+          <span class="kl-opt-label">2. 보냉 포장 방식 (Packaging)</span>
+          <div class="kl-opt-grid" id="pkgPills" role="group" aria-label="포장 방식">
+            <button type="button" class="kl-opt-btn" data-pkg="에코 종이 보냉 박스" aria-pressed="true">에코 종이 보냉 박스</button>
+            <button type="button" class="kl-opt-btn" data-pkg="퍼플박스 다회용 보냉" aria-pressed="false">퍼플박스 (다회용)</button>
+          </div>
+        </div>
+
+        <div class="kl-eta-box tabular">
+          <span>내일(토) 오전 07:00 전 문 앞 도착 보장</span>
+          <span>0~5°C 냉장 차량 직송</span>
+        </div>
+
+        <div class="kl-qty-row">
+          <div class="kl-stepper" aria-label="수량 조절">
+            <button type="button" id="qtyMinus" aria-label="수량 감소">-</button>
+            <span class="tabular" id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="수량 증가">+</button>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--muted);">총 상품 금액 (4만원 이상 무료배송)</div>
+            <strong class="tabular" style="font-size:21px;" id="totalPrice">7,900원</strong>
+          </div>
+        </div>
+
+        <div class="kl-cta-grid">
+          <button type="button" class="kl-btn-outline" id="wishBtn">찜하기 ♥</button>
+          <button type="button" class="kl-btn-solid" id="addCartBtn">장바구니 담기</button>
+        </div>
+        <div class="kl-toast" id="toastMsg" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="kl-alt-list" aria-label="산지 · 콜드체인 · 플레이팅 상세">
+      <article class="kl-alt-block">
+        <figure class="kl-alt-media">
+          <img src="./img/gen-fresh-grocery-morning.jpg" alt="AI 생성 이미지 — 산지 직송 아침 식탁의 신선 유정란과 채소" />
+          <figcaption class="kl-alt-cap">AI 생성 이미지 · 01. 산지 당일 수확 및 신선도 관리 (예시 데이터)</figcaption>
+        </figure>
+        <div class="kl-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--cold-text);">01 · FARM TO TABLE</span>
+          <h2>산란일자 1번·무항생제 인증 여주 농장 직송</h2>
+          <p>사육 환경 번호 1·2번 기준을 충족한 지정 농장에서 매일 아침 집란한 뒤, UV 살균 및 난각 코드 인쇄를 거쳐 컬리 물류센터로 즉시 이동합니다.</p>
+        </div>
+      </article>
+
+      <article class="kl-alt-block is-rev">
+        <figure class="kl-alt-media">
+          <img src="./img/gen-artisan-charcuterie-table.jpg" alt="AI 생성 이미지 — 아티장 치즈와 샤퀴테리 브런치 페어링 테이블" />
+          <figcaption class="kl-alt-cap">AI 생성 이미지 · 02. 주말 브런치 및 미식 페어링 제안 (예시 데이터)</figcaption>
+        </figure>
+        <div class="kl-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--cold-text);">02 · GOURMET PAIRING</span>
+          <h2>사워도우 · 아티장 치즈와 어우러지는 아침 브런치</h2>
+          <p>비린내 없이 진하고 고소한 노른자 풍미 덕분에 수란·에그 베네딕트·트러플 스크램블 등 weekend 브런치 플레이팅에 최적화된 밸런스를 보여줍니다.</p>
+        </div>
+      </article>
+
+      <article class="kl-alt-block">
+        <figure class="kl-alt-media">
+          <img src="./img/stay-kaiseki-dining.jpg" alt="정갈한 도자기 식기에 올려진 제철 다이닝 상차림" />
+          <figcaption class="kl-alt-cap">03. 0~5°C 풀콜드체인으로 지킨 셰프 RMR 식탁 (예시 데이터)</figcaption>
+        </figure>
+        <div class="kl-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--cold-text);">03 · FULL COLD-CHAIN</span>
+          <h2>산지 예냉부터 문 앞까지 흔들림 없는 0~5°C</h2>
+          <p>입고 시 70여 항목의 자체 품질·온도 기준 검수를 통과한 상품만 출고하며, 100% 워터 아이스팩과 에코 보냉 박스로 아침까지 신선 온도를 유지합니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="kl-spec-wrap" aria-label="원산지 및 보관 정보 표">
+      <div class="kl-table-head">
+        <h2 style="font-size:18px;font-weight:800;">상품 정보 · 원산지 · 보관 기준</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="kl-spec-table tabular">
+        <tbody>
+          <tr><th scope="row">원산지 / 생산지</th><td>국산 (경기도 여주시 지정 농장 · 예시 데이터)</td></tr>
+          <tr><th scope="row">보관 온도 / 포장</th><td>냉장 0~5°C · 파손 방지 펄프 난좌 + 에코 보냉 박스</td></tr>
+          <tr><th scope="row">유통 · 소비기한</th><td>산란일로부터 21일 (수령일 기준 18일 이상 보장)</td></tr>
+          <tr><th scope="row">배송 구분</th><td>샛별배송 (밤 11시 전 주문 시 내일 오전 7시 전 도착)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="kl-footer">
+    <div class="kl-footer-inner">
+      <span>컬리 (Kurly) · 상품 상세 &amp; 콜드체인 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">KPDS · Pretendard</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var DATA = {
+        k1: {
+          cat: '냉장 신선', temp: '풀콜드체인 0~5°C',
+          title: '[농장직송] 친환경 유정란 15구 · 산란일자 표기',
+          desc: '예시 데이터 · 무항생제 방사 사육 농장에서 당일 산란 후 24시간 이내 냉장 직송하는 1등급 유정란',
+          pct: 20, orig: 9900, origin: '국산(여주) · 900g',
+          packs: [{ label: '15구 (900g)', price: 7900 }, { label: '30구 대용량 (-10%)', price: 14200 }],
+          thumbs: [
+            { img: './img/gen-fresh-grocery-morning.jpg', alt: 'AI 생성 이미지 — 아침 식탁 위 친환경 유정란과 제철 채소', cap: 'AI 생성 이미지 · 샛별배송 아침 식탁 컷 (01/03)' },
+            { img: './img/gen-artisan-charcuterie-table.jpg', alt: 'AI 생성 이미지 — 아티장 브런치 플래터와 페어링', cap: 'AI 생성 이미지 · 브런치 페어링 연출 (02/03)' },
+            { img: './img/ed-ceramic-craft.jpg', alt: '도자기 테이블웨어에 담긴 식재료 연출', cap: '테이블웨어 매치 컷 (03/03)' }
+          ]
+        },
+        k2: {
+          cat: '아티장 샤퀴테리', temp: '냉장 0~5°C',
+          title: '[샤퀴테리] 숙성 프로슈토 & 아티장 치즈 플래터',
+          desc: '예시 데이터 · 14개월 자연 숙성 프로슈토와 브리·고다 치즈, 건무화과가 어우러진 와인 페어링 플래터',
+          pct: 18, orig: 28000, origin: '이탈리아·프랑스산 · 280g',
+          packs: [{ label: '2인 플래터 (280g)', price: 22900 }, { label: '4인 파티팩 (560g)', price: 41900 }],
+          thumbs: [
+            { img: './img/gen-artisan-charcuterie-table.jpg', alt: 'AI 생성 이미지 — 숙성 프로슈토와 치즈 샤퀴테리 플래터', cap: 'AI 생성 이미지 · 아티장 플래터 컷 (01/03)' },
+            { img: './img/stay-kaiseki-dining.jpg', alt: '파인 다이닝 스타일의 테이블 플레이팅', cap: '다이닝 플레이팅 컷 (02/03)' },
+            { img: './img/gen-fresh-grocery-morning.jpg', alt: 'AI 생성 이미지 — 신선한 제철 가니쉬와 채소', cap: 'AI 생성 이미지 · 페어링 식재료 (03/03)' }
+          ]
+        },
+        k3: {
+          cat: '미식 다이닝', temp: '냉장 0~5°C',
+          title: '[시그니처] 제철 도미 솥밥 & 다시육수 밀키트 2인',
+          desc: '예시 데이터 · 통영 자연산 참도미 필렛과 가쓰오·다시마 특제 육수로 완성하는 일식 다이닝 RMR',
+          pct: 15, orig: 24500, origin: '국산(통영) · 640g',
+          packs: [{ label: '2인 키트 (640g)', price: 20800 }, { label: '4인 가족 키트 (1.28kg)', price: 38900 }],
+          thumbs: [
+            { img: './img/stay-kaiseki-dining.jpg', alt: '정갈한 도자기 그릇에 담긴 제철 파인 다이닝 솥밥', cap: '파인 다이닝 솥밥 상차림 (01/03)' },
+            { img: './img/ed-ceramic-craft.jpg', alt: '수작업 백자 솥밥 식기 및 다기 세트', cap: '전용 도자기 식기 연출 (02/03)' },
+            { img: './img/gen-fresh-grocery-morning.jpg', alt: 'AI 생성 이미지 — 산지 직송 제철 채소와 신선 식재료', cap: 'AI 생성 이미지 · 산지 식재료 컷 (03/03)' }
+          ]
+        }
+      };
+
+      var qItem = (new URLSearchParams(window.location.search).get('item') || 'k1').toLowerCase();
+      var item = DATA[qItem] || DATA.k1;
+
+      document.getElementById('crumbCat').textContent = item.cat;
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('itemTemp').textContent = item.temp;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemDesc').textContent = item.desc;
+      document.getElementById('itemPct').textContent = item.pct + '%';
+      document.getElementById('itemOrig').textContent = item.orig.toLocaleString('en-US') + '원';
+      document.getElementById('itemOrigin').textContent = item.origin;
+
+      var unitPrice = item.packs[0].price;
+      var qty = 1;
+      var cartCnt = 0;
+      var pkgName = '에코 종이 보냉 박스';
+
+      var mainImg = document.getElementById('mainImg');
+      var mainCap = document.getElementById('mainCap');
+      var thumbGrid = document.getElementById('thumbGrid');
+
+      function setThumb(idx) {
+        var t = item.thumbs[idx] || item.thumbs[0];
+        mainImg.src = t.img;
+        mainImg.alt = t.alt;
+        mainCap.textContent = t.cap;
+        thumbGrid.querySelectorAll('.kl-thumb-btn').forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
+      }
+      thumbGrid.innerHTML = item.thumbs.map(function (t, i) {
+        return '<button type="button" class="kl-thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-ti="' + i + '" aria-label="이미지 ' + (i + 1) + '"><img src="' + t.img + '" alt="' + t.alt + '" /></button>';
+      }).join('');
+      thumbGrid.querySelectorAll('[data-ti]').forEach(function (b) {
+        b.addEventListener('click', function () { setThumb(Number(b.dataset.ti)); });
+      });
+      setThumb(0);
+
+      var packPills = document.getElementById('packPills');
+      packPills.innerHTML = item.packs.map(function (pk, i) {
+        return '<button type="button" class="kl-opt-btn" data-pk="' + pk.price + '" aria-pressed="' + String(i === 0) + '">' + pk.label + '</button>';
+      }).join('');
+
+      function refreshPrice() {
+        document.getElementById('qtyVal').textContent = String(qty);
+        document.getElementById('itemSale').textContent = unitPrice.toLocaleString('en-US') + '원';
+        document.getElementById('totalPrice').textContent = (unitPrice * qty).toLocaleString('en-US') + '원';
+      }
+
+      packPills.querySelectorAll('[data-pk]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unitPrice = Number(b.dataset.pk);
+          packPills.querySelectorAll('[data-pk]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          refreshPrice();
+        });
+      });
+
+      document.querySelectorAll('[data-pkg]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          pkgName = b.dataset.pkg;
+          document.querySelectorAll('[data-pkg]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+      });
+
+      document.getElementById('qtyMinus').addEventListener('click', function () { if (qty > 1) { qty -= 1; refreshPrice(); } });
+      document.getElementById('qtyPlus').addEventListener('click', function () { if (qty < 10) { qty += 1; refreshPrice(); } });
+
+      document.getElementById('addCartBtn').addEventListener('click', function () {
+        cartCnt += qty;
+        document.getElementById('headerQty').textContent = String(cartCnt);
+        document.getElementById('toastMsg').textContent = '샛별배송 장바구니에 담겼습니다 · ' + pkgName + ' (' + qty + '개 · 예시)';
+      });
+      document.getElementById('wishBtn').addEventListener('click', function () {
+        document.getElementById('toastMsg').textContent = '늘 사는 것(찜) 목록에 저장했습니다 (예시)';
+      });
+
+      refreshPrice();
+
+      function syncModeLinks() {
+        var root = document.documentElement;
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

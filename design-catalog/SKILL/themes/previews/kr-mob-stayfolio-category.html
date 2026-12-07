@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAYS 아카이브 — 스테이폴리오 (STAYFOLIO)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Abel&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --sf-canvas: #ffffff;
+      --sf-container: #fafafa;
+      --sf-soft: #f2f2f2;
+      --sf-ink: #181818;
+      --sf-primary: #1a1a1a;
+      --sf-primary-hover: #000000;
+      --sf-on-primary: #ffffff;
+      --sf-body: #333333;
+      --sf-muted: #595959;
+      --sf-muted-light: #767676;
+      --sf-hairline: #e6e6e6;
+      --sf-border-strong: #cccccc;
+      --sf-benefit: #0199f8;
+    }
+
+    html[data-mode="dark"] {
+      --sf-canvas: #141414;
+      --sf-container: #1b1b1b;
+      --sf-soft: #242424;
+      --sf-ink: #f2f2f2;
+      --sf-primary: #f2f2f2;
+      --sf-primary-hover: #ffffff;
+      --sf-on-primary: #141414;
+      --sf-body: #d6d6d6;
+      --sf-muted: #a6a6a6;
+      --sf-muted-light: #8c8c8c;
+      --sf-hairline: #2c2c2c;
+      --sf-border-strong: #404040;
+      --sf-benefit: #4cb8ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--sf-canvas); color: var(--sf-ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px; line-height: 1.55; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    .sf-header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--sf-canvas); border-bottom: 1px solid var(--sf-hairline);
+    }
+    .sf-header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 32px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .sf-brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .sf-brand-mark {
+      width: 24px; height: 24px; border: 1.5px solid var(--sf-ink); border-radius: 2px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: "Abel", sans-serif; font-size: 13px; letter-spacing: 0.05em;
+    }
+    .sf-brand-name { font-family: "Abel", Pretendard, sans-serif; font-size: 18px; letter-spacing: 0.14em; }
+    .sf-nav {
+      display: flex; align-items: center; gap: 20px;
+      overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
+    .sf-nav::-webkit-scrollbar { display: none; }
+    .sf-nav a {
+      padding: 10px 4px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap;
+      font-family: "Abel", Pretendard, sans-serif; font-size: 13px; letter-spacing: 0.1em;
+      color: var(--sf-muted); border-bottom: 2px solid transparent;
+    }
+    .sf-nav a:hover { color: var(--sf-ink); }
+    .sf-nav a[aria-current="page"] { color: var(--sf-ink); border-bottom-color: var(--sf-ink); }
+    .sf-sample-tag {
+      font-size: 11px; color: var(--sf-muted); background: var(--sf-soft);
+      padding: 4px 10px; border-radius: 4px; border: 1px solid var(--sf-hairline); white-space: nowrap;
+    }
+
+    .sf-main { max-width: 1280px; margin: 0 auto; padding: 36px 32px 72px; }
+    .sf-archive-head {
+      background: var(--sf-container); border: 1px solid var(--sf-hairline);
+      border-radius: 8px; padding: 28px; margin-bottom: 28px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .sf-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .sf-eyebrow { font-family: "Abel", Pretendard, sans-serif; font-size: 12px; letter-spacing: 0.14em; color: var(--sf-muted); }
+    .sf-head-row h1 { margin: 6px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; }
+    .sf-search {
+      width: 100%; min-height: 44px; padding: 0 14px; border-radius: 4px;
+      border: 1px solid var(--sf-border-strong); background: var(--sf-canvas);
+      color: var(--sf-ink); font-family: inherit; font-size: 14px; outline: none;
+    }
+    .sf-search:focus { border-color: var(--sf-ink); }
+    .sf-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sf-chip {
+      min-height: 40px; padding: 0 14px; border-radius: 4px;
+      border: 1px solid var(--sf-hairline); background: var(--sf-soft);
+      color: var(--sf-body); font-size: 13px; font-weight: 500;
+    }
+    .sf-chip[aria-pressed="true"] {
+      background: var(--sf-primary); color: var(--sf-on-primary); border-color: var(--sf-primary);
+    }
+
+    .sf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+    .sf-card {
+      display: flex; flex-direction: column; background: var(--sf-canvas);
+      border: 1px solid var(--sf-hairline); border-radius: 8px; overflow: hidden; min-width: 0;
+    }
+    .sf-card:hover { border-color: var(--sf-border-strong); }
+    .sf-card-thumb { position: relative; aspect-ratio: 4 / 3; background: var(--sf-soft); overflow: hidden; }
+    .sf-card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .sf-card-badge {
+      position: absolute; top: 12px; left: 12px; padding: 4px 8px; border-radius: 4px;
+      background: rgba(24, 24, 24, 0.84); color: #ffffff;
+      font-family: "Abel", Pretendard, sans-serif; font-size: 11px; letter-spacing: 0.08em;
+    }
+    .sf-card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; gap: 8px; min-width: 0; }
+    .sf-card-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--sf-muted); }
+    .sf-card-title { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+    .sf-card-desc { margin: 0; font-size: 13px; color: var(--sf-muted); flex: 1; }
+    .sf-card-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--sf-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .sf-btn-primary {
+      min-height: 40px; padding: 0 14px; border-radius: 4px; border: 0;
+      background: var(--sf-primary); color: var(--sf-on-primary);
+      font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center;
+    }
+    .sf-btn-primary:hover { background: var(--sf-primary-hover); }
+
+    .sf-footer { border-top: 1px solid var(--sf-hairline); background: var(--sf-container); padding: 24px 32px; }
+    .sf-footer-inner {
+      max-width: 1280px; margin: 0 auto; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--sf-muted);
+    }
+    .sf-footer-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-family: "Abel", Pretendard, sans-serif; letter-spacing: 0.08em; }
+
+    @media (max-width: 1040px) {
+      .sf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .sf-header-inner { padding: 8px 16px 4px; height: auto; flex-wrap: wrap; }
+      .sf-nav { order: 3; width: 100%; border-top: 1px solid var(--sf-hairline); }
+      .sf-main, .sf-footer { padding-left: 16px; padding-right: 16px; }
+      .sf-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="sf-header">
+    <div class="sf-header-inner">
+      <a href="./kr-mob-stayfolio.html" class="sf-brand">
+        <span class="sf-brand-mark" aria-hidden="true">SF</span>
+        <span class="sf-brand-name">스테이폴리오 (STAYFOLIO)</span>
+      </a>
+      <nav class="sf-nav" aria-label="스테이폴리오 메뉴">
+        <a href="./kr-mob-stayfolio.html">CURATION</a>
+        <a href="./kr-mob-stayfolio-category.html" aria-current="page">STAYS</a>
+        <a href="./kr-mob-stayfolio-detail.html?item=basalt-horizon">STAY DETAIL</a>
+        <a href="./kr-mob-stayfolio-company.html">JOURNAL &amp; STUDIO</a>
+      </nav>
+      <span class="sf-sample-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="sf-main">
+    <section class="sf-archive-head" aria-label="파인 스테이 아카이브 필터">
+      <div class="sf-head-row">
+        <div>
+          <div class="sf-eyebrow">ARCHITECTURAL FINE STAY ARCHIVE</div>
+          <h1>머무름이 건축 전시가 되는 파인 스테이 목록</h1>
+        </div>
+        <span class="tabular" id="countLabel" style="font-size:13px;color:var(--sf-muted);">큐레이션 6곳</span>
+      </div>
+
+      <input type="search" id="searchInput" class="sf-search" placeholder="스테이명, 지역 또는 건축 스튜디오 검색 (예: 제주, 파주, 오브제)" aria-label="스테이 검색" />
+
+      <div class="sf-chip-row" role="group" aria-label="지역 필터">
+        <button type="button" class="sf-chip" data-region="ALL" aria-pressed="true">전체 지역</button>
+        <button type="button" class="sf-chip" data-region="제주" aria-pressed="false">제주 · 해안</button>
+        <button type="button" class="sf-chip" data-region="서울·경기" aria-pressed="false">서울 · 경기</button>
+        <button type="button" class="sf-chip" data-region="강원" aria-pressed="false">강원 · 숲</button>
+      </div>
+    </section>
+
+    <section class="sf-grid" id="stayGrid" aria-live="polite"></section>
+  </main>
+
+  <footer class="sf-footer">
+    <div class="sf-footer-inner">
+      <span>스테이폴리오 (STAYFOLIO) · 건축 큐레이션 파인 스테이 · 예시 데이터 · Sample dataset</span>
+      <nav class="sf-footer-links" aria-label="Footer Navigation">
+        <a href="./kr-mob-stayfolio.html">CURATION</a>
+        <a href="./kr-mob-stayfolio-category.html">STAYS</a>
+        <a href="./kr-mob-stayfolio-detail.html?item=basalt-horizon">STAY DETAIL</a>
+        <a href="./kr-mob-stayfolio-company.html">JOURNAL &amp; STUDIO</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const stays = [
+        {
+          id: 'basalt-horizon',
+          badge: 'PRE-ORDER',
+          title: '바살트 호라이즌 파빌리온',
+          region: '제주',
+          location: '제주 서귀포 · 프라이빗 풀빌라',
+          architect: '오브제 아키텍츠',
+          price: 460000,
+          img: './img/stay-cliff-pool.jpg',
+          alt: '현무암 절벽과 수평선 풀을 품은 제주 프라이빗 건축 스테이',
+          desc: '현무암 옹벽과 온수 인피니티 풀이 바다의 수평선과 겹쳐지는 단독 별채.'
+        },
+        {
+          id: 'courtyard-stone',
+          badge: 'CURATOR PICK',
+          title: '돌담 중정 스테이 제주',
+          region: '제주',
+          location: '제주 애월 · 독채 구옥 리노베이션',
+          architect: '스튜디오 사계',
+          price: 340000,
+          img: './img/jeju-stay.jpg',
+          alt: '따뜻한 햇살이 드는 제주 전통 돌담과 미니멀 마당 스테이',
+          desc: '오래된 제주 농가의 현무암 골조를 살리고 내부는 미송 목재와 회반죽으로 비운 고요한 쉼터.'
+        },
+        {
+          id: 'monolith-paju',
+          badge: 'JOURNAL VOL.14',
+          title: '모노리스 콘크리트 하우스',
+          region: '서울·경기',
+          location: '경기 파주 · 노출 콘크리트 독채',
+          architect: '아틀리에 선',
+          price: 410000,
+          img: './img/ed-cover-architecture.jpg',
+          alt: '기하학적 노출 콘크리트 파사드와 수공간이 어우러진 건축 스테이',
+          desc: '수면 위에 떠 있는 듯한 노출 콘크리트 매스와 천창을 통해 시시각각 변하는 자연광을 경험합니다.'
+        },
+        {
+          id: 'tea-pavilion',
+          badge: 'TEA SALON',
+          title: '다실 정자 아카이브',
+          region: '서울·경기',
+          location: '서울 종로 · 한옥 다실 스테이',
+          architect: '공간 결',
+          price: 380000,
+          img: './img/ed-tea-pavilion.jpg',
+          alt: '창호 너머 정원을 바라보는 고요한 목조 다실 파빌리온',
+          desc: '북악산 자락의 좁은 골목 끝에 숨겨진 2인 전용 한옥 다실. 툇마루에서 빗소리와 차 향기를 마주합니다.'
+        },
+        {
+          id: 'waterfall-sanctuary',
+          badge: 'WATER COURT',
+          title: '이끼 정원 수공간 빌라',
+          region: '강원',
+          location: '강원 양양 · 계곡 수공간 스테이',
+          architect: '라보라토리 숲',
+          price: 395000,
+          img: './img/ths-waterfall-garden.jpg',
+          alt: '석재 테라스 옆으로 잔잔한 수벽이 흐르는 프라이빗 정원 스테이',
+          desc: '계곡 물을 끌어들인 수벽과 이끼 정원이 거실 창 너머로 이어지는 자연 몰입형 공간입니다.'
+        },
+        {
+          id: 'forest-retreat',
+          badge: 'NEW FOREST',
+          title: '삼나무 숲 사색의 집',
+          region: '제주',
+          location: '제주 조천 · 곶자왈 숲속 캐빈',
+          architect: '목수 작업실 림',
+          price: 295000,
+          img: './img/jeju-forest.jpg',
+          alt: '울창한 삼나무 숲길과 안개가 감싸는 고요한 제주 자연 풍경',
+          desc: '곶자왈 원시림 경계에 최소한의 기초만으로 세운 목조 캐빈에서 새벽 안개를 온전히 마주합니다.'
+        }
+      ];
+
+      let activeRegion = 'ALL';
+      let query = '';
+
+      function render() {
+        const q = query.trim().toLowerCase();
+        const filtered = stays.filter((s) => {
+          const rOk = activeRegion === 'ALL' || s.region === activeRegion;
+          const qOk = !q || s.title.toLowerCase().includes(q) || s.location.toLowerCase().includes(q) || s.architect.toLowerCase().includes(q);
+          return rOk && qOk;
+        });
+
+        document.getElementById('countLabel').textContent = `큐레이션 ${filtered.length}곳`;
+        const grid = document.getElementById('stayGrid');
+        if (!filtered.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--sf-muted);border:1px solid var(--sf-hairline);border-radius:8px;">검색 조건에 맞는 스테이가 없습니다.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map((s) => `
+          <article class="sf-card">
+            <div class="sf-card-thumb">
+              <img src="${s.img}" alt="${s.alt}" loading="lazy" />
+              <span class="sf-card-badge">${s.badge}</span>
+            </div>
+            <div class="sf-card-body">
+              <div class="sf-card-meta">
+                <span>${s.location}</span>
+                <span>${s.architect}</span>
+              </div>
+              <h2 class="sf-card-title">${s.title}</h2>
+              <p class="sf-card-desc">${s.desc}</p>
+              <div class="sf-card-foot">
+                <strong class="tabular" style="font-size:15px;">₩${s.price.toLocaleString('ko-KR')} <span style="font-size:12px;font-weight:400;color:var(--sf-muted);">/ 1박</span></strong>
+                <a href="./kr-mob-stayfolio-detail.html?item=${s.id}" class="sf-btn-primary">공간 상세 보기</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        rewriteLinks(root.getAttribute('data-mode') || 'light');
+      }
+
+      document.querySelectorAll('[data-region]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRegion = btn.dataset.region;
+          document.querySelectorAll('[data-region]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        query = e.target.value;
+        render();
+      });
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

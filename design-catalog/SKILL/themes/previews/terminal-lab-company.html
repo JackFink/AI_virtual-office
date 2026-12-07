@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #0B1120; --bg-subtle: #131C31; --text-main: #F8FAFC; --text-muted: #A3B3C9;
       --border: #26334D; --amber: #F59E0B; --primary-btn: #B45309; --primary-btn-text: #FFFFFF; --up: #34D399;
@@ -21,6 +20,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.5; min-height: 100vh; overflow-x: hidden; }
     img { display: block; max-width: 100%; }
+    h1, h2, h3, p { word-break: keep-all; }
     button, a { font-family: inherit; font-size: inherit; color: inherit; }
     a { text-decoration: none; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -42,10 +42,15 @@
     html[data-view="mobile"] .web-col { display: none; }
     html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
     html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+    html[data-view="split"] .hero-2col, html[data-view="split"] .div-3grid, html[data-view="split"] .loc-2grid { grid-template-columns: 1fr; }
 
     .web-col { display: flex; flex-direction: column; gap: 16px; }
     .panel { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
     .hero-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+
+    .fac-fig { background: var(--bg-base); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .fac-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .fac-fig figcaption { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 
     .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
     .corp-table th, .corp-table td { border: 1px solid var(--border); padding: 11px 14px; text-align: left; }
@@ -67,6 +72,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <header class="topbar">
@@ -104,11 +110,45 @@
           </p>
         </div>
         <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;background-color:var(--bg-base);">
-          <img src="./img/term-control-room.jpg" alt="AI 생성 — 판교 엔지니어링 R&D 센터 및 서버 룸 유리 격벽 오피스" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+          <img src="./img/term-control-room.jpg" alt="판교 엔지니어링 R&D 센터 및 24시간 NOC 관제실" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
           <figcaption class="mono" style="padding:8px 12px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);">
-            PANGYO R&amp;D LAB INTERIOR (AI 생성)
+            PANGYO R&amp;D LAB &amp; 24/7 NOC CONTROL ROOM
           </figcaption>
         </figure>
+      </section>
+
+      <!-- 연구 시설 · 코로케이션 거점 쇼케이스 -->
+      <section class="panel" aria-label="엔지니어링 연구 시설 및 인프라 쇼케이스">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <h2 style="font-size:19px;font-weight:700;">R&amp;D 캠퍼스 · 코로케이션 인프라 쇼케이스</h2>
+          <span class="mono" style="font-size:11px;color:var(--amber);">PANGYO · YEOUIDO · TOKYO TY3</span>
+        </div>
+        <div class="div-3grid">
+          <figure class="fac-fig">
+            <img src="./img/term-datacenter-rack.jpg" alt="여의도 제1코로케이션 광케이블 서버 랙 및 이중화 스위치 인프라" loading="lazy" />
+            <figcaption>
+              <span class="mono" style="font-size:11px;color:var(--amber);">IDC_01 · YEOUIDO POP</span>
+              <strong style="font-size:14px;">여의도 코로케이션 광케이블 랙</strong>
+              <span style="font-size:12px;color:var(--text-muted);">25GbE SFP28 직결 회선과 A/B 이중화 멀티캐스트 게이트웨이 운영 구역</span>
+            </figcaption>
+          </figure>
+          <figure class="fac-fig">
+            <img src="./img/term-hardware-module.jpg" alt="판교 FPGA 타이밍 어플라이언스 하드웨어 랩" loading="lazy" />
+            <figcaption>
+              <span class="mono" style="font-size:11px;color:var(--amber);">HW_LAB · PANGYO 9F</span>
+              <strong style="font-size:14px;">하드웨어 타이밍 · FPGA 실험실</strong>
+              <span style="font-size:12px;color:var(--text-muted);">STRATUM-T1 IEEE 1588v2 PTP 동기화 보드와 열화상 내구 테스트 벤치</span>
+            </figcaption>
+          </figure>
+          <figure class="fac-fig">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="AI 생성 이미지 — 초저지연 스트리밍 코어팀 엔지니어링 워크스테이션" loading="lazy" />
+            <figcaption>
+              <span class="mono" style="font-size:11px;color:var(--amber);">CORE_TEAM · AI 생성 이미지</span>
+              <strong style="font-size:14px;">시스템 엔지니어링 코어 워크스페이스</strong>
+              <span style="font-size:12px;color:var(--text-muted);">커널 바이패스·SBE 디코더·실시간 VaR 파이프라인을 개발하는 R&amp;D 스튜디오 (AI 생성 이미지)</span>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <!-- 기본 회사정보 표 -->
@@ -181,11 +221,21 @@
 
     <aside class="mobile-shell" aria-label="모바일 회사소개 단말">
       <div style="padding:10px 16px;background-color:var(--bg-base);border-bottom:1px solid var(--border);" class="mono">CORP_SUMMARY</div>
-      <img src="./img/term-control-room.jpg" alt="AI 생성 — 판교 R&D 센터 모바일 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);" />
+      <img src="./img/term-control-room.jpg" alt="판교 R&D 센터 모바일 관제실" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
-        <span class="mono" style="font-size:11px;color:var(--text-muted);">PANGYO HQ · AI 생성</span>
+        <span class="mono" style="font-size:11px;color:var(--text-muted);">PANGYO HQ · NOC</span>
         <strong style="font-size:17px;">스트라텀랩스 주식회사</strong>
         <p style="color:var(--text-muted);">설립 2020.03 · 대표 윤성호 (시안 예시)</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg-base);">
+            <img src="./img/term-datacenter-rack.jpg" alt="여의도 코로케이션 서버 랙" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+            <figcaption class="mono" style="padding:6px 8px;font-size:10px;color:var(--text-muted);">YEOUIDO IDC</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg-base);">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="AI 생성 이미지 — 코어 엔지니어링 워크스테이션" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+            <figcaption class="mono" style="padding:6px 8px;font-size:10px;color:var(--text-muted);">R&amp;D (AI 생성 이미지)</figcaption>
+          </figure>
+        </div>
         <div class="mono" style="padding:10px;background-color:var(--bg-base);border:1px solid var(--border);border-radius:4px;font-size:12px;">
           성남시 분당구 판교역로 000, 9F<br/>noc@stratum-demo.io
         </div>
@@ -325,6 +375,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Company, Uptime &amp; Infrastructure — Resend</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'light' || m === 'dark') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #fcfdff;
+      --primary-on: #000000;
+      --canvas: #000000;
+      --surface-card: #0a0a0c;
+      --surface-elevated: #101012;
+      --ink: #fcfdff;
+      --body: rgba(252, 253, 255, 0.86);
+      --charcoal: rgba(252, 253, 255, 0.7);
+      --mute: #a1a4a5;
+      --ash: #888e90;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+      --accent-green: #11ff99;
+      --accent-blue: #3b9eff;
+      --spotlight: radial-gradient(65% 48% at 50% 0%, rgba(252, 253, 255, 0.085) 0%, rgba(59, 158, 255, 0.055) 38%, rgba(0, 0, 0, 0) 75%);
+      --font-serif: "Domaine Display", "Instrument Serif", Georgia, serif;
+      --font-sans: "ABC Favorit", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+    html[data-mode="light"] {
+      --primary: #000000;
+      --primary-on: #fcfdff;
+      --canvas: #f8fafc;
+      --surface-card: #ffffff;
+      --surface-elevated: #f1f5f9;
+      --ink: #0a0a0c;
+      --body: rgba(10, 10, 12, 0.84);
+      --charcoal: rgba(10, 10, 12, 0.68);
+      --mute: #525866;
+      --ash: #64748b;
+      --hairline: rgba(10, 10, 12, 0.09);
+      --hairline-strong: rgba(10, 10, 12, 0.16);
+      --spotlight: radial-gradient(65% 48% at 50% 0%, rgba(59, 158, 255, 0.08) 0%, rgba(0, 0, 0, 0) 72%);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; overflow-x: hidden;
+      background-color: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .spotlight-backdrop { background-image: var(--spotlight); background-repeat: no-repeat; }
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .top-nav { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--hairline); }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--charcoal); }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--ink); font-weight: 500; }
+    .nav-cta-row { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--primary); background-color: var(--primary); color: var(--primary-on); font-size: 14px; font-weight: 500; }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--hairline-strong); background-color: var(--surface-elevated); color: var(--ink); font-size: 14px; font-weight: 500; }
+    .mobile-menu-btn { display: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--hairline-strong); background-color: var(--surface-elevated); color: var(--ink); align-items: center; justify-content: center; }
+    .mobile-drawer { display: none; padding: 12px 0 16px; border-bottom: 1px solid var(--hairline); }
+    .mobile-drawer.open { display: grid; gap: 8px; }
+    .mobile-drawer a { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--hairline); background-color: var(--surface-card); font-size: 14px; color: var(--body); }
+
+    .mission-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 36px; align-items: center; padding: 56px 0 40px; }
+    .hero-pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 9999px; background-color: var(--surface-elevated); border: 1px solid var(--hairline-strong); font-size: 12px; color: var(--body); margin-bottom: 18px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 9999px; background-color: var(--accent-green); }
+    .mission-grid h1 { margin: 0 0 14px; font-family: var(--font-serif); font-size: clamp(2.4rem, 4.8vw, 4rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.02em; }
+    .mission-grid p { margin: 0; font-size: 17px; color: var(--charcoal); max-width: 540px; }
+    .mission-fig { margin: 0; background-color: var(--surface-card); border: 1px solid var(--hairline-strong); border-radius: 12px; overflow: hidden; }
+    .mission-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .mission-fig figcaption { padding: 10px 16px; font-size: 12px; color: var(--mute); background-color: var(--surface-elevated); border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; gap: 8px; }
+
+    .kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 48px; }
+    .kpi-card { background-color: var(--surface-card); border: 1px solid var(--hairline-strong); border-radius: 12px; padding: 20px; }
+    .kpi-val { font-size: 28px; font-weight: 500; color: var(--ink); }
+    .kpi-lbl { font-size: 12.5px; color: var(--mute); margin-top: 4px; }
+
+    .gallery-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 40px; }
+    .space-card { background-color: var(--surface-card); border: 1px solid var(--hairline-strong); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-bottom: 1px solid var(--hairline); }
+    .space-body { padding: 20px; display: grid; gap: 6px; }
+    .space-kicker { font-size: 11px; color: var(--accent-blue); font-weight: 500; }
+    .space-body h3 { margin: 0; font-size: 18px; font-weight: 500; }
+    .space-body p { margin: 0; font-size: 14px; color: var(--mute); line-height: 1.5; }
+
+    .ledger-card { background-color: var(--surface-card); border: 1px solid var(--hairline-strong); border-radius: 12px; padding: 24px; overflow-x: auto; margin-bottom: 48px; }
+    .ledger-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 10px; }
+    .ledger-table th, .ledger-table td { padding: 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .ledger-table th { color: var(--mute); font-weight: 500; width: 220px; }
+    .ledger-table tr:last-child th, .ledger-table tr:last-child td { border-bottom: none; }
+
+    .site-footer { border-top: 1px solid var(--hairline); padding: 36px 0 56px; font-size: 13px; color: var(--ash); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .mission-grid, .gallery-3 { grid-template-columns: 1fr; }
+      .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta-row .btn-ghost { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body class="spotlight-backdrop">
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="container top-nav">
+    <a href="./st-land-dev-api.html" class="brand-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19V5h8a5 5 0 0 1 0 10H5"/><path d="m13 15 6 4"/></svg>
+      <span>Resend</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./st-land-dev-api.html">Overview</a>
+      <a href="./st-land-dev-api-category.html">API &amp; SDKs</a>
+      <a href="./st-land-dev-api-detail.html">Deliverability</a>
+      <a href="./st-land-dev-api-company.html" aria-current="page">Company</a>
+    </nav>
+    <div class="nav-cta-row">
+      <a href="./st-land-dev-api-category.html" class="btn-ghost">API &amp; SDKs</a>
+      <a href="./st-land-dev-api-detail.html" class="btn-primary">Get Started</a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+    </div>
+  </header>
+  <nav class="container mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="./st-land-dev-api.html">Overview (Home)</a>
+    <a href="./st-land-dev-api-category.html">API &amp; SDK Modules</a>
+    <a href="./st-land-dev-api-detail.html">Deliverability &amp; Pricing</a>
+    <a href="./st-land-dev-api-company.html">Company &amp; Trust</a>
+  </nav>
+
+  <main class="container">
+    <section class="mission-grid">
+      <div>
+        <div class="hero-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Built by Engineers, for Engineers</span>
+        </div>
+        <h1 class="hero-serif">Reimagining email infrastructure from first principles</h1>
+        <p>Resend는 개발자 경험(DX)과 전달률 엔지니어링을 최우선으로 삼아, 복잡한 SMTP 레거시를 예측 가능한 REST API와 React Email 생태계로 재구축합니다.</p>
+      </div>
+      <figure class="mission-fig">
+        <img src="./img/gen-startup-glass-prism.jpg" alt="Resend 모던 이메일 인프라 프리즘 아키텍처 스튜디오 (AI 생성 이미지)" />
+        <figcaption class="mono">
+          <span>AI 생성 이미지 · Resend Delivery Architecture</span>
+          <span>Sample dataset</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="kpi-4 tabular" aria-label="Operational reliability">
+      <div class="kpi-card">
+        <div class="kpi-val mono">99.99%</div>
+        <div class="kpi-lbl">REST API availability SLA (예시 지표)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val mono">142 ms</div>
+        <div class="kpi-lbl">Median API enqueue latency</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val mono">DKIM 2048</div>
+        <div class="kpi-lbl">Default domain cryptographic signing</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val mono">SOC 2 II</div>
+        <div class="kpi-lbl">Verified security &amp; GDPR compliance</div>
+      </div>
+    </section>
+
+    <section aria-label="Infrastructure spaces">
+      <h2 style="margin:0 0 6px;font-family:var(--font-serif);font-size:34px;font-weight:400;">Delivery Relays, Reputation NOC &amp; Engineering Craft</h2>
+      <p style="margin:0;color:var(--charcoal);font-size:15px;max-width:580px;">다중 리전 메일 릴레이, 실시간 IP 평판 관제, 그리고 React Email 오픈소스 생태계를 지탱하는 공간과 인프라입니다.</p>
+
+      <div class="gallery-3">
+        <article class="space-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="Resend 글로벌 다중 리전 SMTP 및 API 릴레이 서버 랙" />
+          <div class="space-body">
+            <span class="space-kicker mono">MULTI-REGION RELAY</span>
+            <h3>Redundant delivery clusters</h3>
+            <p>us-east-1, eu-west-1, ap-northeast-1 릴레이가 장애 시 자동 우회하여 무중단 발송을 보장합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <img src="./img/term-control-room.jpg" alt="Resend 발신 평판 및 바운스 모니터링 관제실" />
+          <div class="space-body">
+            <span class="space-kicker mono">REPUTATION TELEMETRY</span>
+            <h3>24/7 deliverability NOC</h3>
+            <p>ISP별 스팸 시그널과 DMARC 리포트를 실시간 모니터링하여 발신자 도메인 평판을 보호합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <img src="./img/gen-modern-hr-collaboration.jpg" alt="Resend 개발자 경험 및 React Email 디자인 리뷰 스튜디오 (AI 생성 이미지)" />
+          <div class="space-body">
+            <span class="space-kicker mono">AI 생성 이미지 · DX CRAFT</span>
+            <h3>Obsessive API ergonomics</h3>
+            <p>에러 메시지, 테스트 주소, 문서 스니펫까지 엔지니어 관점에서 일관된 완성도를 유지합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ledger-card" aria-label="Uptime and compliance ledger">
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:28px;font-weight:400;">Uptime, Security &amp; Compliance Ledger (Sample dataset · 예시 데이터)</h2>
+      <table class="ledger-table tabular">
+        <tbody>
+          <tr><th scope="row">Relay Regions</th><td class="mono">us-east-1 · eu-west-1 · ap-northeast-1 · sa-east-1</td></tr>
+          <tr><th scope="row">API Availability</th><td class="mono">99.99% uptime SLA · 142 ms median enqueue (예시 지표)</td></tr>
+          <tr><th scope="row">Cryptographic Auth</th><td class="mono">DKIM 2048-bit · SPF · DMARC · TLS 1.3 enforced</td></tr>
+          <tr><th scope="row">Security &amp; Privacy</th><td class="mono">SOC 2 Type II · GDPR DPA · Zero PII retention option</td></tr>
+          <tr><th scope="row">Webhook Delivery</th><td class="mono">HMAC-SHA256 signed events with automatic retries</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Resend Design System Preview · Developer Email API</span>
+        <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+          <a href="./st-land-dev-api.html">Overview</a>
+          <a href="./st-land-dev-api-category.html">API &amp; SDKs</a>
+          <a href="./st-land-dev-api-detail.html">Deliverability</a>
+          <a href="./st-land-dev-api-company.html">Company</a>
+        </nav>
+        <span>All API responses and webhook events are Sample dataset simulations</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

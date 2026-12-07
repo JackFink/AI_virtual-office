@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>무신사 (MUSINSA) — 실시간 랭킹 · 카테고리 목록</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FAFAFA;
+      --concrete: #F5F5F5;
+      --tile: #EBEBEB;
+      --card: #FFFFFF;
+      --ink: #111111;
+      --ink-sub: #2A2A2A;
+      --muted: #5E646A;
+      --muted-soft: #8A8A8A;
+      --border: #E4E4E4;
+      --border-strong: #E0E0E0;
+      --cobalt: #245EFF;
+      --cobalt-bright: #3A6EFF;
+      --drop-red: #F31110;
+      --drop-red-text: #D10B0A;
+      --amber: #FA9200;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0E0F12;
+      --concrete: #17181D;
+      --tile: #22242C;
+      --card: #17181D;
+      --ink: #F5F5F7;
+      --ink-sub: #D4D6DC;
+      --muted: #9CA3AF;
+      --muted-soft: #717682;
+      --border: #2A2D36;
+      --border-strong: #343844;
+      --cobalt: #3A6EFF;
+      --cobalt-bright: #5B87FF;
+      --drop-red: #F73C3B;
+      --drop-red-text: #FF6B6A;
+      --amber: #FA9200;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, button, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+
+    .ms-drop-bar {
+      background: #111111;
+      color: #FFFFFF;
+      font-size: 12px;
+      border-bottom: 1px solid #262626;
+    }
+    .ms-drop-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ms-live-tag {
+      display: inline-flex;
+      align-items: center;
+      background: #F31110;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 2px;
+      letter-spacing: 0.04em;
+    }
+
+    .ms-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--border);
+    }
+    .ms-header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ms-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-width: 0;
+    }
+    .ms-logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ms-logo-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--canvas);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .ms-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ms-nav::-webkit-scrollbar { display: none; }
+    .ms-nav-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .ms-nav-link[aria-current="page"] {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--ink);
+    }
+    .ms-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .ms-sample-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--tile);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .ms-bag-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 4px;
+      background: var(--concrete);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ms-bag-count {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 100px;
+    }
+
+    .ms-main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .ms-cat-head {
+      background: var(--concrete);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ms-cat-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .ms-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cobalt);
+      letter-spacing: 0.05em;
+    }
+    .ms-cat-top h1 {
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-top: 4px;
+    }
+    .ms-search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ms-search-input {
+      width: 300px;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-size: 13px;
+    }
+    .ms-sort-select {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ms-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ms-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .ms-pills::-webkit-scrollbar { display: none; }
+    .ms-pill {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 100px;
+      background: var(--tile);
+      color: var(--ink-sub);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ms-pill[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+      font-weight: 700;
+    }
+
+    .ms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .ms-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .ms-card-media {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: var(--tile);
+      overflow: hidden;
+    }
+    .ms-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s ease;
+    }
+    .ms-card:hover .ms-card-media img { transform: scale(1.03); }
+    .ms-rank-num {
+      position: absolute;
+      top: 0;
+      left: 0;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      background: #111111;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom-right-radius: 4px;
+    }
+    .ms-rank-num.is-top { background: var(--cobalt); }
+    .ms-ai-tag {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(17, 17, 17, 0.8);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 2px;
+    }
+    .ms-card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+    .ms-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ms-brand-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .ms-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: var(--concrete);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .ms-badge.is-drop {
+      background: var(--drop-red);
+      border-color: var(--drop-red);
+      color: #FFFFFF;
+    }
+    .ms-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      line-height: 1.4;
+    }
+    .ms-meta-caption {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .ms-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .ms-discount { color: var(--drop-red-text); font-weight: 800; font-size: 15px; }
+    .ms-price { font-size: 16px; font-weight: 800; }
+    .ms-orig { font-size: 12px; color: var(--muted-soft); text-decoration: line-through; }
+
+    .ms-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .ms-detail-link {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+    .ms-add-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 4px;
+      background: var(--concrete);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ms-add-btn.is-added {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .ms-table-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px;
+      overflow-x: auto;
+    }
+    .ms-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      margin-top: 12px;
+    }
+    .ms-table th, .ms-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 13px;
+    }
+    .ms-table th {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--concrete);
+      font-weight: 700;
+    }
+
+    .ms-footer {
+      border-top: 1px solid var(--border);
+      background: var(--concrete);
+      padding: 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ms-footer-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .ms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .ms-drop-inner, .ms-header-inner, .ms-main { padding-left: 16px; padding-right: 16px; }
+      .ms-header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 6px; gap: 8px; }
+      .ms-brand-wrap { flex-wrap: wrap; gap: 8px; width: 100%; justify-content: space-between; }
+      .ms-nav { width: 100%; gap: 14px; order: 3; border-top: 1px solid var(--border); }
+      .ms-sample-badge { display: none; }
+      .ms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .ms-card-body { padding: 10px 10px 12px; }
+      .ms-search-input { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <div class="ms-drop-bar">
+    <div class="ms-drop-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="ms-live-tag">LIVE RANKING</span>
+        <span>실시간 랭킹 카테고리 · 1시간 단위 판매·조회 지수 반영</span>
+      </div>
+      <span class="tabular" style="font-weight:700;">예시 데이터 · Sample dataset</span>
+    </div>
+  </div>
+
+  <header class="ms-header">
+    <div class="ms-header-inner">
+      <div class="ms-brand-wrap">
+        <a href="./kr-com-musinsa.html" class="ms-logo">
+          <span class="ms-logo-box">M</span>
+          <span>무신사 (MUSINSA)</span>
+        </a>
+        <nav class="ms-nav" aria-label="주요 페이지 이동">
+          <a href="./kr-com-musinsa.html" class="ms-nav-link">홈 · 쇼룸</a>
+          <a href="./kr-com-musinsa-category.html" class="ms-nav-link" aria-current="page">실시간 랭킹</a>
+          <a href="./kr-com-musinsa-detail.html?item=m1" class="ms-nav-link">상품 상세</a>
+          <a href="./kr-com-musinsa-company.html" class="ms-nav-link">브랜드 소개</a>
+        </nav>
+      </div>
+      <div class="ms-header-actions">
+        <span class="ms-sample-badge">예시 데이터 · Sample dataset</span>
+        <a href="./kr-com-musinsa-detail.html?item=m1" class="ms-bag-btn">
+          <span>쇼핑백</span>
+          <span class="ms-bag-count tabular" id="bagCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ms-main">
+    <section class="ms-cat-head" aria-label="랭킹 카테고리 탐색 필터">
+      <div class="ms-cat-top">
+        <div>
+          <span class="ms-eyebrow">MUSINSA CURATED DIRECTORY · 26 F/W</span>
+          <h1>실시간 패션 랭킹 &amp; 아카이브 목록</h1>
+        </div>
+        <div class="ms-search-row">
+          <input type="search" id="searchInput" class="ms-search-input" placeholder="브랜드 또는 상품명 검색 (예: 발마칸, 러너, 쉘)" aria-label="상품 검색" />
+          <select id="sortSelect" class="ms-sort-select" aria-label="정렬 기준">
+            <option value="rank">실시간 랭킹순</option>
+            <option value="discount">할인율 높은순</option>
+            <option value="price">낮은 가격순</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ms-filter-row">
+        <div class="ms-pills" role="group" aria-label="카테고리 필터">
+          <button type="button" class="ms-pill" data-cat="전체" aria-pressed="true">전체 (6)</button>
+          <button type="button" class="ms-pill" data-cat="아우터" aria-pressed="false">아우터</button>
+          <button type="button" class="ms-pill" data-cat="스니커즈" aria-pressed="false">스니커즈</button>
+          <button type="button" class="ms-pill" data-cat="테크니컬" aria-pressed="false">테크니컬</button>
+        </div>
+        <span id="resultCount" class="tabular" style="font-size:12px;color:var(--muted);font-weight:600;">전체 6개 아이템 · 예시 데이터</span>
+      </div>
+    </section>
+
+    <section class="ms-grid" id="catalogGrid" aria-live="polite"></section>
+
+    <section class="ms-table-panel" aria-label="카테고리별 실시간 스펙 비교표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;">
+        <h2 style="font-size:18px;font-weight:800;">랭킹 상위 스펙 &amp; 재고 요약</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="ms-table tabular">
+        <thead>
+          <tr>
+            <th>순위</th>
+            <th>브랜드 · 품명</th>
+            <th>카테고리</th>
+            <th>사이즈 범위</th>
+            <th>할인 / 판매가</th>
+            <th>리뷰 평점</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>01</strong></td>
+            <td>ATELIER NOIR · 헤비 울 발마칸 오버코트</td>
+            <td>아우터</td>
+            <td>M(95) ~ XL(105)</td>
+            <td><span style="color:var(--drop-red-text);font-weight:700;">25%</span> · ₩219,000</td>
+            <td>★ 4.9 (1,840)</td>
+          </tr>
+          <tr>
+            <td><strong>02</strong></td>
+            <td>KINETIC LAB · 모노 러너 V3 카본 그레이</td>
+            <td>스니커즈</td>
+            <td>250 ~ 290mm</td>
+            <td><span style="color:var(--drop-red-text);font-weight:700;">15%</span> · ₩189,000</td>
+            <td>★ 4.8 (920)</td>
+          </tr>
+          <tr>
+            <td><strong>03</strong></td>
+            <td>ARC SHELL LAB · 3레이어 심실링 테크 파카</td>
+            <td>테크니컬</td>
+            <td>S(90) ~ XL(105)</td>
+            <td><span style="color:var(--drop-red-text);font-weight:700;">20%</span> · ₩264,000</td>
+            <td>★ 4.9 (685)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ms-footer">
+    <div class="ms-footer-inner">
+      <span>무신사 (MUSINSA) · MDS 2.0 실시간 랭킹 목록 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">KRW (₩) · Pretendard</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var ITEMS = [
+        {
+          id: 'm1', rank: 1, cat: '아우터', brand: 'ATELIER NOIR',
+          title: '헤비 울 발마칸 오버코트 (차콜)',
+          discount: 25, price: 219000, orig: 292000, rating: '4.9', reviews: 1840,
+          badge: '단독', isDrop: false,
+          img: './img/gen-fashion-lookbook.jpg',
+          alt: 'AI 생성 이미지 — 헤비 울 발마칸 오버코트 스튜디오 룩북',
+          caption: 'AI 생성 이미지 · 시즌 스냅 화보'
+        },
+        {
+          id: 'm2', rank: 2, cat: '스니커즈', brand: 'KINETIC LAB',
+          title: '스컬프처 메쉬 러너 V3 (모노 그레이)',
+          discount: 15, price: 189000, orig: 222000, rating: '4.8', reviews: 920,
+          badge: 'LIVE DROP', isDrop: true,
+          img: './img/gen-sneaker-sculptural.jpg',
+          alt: 'AI 생성 이미지 — 조각적인 모노크롬 메쉬 러닝 스니커즈',
+          caption: 'AI 생성 이미지 · 스컬프처 러너'
+        },
+        {
+          id: 'm3', rank: 3, cat: '테크니컬', brand: 'ARC SHELL LAB',
+          title: '3레이어 심실링 고어 쉘 테크 파카',
+          discount: 20, price: 264000, orig: 330000, rating: '4.9', reviews: 685,
+          badge: '단독', isDrop: false,
+          img: './img/gen-technical-outerwear-detail.jpg',
+          alt: 'AI 생성 이미지 — 방수 심실링과 매트 지퍼가 적용된 테크니컬 아우터 디테일',
+          caption: 'AI 생성 이미지 · 테크니컬 아우터 디테일'
+        },
+        {
+          id: 'm4', rank: 4, cat: '아우터', brand: 'STUDIO CONCRETE',
+          title: '성수 쇼룸 에디션 테일러드 울 블레이저',
+          discount: 22, price: 168000, orig: 215000, rating: '4.8', reviews: 615,
+          badge: 'SHOWROOM', isDrop: false,
+          img: './img/hero-showroom.jpg',
+          alt: '성수 플래그십 쇼룸 행어에 진열된 테일러드 울 블레이저',
+          caption: '성수 쇼룸 큐레이션 컷'
+        },
+        {
+          id: 'm5', rank: 5, cat: '스니커즈', brand: 'CARBON TRACK',
+          title: '비브람 아웃솔 트레일 하이커 (슬레이트)',
+          discount: 12, price: 234000, orig: 266000, rating: '4.9', reviews: 410,
+          badge: '한정', isDrop: true,
+          img: './img/gen-sneaker-sculptural.jpg',
+          alt: 'AI 생성 이미지 — 슬레이트 톤 비브람 아웃솔 트레일 스니커즈',
+          caption: 'AI 생성 이미지 · 트레일 스니커즈'
+        },
+        {
+          id: 'm6', rank: 6, cat: '테크니컬', brand: 'URBAN GRID',
+          title: '매트 나일론 립스탑 유틸리티 필드 자켓',
+          discount: 30, price: 139000, orig: 199000, rating: '4.7', reviews: 540,
+          badge: '쿠폰', isDrop: false,
+          img: './img/gen-technical-outerwear-detail.jpg',
+          alt: 'AI 생성 이미지 — 매트 나일론 립스탑 원단과 포켓 디테일 필드 자켓',
+          caption: 'AI 생성 이미지 · 립스탑 원단 디테일'
+        }
+      ];
+
+      var activeCat = '전체';
+      var query = '';
+      var sortBy = 'rank';
+      var bag = new Set();
+
+      var gridEl = document.getElementById('catalogGrid');
+      var countEl = document.getElementById('resultCount');
+      var bagCountEl = document.getElementById('bagCount');
+
+      function render() {
+        var q = query.trim().toLowerCase();
+        var list = ITEMS.filter(function (it) {
+          var okCat = activeCat === '전체' || it.cat === activeCat;
+          var okQ = !q || it.title.toLowerCase().indexOf(q) >= 0 || it.brand.toLowerCase().indexOf(q) >= 0;
+          return okCat && okQ;
+        });
+
+        if (sortBy === 'discount') list = list.slice().sort(function (a, b) { return b.discount - a.discount; });
+        else if (sortBy === 'price') list = list.slice().sort(function (a, b) { return a.price - b.price; });
+        else list = list.slice().sort(function (a, b) { return a.rank - b.rank; });
+
+        countEl.textContent = activeCat + ' ' + list.length + '개 아이템 · 예시 데이터';
+
+        if (!list.length) {
+          gridEl.innerHTML = '<div style="grid-column:1/-1;padding:32px;background:var(--card);border:1px solid var(--border);border-radius:4px;"><strong>검색 조건에 맞는 상품이 없습니다.</strong><div style="margin-top:12px;"><button type="button" id="resetFilterBtn" class="ms-detail-link">전체 보기 초기화</button></div></div>';
+          document.getElementById('resetFilterBtn').onclick = function () {
+            activeCat = '전체';
+            query = '';
+            document.getElementById('searchInput').value = '';
+            document.querySelectorAll('.ms-pill[data-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === '전체')); });
+            render();
+          };
+          return;
+        }
+
+        gridEl.innerHTML = list.map(function (it) {
+          var added = bag.has(it.id);
+          return '<article class="ms-card">' +
+            '<a href="./kr-com-musinsa-detail.html?item=' + it.id + '" class="ms-card-media">' +
+              '<img src="' + it.img + '" alt="' + it.alt + '" loading="lazy" />' +
+              '<span class="ms-rank-num tabular ' + (it.rank <= 3 ? 'is-top' : '') + '">' + String(it.rank).padStart(2, '0') + '</span>' +
+              (it.img.indexOf('gen-') >= 0 ? '<span class="ms-ai-tag">AI 생성 이미지</span>' : '') +
+            '</a>' +
+            '<div class="ms-card-body">' +
+              '<div class="ms-brand-row">' +
+                '<span class="ms-brand-name">' + it.brand + '</span>' +
+                '<span class="ms-badge ' + (it.isDrop ? 'is-drop' : '') + '">' + it.badge + '</span>' +
+              '</div>' +
+              '<a href="./kr-com-musinsa-detail.html?item=' + it.id + '" class="ms-title">' + it.title + '</a>' +
+              '<span class="ms-meta-caption">' + it.caption + '</span>' +
+              '<div class="ms-price-row">' +
+                '<span class="ms-discount tabular">' + it.discount + '%</span>' +
+                '<span class="ms-price tabular">₩' + it.price.toLocaleString('en-US') + '</span>' +
+                '<span class="ms-orig tabular">₩' + it.orig.toLocaleString('en-US') + '</span>' +
+              '</div>' +
+              '<div class="ms-card-foot">' +
+                '<a href="./kr-com-musinsa-detail.html?item=' + it.id + '" class="ms-detail-link">상세 보기 ›</a>' +
+                '<button type="button" class="ms-add-btn ' + (added ? 'is-added' : '') + '" data-bag="' + it.id + '">' + (added ? '담김 ✓' : '담기') + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+
+        gridEl.querySelectorAll('[data-bag]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.dataset.bag;
+            if (bag.has(id)) bag.delete(id); else bag.add(id);
+            bagCountEl.textContent = String(bag.size);
+            render();
+          });
+        });
+        syncModeLinks();
+      }
+
+      document.querySelectorAll('.ms-pill[data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.ms-pill[data-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', function (e) {
+        query = e.target.value;
+        render();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', function (e) {
+        sortBy = e.target.value;
+        render();
+      });
+
+      function syncModeLinks() {
+        var root = document.documentElement;
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      render();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>카카오 T — 스마트 통합 이동 · 배차 HUD</title>
+    <style>
+    :root {
+      --kt-navy: #202237;
+      --kt-yellow: #ffcd00;
+      --kt-yellow-hover: #f2c200;
+      --kt-blue: #2c6edb;
+      --kt-blue-soft: #ebf2fd;
+      --kt-canvas: #f5f6f7;
+      --kt-card: #ffffff;
+      --kt-ink: #202237;
+      --kt-body: #373a52;
+      --kt-muted: #5c6075;
+      --kt-hairline: #e5e5e5;
+      --kt-green: #0f8f63;
+      --kt-map-bg: #202237;
+      --kt-map-grid: rgba(255, 255, 255, 0.08);
+    }
+
+    html[data-mode="dark"] {
+      --kt-canvas: #131524;
+      --kt-card: #1c1f33;
+      --kt-ink: #f8fafc;
+      --kt-body: #cbd5e1;
+      --kt-muted: #94a3b8;
+      --kt-hairline: #2e3350;
+      --kt-blue: #60a5fa;
+      --kt-blue-soft: #1a2c4e;
+      --kt-green: #34d399;
+      --kt-map-bg: #0f1120;
+      --kt-map-grid: rgba(255, 255, 255, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--kt-canvas);
+      color: var(--kt-ink);
+      font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Midnight Navy HUD Top Bar */
+    .kt-header {
+      background: var(--kt-navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .kt-header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .kt-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .kt-brand-t {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--kt-yellow);
+      color: var(--kt-navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .kt-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .kt-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .kt-nav a {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .kt-nav a:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .kt-nav a[aria-current="page"] {
+      background: var(--kt-yellow);
+      color: #202237;
+    }
+
+    .kt-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kt-live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .kt-live-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--kt-yellow);
+    }
+
+    .kt-sample-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+
+    /* Main MaaS Workspace */
+    .kt-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Left: Route Preset & Interactive SVG HUD Map */
+    .kt-hud-card {
+      background: var(--kt-card);
+      border: 1px solid var(--kt-hairline);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .kt-route-bar {
+      padding: 16px;
+      border-bottom: 1px solid var(--kt-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kt-route-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kt-preset-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--kt-hairline);
+      background: var(--kt-canvas);
+      color: var(--kt-body);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .kt-preset-btn[aria-pressed="true"] {
+      background: var(--kt-navy);
+      border-color: var(--kt-navy);
+      color: var(--kt-yellow);
+    }
+
+    .kt-od-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--kt-canvas);
+      border: 1px solid var(--kt-hairline);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .kt-map-stage {
+      position: relative;
+      background: var(--kt-map-bg);
+      padding: 16px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kt-map-svg {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .kt-hud-readout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #ffffff;
+    }
+
+    .kt-hud-metric small {
+      display: block;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+    }
+
+    .kt-hud-metric strong {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kt-hud-metric strong.is-yellow {
+      color: var(--kt-yellow);
+    }
+
+    /* Right: Multi-Modal Planner */
+    .kt-planner-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kt-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--kt-card);
+      border: 1px solid var(--kt-hairline);
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    .kt-mode-tab {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--kt-muted);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .kt-mode-tab[aria-pressed="true"] {
+      background: var(--kt-navy);
+      color: var(--kt-yellow);
+    }
+
+    .kt-options-card {
+      background: var(--kt-card);
+      border: 1px solid var(--kt-hairline);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kt-options-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kt-options-head h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .kt-fast-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--kt-green);
+    }
+
+    .kt-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kt-option-btn {
+      width: 100%;
+      text-align: left;
+      min-height: 66px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--kt-hairline);
+      background: var(--kt-card);
+      color: var(--kt-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kt-option-btn[aria-pressed="true"] {
+      border: 1.5px solid var(--kt-blue);
+      background: var(--kt-blue-soft);
+    }
+
+    .kt-opt-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .kt-opt-sub {
+      font-size: 12px;
+      color: var(--kt-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .kt-opt-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .kt-opt-fare {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .kt-opt-eta {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--kt-blue);
+    }
+
+    .kt-call-cta {
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--kt-yellow);
+      color: #202237;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      transition: background-color 150ms ease;
+    }
+
+    .kt-call-cta:hover {
+      background: var(--kt-yellow-hover);
+    }
+
+    .kt-dispatch-status {
+      min-height: 20px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--kt-blue);
+      text-align: center;
+    }
+
+    .kt-fleet-strip {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .kt-fleet-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kt-fleet-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .kt-fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .kt-fleet-card {
+      background: var(--kt-card);
+      border: 1px solid var(--kt-hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+    .kt-fleet-card:hover {
+      border-color: var(--kt-blue);
+    }
+    .kt-fleet-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--kt-navy);
+      overflow: hidden;
+    }
+    .kt-fleet-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .kt-ai-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(32, 34, 55, 0.88);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .kt-fleet-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kt-fleet-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--kt-blue);
+    }
+    .kt-fleet-body strong {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .kt-fleet-body p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--kt-muted);
+    }
+
+    .kt-footer {
+      border-top: 1px solid var(--kt-hairline);
+      background: var(--kt-card);
+      padding: 18px 24px;
+    }
+
+    .kt-footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--kt-muted);
+    }
+
+    .kt-footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kt-footer-links a {
+      color: var(--kt-muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .kt-footer-links a:hover {
+      color: var(--kt-ink);
+    }
+
+    @media (max-width: 960px) {
+      .kt-main {
+        grid-template-columns: 1fr;
+      }
+      .kt-fleet-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kt-header-inner {
+        height: auto;
+        min-height: 58px;
+        flex-wrap: wrap;
+        padding-top: 8px;
+        padding-bottom: 6px;
+      }
+      .kt-nav {
+        order: 3;
+        width: 100%;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .kt-fleet-grid {
+        grid-template-columns: 1fr;
+      }
+      .kt-header-inner, .kt-main, .kt-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .kt-live-dot {
+        display: none;
+      }
+      .kt-hud-readout {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .kt-mode-tabs {
+        overflow-x: auto;
+        grid-template-columns: repeat(5, minmax(64px, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kt-header">
+    <div class="kt-header-inner">
+      <a href="./kr-mob-kakaot.html" class="kt-brand">
+        <span class="kt-brand-t" aria-hidden="true">T</span>
+        <span>카카오 T</span>
+      </a>
+
+      <nav class="kt-nav" aria-label="카카오 T 메뉴">
+        <a href="./kr-mob-kakaot.html" aria-current="page">실시간 배차 HUD</a>
+        <a href="./kr-mob-kakaot-category.html">이동 수단 목록</a>
+        <a href="./kr-mob-kakaot-detail.html?item=blue">경로 · 요금 상세</a>
+        <a href="./kr-mob-kakaot-company.html">모빌리티 · 관제</a>
+      </nav>
+
+      <div class="kt-header-meta">
+        <span class="kt-live-dot">실시간 경로 엔진</span>
+        <span class="kt-sample-pill">예시 데이터 · Sample dataset</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="kt-main" id="top">
+    <section class="kt-hud-card" aria-label="실시간 경로 지도 및 ETA HUD">
+      <div class="kt-route-bar">
+        <div class="kt-route-presets" role="group" aria-label="대표 이동 경로">
+          <button type="button" class="kt-preset-btn" data-route="pangyo" aria-pressed="true">판교역 → 서울역</button>
+          <button type="button" class="kt-preset-btn" data-route="gangnam" aria-pressed="false">강남역 → 인천공항 T2</button>
+          <button type="button" class="kt-preset-btn" data-route="seongsu" aria-pressed="false">성수동 → 여의도 IFC</button>
+        </div>
+
+        <div class="kt-od-summary">
+          <span id="odText">판교역 4번 출구 → 서울역 KTX</span>
+          <span class="tabular" id="odDistBadge" style="color:var(--kt-blue);">22.4 km</span>
+        </div>
+      </div>
+
+      <div class="kt-map-stage">
+        <svg class="kt-map-svg" viewBox="0 0 560 220" fill="none" aria-label="출발지와 도착지를 잇는 실시간 이동 경로 다이어그램">
+          <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+            <path d="M0 44H560M0 88H560M0 132H560M0 176H560" />
+            <path d="M70 0V220M140 0V220M210 0V220M280 0V220M350 0V220M420 0V220M490 0V220" />
+          </g>
+          <path id="routeShadowPath" d="M76 168 C 168 164, 214 96, 298 92 C 368 88, 412 58, 482 54" stroke="rgba(44,110,219,0.28)" stroke-width="12" stroke-linecap="round" />
+          <path id="routeActivePath" d="M76 168 C 168 164, 214 96, 298 92 C 368 88, 412 58, 482 54" stroke="#2C6EDB" stroke-width="4.5" stroke-linecap="round" />
+          <circle id="originPin" cx="76" cy="168" r="10" fill="#FFCD00" stroke="#202237" stroke-width="3" />
+          <text x="76" y="196" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">출발</text>
+          <circle id="destPin" cx="482" cy="54" r="10" fill="#2C6EDB" stroke="#FFFFFF" stroke-width="3" />
+          <text x="482" y="34" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">도착</text>
+        </svg>
+
+        <div class="kt-hud-readout">
+          <div class="kt-hud-metric">
+            <small>예상 소요 / 도착</small>
+            <strong class="tabular is-yellow" id="hudEta">34분</strong>
+          </div>
+          <div class="kt-hud-metric">
+            <small>주행 · 이동 거리</small>
+            <strong class="tabular" id="hudDistance">22.4 km</strong>
+          </div>
+          <div class="kt-hud-metric">
+            <small>선택 수단 예상 요금</small>
+            <strong class="tabular" id="hudFare">₩27,800</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kt-planner-col" aria-label="멀티모달 이동 수단 선택">
+      <div class="kt-mode-tabs" role="group" aria-label="이동 수단">
+        <button type="button" class="kt-mode-tab" data-modekey="택시" aria-pressed="true">택시</button>
+        <button type="button" class="kt-mode-tab" data-modekey="대리" aria-pressed="false">대리</button>
+        <button type="button" class="kt-mode-tab" data-modekey="주차" aria-pressed="false">주차</button>
+        <button type="button" class="kt-mode-tab" data-modekey="KTX" aria-pressed="false">KTX</button>
+        <button type="button" class="kt-mode-tab" data-modekey="셔틀" aria-pressed="false">셔틀</button>
+      </div>
+
+      <div class="kt-options-card">
+        <div class="kt-options-head">
+          <h1 id="modeHeadline">택시 · 즉시 배차 옵션</h1>
+          <span class="kt-fast-tag" id="modeBadge">주변 빈차 8대</span>
+        </div>
+
+        <div class="kt-option-list" id="optionList"></div>
+
+        <button type="button" class="kt-call-cta" id="dispatchBtn">블루 자동배차 호출하기</button>
+        <p class="kt-dispatch-status" id="dispatchStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="kt-fleet-strip" aria-label="카카오 T 스마트 모빌리티 플릿 및 관제 하이라이트">
+      <div class="kt-fleet-head">
+        <h2>카카오 T 스마트 모빌리티 · 실시간 배차 인프라</h2>
+        <a href="./kr-mob-kakaot-category.html" style="font-size:13px;font-weight:700;color:var(--kt-blue);text-decoration:none;">전체 이동 수단 보기 ›</a>
+      </div>
+
+      <div class="kt-fleet-grid">
+        <a href="./kr-mob-kakaot-detail.html?item=blue" class="kt-fleet-card">
+          <div class="kt-fleet-media">
+            <img src="./img/gen-urban-mobility-taxi.jpg" alt="AI 생성 이미지 — 도심 야간 거리를 주행하는 카카오 T 스마트 호출 택시" loading="lazy" />
+            <span class="kt-ai-pill">AI 생성 이미지</span>
+          </div>
+          <div class="kt-fleet-body">
+            <span class="kt-fleet-tag">SMART DISPATCH · AI 생성 이미지</span>
+            <strong>카카오 T 블루 · 자동 배차</strong>
+            <p>승차 거부 없는 즉각 배차 알고리즘으로 출발지 3분 내 도착을 지원합니다.</p>
+          </div>
+        </a>
+
+        <a href="./kr-mob-kakaot-detail.html?item=venti" class="kt-fleet-card">
+          <div class="kt-fleet-media">
+            <img src="./img/ev-cockpit-interior.jpg" alt="최대 5인 탑승이 가능한 대형 프리미엄 이동 수단 실내 인테리어" loading="lazy" />
+          </div>
+          <div class="kt-fleet-body">
+            <span class="kt-fleet-tag">PREMIUM CABIN · VENTI</span>
+            <strong>벤티 · 대형 승합 캐빈</strong>
+            <p>공항 이동 및 비즈니스 의전에 최적화된 넉넉한 레그룸과 캐리어 적재 공간.</p>
+          </div>
+        </a>
+
+        <a href="./kr-mob-kakaot-company.html" class="kt-fleet-card">
+          <div class="kt-fleet-media">
+            <img src="./img/term-control-room.jpg" alt="실시간 교통 흐름과 배차 수요를 분석하는 카카오모빌리티 관제 센터" loading="lazy" />
+          </div>
+          <div class="kt-fleet-body">
+            <span class="kt-fleet-tag">MOBILITY TELEMETRY CENTER</span>
+            <strong>AI 수요 예측 · 경로 관제 센터</strong>
+            <p>전국 도로 정체도와 기상 데이터를 결합해 가장 빠른 도착 시각(ETA)을 계산합니다.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kt-footer">
+    <div class="kt-footer-inner">
+      <span>카카오 T · 통합 이동 MaaS HUD · 예시 데이터 · Sample dataset</span>
+      <nav class="kt-footer-links" aria-label="Footer Navigation">
+        <a href="./kr-mob-kakaot.html">실시간 배차 HUD</a>
+        <a href="./kr-mob-kakaot-category.html">이동 수단 목록</a>
+        <a href="./kr-mob-kakaot-detail.html?item=blue">경로 · 요금 상세</a>
+        <a href="./kr-mob-kakaot-company.html">모빌리티 · 관제</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      rewriteLinks(document.documentElement.getAttribute('data-mode') || 'light');
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          const next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      const routes = {
+        pangyo: {
+          label: '판교역 4번 출구 → 서울역 KTX',
+          distKm: 22.4,
+          baseMin: 34,
+          path: 'M76 168 C 168 164, 214 96, 298 92 C 368 88, 412 58, 482 54'
+        },
+        gangnam: {
+          label: '강남역 11번 출구 → 인천공항 T2',
+          distKm: 61.8,
+          baseMin: 64,
+          path: 'M76 144 C 158 106, 232 142, 316 102 C 392 66, 434 72, 482 58'
+        },
+        seongsu: {
+          label: '성수동 연무장길 → 여의도 IFC',
+          distKm: 14.8,
+          baseMin: 26,
+          path: 'M82 152 C 174 128, 254 114, 342 126 C 412 134, 444 82, 480 62'
+        }
+      };
+
+      const modes = {
+        '택시': {
+          headline: '택시 · 즉시 배차 옵션',
+          badge: '주변 빈차 8대',
+          ctaPrefix: '호출하기',
+          options: [
+            { id: 'blue', name: '카카오 T 블루', sub: '승차 거부 없는 빠른 자동 배차', mult: 1.08, timeFactor: 1.0, etaPick: '3분 내 도착' },
+            { id: 'venti', name: '벤티 (대형 SUV/승합)', sub: '최대 5인 탑승 · 넉넉한 캐리어 공간', mult: 1.38, timeFactor: 1.05, etaPick: '5분 내 도착' },
+            { id: 'general', name: '일반 호출', sub: '주변 일반 중형택시 배차', mult: 1.0, timeFactor: 1.0, etaPick: '4분 내 도착' }
+          ]
+        },
+        '대리': {
+          headline: '대리운전 · 안심 귀가',
+          badge: '기사님 다수 대기',
+          ctaPrefix: '부르기',
+          options: [
+            { id: 'd-prem', name: '프리미엄 대리', sub: '베테랑 기사 · 보험 보장 강화', mult: 1.32, timeFactor: 1.02, etaPick: '6분 내 배정' },
+            { id: 'd-std', name: '스탠다드 대리', sub: '합리적인 요금의 빠른 배정', mult: 1.05, timeFactor: 1.02, etaPick: '7분 내 배정' }
+          ]
+        },
+        '주차': {
+          headline: '도착지 인근 제휴 주차장',
+          badge: '실시간 만차율 연동',
+          ctaPrefix: '주차권 예매',
+          options: [
+            { id: 'p-4h', name: '도착지 빌딩 4시간 권', sub: '자동 정산 · 입출차 하이패스', fixedWon: 14000, timeFactor: 0.96, etaPick: '여유 42면' },
+            { id: 'p-day', name: '종일 주차권 (당일)', sub: '00:00~24:00 무제한 정산', fixedWon: 24000, timeFactor: 0.96, etaPick: '여유 19면' }
+          ]
+        },
+        'KTX': {
+          headline: '고속철도 KTX 연계 예매',
+          badge: '수수료 0원 즉시 발권',
+          ctaPrefix: '좌석 예매',
+          options: [
+            { id: 'ktx-std', name: 'KTX 일반실 직통 연계', sub: '모바일 승차권 바로 발권', fixedWon: 23700, timeFactor: 0.72, etaPick: '잔여 14석' },
+            { id: 'ktx-first', name: 'KTX 특실 연계', sub: '넓은 좌석 · 생수/스낵 서비스', fixedWon: 33200, timeFactor: 0.72, etaPick: '잔여 4석' }
+          ]
+        },
+        '셔틀': {
+          headline: '리무진 · 도심 셔틀',
+          badge: '지정 좌석 보장',
+          ctaPrefix: '탑승권 예약',
+          options: [
+            { id: 'sh-air', name: '프리미엄 직통 셔틀', sub: '전 좌석 리클라이너 · Wi-Fi', fixedWon: 17000, timeFactor: 1.18, etaPick: '12분 뒤 출발' },
+            { id: 'sh-com', name: '도심 순환 T 셔틀', sub: '주요 환승 거점 정차', fixedWon: 6500, timeFactor: 1.25, etaPick: '8분 뒤 출발' }
+          ]
+        }
+      };
+
+      let activeRoute = 'pangyo';
+      let activeMode = '택시';
+      let selectedOptId = 'blue';
+
+      const optionListEl = document.getElementById('optionList');
+      const dispatchBtn = document.getElementById('dispatchBtn');
+      const statusEl = document.getElementById('dispatchStatus');
+
+      function computeFare(route, opt) {
+        if (opt.fixedWon) return opt.fixedWon;
+        const raw = 4800 + route.distKm * 1020 * opt.mult;
+        return Math.round(raw / 100) * 100;
+      }
+
+      function renderAll() {
+        const r = routes[activeRoute];
+        const m = modes[activeMode];
+        if (!m.options.some(o => o.id === selectedOptId)) {
+          selectedOptId = m.options[0].id;
+        }
+        const activeOpt = m.options.find(o => o.id === selectedOptId) || m.options[0];
+        const etaMins = Math.max(12, Math.round(r.baseMin * activeOpt.timeFactor));
+        const fareWon = computeFare(r, activeOpt);
+
+        document.getElementById('odText').textContent = r.label;
+        document.getElementById('odDistBadge').textContent = `${r.distKm} km`;
+        document.getElementById('routeShadowPath').setAttribute('d', r.path);
+        document.getElementById('routeActivePath').setAttribute('d', r.path);
+
+        document.getElementById('hudEta').textContent = `${etaMins}분`;
+        document.getElementById('hudDistance').textContent = `${r.distKm} km`;
+        document.getElementById('hudFare').textContent = '₩' + fareWon.toLocaleString('ko-KR');
+
+        document.getElementById('modeHeadline').textContent = m.headline;
+        document.getElementById('modeBadge').textContent = m.badge;
+
+        optionListEl.innerHTML = m.options.map(opt => {
+          const w = computeFare(r, opt);
+          const isSel = opt.id === selectedOptId;
+          return `
+            <button type="button" class="kt-option-btn" data-opt="${opt.id}" aria-pressed="${isSel}">
+              <div>
+                <span class="kt-opt-title">${opt.name}</span>
+                <span class="kt-opt-sub">${opt.sub}</span>
+              </div>
+              <div class="kt-opt-right">
+                <span class="kt-opt-fare tabular">₩${w.toLocaleString('ko-KR')}</span>
+                <span class="kt-opt-eta tabular">${opt.etaPick}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        dispatchBtn.textContent = `${activeOpt.name} ${m.ctaPrefix}`;
+        statusEl.textContent = '';
+
+        optionListEl.querySelectorAll('[data-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedOptId = btn.getAttribute('data-opt');
+            renderAll();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-route]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRoute = btn.getAttribute('data-route');
+          document.querySelectorAll('[data-route]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-modekey]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.getAttribute('data-modekey');
+          document.querySelectorAll('[data-modekey]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          renderAll();
+        });
+      });
+
+      dispatchBtn.addEventListener('click', () => {
+        const r = routes[activeRoute];
+        const m = modes[activeMode];
+        const activeOpt = m.options.find(o => o.id === selectedOptId) || m.options[0];
+        statusEl.textContent = `예시 시뮬레이션: [${r.label}] ${activeOpt.name} 요청이 접수되었습니다.`;
+      });
+
+      renderAll();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>하우스 오브 탬버린즈 — 탬버린즈 (TAMBURINS) (pdp-beauty-serum)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --soft: #F9F9F9;
+      --studio: #EFEFEF;
+      --hairline: #E2E2E2;
+      --ink: #1D1D1D;
+      --ink-muted: #595959;
+      --primary: #1D1D1D;
+      --on-primary: #FFFFFF;
+      --accent-red-text: #B91C1C;
+      --focus-ring: #005FCC;
+    }
+    html[data-mode="dark"] {
+      --canvas: #121212;
+      --soft: #1B1B1B;
+      --studio: #242424;
+      --hairline: #2E2E2E;
+      --ink: #F5F5F5;
+      --ink-muted: #B3B3B3;
+      --primary: #F5F5F5;
+      --on-primary: #121212;
+      --accent-red-text: #FF8585;
+      --focus-ring: #60A5FA;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, a, button, figcaption { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    .serif { font-family: "Cormorant Garamond", "Noto Serif KR", Georgia, serif; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .tb-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .tb-header-top { max-width: 1240px; margin: 0 auto; padding: 0 24px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .tb-brand { font-size: 17px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+    .tb-page-links { display: flex; align-items: center; gap: 4px; list-style: none; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .tb-page-links::-webkit-scrollbar { display: none; }
+    .tb-page-links a { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 500; color: var(--ink-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tb-page-links a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .tb-bag-btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: 2px; background: var(--soft); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
+
+    .comp-shell { max-width: 1240px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 40px; }
+    .mission-box { border: 1px solid var(--hairline); display: grid; grid-template-columns: 1.05fr 0.95fr; background: var(--soft); }
+    .mission-copy { padding: 36px 32px; background: var(--canvas); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .mission-copy h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 600; line-height: 1.24; }
+    .mission-media { border-left: 1px solid var(--hairline); background: var(--studio); position: relative; min-height: 280px; }
+    .mission-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .space-card { border: 1px solid var(--hairline); background: var(--canvas); display: flex; flex-direction: column; }
+    .space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .space-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+    .tb-footer { border-top: 1px solid var(--hairline); background: var(--soft); padding: 24px; font-size: 12.5px; color: var(--ink-muted); }
+    .tb-footer-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .mission-box, .space-grid { grid-template-columns: 1fr; }
+      .mission-media { border-left: 0; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 640px) {
+      .tb-header-top, .comp-shell, .tb-footer { padding-left: 16px; padding-right: 16px; }
+      .tb-header-top { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .tb-page-links { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .mission-copy { padding: 22px 18px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="tb-header">
+    <div class="tb-header-top">
+      <a href="./pdp-beauty-serum.html" class="tb-brand">TAMBURINS</a>
+      <nav aria-label="탬버린즈 페이지 이동">
+        <ul class="tb-page-links">
+          <li><a href="./pdp-beauty-serum.html">PDP 홈</a></li>
+          <li><a href="./pdp-beauty-serum-category.html">컬렉션 목록</a></li>
+          <li><a href="./pdp-beauty-serum-detail.html">향 노트 · 전성분</a></li>
+          <li><a href="./pdp-beauty-serum-company.html" aria-current="page">하우스 오브 탬버린즈</a></li>
+        </ul>
+      </nav>
+      <a href="./pdp-beauty-serum.html" class="tb-bag-btn">대표 PDP 보기 ›</a>
+    </div>
+  </header>
+
+  <main class="comp-shell">
+    <section class="mission-box" aria-label="탬버린즈 브랜드 철학">
+      <div class="mission-copy">
+        <span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--accent-red-text);">HOUSE OF TAMBURINS</span>
+        <h1 class="serif">규격화되지 않은 아름다움과 향의 조각적 오브제</h1>
+        <p style="color:var(--ink-muted);">
+          탬버린즈(TAMBURINS)는 손끝에 닿는 오브제의 질감과 공간의 여백, 그리고 겹겹이 쌓이는 향의 서사를 통해 일상의 감각을 새롭게 정의합니다. (예시 데이터 · Sample dataset)
+        </p>
+      </div>
+      <div class="mission-media">
+        <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 탬버린즈 퍼퓸 세럼 오브제 스튜디오 비주얼" />
+      </div>
+    </section>
+
+    <section aria-label="탬버린즈 플래그십 및 공예 아카이브">
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">스튜디오 스페이스 · 조향 크래프트 · 기프팅 리추얼</h2>
+      <div class="space-grid">
+        <article class="space-card">
+          <img src="./img/ed-ceramic-craft.jpg" alt="탬버린즈 세라믹 오브제 조형 연구" />
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">SCULPTURAL OBJECT</span>
+            <h3 class="serif" style="font-size:20px;">촉각적 오브제 디자인</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">조약돌과 세라믹 질감에서 영감을 얻은 용기 디자인으로 손에 쥐는 순간의 경험을 설계합니다.</p>
+          </div>
+        </article>
+        <article class="space-card">
+          <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — 고농축 보태니컬 오일 세럼 조향 포뮬라" />
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">AI 생성 이미지 · SCENT LAB</span>
+            <h3 class="serif" style="font-size:20px;">다층적 향 노트 아키텍처</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">Top·Heart·Base가 피부 체온에 따라 자연스럽게 전개되는 균형 잡힌 발향 구조를 검증합니다.</p>
+          </div>
+        </article>
+        <article class="space-card">
+          <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 탬버린즈 기프트 각인 패키징 스튜디오" />
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">AI 생성 이미지 · BESPOKE GIFT</span>
+            <h3 class="serif" style="font-size:20px;">커스텀 기프트 각인 서비스</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">선물 받는 이의 이니셜을 정밀 각인하여 시그니처 패키지와 함께 출고합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tb-footer">
+    <div class="tb-footer-inner">
+      <span>탬버린즈 (TAMBURINS) Brand House (`pdp-beauty-serum`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-beauty-serum.html">PDP 홈</a>
+        <a href="./pdp-beauty-serum-category.html">컬렉션 목록</a>
+        <a href="./pdp-beauty-serum-detail.html">향 노트 · 전성분</a>
+        <a href="./pdp-beauty-serum-company.html">하우스 오브 탬버린즈</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('modeToggleBtn').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

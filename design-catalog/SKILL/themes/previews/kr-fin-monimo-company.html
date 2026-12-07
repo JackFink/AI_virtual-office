@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>삼성금융 · 보안센터 — 모니모 (monimo)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --primary: #0068FF;
+      --primary-tint: #EDF4FF;
+      --bg-cool: #F7F8F9;
+      --bg-ice: #F4F6FB;
+      --bg-card: #FFFFFF;
+      --ink-main: #0B0D0F;
+      --ink-body: #5A5B63;
+      --ink-mute: #727780;
+      --line-main: #E2E5EB;
+      --line-cool: #D2D6E3;
+      --r-card: 20px;
+      --r-btn: 10px;
+      --r-pill: 23px;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg-cool: #0B0D0F;
+      --bg-ice: #11161E;
+      --bg-card: #151921;
+      --ink-main: #F9FAFC;
+      --ink-body: #CBD5E1;
+      --ink-mute: #9095A1;
+      --line-main: #252B37;
+      --line-cool: #2E3748;
+      --primary: #2090FF;
+      --primary-tint: rgba(32, 144, 255, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-cool); color: var(--ink-main); font-family: var(--font-sans);
+      font-size: 15px; line-height: 1.55; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    .mn-header { min-height: 68px; background: var(--bg-card); border-bottom: 1px solid var(--line-main); position: sticky; top: 0; z-index: 40; }
+    .mn-header-inner { max-width: 1180px; margin: 0 auto; min-height: 68px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .mn-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .mn-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); }
+    .mn-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .mn-nav::-webkit-scrollbar { display: none; }
+    .mn-nav a { padding: 10px 14px; border-radius: var(--r-btn); font-size: 14px; font-weight: 600; color: var(--ink-body); min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .mn-nav a:hover { background: var(--bg-cool); color: var(--ink-main); }
+    .mn-nav a[aria-current="page"] { background: var(--primary-tint); color: var(--primary); font-weight: 700; }
+    .mn-sample { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: var(--r-pill); background: var(--primary-tint); color: var(--primary); white-space: nowrap; }
+
+    .mn-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 24px; }
+    .mn-card { background: var(--bg-card); border: 1px solid var(--line-main); border-radius: var(--r-card); padding: 28px; }
+    .mission-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; }
+    .mission-hero > * { min-width: 0; }
+    .mn-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: var(--r-pill); background: var(--primary-tint); color: var(--primary); width: fit-content; }
+    .hero-frame { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-main); background: var(--bg-cool); }
+    .hero-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .cap { padding: 10px 14px; font-size: 12px; color: var(--ink-mute); background: var(--bg-ice); border-top: 1px solid var(--line-main); }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+    .space-card { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-main); background: var(--bg-ice); display: flex; flex-direction: column; min-width: 0; }
+    .space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--line-main); }
+    .space-body { padding: 18px; background: var(--bg-card); flex: 1; }
+
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .corp-table th, .corp-table td { padding: 14px 16px; border-bottom: 1px solid var(--line-main); text-align: left; font-size: 14px; }
+    .corp-table th { width: 210px; color: var(--ink-mute); background: var(--bg-ice); font-weight: 600; }
+
+    .mn-btn-primary { background: var(--primary); color: #FFFFFF; font-size: 15px; font-weight: 700; padding: 0 22px; min-height: 46px; border-radius: var(--r-btn); display: inline-flex; align-items: center; }
+    html[data-mode="dark"] .mn-btn-primary { color: #0B0D0F; }
+
+    .mn-footer { background: var(--bg-card); border-top: 1px solid var(--line-main); padding: 32px 0 88px; font-size: 13px; color: var(--ink-mute); }
+    .mn-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .mn-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .mn-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 920px) { .mission-hero, .space-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container, .mn-header-inner { padding-left: 16px; padding-right: 16px; }
+      .mn-card { padding: 20px; }
+      .corp-table th { width: 120px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="mn-header">
+    <div class="mn-header-inner">
+      <a href="./kr-fin-monimo.html" class="mn-brand">
+        <span class="mn-dot" aria-hidden="true"></span>
+        <span>모니모 (monimo)</span>
+      </a>
+      <nav class="mn-nav" aria-label="슈퍼앱 주요 메뉴">
+        <a href="./kr-fin-monimo.html">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html" aria-current="page">삼성금융 · 보안센터</a>
+      </nav>
+      <span class="mn-sample">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container mn-main">
+    <section class="mn-card mission-hero" aria-label="모니모 통합 플랫폼 미션">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <span class="mn-eyebrow">SAMSUNG FINANCIAL NETWORKS · MONIMO</span>
+        <h1 style="font-size:clamp(26px,3.4vw,38px);font-weight:700;line-height:1.25;">
+          모이는 금융, 커지는 혜택<br />4개 금융사가 함께 만든 단일 슈퍼앱
+        </h1>
+        <p style="color:var(--ink-body);">
+          모니모(monimo)는 삼성생명·삼성화재·삼성카드·삼성증권이 공동 구축한 통합 금융 플랫폼입니다.
+          업권 간 경계를 허문 원장 통합과 FIDO 생체인증 보안 아키텍처로 안전하고 간결한 자산 브리핑을 제공합니다.
+        </p>
+        <div style="margin-top:4px;">
+          <a href="./kr-fin-monimo-category.html" class="mn-btn-primary">4대 금융 상품 보기</a>
+        </div>
+      </div>
+      <figure class="hero-frame">
+        <img src="./img/bench-ai-venture-campus.jpg" alt="서초 삼성금융 통합 디지털 플랫폼 캠퍼스 공간" />
+        <figcaption class="cap">삼성금융 통합 디지털 플랫폼 캠퍼스 콘셉트 (예시 데이터)</figcaption>
+      </figure>
+    </section>
+
+    <section class="mn-card" aria-label="보안 관제 · 데이터 랩 · 고객 라운지">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:22px;font-weight:700;">통합 보안 관제 · 데이터 랩 · 고객 공간</h2>
+        <span style="font-size:13px;color:var(--ink-mute);">4대 금융 공동 거버넌스 인프라</span>
+      </div>
+      <div class="space-grid">
+        <figure class="space-card">
+          <img src="./img/term-control-room.jpg" alt="삼성금융 4사 통합 보안 관제센터" />
+          <figcaption class="space-body">
+            <h3 style="font-size:17px;font-weight:700;">서초 통합 보안 관제센터</h3>
+            <p style="font-size:14px;color:var(--ink-body);margin-top:6px;">
+              4대 금융사 공통 이상징후 탐지(FDS)와 365일 실시간 침해 대응 체계를 운영합니다.
+            </p>
+          </figcaption>
+        </figure>
+        <figure class="space-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="삼성금융 클라우드 데이터 파이프라인 및 원장 인프라" />
+          <figcaption class="space-body">
+            <h3 style="font-size:17px;font-weight:700;">4대 금융 데이터 브리핑 랩</h3>
+            <p style="font-size:14px;color:var(--ink-body);margin-top:6px;">
+              보험·카드·증권 트랜잭션을 표준화해 0.3초 내에 통합 순자산 브리핑을 생성합니다.
+            </p>
+          </figcaption>
+        </figure>
+        <figure class="space-card">
+          <img src="./img/fin-private-lounge.jpg" alt="삼성금융 자산관리 고객 케어 라운지" />
+          <figcaption class="space-body">
+            <h3 style="font-size:17px;font-weight:700;">통합 자산 컨설팅 라운지</h3>
+            <p style="font-size:14px;color:var(--ink-body);margin-top:6px;">
+              모니모 앱 내 리포트와 오프라인 프라이빗 상담을 유기적으로 연결합니다.
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mn-card" aria-label="플랫폼 연혁 및 지표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:22px;font-weight:700;">플랫폼 연혁 및 주요 지표 (예시 데이터)</h2>
+        <span style="font-size:12px;color:var(--ink-mute);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="corp-table">
+        <tbody>
+          <tr><th scope="row">참여 계열사</th><td>삼성생명 · 삼성화재 · 삼성카드 · 삼성증권</td></tr>
+          <tr><th scope="row">운영 거점</th><td>서울특별시 서초구 서초대로74길 11 (삼성금융캠퍼스)</td></tr>
+          <tr><th scope="row">플랫폼 규모</th><td class="num">가입 회원 1,000만+ · 일간 젤리 리워드 발급 120만건+ (예시)</td></tr>
+          <tr><th scope="row">주요 연혁</th><td class="num">2022.04 모니모 통합 출범 → 2024 매일이자 통장 출시 → 2026 4대 AI 브리핑 고도화</td></tr>
+          <tr><th scope="row">정보보호 인증</th><td>ISMS-P · ISO/IEC 27001 · 금융보안원 공동 보안점검 통과</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="mn-footer">
+    <div class="container mn-footer-inner">
+      <div><strong>모니모 (monimo)</strong> · 삼성금융 보안센터 및 플랫폼 소개 · 예시 데이터(Sample dataset)</div>
+      <nav class="mn-footer-links" aria-label="푸터 페이지 이동">
+        <a href="./kr-fin-monimo.html">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html">삼성금융 · 보안센터</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const initMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase();
+      if (initMode === 'dark' || initMode === 'light') root.setAttribute('data-mode', initMode);
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

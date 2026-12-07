@@ -1,14 +1,24 @@
 (() => {
-  const DOMAIN_LABELS = [
-    { key: 'all', label: '전체 도메인' },
-    { key: 'award', label: '어워드·AI' },
-    { key: 'retail', label: '리테일·커머스' },
-    { key: 'hospitality', label: '여행·호스피탈리티' },
-    { key: 'finance', label: '금융·관제' },
-    { key: 'medical', label: '의료·헬스케어' },
-    { key: 'mobility', label: '모빌리티·앱' },
-    { key: 'editorial', label: '에디토리얼·리서치' },
-    { key: 'game', label: '게임' }
+  const TRACK_LABELS = [
+    { key: 'all', label: '전체 자산', cls: '' },
+    { key: 'benchmark', label: '업종 벤치마크 전체', cls: 'is-bench' },
+    { key: 'kr_brand', label: '국내 브랜드·앱', cls: 'is-kr' },
+    { key: 'global_brand', label: '해외 브랜드·앱', cls: 'is-global' },
+    { key: 'startup_landing', label: '스타트업 랜딩', cls: '' },
+    { key: 'commerce_detail', label: '쇼핑몰 상세 PDP', cls: '' },
+    { key: 'archetype', label: '기초·어워드 테마', cls: '' }
+  ];
+
+  const INDUSTRY_LABELS = [
+    { key: 'all', label: '전체 업종' },
+    { key: 'fintech', label: '금융·핀테크' },
+    { key: 'commerce', label: '커머스·리테일' },
+    { key: 'ai_saas', label: 'AI·SaaS·테크' },
+    { key: 'mobility_travel', label: '모빌리티·여행' },
+    { key: 'healthcare_lifestyle', label: '헬스케어·라이프·BX' },
+    { key: 'startup_landing', label: '스타트업 랜딩' },
+    { key: 'commerce_detail', label: '쇼핑몰 상세 PDP' },
+    { key: 'game', label: '게임·엔터·리서치' }
   ];
 
   const PREVIEW_LABELS = [
@@ -25,6 +35,7 @@
 
   let catalogData = null;
   let activeOrigin = 'all'; // all | theme | archive | deliverable
+  let activeTrack = 'all'; // all | benchmark | kr_brand | global_brand | startup_landing | commerce_detail | archetype
   let activeDomain = 'all';
   let activeMode = 'all';
   let sortBy = 'default';
@@ -38,6 +49,7 @@
   let modalScrollUnlockTimer = null;
   let modalModeSyncLock = false;
   const modalFrameObservers = new WeakMap();
+  let liveStageIo = null;
 
   function readFrameDocMode(doc) {
     if (!doc) return '';
@@ -235,9 +247,22 @@
     const pillTxt = document.getElementById('dcActiveThemePillText');
     const sideTheme = document.getElementById('sidebarActiveThemeName');
     const navBadge = document.getElementById('navCatalogBadge');
+    const heroEyebrow = document.getElementById('dcHeroEyebrow');
+    const heroSub = document.getElementById('dcHeroSub');
+
+    if (heroEyebrow && counts.benchmarks) {
+      heroEyebrow.textContent = `AGENCY DESIGN SYSTEM & ${counts.benchmarks} BENCHMARK STUDIO`;
+    }
+    if (heroSub && counts.benchmarks) {
+      heroSub.textContent = `5대 핵심 업종(금융·커머스·AI/SaaS·모빌리티/여행·헬스케어/BX) 국내 단일 브랜드 ${counts.kr_brand_apps || 0}종 + 해외 단일 브랜드 ${counts.global_brand_apps || 0}종 + 스타트업 랜딩 ${counts.startup_landings || 0}종 + 쇼핑몰 상세(PDP) ${counts.commerce_details || 0}종 총 ${counts.benchmarks}종 1:1 실측 벤치마크와 기초 테마·포트폴리오를 단일 스튜디오에서 비교·감사합니다.`;
+    }
 
     if (kTotal) kTotal.textContent = `${counts.total}종`;
-    if (kBreak) kBreak.textContent = `공식 테마 ${counts.themes} · 아카이브 ${counts.archives} · 웹 산출물 ${counts.deliverables}`;
+    if (kBreak) {
+      kBreak.textContent = counts.benchmarks
+        ? `벤치마크 ${counts.benchmarks} · 기초테마 ${counts.archetypes || 0} · 아카이브 ${counts.archives} · 산출물 ${counts.deliverables}`
+        : `공식 테마 ${counts.themes} · 아카이브 ${counts.archives} · 웹 산출물 ${counts.deliverables}`;
+    }
     if (kPrev) kPrev.textContent = `${catalogData.preview_total || 0}페이지 + 라이브 ${counts.archives + counts.deliverables}건`;
     if (kWcag) kWcag.textContent = `${wcagPass}/${items.length} 통과`;
     if (kWcagSub) kWcagSub.textContent = `평균 에이전시 점수 ${avgScore}/100`;
@@ -255,6 +280,31 @@
     if (syncMsg && cfg.last_synced_at) {
       syncMsg.textContent = `최근 동기화: ${cfg.last_synced_at}`;
     }
+  }
+
+  function getItemIndustryGroup(item) {
+    if (item?.industry_group) return item.industry_group;
+    const dg = item?.domainGroup || '';
+    if (dg === 'finance') return 'fintech';
+    if (dg === 'retail') return 'commerce';
+    if (dg === 'hospitality' || dg === 'mobility') return 'mobility_travel';
+    if (dg === 'medical' || dg === 'editorial') return 'healthcare_lifestyle';
+    if (dg === 'game') return 'game';
+    return 'ai_saas';
+  }
+
+  function matchesTrack(item, trackKey) {
+    if (trackKey === 'all') return true;
+    const track = item.catalog_track || 'archetype';
+    const reg = item.region || 'global';
+    const pt = item.page_type || 'system-theme';
+    if (trackKey === 'benchmark') return track === 'benchmark';
+    if (trackKey === 'kr_brand') return track === 'benchmark' && reg === 'kr' && pt === 'brand-app';
+    if (trackKey === 'global_brand') return track === 'benchmark' && reg === 'global' && pt === 'brand-app';
+    if (trackKey === 'startup_landing') return pt === 'startup-landing';
+    if (trackKey === 'commerce_detail') return pt === 'commerce-detail';
+    if (trackKey === 'archetype') return item.entry_kind === 'theme' && track !== 'benchmark';
+    return true;
   }
 
   function renderOriginTabs() {
@@ -283,6 +333,31 @@
       btn.addEventListener('click', () => {
         activeOrigin = btn.dataset.dcOrigin || 'all';
         renderOriginTabs();
+        renderTrackTabs();
+        renderDomainTabs();
+        renderCatalogGrid();
+      });
+    });
+  }
+
+  function renderTrackTabs() {
+    const wrap = document.getElementById('dcTrackTabs');
+    if (!wrap || !catalogData) return;
+    const baseItems = getUnifiedItems().filter(x => activeOrigin === 'all' || x.entry_kind === activeOrigin);
+    wrap.innerHTML = TRACK_LABELS.map(tr => {
+      const cnt = baseItems.filter(item => matchesTrack(item, tr.key)).length;
+      const isAct = activeTrack === tr.key;
+      return `
+        <button type="button" class="dc-track-pill ${esc(tr.cls)}${isAct ? ' active' : ''}" data-dc-track="${esc(tr.key)}">
+          <span>${esc(tr.label)}</span>
+          <span class="dc-track-count">${cnt}</span>
+        </button>
+      `;
+    }).join('');
+    wrap.querySelectorAll('[data-dc-track]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTrack = btn.dataset.dcTrack || 'all';
+        renderTrackTabs();
         renderDomainTabs();
         renderCatalogGrid();
       });
@@ -292,13 +367,13 @@
   function renderDomainTabs() {
     const wrap = document.getElementById('dcDomainTabs');
     if (!wrap || !catalogData) return;
-    const baseItems = getUnifiedItems().filter(x => activeOrigin === 'all' || x.entry_kind === activeOrigin);
+    const baseItems = getUnifiedItems().filter(x => (activeOrigin === 'all' || x.entry_kind === activeOrigin) && matchesTrack(x, activeTrack));
     const counts = { all: baseItems.length };
     baseItems.forEach(x => {
-      const dg = x.domainGroup || 'editorial';
-      counts[dg] = (counts[dg] || 0) + 1;
+      const ig = getItemIndustryGroup(x);
+      counts[ig] = (counts[ig] || 0) + 1;
     });
-    wrap.innerHTML = DOMAIN_LABELS.map(d => {
+    wrap.innerHTML = INDUSTRY_LABELS.map(d => {
       const cnt = counts[d.key] || 0;
       const isAct = d.key === activeDomain;
       return `<button type="button" class="dc-tab${isAct ? ' active' : ''}" data-dc-domain="${esc(d.key)}">${esc(d.label)} (${cnt})</button>`;
@@ -336,7 +411,7 @@
 
   function renderVisualStageHtml(item, idx = 99) {
     const kind = item.entry_kind || 'theme';
-    const kindLabel = kind === 'archive' ? '아카이브 시안' : (kind === 'deliverable' ? 'AI 웹 산출물' : '공식 6축 테마');
+    const kindLabel = kind === 'archive' ? '아카이브 시안' : (kind === 'deliverable' ? 'AI 웹 산출물' : (item.catalog_track === 'benchmark' ? '벤치마크' : '공식 테마'));
     const kindClass = `kind-${kind}`;
     const thumbUrl = item.thumb_url || item.thumb || '';
     const prevUrl = getItemMainPreviewUrl(item);
@@ -348,6 +423,19 @@
     const patCode = item.signature_pattern?.code || 'P1';
     const loadMode = idx < 6 ? 'eager' : 'lazy';
 
+    let regionBadgeHtml = '';
+    if (item.catalog_track === 'benchmark') {
+      if (item.page_type === 'startup-landing') {
+        regionBadgeHtml = `<span class="dc-badge is-landing">${item.region === 'kr' ? 'KR · ' : ''}스타트업 랜딩</span>`;
+      } else if (item.page_type === 'commerce-detail') {
+        regionBadgeHtml = `<span class="dc-badge is-pdp">${item.region === 'kr' ? 'KR · ' : ''}쇼핑몰 상세 PDP</span>`;
+      } else if (item.region === 'kr') {
+        regionBadgeHtml = '<span class="dc-badge is-kr">KR 국내</span>';
+      } else if (item.region === 'global') {
+        regionBadgeHtml = '<span class="dc-badge is-global">GLOBAL</span>';
+      }
+    }
+
     let mediaHtml = '';
     if (thumbUrl) {
       mediaHtml = `<img src="${esc(thumbUrl)}" alt="${esc(item.name || item.title)} 미리보기" loading="${loadMode}" decoding="${idx < 6 ? 'sync' : 'async'}">`;
@@ -356,14 +444,16 @@
       const bg = lp.bg_base || '#0f172a';
       const fg = lp.text_main || '#f8fafc';
       const pr = lp.primary || '#2563eb';
+      const embedUrl = withEmbedParam(prevUrl);
+      const eagerAttr = idx < 6 ? ` src="${esc(embedUrl)}"` : '';
       mediaHtml = `
         <div class="dc-live-stage" style="background:${esc(bg)}">
           <div class="dc-live-fallback" style="color:${esc(fg)}">
             <span style="display:inline-block;width:36px;height:4px;border-radius:2px;background:${esc(pr)}"></span>
             <strong style="font-size:13px;word-break:keep-all">${esc(item.name || item.title)}</strong>
-            <span style="font-size:11px;opacity:.82">${esc(item.file_size_kb ? `${item.file_size_kb} KB` : '')} · 라이브 미리보기</span>
+            <span style="font-size:11px;opacity:.82">${esc(item.benchmark_brand || item.domains || '')}</span>
           </div>
-          <iframe class="dc-live-frame" src="${esc(withEmbedParam(prevUrl))}" title="${esc(item.name || item.title)} 라이브 프리뷰" loading="${loadMode}" tabindex="-1" style="opacity:0;transition:opacity .22s ease" onload="this.style.opacity='1'"></iframe>
+          <iframe class="dc-live-frame"${eagerAttr} data-live-src="${esc(embedUrl)}" title="${esc(item.name || item.title)} 라이브 프리뷰" loading="lazy" tabindex="-1" style="opacity:0;transition:opacity .22s ease" onload="this.style.opacity='1'"></iframe>
         </div>
       `;
     } else {
@@ -379,8 +469,9 @@
       <div class="dc-thumb-wrap${isDarkItem ? ' is-dark-backdrop' : ''}" title="${prevUrl ? '클릭 시 새 창 분할 보기로 열립니다' : ''}">
         <div class="dc-thumb-badges">
           <div class="dc-badge-group">
+            ${regionBadgeHtml}
             <span class="dc-badge ${esc(kindClass)}">${esc(kindLabel)} · ${esc(patCode)}</span>
-            ${isSel ? '<span class="dc-badge active">★ 기준 레퍼런스</span>' : ''}
+            ${isSel ? '<span class="dc-badge active">★ 기준</span>' : ''}
           </div>
           <span class="dc-badge ${scoreBadgeClass}">${score}점 · ${esc(wcag.grade)}</span>
         </div>
@@ -401,7 +492,8 @@
 
     let filtered = getUnifiedItems().filter(t => {
       if (activeOrigin !== 'all' && t.entry_kind !== activeOrigin) return false;
-      if (activeDomain !== 'all' && t.domainGroup !== activeDomain) return false;
+      if (!matchesTrack(t, activeTrack)) return false;
+      if (activeDomain !== 'all' && getItemIndustryGroup(t) !== activeDomain) return false;
       if (activeMode === 'light' && t.default_mode !== 'light') return false;
       if (activeMode === 'dark' && t.default_mode !== 'dark') return false;
       if (activeMode === 'wcag_aaa') {
@@ -411,7 +503,7 @@
       if (q) {
         const tagsStr = Array.isArray(t.tags) ? t.tags.join(' ') : String(t.tags || '');
         const pat = `${t.signature_pattern?.code || ''} ${t.signature_pattern?.name || ''}`;
-        const hay = `${t.id} ${t.name || ''} ${t.title || ''} ${t.tagline || ''} ${t.domains || ''} ${tagsStr} ${pat}`.toLowerCase();
+        const hay = `${t.id} ${t.name || ''} ${t.title || ''} ${t.tagline || ''} ${t.domains || ''} ${t.benchmark_brand || ''} ${t.benchmark_platform || ''} ${t.industry_group || ''} ${t.region || ''} ${t.page_type || ''} ${tagsStr} ${pat}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -455,6 +547,9 @@
       const displayName = t.name || t.title || t.id;
       const fontShort = String(t.font_display || 'Pretendard').split(',')[0].replace(/["']/g, '').trim();
       const cardSplitUrl = withViewSplit(getItemMainPreviewUrl(t));
+      const benchChip = t.benchmark_brand
+        ? `<div class="dc-bench-chip"><span>벤치마크: ${esc(t.benchmark_brand)}</span></div>`
+        : '';
 
       return `
         <article class="dc-card${isSel ? ' is-selected' : ''}${cardSplitUrl ? ' dc-clickable' : ''}" data-theme-id="${esc(t.id)}"${cardSplitUrl ? ` data-split-url="${esc(cardSplitUrl)}"` : ''}>
@@ -464,6 +559,7 @@
               <h3 class="dc-card-title">${esc(displayName)}</h3>
               <code class="dc-card-code" title="${esc(t.id)}">${esc(t.id)}</code>
             </div>
+            ${benchChip}
             <div class="dc-card-tag">${esc(t.tagline || t.brief_excerpt || '')}</div>
 
             <div class="dc-specimen-strip" style="background:${esc(palette.bg_surface || palette.bg_base || '#f8fafc')};color:${esc(palette.text_main || '#0f172a')}">
@@ -531,14 +627,37 @@
   function bindLiveStageAutoScaling(rootGrid) {
     const stages = Array.from((rootGrid || document).querySelectorAll('.dc-live-stage'));
     stages.forEach(applyStageFrameScale);
-    if (typeof ResizeObserver !== 'function') return;
-    if (liveStageResizeObs) liveStageResizeObs.disconnect();
-    liveStageResizeObs = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        applyStageFrameScale(entry.target);
-      }
-    });
-    stages.forEach((s) => liveStageResizeObs.observe(s));
+    if (typeof ResizeObserver === 'function') {
+      if (liveStageResizeObs) liveStageResizeObs.disconnect();
+      liveStageResizeObs = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          applyStageFrameScale(entry.target);
+        }
+      });
+      stages.forEach((s) => liveStageResizeObs.observe(s));
+    }
+
+    if (liveStageIo) liveStageIo.disconnect();
+    const lazyFrames = Array.from((rootGrid || document).querySelectorAll('.dc-live-frame[data-live-src]:not([src])'));
+    if (typeof IntersectionObserver === 'function' && lazyFrames.length) {
+      liveStageIo = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const fr = entry.target;
+          const src = fr.getAttribute('data-live-src');
+          if (src && !fr.getAttribute('src')) {
+            fr.setAttribute('src', src);
+          }
+          liveStageIo.unobserve(fr);
+        }
+      }, { rootMargin: '280px 0px' });
+      lazyFrames.forEach((fr) => liveStageIo.observe(fr));
+    } else {
+      lazyFrames.slice(0, 12).forEach((fr) => {
+        const src = fr.getAttribute('data-live-src');
+        if (src) fr.setAttribute('src', src);
+      });
+    }
   }
 
   function applyModalViewportScales() {
@@ -592,6 +711,7 @@
       catalogData = d;
       updateHeaderAndKpis();
       renderOriginTabs();
+      renderTrackTabs();
       renderDomainTabs();
       renderCatalogGrid();
       const msgEl = document.getElementById('dcSyncStatusMsg');
@@ -838,11 +958,12 @@
     const item = d.theme;
     modalItem = item;
 
-    const kindLabel = item.entry_kind === 'archive' ? 'ARCHIVE PORTFOLIO' : (item.entry_kind === 'deliverable' ? 'AI DELIVERABLE' : 'DESIGN THEME');
+    const kindLabel = item.entry_kind === 'archive' ? 'ARCHIVE PORTFOLIO' : (item.entry_kind === 'deliverable' ? 'AI DELIVERABLE' : (item.catalog_track === 'benchmark' ? `BENCHMARK · ${(item.region || '').toUpperCase()}` : 'DESIGN THEME'));
     document.getElementById('dcModalTabs').style.display = 'flex';
-    document.getElementById('dcModalEyebrow').textContent = `${kindLabel} · ${(item.domainGroup || 'SYSTEM').toUpperCase()}`;
+    document.getElementById('dcModalEyebrow').textContent = `${kindLabel} · ${(item.industry_group || item.domainGroup || 'SYSTEM').toUpperCase()}`;
     document.getElementById('dcModalTitle').textContent = `${item.name || item.title} (${item.id})`;
-    document.getElementById('dcModalSub').textContent = `${item.tagline || item.brief_excerpt || ''} · ${item.domains || ''}`;
+    const benchStr = item.benchmark_brand ? ` · 기준: ${item.benchmark_brand}` : '';
+    document.getElementById('dcModalSub').textContent = `${item.tagline || item.brief_excerpt || ''} · ${item.domains || ''}${benchStr}`;
 
     const specSections = [];
     if (item.brief_markdown) specSections.push(`=== 브리프 (brief.md) ===\n${item.brief_markdown}`);
@@ -850,7 +971,7 @@
     if (item.extracted_css_vars && Object.keys(item.extracted_css_vars).length) {
       specSections.push(`=== 추출된 CSS 커스텀 프로퍼티 ===\n${JSON.stringify(item.extracted_css_vars, null, 2)}`);
     }
-    const rawSpec = item.markdown || item.raw_markdown || specSections.join('\n\n') || item.html_summary || '상세 명세 원문이 없습니다.';
+    const rawSpec = item.raw_markdown || item.markdown || specSections.join('\n\n') || item.html_summary || '상세 명세 원문이 없습니다.';
     document.getElementById('dcModalBodyPre').textContent = rawSpec;
     document.getElementById('dcModalPathHint').textContent = item.md_path || item.preview_url || item.id || '';
 
@@ -895,6 +1016,7 @@
         catalogData = d;
         updateHeaderAndKpis();
         renderOriginTabs();
+        renderTrackTabs();
         renderDomainTabs();
         renderGuideDocsBar();
         renderCatalogGrid();
@@ -967,6 +1089,7 @@
         catalogData = d;
         updateHeaderAndKpis();
         renderOriginTabs();
+        renderTrackTabs();
         renderDomainTabs();
         renderGuideDocsBar();
         renderCatalogGrid();

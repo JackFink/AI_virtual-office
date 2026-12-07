@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #F4F6F8;
       --bg-card: #FFFFFF;
@@ -71,6 +70,13 @@
     .kpi-4col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .loc-2col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    .gallery-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
+    .thumb-btn { border: 2px solid transparent; border-radius: 4px; overflow: hidden; cursor: pointer; background: var(--bg-card); padding: 0; transition: border-color 140ms ease; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--accent); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+    .detail-sections { display: flex; flex-direction: column; gap: 20px; }
+    .explain-row { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 24px; align-items: center; }
+    html[data-view="split"] .explain-row { grid-template-columns: 1fr; }
 
     .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     .corp-table th, .corp-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
@@ -83,11 +89,12 @@
     .toast.is-show { display: block; }
 
     @media (max-width: 960px) {
-      .hero-2col, .kpi-4col, .grid-3col, .loc-2col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .hero-2col, .kpi-4col, .grid-3col, .loc-2col, .explain-row, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
       .corp-table th { width: 120px; }
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="telemetry-strip num">
@@ -124,6 +131,7 @@
         <button type="button" class="ev-pill p-btn" data-id="hyper-charger" aria-pressed="false">350kW 초급속 충전 시스템</button>
       </div>
       <section class="hero-2col" id="detMount" aria-live="polite"></section>
+      <section class="detail-sections" id="detailSections" aria-label="핵심 엔지니어링 상세 해설"></section>
     </div>
     <aside class="mobile-shell" id="mDetMount" aria-label="모바일 시승 신청"></aside>
   </main>
@@ -148,24 +156,87 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const DATA = {
-        "gt-longrange": { tag: "FLAGSHIP ELECTRIC GT", title: "AERO-GT Long Range / Dual-Motor", desc: "초고장력 알루미늄-스틸 하이브리드 섀시와 800V 실리콘 카바이드(SiC) 인버터를 적용해 고속 항속 효율을 극대화한 전기 그랜드 투어러입니다 (시안 예시).", img: "./img/ev-studio-profile.jpg", cap: "AERO-GT 스튜디오 측면 프로파일 (AI 생성)", rows: [["전장 × 전폭 × 전고", "4,975 × 1,960 × 1,420 mm (휠베이스 3,010 mm)"], ["배터리 용량 · 전압", "112.0 kWh 셀투팩(CTP) · 800V 고전압 시스템"], ["1회 충전 주행거리", "최대 620 km (19인치 Long Range 시안 예시)"], ["초급속 충전 성능", "350kW 급속 기준 18분 내 10% → 80% 충전"]] },
-        "cockpit-os": { tag: "CABIN & AUTONOMOUS COMPUTE", title: "파노라믹 울 콕핏 & AERO-OS 4.0", desc: "친환경 직조 울 시트와 아노다이징 알루미늄 인테리어 위에 듀얼 512 TOPS 통합 제어기를 결합해 주행 보조와 공간 음향을 통합 제어합니다.", img: "./img/ev-cockpit-interior.jpg", cap: "지속가능 울 시트 & 미니멀 콕핏 인테리어 (AI 생성)", rows: [["내장 소재", "친환경 재활용 울 패브릭 · 무광 아노다이징 알루미늄"], ["센서 구성", "루프 통합형 라이다 1기 · 고해상도 카메라 11기 · 레이더 5기"], ["무선 업데이트", "파워트레인 · 서스펜션 · ADAS 전 영역 OTA 지원"], ["오디오 시스템", "21스피커 액티브 로드 노이즈 캔슬링 사운드"]] },
-        "hyper-charger": { tag: "800V CHARGING NETWORK", title: "AERO-Hyper 350kW 초급속 충전 및 V2G", desc: "별도 카드 태깅 없이 충전 케이블 연결만으로 차량 인증과 결제가 이뤄지는 플러그 앤 차지(PnC) 규격과 양방향 V2L/V2G 전력 전송을 지원합니다.", img: "./img/ev-studio-profile.jpg", cap: "800V 초급속 충전 아키텍처 시안 (AI 생성)", rows: [["최대 충전 전력", "DC 350 kW (연속 수랭식 경량 케이블 적용)"], ["인증 프로토콜", "ISO 15118 Plug & Charge 자동 암호화 인증"], ["외부 전력 공급", "실내·외 V2L 최대 3.6 kW (캠핑·장비 전원 지원)"], ["보증 기준", "고전압 배터리 10년 또는 200,000 km 보증(예시)"]] }
+        "gt-longrange": {
+          tag: "FLAGSHIP ELECTRIC GT",
+          title: "AERO-GT Long Range / Dual-Motor",
+          desc: "초고장력 알루미늄-스틸 하이브리드 섀시와 800V 실리콘 카바이드(SiC) 인버터를 적용해 고속 항속 효율을 극대화한 전기 그랜드 투어러입니다 (시안 예시).",
+          img: "./img/ev-studio-profile.jpg",
+          cap: "AERO-GT 스튜디오 측면 프로파일 (0.205 Cd)",
+          gallery: [
+            { src: "./img/ev-studio-profile.jpg", alt: "AERO-GT 스튜디오 측면 프로파일", cap: "AERO-GT 측면 에어로다이내믹 프로파일 (0.205 Cd)" },
+            { src: "./img/gen-ev-chassis-battery.jpg", alt: "AI 생성 이미지 — 800V CTP 배터리 팩 및 듀얼 모터 섀시", cap: "800V 112kWh 셀투팩 섀시 구조 (AI 생성 이미지)" },
+            { src: "./img/ev-cockpit-interior.jpg", alt: "AERO-GT 파노라믹 울 콕핏 인테리어", cap: "지속가능 직조 울 시트 & 파노라믹 콕핏" }
+          ],
+          sections: [
+            { tag: "ENGINEERING 01 · POWERTRAIN", title: "800V 셀투팩(CTP) 및 SiC 듀얼 인버터 열관리", desc: "배터리 모듈 프레임을 생략하고 셀을 차체 구조에 직접 통합해 에너지 밀도를 14% 높였으며, 히트펌프 연동 수랭 루프로 급속 충전 중 셀 온도 편차를 ±1.5℃ 이내로 억제합니다.", metric: "112.0 kWh · 18 min (10→80%)", src: "./img/gen-ev-chassis-battery.jpg", alt: "AI 생성 이미지 — 800V 셀투팩 배터리 및 듀얼 인버터 아키텍처", cap: "800V 고전압 섀시 및 듀얼 모터 단면 (AI 생성 이미지)" },
+            { tag: "ENGINEERING 02 · CABIN ERGONOMICS", title: "시선 분산 제로 파노라믹 콕핏 & 어쿠스틱 울", desc: "필러 투 필러 곡면 OLED 클러스터와 21스피커 액티브 로드 노이즈 캔슬링을 결합해 고속 주행 시 실내 정숙도 58dBA를 달성했습니다.", metric: "58 dBA @ 100 km/h", src: "./img/ev-cockpit-interior.jpg", alt: "파노라믹 콕핏 인터페이스 및 어쿠스틱 울 캐빈", cap: "친환경 울 패브릭과 아노다이징 알루미늄 콕핏" },
+            { tag: "ENGINEERING 03 · FIELD VALIDATION", title: "실차 에어로 검증 및 장거리 투어링 주행", desc: "혹한·혹서 테스트 트랙과 오프로드 그래블 구간까지 포괄하는 액티브 에어 서스펜션 캘리브레이션으로 620km 항속 거리를 확보했습니다.", metric: "WLTP 620 km · Cd 0.205", src: "./img/gen-ev-adventure-suv.jpg", alt: "AI 생성 이미지 — 장거리 실차 주행 성능 테스트", cap: "장거리 주행 및 서스펜션 내구 필드 테스트 (AI 생성 이미지)" }
+          ],
+          rows: [["전장 × 전폭 × 전고", "4,975 × 1,960 × 1,420 mm (휠베이스 3,010 mm)"], ["배터리 용량 · 전압", "112.0 kWh 셀투팩(CTP) · 800V 고전압 시스템"], ["1회 충전 주행거리", "최대 620 km (19인치 Long Range 시안 예시)"], ["초급속 충전 성능", "350kW 급속 기준 18분 내 10% → 80% 충전"]]
+        },
+        "cockpit-os": {
+          tag: "CABIN & AUTONOMOUS COMPUTE",
+          title: "파노라믹 울 콕핏 & AERO-OS 4.0",
+          desc: "친환경 직조 울 시트와 아노다이징 알루미늄 인테리어 위에 듀얼 512 TOPS 통합 제어기를 결합해 주행 보조와 공간 음향을 통합 제어합니다.",
+          img: "./img/ev-cockpit-interior.jpg",
+          cap: "지속가능 울 시트 & 미니멀 콕핏 인테리어",
+          gallery: [
+            { src: "./img/ev-cockpit-interior.jpg", alt: "AERO-OS 4.0 파노라믹 콕핏 실내 전경", cap: "파노라믹 울 콕핏 & 대시보드 UI" },
+            { src: "./img/term-control-room.jpg", alt: "AERO-Pilot 주행 관제 및 센서 퓨전 랩", cap: "512 TOPS 자율주행 센서 퓨전 관제실" },
+            { src: "./img/gen-developer-workstation-dark.jpg", alt: "AI 생성 이미지 — SDV OTA 소프트웨어 엔지니어링 워크스테이션", cap: "SDV 통합 OS OTA 검증 환경 (AI 생성 이미지)" }
+          ],
+          sections: [
+            { tag: "SOFTWARE 01 · SENSOR FUSION", title: "11채널 비전 · 포워드 라이다 실시간 퓨전", desc: "루프에 매립된 장거리 라이다와 11개 고해상도 카메라 데이터를 단일 도메인 컨트롤러에서 12ms 지연 이하로 병합해 악천후 인지 신뢰도를 높입니다.", metric: "512 TOPS · < 12ms Latency", src: "./img/term-control-room.jpg", alt: "자율주행 센서 퓨전 텔레메트리 관제 센터", cap: "실시간 텔레메트리·센서 퓨전 모니터링 데스크" },
+            { tag: "SOFTWARE 02 · OTA PIPELINE", title: "파워트레인·섀시 전 영역 무중단 OTA", desc: "듀얼 파티션 A/B 펌웨어 슬롯으로 주행에 지장 없이 백그라운드 다운로드 후 주차 중 4분 만에 안전하게 업데이트를 완료합니다.", metric: "Dual A/B · 4-Min Swap", src: "./img/gen-developer-workstation-dark.jpg", alt: "AI 생성 이미지 — 차량용 SDV 소프트웨어 OTA 검증 워크스테이션", cap: "차량 통합 제어기 OTA 펌웨어 빌드 환경 (AI 생성 이미지)" },
+            { tag: "SOFTWARE 03 · ACOUSTIC CABIN", title: "물리 버튼과 직관적 터치의 균형 설계", desc: "공조·오디오 핵심 조작부는 촉각 다이얼로 유지하고, 내비게이션과 주행 프로파일만 와이드 콕핏에 배치해 오조작을 방지합니다.", metric: "21-Ch ANC Audio", src: "./img/ev-studio-profile.jpg", alt: "AERO-GT 외관 및 도어 통합 센서 라인", cap: "차체 통합 앰비언트·레이더 패키징" }
+          ],
+          rows: [["내장 소재", "친환경 재활용 울 패브릭 · 무광 아노다이징 알루미늄"], ["센서 구성", "루프 통합형 라이다 1기 · 고해상도 카메라 11기 · 레이더 5기"], ["무선 업데이트", "파워트레인 · 서스펜션 · ADAS 전 영역 OTA 지원"], ["오디오 시스템", "21스피커 액티브 로드 노이즈 캔슬링 사운드"]]
+        },
+        "hyper-charger": {
+          tag: "800V CHARGING NETWORK",
+          title: "AERO-Hyper 350kW 초급속 충전 및 V2G",
+          desc: "별도 카드 태깅 없이 충전 케이블 연결만으로 차량 인증과 결제가 이뤄지는 플러그 앤 차지(PnC) 규격과 양방향 V2L/V2G 전력 전송을 지원합니다.",
+          img: "./img/term-hardware-module.jpg",
+          cap: "350kW 수랭식 초급속 전력 변환 모듈",
+          gallery: [
+            { src: "./img/term-hardware-module.jpg", alt: "350kW 초급속 충전 전력 모듈 하드웨어", cap: "350kW 수랭식 전력 변환 모듈" },
+            { src: "./img/gen-ev-chassis-battery.jpg", alt: "AI 생성 이미지 — 800V 고전압 배터리 충전 커플링", cap: "800V 직결 충전 아키텍처 (AI 생성 이미지)" },
+            { src: "./img/gen-ev-adventure-suv.jpg", alt: "AI 생성 이미지 — 아웃도어 V2L 외부 급전 필드 테스트", cap: "V2L 3.6kW 아웃도어 전력 공급 (AI 생성 이미지)" }
+          ],
+          sections: [
+            { tag: "ENERGY 01 · LIQUID COOLED", title: "경량 수랭식 500A 커넥터 & 열 균등화", desc: "전류 밀도가 높은 초급속 충전 케이블 내부에 절연 냉각유를 순환시켜 케이블 굵기와 무게를 기존 대비 35% 줄였습니다.", metric: "DC 350 kW · 500A", src: "./img/term-hardware-module.jpg", alt: "수랭식 초급속 충전기 파워 모듈", cap: "고효율 SiC 정류 스택 및 냉각 매니폴드" },
+            { tag: "ENERGY 02 · PLUG & CHARGE", title: "ISO 15118 암호화 인증 및 배터리 프리컨디셔닝", desc: "내비게이션 목적지에 충전소를 설정하면 도착 20분 전부터 배터리 셀을 최적 온도 28℃로 예열해 최대 충전 속도를 즉시 발휘합니다.", metric: "ISO 15118 PnC", src: "./img/gen-ev-chassis-battery.jpg", alt: "AI 생성 이미지 — 800V 배터리 셀 프리컨디셔닝 구조", cap: "배터리 열관리 및 고전압 버스바 설계 (AI 생성 이미지)" },
+            { tag: "ENERGY 03 · BI-DIRECTIONAL", title: "캠핑·비상 백업용 3.6kW 양방향 V2L/V2G", desc: "차량 외부 AC 어댑터를 통해 최대 3.6kW(220V/16A) 전력을 상시 공급하며, 스마트 그리드 피크 시간대 전력 환원(V2G)을 지원합니다.", metric: "V2L 3.6 kW · 220V", src: "./img/gen-ev-adventure-suv.jpg", alt: "AI 생성 이미지 — V2L 아웃도어 전력 활용 현장", cap: "아웃도어 V2L 외부 급전 시나리오 (AI 생성 이미지)" }
+          ],
+          rows: [["최대 충전 전력", "DC 350 kW (연속 수랭식 경량 케이블 적용)"], ["인증 프로토콜", "ISO 15118 Plug & Charge 자동 암호화 인증"], ["외부 전력 공급", "실내·외 V2L 최대 3.6 kW (캠핑·장비 전원 지원)"], ["보증 기준", "고전압 배터리 10년 또는 200,000 km 보증(예시)"]]
+        }
       };
       let curId = DATA[params.get("id")] ? params.get("id") : "gt-longrange";
+      let curThumbIdx = 0;
       const mount = document.getElementById("detMount");
+      const secMount = document.getElementById("detailSections");
       const mMount = document.getElementById("mDetMount");
       const toast = document.getElementById("evToast");
       function showToast(m) { toast.textContent = m; toast.classList.add("is-show"); setTimeout(() => toast.classList.remove("is-show"), 2300); }
       function render() {
         const d = DATA[curId];
+        const activeImg = d.gallery[curThumbIdx] || d.gallery[0];
         document.querySelectorAll(".p-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === curId)));
-        mount.innerHTML = `<figure class="ev-card" style="padding:0;overflow:hidden;"><img src="${d.img}" alt="AI 생성 — ${d.title} 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><figcaption style="padding:10px 16px;font-size:12px;color:var(--text-muted);">${d.cap}</figcaption></figure><div class="ev-card" style="display:flex;flex-direction:column;gap:12px;"><span class="num" style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:0.08em;">${d.tag}</span><h1 style="font-size:28px;line-height:1.22;font-weight:700;">${d.title}</h1><p style="color:var(--text-muted);">${d.desc}</p><table class="corp-table"><tbody>${d.rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("")}</tbody></table><div style="display:flex;gap:10px;margin-top:8px;"><button type="button" class="ev-btn ev-btn-primary" id="drvBtn" style="flex:1;">판교·화성 시승 예약 신청</button><a href="./ev-mobility-category.html" class="ev-btn">라인업 목록</a></div></div>`;
+        mount.innerHTML = `<figure class="ev-card" style="padding:0;overflow:hidden;"><img id="heroImg" src="${activeImg.src}" alt="${activeImg.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><figcaption id="heroCap" style="padding:10px 16px;font-size:12px;color:var(--text-muted);">${activeImg.cap}</figcaption><div class="gallery-thumbs" role="group" aria-label="제품 갤러리 썸네일">${d.gallery.map((g, i) => `<button type="button" class="thumb-btn" data-idx="${i}" aria-pressed="${i === curThumbIdx}" aria-label="갤러리 이미지 ${i + 1}: ${g.cap}"><img src="${g.src}" alt="${g.alt}" /></button>`).join("")}</div></figure><div class="ev-card" style="display:flex;flex-direction:column;gap:12px;"><span class="num" style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:0.08em;">${d.tag}</span><h1 style="font-size:28px;line-height:1.22;font-weight:700;">${d.title}</h1><p style="color:var(--text-muted);">${d.desc}</p><table class="corp-table"><tbody>${d.rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("")}</tbody></table><div style="display:flex;gap:10px;margin-top:8px;"><button type="button" class="ev-btn ev-btn-primary" id="drvBtn" style="flex:1;">판교·화성 시승 예약 신청</button><a href="./ev-mobility-category.html" class="ev-btn">라인업 목록</a></div></div>`;
+        mount.querySelectorAll(".thumb-btn").forEach((btn) => btn.addEventListener("click", () => {
+          curThumbIdx = Number(btn.dataset.idx);
+          const g = d.gallery[curThumbIdx];
+          document.getElementById("heroImg").src = g.src;
+          document.getElementById("heroImg").alt = g.alt;
+          document.getElementById("heroCap").textContent = g.cap;
+          mount.querySelectorAll(".thumb-btn").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.idx) === curThumbIdx)));
+        }));
+        secMount.innerHTML = d.sections.map((s) => `<article class="ev-card explain-row"><figure style="border:1px solid var(--border);border-radius:6px;overflow:hidden;"><img src="${s.src}" alt="${s.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><figcaption style="padding:8px 12px;font-size:12px;color:var(--text-muted);background:var(--bg-subtle);">${s.cap}</figcaption></figure><div style="display:flex;flex-direction:column;gap:10px;"><span class="num" style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:0.08em;">${s.tag}</span><h2 style="font-size:22px;font-weight:700;">${s.title}</h2><p style="color:var(--text-muted);">${s.desc}</p><div class="num" style="margin-top:4px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg-subtle);font-size:13px;font-weight:700;width:fit-content;">${s.metric}</div></div></article>`).join("");
         document.getElementById("drvBtn").addEventListener("click", () => showToast(`[시승 예약 신청 완료] ${d.title} (시안 예시)`));
-        mMount.innerHTML = `<div class="num" style="padding:12px 16px;background:#0B0F17;color:#FFFFFF;font-weight:700;">SPEC &amp; TEST DRIVE</div><img src="${d.img}" alt="AI 생성 — ${d.title} 모바일 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><div style="padding:16px;display:flex;flex-direction:column;gap:10px;"><span style="font-size:11px;color:var(--text-muted);">${d.cap}</span><strong style="font-size:17px;">${d.title}</strong><p style="font-size:13px;color:var(--text-muted);">${d.desc}</p><button type="button" class="ev-btn ev-btn-primary" id="mDrvBtn" style="width:100%;">모바일 시승 신청</button></div>`;
+        mMount.innerHTML = `<div class="num" style="padding:12px 16px;background:#0B0F17;color:#FFFFFF;font-weight:700;">SPEC &amp; TEST DRIVE</div><img src="${activeImg.src}" alt="${activeImg.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><div style="padding:16px;display:flex;flex-direction:column;gap:10px;"><span style="font-size:11px;color:var(--text-muted);">${activeImg.cap}</span><strong style="font-size:17px;">${d.title}</strong><p style="font-size:13px;color:var(--text-muted);">${d.desc}</p><button type="button" class="ev-btn ev-btn-primary" id="mDrvBtn" style="width:100%;">모바일 시승 신청</button></div>`;
         document.getElementById("mDrvBtn").addEventListener("click", () => showToast(`[모바일 시승 접수] ${d.title}`));
       }
-      document.querySelectorAll(".p-btn").forEach((b) => b.addEventListener("click", () => { curId = b.dataset.id; render(); }));
+      document.querySelectorAll(".p-btn").forEach((b) => b.addEventListener("click", () => { curId = b.dataset.id; curThumbIdx = 0; render(); }));
       render();
     })();
   </script>
@@ -270,6 +341,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

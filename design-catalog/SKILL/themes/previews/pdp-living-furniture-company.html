@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스위스 브랜드 헤리티지 — USM Modular Furniture (pdp-living-furniture)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF; --grid-surface: #F4F5F7; --hairline: #E5E7EB;
+      --ink: #1A1A1A; --ink-muted: #525866; --primary: #1A1A1A; --on-primary: #FFFFFF;
+      --gentian: #4272DB; --blue-action: #1D4ED8;
+    }
+    html[data-mode="dark"] {
+      --canvas: #111317; --grid-surface: #1A1D24; --hairline: #2D323D;
+      --ink: #F4F5F7; --ink-muted: #9CA3AF; --primary: #F4F5F7; --on-primary: #111317;
+      --gentian: #60A5FA; --blue-action: #60A5FA;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden; background: var(--canvas); color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, a, button { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--blue-action); outline-offset: 2px; }
+
+    .usm-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .header-top { max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .usm-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.06em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .swiss-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--gentian); display: inline-block; }
+    .page-nav { display: flex; align-items: center; gap: 4px; list-style: none; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .page-nav::-webkit-scrollbar { display: none; }
+    .page-nav a { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+    .page-nav a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--blue-action); }
+    .quote-btn-top { min-height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--grid-surface); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+
+    .comp-shell { max-width: 1280px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .hero-box { border: 1px solid var(--hairline); border-radius: 4px; background: var(--grid-surface); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .hero-copy { padding: 36px; background: var(--canvas); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .hero-copy h1 { font-size: 30px; font-weight: 700; line-height: 1.25; }
+    .hero-media { border-left: 1px solid var(--hairline); min-height: 280px; }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .card { border: 1px solid var(--hairline); border-radius: 4px; background: var(--canvas); overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .card-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+    .usm-footer { border-top: 1px solid var(--hairline); background: var(--grid-surface); padding: 24px; font-size: 12.5px; color: var(--ink-muted); }
+    .usm-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .hero-box, .grid-3 { grid-template-columns: 1fr; }
+      .hero-media { border-left: 0; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 640px) {
+      .header-top, .comp-shell, .usm-footer { padding-left: 16px; padding-right: 16px; }
+      .header-top { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .page-nav { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .hero-copy { padding: 22px 16px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="usm-header">
+    <div class="header-top">
+      <a href="./pdp-living-furniture.html" class="usm-brand">
+        <span class="swiss-dot" aria-hidden="true"></span>
+        <span>USM MODULAR FURNITURE</span>
+      </a>
+      <nav aria-label="USM 페이지 이동">
+        <ul class="page-nav">
+          <li><a href="./pdp-living-furniture.html">PDP 홈</a></li>
+          <li><a href="./pdp-living-furniture-category.html">솔루션 카탈로그</a></li>
+          <li><a href="./pdp-living-furniture-detail.html">볼 조인트 · mm 도면</a></li>
+          <li><a href="./pdp-living-furniture-company.html" aria-current="page">스위스 브랜드 헤리티지</a></li>
+        </ul>
+      </nav>
+      <a href="./pdp-living-furniture.html" class="quote-btn-top">모듈 견적기 ›</a>
+    </div>
+  </header>
+
+  <main class="comp-shell">
+    <section class="hero-box" aria-label="USM 스위스 모듈러 헤리티지">
+      <div class="hero-copy">
+        <span style="font-size:12px;font-weight:700;color:var(--blue-action);">MÜNSINGEN, SWITZERLAND · EST. 1963</span>
+        <h1>형태는 기능을 따르고, 모듈은 삶의 변화에 따라 재구성됩니다</h1>
+        <p style="color:var(--ink-muted);">
+          USM Modular Furniture는 건축가 프리츠 할러(Fritz Haller)와 폴 셰러(Paul Schärer)가 고안한 크롬 볼 조인트 아키텍처를 기반으로 세대를 넘어 재조립되는 순환 가구 시스템을 만듭니다. (예시 데이터 · Sample dataset)
+        </p>
+      </div>
+      <div class="hero-media">
+        <img src="./img/hero-showroom.jpg" alt="USM Modular Furniture 스위스 아키텍처럴 쇼룸 전시 공간" />
+      </div>
+    </section>
+
+    <section aria-label="USM 시스템 3대 가치">
+      <h2 style="font-size:21px;font-weight:700;margin-bottom:16px;">스위스 정밀 공학 · 순환 재구성 · 아키텍처럴 공간</h2>
+      <div class="grid-3">
+        <article class="card">
+          <img src="./img/gen-chrome-modular-joinery.jpg" alt="AI 생성 이미지 — USM 크롬 볼 조인트 및 튜브 결합 공학" />
+          <div class="card-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--blue-action);">AI 생성 이미지 · BALL JOINT</span>
+            <h3 style="font-size:17px;font-weight:700;">6축 볼 조인트 특허 구조</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">모든 부품을 해체해 단수와 플립도어 구성을 자유롭게 재설계할 수 있습니다.</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="./img/gen-scandi-living-interior.jpg" alt="AI 생성 이미지 — 주거 공간에 조화된 USM Haller 사이드보드" />
+          <div class="card-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--blue-action);">AI 생성 이미지 · LIVING ROOM</span>
+            <h3 style="font-size:17px;font-weight:700;">주거와 오피스를 아우르는 모듈</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">퓨어화이트부터 젠티안블루·골든옐로우까지 공간의 성격에 맞게 패널을 조합합니다.</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="./img/hero-showroom.jpg" alt="USM 쇼룸 및 스페이스 플래닝 스튜디오" />
+          <div class="card-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--blue-action);">CIRCULAR DESIGN</span>
+            <h3 style="font-size:17px;font-weight:700;">영속성을 지향하는 스틸 소재</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">오래 사용할수록 가치가 더해지는 친환경 파우더 코팅 스틸과 정밀 금속 부품을 사용합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="usm-footer">
+    <div class="usm-footer-inner">
+      <span>USM Modular Furniture Heritage (`pdp-living-furniture`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-living-furniture.html">PDP 홈</a>
+        <a href="./pdp-living-furniture-category.html">솔루션 카탈로그</a>
+        <a href="./pdp-living-furniture-detail.html">볼 조인트 · mm 도면</a>
+        <a href="./pdp-living-furniture-company.html">스위스 브랜드 헤리티지</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('modeToggleBtn').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

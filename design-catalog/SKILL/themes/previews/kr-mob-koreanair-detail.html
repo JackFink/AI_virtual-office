@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>여정 · 기내 캐빈 상세 — 대한항공 (KOREAN AIR)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --ka-navy: #051441;
+      --ka-royal: #00256c;
+      --ka-sky: #60b5f7;
+      --ka-sky-tint: #eaf5fe;
+      --ka-sky-border: #bbddfb;
+      --ka-canvas: #ffffff;
+      --ka-mist: #f4f7fb;
+      --ka-ink: #051441;
+      --ka-body: #1e293b;
+      --ka-muted: #475569;
+      --ka-hairline: #d8e2f0;
+      --ka-teal: #0f8b74;
+    }
+
+    html[data-mode="dark"] {
+      --ka-canvas: #050d24;
+      --ka-mist: #0a183d;
+      --ka-ink: #f8fafc;
+      --ka-body: #e2e8f0;
+      --ka-muted: #b2c5e2;
+      --ka-hairline: #1e3363;
+      --ka-sky-tint: #0d234d;
+      --ka-sky-border: #254b87;
+      --ka-royal: #60b5f7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--ka-canvas); color: var(--ka-ink);
+      font-family: Pretendard, "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: 14px; line-height: 1.5; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    .ka-header { background: var(--ka-canvas); border-bottom: 1px solid var(--ka-hairline); position: sticky; top: 0; z-index: 30; }
+    .ka-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .ka-brand { display: inline-flex; align-items: center; gap: 10px; font-family: "Plus Jakarta Sans", Pretendard, sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; flex-shrink: 0; }
+    .ka-nav { display: flex; align-items: center; gap: 12px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .ka-nav::-webkit-scrollbar { display: none; }
+    .ka-nav a { font-size: 13.5px; font-weight: 600; color: var(--ka-muted); min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .ka-nav a[aria-current="page"] { color: var(--ka-ink); border-bottom-color: var(--ka-royal); }
+    .ka-sample-pill { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--ka-mist); border: 1px solid var(--ka-hairline); color: var(--ka-muted); white-space: nowrap; }
+
+    .ka-main { max-width: 1280px; margin: 0 auto; padding: 28px 32px 72px; display: flex; flex-direction: column; gap: 32px; }
+    .ka-crumb { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--ka-hairline); font-size: 12.5px; color: var(--ka-muted); }
+    .ka-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ka-tab { min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--ka-hairline); background: var(--ka-mist); color: var(--ka-body); font-size: 13px; font-weight: 600; }
+    .ka-tab[aria-pressed="true"] { background: var(--ka-navy); border-color: var(--ka-navy); color: #ffffff; }
+    html[data-mode="dark"] .ka-tab[aria-pressed="true"] { background: var(--ka-sky); border-color: var(--ka-sky); color: #051441; }
+
+    .ka-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 28px; align-items: start; }
+    .ka-hero-grid > *, .ka-alt-row > * { min-width: 0; }
+
+    .ka-gallery { border: 1px solid var(--ka-hairline); border-radius: 14px; overflow: hidden; background: var(--ka-mist); }
+    .ka-gallery-main { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ka-navy); }
+    .ka-gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .ka-ai-badge {
+      position: absolute; bottom: 10px; left: 10px; padding: 4px 10px; border-radius: 6px;
+      background: rgba(5, 20, 65, 0.88); color: #ffffff; font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(96, 181, 247, 0.45);
+    }
+    .ka-gallery-cap { padding: 10px 16px; font-size: 12px; color: var(--ka-muted); border-top: 1px solid var(--ka-hairline); display: flex; justify-content: space-between; background: var(--ka-canvas); }
+    .ka-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-top: 1px solid var(--ka-hairline); }
+    .ka-thumb-btn { padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; min-height: 44px; background: var(--ka-canvas); }
+    .ka-thumb-btn[aria-pressed="true"] { border-color: var(--ka-royal); }
+    .ka-thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .ka-panel { background: var(--ka-canvas); border: 1px solid var(--ka-hairline); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 10px 30px rgba(5, 20, 65, 0.08); }
+    .ka-route-pill { display: inline-flex; padding: 4px 10px; border-radius: 4px; background: var(--ka-navy); color: var(--ka-sky); font-family: "Plus Jakarta Sans", sans-serif; font-size: 12px; font-weight: 700; width: fit-content; }
+    .ka-panel h1 { margin: 4px 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .ka-seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ka-seg-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ka-fare-box { background: var(--ka-sky-tint); border: 1px solid var(--ka-sky-border); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .ka-cta { width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: var(--ka-royal); color: #ffffff; font-size: 15px; font-weight: 700; }
+    html[data-mode="dark"] .ka-cta { color: #051441; }
+
+    .ka-alt-list { display: flex; flex-direction: column; gap: 20px; }
+    .ka-alt-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; background: var(--ka-mist); border: 1px solid var(--ka-hairline); border-radius: 14px; padding: 20px; }
+    .ka-alt-row.is-rev .ka-alt-media { order: 2; }
+    .ka-alt-media { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--ka-hairline); background: var(--ka-canvas); }
+    .ka-alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ka-alt-cap { padding: 8px 12px; font-size: 12px; color: var(--ka-muted); background: var(--ka-canvas); border-top: 1px solid var(--ka-hairline); }
+    .ka-alt-text h2 { margin: 6px 0 8px; font-size: 20px; font-weight: 700; }
+    .ka-alt-text p { margin: 0 0 12px; color: var(--ka-body); }
+    .ka-metric { display: inline-block; padding: 5px 10px; border-radius: 6px; background: var(--ka-canvas); border: 1px solid var(--ka-hairline); font-size: 12px; font-weight: 700; color: var(--ka-teal); }
+
+    .ka-spec-card { background: var(--ka-canvas); border: 1px solid var(--ka-hairline); border-radius: 14px; padding: 24px; }
+    .ka-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .ka-table th, .ka-table td { padding: 13px 14px; border-bottom: 1px solid var(--ka-hairline); text-align: left; font-size: 13.5px; }
+    .ka-table th { width: 200px; color: var(--ka-muted); background: var(--ka-mist); font-weight: 600; }
+
+    .ka-footer { border-top: 1px solid var(--ka-hairline); background: var(--ka-mist); padding: 20px 32px; }
+    .ka-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--ka-muted); }
+    .ka-footer-links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
+
+    @media (max-width: 1040px) {
+      .ka-hero-grid, .ka-alt-row { grid-template-columns: 1fr; }
+      .ka-alt-row.is-rev .ka-alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .ka-header-inner { padding: 8px 16px 4px; height: auto; flex-wrap: wrap; }
+      .ka-nav { order: 3; width: 100%; border-top: 1px solid var(--ka-hairline); }
+      .ka-main, .ka-footer { padding-left: 16px; padding-right: 16px; }
+      .ka-seg-3 { grid-template-columns: 1fr; }
+      .ka-table th { width: 120px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ka-header">
+    <div class="ka-header-inner">
+      <a href="./kr-mob-koreanair.html" class="ka-brand">
+        <svg width="26" height="18" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+          <path d="M2 16C9 15 16 10 22 4C25 8 29 11 34 12C26 14 19 18 12 20C8 21 5 19 2 16Z" stroke="#60B5F7" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 14C17 12 21 9 24 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>대한항공 (KOREAN AIR)</span>
+      </a>
+      <nav class="ka-nav" aria-label="대한항공 메뉴">
+        <a href="./kr-mob-koreanair.html">항공권 예매</a>
+        <a href="./kr-mob-koreanair-category.html">노선 · 캐빈</a>
+        <a href="./kr-mob-koreanair-detail.html?item=cdg" aria-current="page">여정 · 기내 상세</a>
+        <a href="./kr-mob-koreanair-company.html">기단 · 라운지</a>
+      </nav>
+      <span class="ka-sample-pill">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="ka-main">
+    <div class="ka-crumb">
+      <div>
+        <a href="./kr-mob-koreanair.html">항공권 예매</a> / <a href="./kr-mob-koreanair-category.html">노선 · 캐빈</a> / <strong id="crumbTitle" style="color:var(--ka-ink);">ICN → CDG 파리 (KE901)</strong>
+      </div>
+      <span class="tabular">예시 데이터 · Sample dataset</span>
+    </div>
+
+    <div class="ka-switcher" role="group" aria-label="노선 선택">
+      <button type="button" class="ka-tab" data-item="cdg" aria-pressed="true">ICN → CDG 파리</button>
+      <button type="button" class="ka-tab" data-item="jfk" aria-pressed="false">ICN → JFK 뉴욕</button>
+      <button type="button" class="ka-tab" data-item="lhr" aria-pressed="false">ICN → LHR 런던</button>
+      <button type="button" class="ka-tab" data-item="hnd" aria-pressed="false">ICN → HND 도쿄</button>
+    </div>
+
+    <section class="ka-hero-grid" aria-label="노선 갤러리 및 좌석·운임 계산">
+      <div class="ka-gallery">
+        <div class="ka-gallery-main">
+          <img id="heroImg" src="./img/gen-aviation-cabin-lounge.jpg" alt="AI 생성 이미지 — 대한항공 프리미엄 캐빈 라운지" />
+          <span class="ka-ai-badge" id="aiBadge">AI 생성 이미지</span>
+        </div>
+        <div class="ka-gallery-cap">
+          <span id="heroCap">프레스티지 스위트 2.0 · AI 생성 이미지</span>
+          <span class="tabular" id="aircraftTag">B787-10</span>
+        </div>
+        <div class="ka-thumbs" id="thumbStrip" role="group" aria-label="기내 및 라운지 썸네일"></div>
+      </div>
+
+      <aside class="ka-panel" aria-label="좌석 등급 및 마일리지 선택">
+        <div>
+          <span class="ka-route-pill tabular" id="flightBadge">KE901 · 직항 14시간 15분</span>
+          <h1 id="routeTitle">서울/인천 (ICN) ──✈── 파리 (CDG)</h1>
+          <p id="routeDesc" style="margin:0;color:var(--ka-muted);font-size:13px;"></p>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--ka-muted);margin-bottom:6px;">좌석 등급</div>
+          <div class="ka-seg-3">
+            <button type="button" class="ka-tab" data-cabin="first" aria-pressed="false">일등석</button>
+            <button type="button" class="ka-tab" data-cabin="prestige" aria-pressed="true">프레스티지석</button>
+            <button type="button" class="ka-tab" data-cabin="economy" aria-pressed="false">일반석</button>
+          </div>
+        </div>
+
+        <div class="ka-seg-2">
+          <button type="button" class="ka-tab" data-pay="cash" aria-pressed="true">일반 유상 운임</button>
+          <button type="button" class="ka-tab" data-pay="miles" aria-pressed="false">SKYPASS 마일리지</button>
+        </div>
+
+        <div class="ka-seg-2">
+          <button type="button" class="ka-tab" data-trip="round" aria-pressed="true">왕복 여정</button>
+          <button type="button" class="ka-tab" data-trip="oneway" aria-pressed="false">편도 여정</button>
+        </div>
+
+        <div class="ka-fare-box">
+          <div>
+            <span style="font-size:11.5px;color:var(--ka-muted);display:block;" id="fareCap">유류할증료·공항세 포함 예상 운임</span>
+            <strong class="tabular" style="font-size:24px;font-weight:800;" id="fareAmount">₩5,420,000</strong>
+          </div>
+          <span class="tabular" style="font-size:12px;font-weight:700;color:var(--ka-teal);" id="baggageInfo">위탁 32kg × 2</span>
+        </div>
+
+        <button type="button" class="ka-cta" id="holdSeatBtn">선택 좌석 등급으로 여정 임시 저장</button>
+        <p id="seatMsg" style="margin:0;font-size:12.5px;font-weight:600;color:var(--ka-royal);min-height:18px;" aria-live="polite"></p>
+      </aside>
+    </section>
+
+    <section class="ka-alt-list" id="altSections" aria-label="기내 경험 및 라운지 해설"></section>
+
+    <section class="ka-spec-card" aria-label="노선 및 수하물 규정">
+      <div style="font-size:12px;font-weight:700;color:var(--ka-royal);">ROUTE TELEMETRY &amp; CABIN SPEC</div>
+      <h2 style="margin:4px 0 0;font-size:20px;font-weight:700;" id="specHeading">노선 운항 및 캐빈 제원</h2>
+      <table class="ka-table tabular">
+        <tbody id="specBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ka-footer">
+    <div class="ka-footer-inner">
+      <span>대한항공 (KOREAN AIR) · 2025 Rebrand · 예시 데이터 · Sample dataset</span>
+      <nav class="ka-footer-links" aria-label="Footer Navigation">
+        <a href="./kr-mob-koreanair.html">항공권 예매</a>
+        <a href="./kr-mob-koreanair-category.html">노선 · 캐빈</a>
+        <a href="./kr-mob-koreanair-detail.html?item=cdg">여정 · 기내 상세</a>
+        <a href="./kr-mob-koreanair-company.html">기단 · 라운지</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const ROUTES = {
+        cdg: {
+          badge: 'KE901 · 직항 14시간 15분',
+          aircraft: 'B787-10',
+          title: '서울/인천 (ICN) ──✈── 파리 (CDG)',
+          desc: '파리 샤를드골 직항 노선으로 최신 B787-10 프레스티지 스위트 2.0과 한식 정찬 기내식을 제공합니다.',
+          cash: { first: 9850000, prestige: 5420000, economy: 1580000 },
+          miles: { first: 160000, prestige: 125000, economy: 70000 },
+          specs: [
+            ['편명 / 운항 기종', 'KE901 · Boeing 787-10 드림라이너'],
+            ['출발 / 도착 시각', 'ICN 12:15 → CDG 18:30 (현지시각)'],
+            ['기내 Wi-Fi', '전 좌석 고속 위성 Wi-Fi (일등·프레스티지 우대)'],
+            ['도착 터미널', '파리 샤를드골 국제공항 Terminal 2E']
+          ]
+        },
+        jfk: {
+          badge: 'KE081 · 직항 14시간 10분',
+          aircraft: 'A350-900',
+          title: '서울/인천 (ICN) ──✈── 뉴욕 (JFK)',
+          desc: '뉴욕 JFK 터미널 1 직항편. 미 동부 장거리 노선에 최적화된 저소음 A350-900 캐빈과 마일러 라운지를 제공합니다.',
+          cash: { first: 11200000, prestige: 6150000, economy: 1790000 },
+          miles: { first: 160000, prestige: 125000, economy: 70000 },
+          specs: [
+            ['편명 / 운항 기종', 'KE081 · Airbus A350-900'],
+            ['출발 / 도착 시각', 'ICN 10:00 → JFK 11:10 (현지시각)'],
+            ['객실 가습/기압', '6,000ft 수준 저고도 기내 압력 유지로 피로 최소화'],
+            ['도착 터미널', '뉴욕 존 F. 케네디 국제공항 Terminal 1']
+          ]
+        },
+        lhr: {
+          badge: 'KE907 · 직항 13시간 50분',
+          aircraft: 'B777-300ER',
+          title: '서울/인천 (ICN) ──✈── 런던 (LHR)',
+          desc: '런던 히드로 직항편. 일등석 코스모 스위트 2.0과 프레스티지 스위트 2.0이 탑재된 장거리 주력 기종이 투입됩니다.',
+          cash: { first: 10100000, prestige: 5680000, economy: 1640000 },
+          miles: { first: 160000, prestige: 125000, economy: 70000 },
+          specs: [
+            ['편명 / 운항 기종', 'KE907 · Boeing 777-300ER'],
+            ['출발 / 도착 시각', 'ICN 13:05 → LHR 18:55 (현지시각)'],
+            ['기내 엔터테인먼트', '4K 개인 모니터 · 최신 영화·클래식 오디오 400+'],
+            ['도착 터미널', '런던 히드로 국제공항 Terminal 4']
+          ]
+        },
+        hnd: {
+          badge: 'KE707 · 직항 2시간 20분',
+          aircraft: 'A321neo',
+          title: '서울/인천 (ICN) ──✈── 도쿄 (HND)',
+          desc: '도쿄 도심과 가장 가까운 하네다 공항 직항편. 단거리 노선에도 180도 풀플랫 프레스티지 좌석을 제공합니다.',
+          cash: { first: 2150000, prestige: 1240000, economy: 460000 },
+          miles: { first: 60000, prestige: 45000, economy: 30000 },
+          specs: [
+            ['편명 / 운항 기종', 'KE707 · Airbus A321neo'],
+            ['출발 / 도착 시각', 'ICN 09:00 → HND 11:20 (현지시각)'],
+            ['좌석 특징', '단거리 협동체 180° 완전 평면 프레스티지석'],
+            ['도착 터미널', '도쿄 하네다 국제공항 Terminal 3']
+          ]
+        }
+      };
+
+      const gallery = [
+        { src: './img/gen-aviation-cabin-lounge.jpg', alt: 'AI 생성 이미지 — 대한항공 2025 리브랜딩 프레스티지·일등석 기내 캐빈', cap: '프레스티지 스위트 2.0 · AI 생성 이미지', isAi: true },
+        { src: './img/fin-private-lounge.jpg', alt: '인천국제공항 제2터미널 대한항공 프레스티지 라운지', cap: '인천 T2 SKYPASS 마일러 & 프레스티지 라운지', isAi: false },
+        { src: './img/stay-kaiseki-dining.jpg', alt: '대한항공 장거리 노선 셰프 코스 기내 다이닝 상차림', cap: '전통 한식 · 프렌치 코스 기내 다이닝', isAi: false }
+      ];
+
+      const sections = [
+        { tag: '01 · CABIN SUITE', title: '슬라이딩 도어와 180° 풀플랫 프라이빗 캐빈 (AI 생성 이미지)', desc: '좌석 간 간격 198~211cm의 넉넉한 공간과 완전 평면 침대형 시트, 개인 무선 충전 및 4K HDR 스크린을 제공합니다.', metric: '198~211 cm · 180° Full-Flat', src: './img/gen-aviation-cabin-lounge.jpg', alt: 'AI 생성 이미지 — 대한항공 장거리 노선 프라이빗 캐빈 스위트', cap: '프라이빗 캐빈 스위트 인테리어 (AI 생성 이미지)' },
+        { tag: '02 · IN-FLIGHT DINING', title: '제철 한식 정찬과 소믈리에 큐레이션 와인 페어링', desc: '비빔밥·동치미 국수·저온 조리 한우 스테이크 등 기내 기압에 맞춰 개발된 레시피와 프리미엄 샴페인을 제공합니다.', metric: 'On-Demand Chef Course', src: './img/stay-kaiseki-dining.jpg', alt: '제철 식재료로 준비된 프리미엄 기내 다이닝 코스', cap: '일등석·프레스티지석 기내 다이닝 코스 예시' },
+        { tag: '03 · T2 LOUNGE', title: '인천국제공항 제2여객터미널 전용 라운지 & 우선 탑승', desc: '전용 수속 카운터, 수하물 우선 처리, 샤워 스위트와 셰프 라이브 키친을 갖춘 프라이빗 라운지를 이용할 수 있습니다.', metric: 'ICN T2 Priority Access', src: './img/fin-private-lounge.jpg', alt: '인천공항 제2여객터미널 프라이빗 탑승객 라운지', cap: '인천 T2 프레스티지·일등석 전용 라운지' }
+      ];
+
+      const params = new URLSearchParams(window.location.search || '');
+      let curItem = ROUTES[params.get('item')] ? params.get('item') : 'cdg';
+      let thumbIdx = 0;
+      let cabin = 'prestige';
+      let pay = 'cash';
+      let trip = 'round';
+
+      function render() {
+        const r = ROUTES[curItem] || ROUTES.cdg;
+        const g = gallery[thumbIdx] || gallery[0];
+
+        document.getElementById('crumbTitle').textContent = `${r.title} (${r.aircraft})`;
+        document.getElementById('flightBadge').textContent = r.badge;
+        document.getElementById('aircraftTag').textContent = r.aircraft;
+        document.getElementById('routeTitle').textContent = r.title;
+        document.getElementById('routeDesc').textContent = r.desc;
+
+        const heroImg = document.getElementById('heroImg');
+        heroImg.src = g.src;
+        heroImg.alt = g.alt;
+        document.getElementById('heroCap').textContent = g.cap;
+        document.getElementById('aiBadge').style.display = g.isAi ? 'inline-block' : 'none';
+
+        document.querySelectorAll('[data-item]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.item === curItem)));
+        document.querySelectorAll('[data-cabin]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cabin === cabin)));
+        document.querySelectorAll('[data-pay]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pay === pay)));
+        document.querySelectorAll('[data-trip]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.trip === trip)));
+
+        const strip = document.getElementById('thumbStrip');
+        strip.innerHTML = gallery.map((item, idx) => `
+          <button type="button" class="ka-thumb-btn" data-idx="${idx}" aria-pressed="${idx === thumbIdx}" aria-label="갤러리 ${idx + 1}: ${item.cap}">
+            <img src="${item.src}" alt="${item.alt}" />
+          </button>
+        `).join('');
+        strip.querySelectorAll('.ka-thumb-btn').forEach((btn) => {
+          btn.addEventListener('click', () => { thumbIdx = Number(btn.dataset.idx); render(); });
+        });
+
+        const tripMult = trip === 'round' ? 1 : 0.56;
+        if (pay === 'cash') {
+          const val = Math.round(r.cash[cabin] * tripMult);
+          document.getElementById('fareCap').textContent = '유류할증료·공항세 포함 예상 운임 (예시)';
+          document.getElementById('fareAmount').textContent = `₩${val.toLocaleString('ko-KR')}`;
+        } else {
+          const mMult = trip === 'round' ? 1 : 0.5;
+          const m = Math.round(r.miles[cabin] * mMult);
+          document.getElementById('fareCap').textContent = 'SKYPASS 보너스 항공권 공제 마일 (예시)';
+          document.getElementById('fareAmount').textContent = `${m.toLocaleString('ko-KR')} 마일`;
+        }
+
+        document.getElementById('baggageInfo').textContent =
+          cabin === 'first' ? '위탁 32kg × 3개' : (cabin === 'prestige' ? '위탁 32kg × 2개' : '위탁 23kg × 1개');
+
+        document.getElementById('altSections').innerHTML = sections.map((s, idx) => `
+          <article class="ka-alt-row${idx % 2 === 1 ? ' is-rev' : ''}">
+            <div class="ka-alt-media">
+              <img src="${s.src}" alt="${s.alt}" loading="lazy" />
+              <div class="ka-alt-cap">${s.cap}</div>
+            </div>
+            <div class="ka-alt-text">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:var(--ka-royal);">${s.tag}</div>
+              <h2>${s.title}</h2>
+              <p>${s.desc}</p>
+              <span class="ka-metric tabular">${s.metric}</span>
+            </div>
+          </article>
+        `).join('');
+
+        document.getElementById('specBody').innerHTML = r.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('');
+
+        rewriteLinks(root.getAttribute('data-mode') || 'light');
+      }
+
+      document.querySelectorAll('[data-item]').forEach((b) => b.addEventListener('click', () => { curItem = b.dataset.item; document.getElementById('seatMsg').textContent = ''; render(); }));
+      document.querySelectorAll('[data-cabin]').forEach((b) => b.addEventListener('click', () => { cabin = b.dataset.cabin; render(); }));
+      document.querySelectorAll('[data-pay]').forEach((b) => b.addEventListener('click', () => { pay = b.dataset.pay; render(); }));
+      document.querySelectorAll('[data-trip]').forEach((b) => b.addEventListener('click', () => { trip = b.dataset.trip; render(); }));
+
+      document.getElementById('holdSeatBtn').addEventListener('click', () => {
+        const amt = document.getElementById('fareAmount').textContent;
+        document.getElementById('seatMsg').textContent = `예시 시뮬레이션: ${ROUTES[curItem].badge} (${cabin.toUpperCase()}) · ${amt} 여정이 저장되었습니다.`;
+      });
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>29CM — 에디토리얼 상품 상세 &amp; PT 스토리</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --gallery: #F4F4F4;
+      --soft: #F5F5F5;
+      --ink: #1F1F1F;
+      --ink-deep: #19191A;
+      --body: #474747;
+      --muted: #5D5D5D;
+      --hairline: #E4E4E4;
+      --hairline-strong: #C4C4C4;
+      --accent-blue: #375FFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+      --promo-red: #FF4800;
+    }
+    html[data-mode="dark"] {
+      --canvas: #121214;
+      --gallery: #1B1B1F;
+      --soft: #222227;
+      --ink: #F5F5F7;
+      --ink-deep: #FFFFFF;
+      --body: #D4D4D8;
+      --muted: #A1A1AA;
+      --hairline: #2C2C32;
+      --hairline-strong: #3E3E46;
+      --accent-blue: #659EFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+      --promo-red: #FF6933;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, button, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .e29-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .e29-header-top { max-width: 1320px; margin: 0 auto; padding: 12px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .e29-logo { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; display: inline-flex; align-items: center; gap: 8px; }
+    .e29-util { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .e29-sample-tag { padding: 3px 8px; border-radius: 2px; background: var(--gallery); border: 1px solid var(--hairline); font-size: 11px; }
+    .e29-nav-bar { max-width: 1320px; margin: 0 auto; padding: 4px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .e29-page-nav { display: flex; align-items: center; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+    .e29-page-nav::-webkit-scrollbar { display: none; }
+    .e29-page-link { min-height: 44px; font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; display: inline-flex; align-items: center; }
+    .e29-page-link[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .e29-main { max-width: 1320px; margin: 0 auto; padding: 24px 24px 80px; display: flex; flex-direction: column; gap: 40px; }
+    .e29-crumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+
+    .e29-pdp-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; align-items: start; }
+    .e29-gallery { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .e29-gallery-main { border: 1px solid var(--hairline); border-radius: 2px; overflow: hidden; background: var(--gallery); }
+    .e29-gallery-main img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .e29-gallery-cap { padding: 10px 14px; background: var(--canvas); border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .e29-thumb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .e29-thumb-btn { padding: 0; border-radius: 2px; overflow: hidden; border: 2px solid var(--hairline); background: var(--gallery); min-height: 44px; }
+    .e29-thumb-btn.is-active { border-color: var(--ink); }
+    .e29-thumb-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+    .e29-buybox { border: 1px solid var(--hairline); border-radius: 2px; padding: 28px; display: flex; flex-direction: column; gap: 18px; min-width: 0; background: var(--canvas); }
+    .e29-accent-bar { height: 4px; width: 48px; border-radius: 2px; background: linear-gradient(90deg, var(--periwinkle), var(--lilac)); }
+    .e29-special-tag { display: inline-flex; width: fit-content; padding: 3px 8px; border-radius: 2px; background: var(--accent-blue); color: #FFFFFF; font-size: 11px; font-weight: 800; }
+    .e29-buybox h1 { font-size: clamp(22px, 2.3vw, 28px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.28; }
+    .e29-price-bar { padding: 14px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .e29-pct { color: var(--promo-red); font-size: 20px; font-weight: 800; }
+    .e29-price { font-size: 24px; font-weight: 800; }
+    .e29-opt-label { font-size: 12px; font-weight: 700; margin-bottom: 8px; display: block; }
+    .e29-opt-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .e29-opt-btn { min-height: 44px; padding: 0 16px; border-radius: 2px; border: 1px solid var(--hairline-strong); background: var(--gallery); font-size: 13px; font-weight: 600; }
+    .e29-opt-btn[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); font-weight: 700; }
+
+    .e29-cta-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+    .e29-btn-ghost { min-height: 48px; border-radius: 2px; border: 1px solid var(--ink); font-size: 14px; font-weight: 700; }
+    .e29-btn-solid { min-height: 48px; border-radius: 2px; background: var(--ink); color: var(--canvas); font-size: 14px; font-weight: 700; }
+    .e29-toast { font-size: 12px; font-weight: 700; color: var(--accent-blue); min-height: 18px; }
+
+    /* 3 Alternating Editorial Storytelling Blocks */
+    .e29-alt-list { display: flex; flex-direction: column; gap: 24px; }
+    .e29-alt-block { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; background: var(--gallery); border: 1px solid var(--hairline); border-radius: 2px; padding: 24px; }
+    .e29-alt-block.is-rev .e29-alt-media { order: 2; }
+    .e29-alt-media { border: 1px solid var(--hairline); border-radius: 2px; overflow: hidden; background: var(--canvas); }
+    .e29-alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .e29-alt-cap { padding: 8px 12px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--hairline); background: var(--canvas); }
+    .e29-alt-copy { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .e29-alt-copy h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .e29-alt-copy p { font-size: 14px; color: var(--body); line-height: 1.68; }
+
+    .e29-spec-wrap { border: 1px solid var(--hairline); border-radius: 2px; padding: 24px; overflow-x: auto; }
+    .e29-spec-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 12px; }
+    .e29-spec-table th, .e29-spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13px; }
+    .e29-spec-table th { width: 170px; background: var(--gallery); color: var(--muted); font-weight: 700; }
+
+    .e29-footer { border-top: 1px solid var(--hairline); background: var(--gallery); padding: 24px; font-size: 12px; color: var(--muted); }
+    .e29-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .e29-pdp-hero, .e29-alt-block { grid-template-columns: 1fr; }
+      .e29-alt-block.is-rev .e29-alt-media { order: 0; }
+    }
+    @media (max-width: 680px) {
+      .e29-header-top, .e29-nav-bar, .e29-main { padding-left: 16px; padding-right: 16px; }
+      .e29-sample-tag { display: none; }
+      .e29-buybox, .e29-alt-block { padding: 18px; }
+      .e29-cta-row { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="e29-header">
+    <div class="e29-header-top">
+      <a href="./kr-com-29cm.html" class="e29-logo">29CM</a>
+      <div class="e29-util">
+        <span class="e29-sample-tag">예시 데이터 · Sample dataset</span>
+        <span class="tabular">장바구니 <strong id="cartCount">0</strong></span>
+      </div>
+    </div>
+    <nav class="e29-nav-bar" aria-label="29CM 페이지 이동">
+      <div class="e29-page-nav">
+        <a href="./kr-com-29cm.html" class="e29-page-link">홈 · Showcase</a>
+        <a href="./kr-com-29cm-category.html" class="e29-page-link">셀렉션 목록</a>
+        <a href="./kr-com-29cm-detail.html?item=c1" class="e29-page-link" aria-current="page">상품 상세</a>
+        <a href="./kr-com-29cm-company.html" class="e29-page-link">브랜드 소개</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="e29-main">
+    <nav class="e29-crumb" aria-label="브레드크럼">
+      <a href="./kr-com-29cm.html">29CM 홈</a>
+      <span>/</span>
+      <a href="./kr-com-29cm-category.html">셀렉션 목록</a>
+      <span>/</span>
+      <strong id="crumbChannel" style="color:var(--ink);">Special-Order</strong>
+      <span>/</span>
+      <span id="crumbTitle">매트 림 세라믹 티팟 &amp; 2인 찻잔 세트</span>
+    </nav>
+
+    <section class="e29-pdp-hero" aria-label="상품 화보 및 구매 옵션">
+      <div class="e29-gallery">
+        <figure class="e29-gallery-main">
+          <img id="mainImg" src="./img/ed-ceramic-craft.jpg" alt="매트 림 세라믹 티팟과 2인 찻잔 세트" />
+          <figcaption class="e29-gallery-cap">
+            <span id="mainCap">공예 스튜디오 화보 컷 (01/03)</span>
+            <span class="tabular">4 : 5</span>
+          </figcaption>
+        </figure>
+        <div class="e29-thumb-grid" id="thumbGrid" role="group" aria-label="화보 썸네일 3종"></div>
+      </div>
+
+      <div class="e29-buybox">
+        <div class="e29-accent-bar"></div>
+        <span class="e29-special-tag" id="itemChannel">Special-Order · EP.48</span>
+        <div>
+          <div style="font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-bottom:6px;" id="itemBrand">SOIL &amp; GLAZE</div>
+          <h1 id="itemTitle">매트 림 세라믹 티팟 &amp; 2인 찻잔 세트</h1>
+          <p style="font-size:13px;color:var(--body);margin-top:8px;" id="itemDesc">예시 데이터 · 1,260도 환원 소성으로 완성한 미색 유약과 손끝에 감기는 1mm 림 마감</p>
+        </div>
+
+        <div class="e29-price-bar">
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span class="e29-pct tabular" id="itemPct">12%</span>
+            <span class="e29-price tabular" id="itemPrice">88,000원</span>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--muted);" id="itemLikes">♥ 1,420 · 29CM 단독</span>
+        </div>
+
+        <div>
+          <span class="e29-opt-label">1. 에디션 구성 선택 (Edition)</span>
+          <div class="e29-opt-row" id="optPills" role="group" aria-label="에디션 구성 선택"></div>
+        </div>
+
+        <div>
+          <span class="e29-opt-label">2. 기프트 패키지 (선물하기)</span>
+          <div class="e29-opt-row" id="wrapPills" role="group" aria-label="기프트 패키지 선택">
+            <button type="button" class="e29-opt-btn" data-wrap="기본 에코 패키지 (0원)" data-extra="0" aria-pressed="true">기본 에코 패키지</button>
+            <button type="button" class="e29-opt-btn" data-wrap="29CM 코튼 보자기 포장 (+4,000원)" data-extra="4000" aria-pressed="false">코튼 보자기 포장 (+4,000원)</button>
+          </div>
+        </div>
+
+        <div style="padding:14px;background:var(--gallery);border:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:var(--muted);">선택 옵션 합계</span>
+          <strong class="tabular" style="font-size:20px;" id="finalTotal">88,000원</strong>
+        </div>
+
+        <div class="e29-cta-row">
+          <button type="button" class="e29-btn-ghost" id="giftBtn">선물하기</button>
+          <button type="button" class="e29-btn-solid" id="cartBtn">장바구니 담기</button>
+        </div>
+        <div class="e29-toast" id="toastMsg" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="e29-alt-list" aria-label="브랜드 PT 스토리텔링 상세">
+      <article class="e29-alt-block">
+        <figure class="e29-alt-media">
+          <img src="./img/ed-ceramic-craft.jpg" alt="수작업 백자 유약과 매트 림 마감 디테일" />
+          <figcaption class="e29-alt-cap">01 · 작업실의 가마 소성과 유약 테스트 기록 (예시 데이터)</figcaption>
+        </figure>
+        <div class="e29-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--accent-blue);">01 · CRAFT &amp; GLAZE</span>
+          <h2>물레 위에서 결정되는 1mm의 림 곡선</h2>
+          <p>대량 사출 성형이 아닌 도예가의 손끝으로 깎아낸 찻잔 입술(림)은 차를 머금는 순간 온도가 부드럽게 전달되도록 얇게 다듬었습니다. 가마 속 불길의 위치에 따라 조금씩 다른 반점과 미색 톤을 품고 있습니다.</p>
+        </div>
+      </article>
+
+      <article class="e29-alt-block is-rev">
+        <figure class="e29-alt-media">
+          <img src="./img/gen-scandi-living-interior.jpg" alt="AI 생성 이미지 — 따뜻한 원목 식탁과 조화로운 리빙 인테리어 공간" />
+          <figcaption class="e29-alt-cap">AI 생성 이미지 · 02 · 공간과 빛의 조화를 제안하는 리빙 스타일링 (예시 데이터)</figcaption>
+        </figure>
+        <div class="e29-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--accent-blue);">02 · LIVING HARMONY</span>
+          <h2>오후의 자연광이 머무는 식탁 위의 조형미</h2>
+          <p>화려한 장식을 배제한 무채색 매트 질감은 자작나무·오크 테이블이나 린넨 러너 위에서 가장 자연스러운 존재감을 드러냅니다. 쓰지 않을 때도 선반 위의 작은 오브제로 기능합니다.</p>
+        </div>
+      </article>
+
+      <article class="e29-alt-block">
+        <figure class="e29-alt-media">
+          <img src="./img/neo-creative-loft.jpg" alt="창작자 로프트 작업실에 놓인 아날로그 콘솔과 오브제" />
+          <figcaption class="e29-alt-cap">03 · 작업실과 일상 공간을 잇는 29CM PT 큐레이션 (예시 데이터)</figcaption>
+        </figure>
+        <div class="e29-alt-copy">
+          <span style="font-size:11px;font-weight:800;color:var(--accent-blue);">03 · ARCHIVE PACKAGING</span>
+          <h2>29CM 단독 시리얼 카드 &amp; 선물 포장</h2>
+          <p>Special-Order 전 수량은 제작 연월과 작업실 노트가 담긴 레터프레스 카드와 함께 발송되며, 옵션 선택 시 코튼 보자기 선물 포장으로 소중한 취향을 건넬 수 있습니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="e29-spec-wrap" aria-label="제품 규격 및 관리 정보">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:18px;font-weight:800;">제품 규격 &amp; 소재 명세</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="e29-spec-table tabular">
+        <tbody>
+          <tr><th scope="row">소재 · 공법</th><td>국내산 백자토 · 1,260°C 환원 소성 매트 유약</td></tr>
+          <tr><th scope="row">티팟 규격 / 용량</th><td>Ø 108 × H 124 mm / 480 ml (스테인리스 거름망 포함)</td></tr>
+          <tr><th scope="row">찻잔 규격 / 용량</th><td>Ø 72 × H 64 mm / 160 ml (2pcs)</td></tr>
+          <tr><th scope="row">취급 안내</th><td>전자레인지 · 식기세척기 사용 가능 (급격한 온도 차 주의)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="e29-footer">
+    <div class="e29-footer-inner">
+      <span>29CM (이구센티미터) · 상품 상세 &amp; PT 스토리 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">Special-Order · Showcase · PT</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var DATA = {
+        c1: {
+          ch: 'Special-Order · EP.48', brand: 'SOIL & GLAZE',
+          title: '매트 림 세라믹 티팟 & 2인 찻잔 세트',
+          desc: '예시 데이터 · 1,260도 환원 소성으로 완성한 미색 유약과 손끝에 감기는 1mm 림 마감',
+          pct: 12, likes: '♥ 1,420 · 29CM 단독',
+          options: [
+            { label: '티팟 + 찻잔 2인 세트', price: 88000 },
+            { label: '티팟 + 찻잔 4인 풀세트', price: 124000 }
+          ],
+          thumbs: [
+            { img: './img/ed-ceramic-craft.jpg', alt: '매트 림 세라믹 티팟과 2인 찻잔 세트', cap: '공예 스튜디오 화보 컷 (01/03)' },
+            { img: './img/discover-editorial.jpg', alt: '오브제와 자연광이 어우러진 29CM 에디토리얼 갤러리', cap: '에디토리얼 테이블 스타일링 (02/03)' },
+            { img: './img/gen-scandi-living-interior.jpg', alt: 'AI 생성 이미지 — 스칸디 리빙 인테리어 공간 연출', cap: 'AI 생성 이미지 · 리빙 공간 연출 (03/03)' }
+          ]
+        },
+        c2: {
+          ch: 'Showcase · ISSUE 01', brand: 'ATELIER LOFT',
+          title: '아키텍처럴 플리티드 테이블 램프',
+          desc: '예시 데이터 · 주름진 패브릭 갓과 무광 스틸 바디가 만드는 차분한 간접 조도',
+          pct: 15, likes: '♥ 980 · Showcase',
+          options: [
+            { label: '2700K 웜화이트 단품', price: 164000 },
+            { label: '조광 디머 스위치 에디션', price: 189000 }
+          ],
+          thumbs: [
+            { img: './img/discover-editorial.jpg', alt: '아키텍처럴 테이블 램프와 에디토리얼 오브제', cap: '쇼케이스 대표 화보 (01/03)' },
+            { img: './img/neo-creative-loft.jpg', alt: '창작자 로프트 내 테이블 램프 배치 컷', cap: '로프트 공간 배치 컷 (02/03)' },
+            { img: './img/gen-scandi-living-interior.jpg', alt: 'AI 생성 이미지 — 거실 사이드 테이블 조명 연출', cap: 'AI 생성 이미지 · 리빙 조도 테스트 (03/03)' }
+          ]
+        },
+        c3: {
+          ch: 'PT · SPACE CURATION', brand: 'STUDIO WOODS',
+          title: '오크 턴테이블 사이드 콘솔 선반',
+          desc: '예시 데이터 · 북미산 화이트 오크 원목과 아날로그 LP 수납을 위한 견고한 구조',
+          pct: 8, likes: '♥ 640 · PT 단독',
+          options: [
+            { label: '내추럴 오크 900mm', price: 295000 },
+            { label: '스모크드 월넛 1100mm', price: 345000 }
+          ],
+          thumbs: [
+            { img: './img/neo-creative-loft.jpg', alt: '크리에이티브 로프트 내 오크 원목 콘솔', cap: '로프트 리스닝 룸 컷 (01/03)' },
+            { img: './img/gen-scandi-living-interior.jpg', alt: 'AI 생성 이미지 — 스칸디 거실 내 원목 가구 조합', cap: 'AI 생성 이미지 · 거실 스타일링 (02/03)' },
+            { img: './img/ed-ceramic-craft.jpg', alt: '선반 위 세라믹 오브제 매치', cap: '오브제 매치 컷 (03/03)' }
+          ]
+        }
+      };
+
+      var qItem = (new URLSearchParams(window.location.search).get('item') || 'c1').toLowerCase();
+      var item = DATA[qItem] || DATA.c1;
+
+      document.getElementById('crumbChannel').textContent = item.ch;
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('itemChannel').textContent = item.ch;
+      document.getElementById('itemBrand').textContent = item.brand;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemDesc').textContent = item.desc;
+      document.getElementById('itemPct').textContent = item.pct + '%';
+      document.getElementById('itemLikes').textContent = item.likes;
+
+      var basePrice = item.options[0].price;
+      var wrapExtra = 0;
+      var cartCnt = 0;
+
+      var mainImg = document.getElementById('mainImg');
+      var mainCap = document.getElementById('mainCap');
+      var thumbGrid = document.getElementById('thumbGrid');
+
+      function setThumb(idx) {
+        var t = item.thumbs[idx] || item.thumbs[0];
+        mainImg.src = t.img;
+        mainImg.alt = t.alt;
+        mainCap.textContent = t.cap;
+        thumbGrid.querySelectorAll('.e29-thumb-btn').forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
+      }
+      thumbGrid.innerHTML = item.thumbs.map(function (t, i) {
+        return '<button type="button" class="e29-thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-ti="' + i + '" aria-label="화보 ' + (i + 1) + '"><img src="' + t.img + '" alt="' + t.alt + '" /></button>';
+      }).join('');
+      thumbGrid.querySelectorAll('[data-ti]').forEach(function (b) {
+        b.addEventListener('click', function () { setThumb(Number(b.dataset.ti)); });
+      });
+      setThumb(0);
+
+      var optPills = document.getElementById('optPills');
+      optPills.innerHTML = item.options.map(function (o, i) {
+        return '<button type="button" class="e29-opt-btn" data-oprice="' + o.price + '" aria-pressed="' + String(i === 0) + '">' + o.label + '</button>';
+      }).join('');
+
+      function refreshPrice() {
+        var tot = basePrice + wrapExtra;
+        document.getElementById('itemPrice').textContent = basePrice.toLocaleString('en-US') + '원';
+        document.getElementById('finalTotal').textContent = tot.toLocaleString('en-US') + '원';
+      }
+
+      optPills.querySelectorAll('[data-oprice]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          basePrice = Number(b.dataset.oprice);
+          optPills.querySelectorAll('[data-oprice]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          refreshPrice();
+        });
+      });
+
+      document.querySelectorAll('[data-wrap]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          wrapExtra = Number(b.dataset.extra);
+          document.querySelectorAll('[data-wrap]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          refreshPrice();
+        });
+      });
+
+      document.getElementById('cartBtn').addEventListener('click', function () {
+        cartCnt += 1;
+        document.getElementById('cartCount').textContent = String(cartCnt);
+        document.getElementById('toastMsg').textContent = '장바구니에 추가되었습니다 (' + (basePrice + wrapExtra).toLocaleString('en-US') + '원 · 예시)';
+      });
+      document.getElementById('giftBtn').addEventListener('click', function () {
+        document.getElementById('toastMsg').textContent = '29CM 선물하기 메시지 카드가 준비되었습니다 (예시)';
+      });
+
+      refreshPrice();
+
+      function syncModeLinks() {
+        var root = document.documentElement;
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENESIS Korea · Flagship Showroom &amp; Bespoke Configurator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #000000;
+      --surface-1: #111111;
+      --surface-2: #1B1B1D;
+      --surface-ultimate: #252527;
+      --border: #3A3A3C;
+      --border-soft: #2A2A2D;
+      --ink: #F5F5F5;
+      --silver: #CECED0;
+      --ink-muted: #B7B7BA;
+      --ink-subtle: #929296;
+      --bronze: #AF6249;
+      --bronze-deep: #7D4837;
+      --magma: #EF303D;
+      --cta-bg: #CECED0;
+      --cta-ink: #111111;
+      --cta-hover: #FFFFFF;
+      --nav-bg: rgba(0, 0, 0, 0.86);
+      --font-head: "GenesisSansHeadKr", "Outfit", "Noto Sans KR", -apple-system, sans-serif;
+      --font-body: "GenesisSansTextKr", "Noto Sans KR", "Outfit", -apple-system, sans-serif;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --surface-1: #FAFAFB;
+      --surface-2: #F5F5F5;
+      --surface-ultimate: #EAEAEB;
+      --border: #CECED0;
+      --border-soft: #DCDCE0;
+      --ink: #111111;
+      --silver: #252527;
+      --ink-muted: #3A3A3C;
+      --ink-subtle: #535356;
+      --cta-bg: #111111;
+      --cta-ink: #FFFFFF;
+      --cta-hover: #252527;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .gn-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gn-header-inner {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .gn-wordmark {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .gn-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .gn-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gn-nav a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      min-height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gn-nav a:hover {
+      color: var(--ink);
+    }
+
+    .gn-nav a[aria-current="page"] {
+      color: var(--ink);
+      border-bottom-color: var(--silver);
+    }
+
+    .gn-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .gn-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .gn-btn-primary {
+      background: var(--cta-bg);
+      border: 1px solid var(--cta-bg);
+      color: var(--cta-ink);
+    }
+
+    .gn-btn-primary:hover {
+      background: var(--cta-hover);
+      border-color: var(--cta-hover);
+    }
+
+    .gn-btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .gn-btn-outline:hover {
+      border-color: var(--silver);
+    }
+
+    .gn-btn:focus-visible,
+    .gn-model-tab:focus-visible,
+    .gn-swatch:focus-visible,
+    .gn-view-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--bronze);
+    }
+
+    /* Full-Bleed Showroom Hero */
+    .gn-hero {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      background: #000000;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .gn-hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.86;
+    }
+
+    .gn-hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.42) 45%, rgba(0, 0, 0, 0.92) 100%);
+    }
+
+    .gn-hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 48px 28px 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      color: #F5F5F5;
+    }
+
+    .gn-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #CECED0;
+      margin-bottom: 10px;
+    }
+
+    .gn-hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-head);
+      font-size: clamp(2.1rem, 4.8vw, 3.35rem);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .gn-hero-sub {
+      margin: 0 0 22px;
+      font-size: 16px;
+      color: #CECED0;
+      max-width: 540px;
+    }
+
+    .gn-model-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gn-model-tab {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 2px;
+      border: 1px solid rgba(206, 206, 208, 0.35);
+      background: rgba(17, 17, 17, 0.72);
+      color: #CECED0;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition: all 0.15s ease;
+    }
+
+    .gn-model-tab[aria-selected="true"] {
+      background: #CECED0;
+      border-color: #CECED0;
+      color: #111111;
+      font-weight: 600;
+    }
+
+    .gn-hero-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(110px, 1fr));
+      gap: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .gn-hero-spec-cell {
+      background: rgba(17, 17, 17, 0.84);
+      padding: 14px 16px;
+    }
+
+    .gn-hero-spec-cell span {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #929296;
+      margin-bottom: 4px;
+    }
+
+    .gn-hero-spec-cell strong {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 400;
+      color: #FFFFFF;
+    }
+
+    /* Configurator Section */
+    .gn-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 48px 28px 64px;
+    }
+
+    .gn-config-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .gn-stage-box {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .gn-stage-head {
+      padding: 14px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gn-view-switch {
+      display: flex;
+      gap: 6px;
+    }
+
+    .gn-view-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .gn-view-btn[aria-selected="true"] {
+      background: var(--cta-bg);
+      border-color: var(--cta-bg);
+      color: var(--cta-ink);
+    }
+
+    .gn-stage-media {
+      position: relative;
+      background: #000000;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+
+    .gn-stage-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gn-stage-overlay {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(17, 17, 17, 0.86);
+      border: 1px solid rgba(206, 206, 208, 0.25);
+      border-radius: 2px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: #F5F5F5;
+    }
+
+    .gn-stage-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border-top: 1px solid var(--border);
+    }
+
+    .gn-stage-spec-item {
+      background: var(--surface-1);
+      padding: 16px 18px;
+    }
+
+    .gn-stage-spec-item span {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+
+    .gn-stage-spec-item strong {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* Right Configurator Panel */
+    .gn-panel {
+      background: var(--surface-ultimate);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .gn-group-label {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gn-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .gn-swatch {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .gn-swatch[aria-checked="true"] {
+      border-color: var(--silver);
+      background: var(--surface-1);
+    }
+
+    .gn-chip-color {
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .gn-swatch-text span {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .gn-swatch-text small {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
+    .gn-pkg-toggle {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .gn-pkg-toggle[aria-pressed="true"] {
+      border-color: var(--bronze);
+    }
+
+    .gn-price-box {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gn-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gn-price-total {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    .gn-quote-feedback {
+      font-size: 12.5px;
+      color: var(--bronze);
+      min-height: 18px;
+    }
+
+    .gn-footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    .gn-footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .gn-footer-links a:hover {
+      color: var(--ink);
+    }
+
+    @media (max-width: 1024px) {
+      .gn-header {
+        height: auto;
+      }
+      .gn-header-inner {
+        flex-wrap: wrap;
+        padding-top: 8px;
+        padding-bottom: 4px;
+      }
+      .gn-nav {
+        order: 3;
+        width: 100%;
+        border-top: 1px solid var(--border-soft);
+      }
+      .gn-config-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .gn-header-inner {
+        padding: 0 16px;
+      }
+      .gn-btn-outline.hide-sm {
+        display: none;
+      }
+      .gn-hero-inner {
+        padding: 36px 16px 28px;
+      }
+      .gn-hero-specs {
+        width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .gn-wrap {
+        padding: 28px 16px 44px;
+      }
+      .gn-swatch-grid,
+      .gn-stage-specs {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .gn-footer {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="gn-header">
+    <div class="gn-header-inner">
+      <a href="./kr-mob-genesis.html" class="gn-wordmark">GENESIS</a>
+
+      <nav class="gn-nav" aria-label="Genesis navigation">
+        <a href="./kr-mob-genesis.html" aria-current="page">쇼룸</a>
+        <a href="./kr-mob-genesis-category.html">모델 라인업</a>
+        <a href="./kr-mob-genesis-detail.html?item=gv80">제원·시승 상세</a>
+        <a href="./kr-mob-genesis-company.html">스페이스·브랜드</a>
+      </nav>
+
+      <div class="gn-actions">
+        <a href="./kr-mob-genesis-detail.html?item=gv80" class="gn-btn gn-btn-outline hide-sm">시승 신청</a>
+        <a href="#configurator" class="gn-btn gn-btn-primary">내 차 만들기</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Full-Bleed Showroom Hero -->
+    <section class="gn-hero" aria-label="Flagship Showroom Hero">
+      <img src="./img/ev-studio-profile.jpg" alt="다크 스튜디오 조명 아래 전시된 플래그십 EV·럭셔리 자동차 측면 실루엣" class="gn-hero-img" id="heroBgImg" />
+      <div class="gn-hero-scrim"></div>
+
+      <div class="gn-hero-inner">
+        <div>
+          <div class="gn-eyebrow">ATHLETIC ELEGANCE · FLAGSHIP SHOWROOM</div>
+          <h1 id="heroModelTitle">GENESIS GV80 BLACK</h1>
+          <p class="gn-hero-sub" id="heroModelSub">절제된 투라인 라이팅과 모노리스 블랙 프로파일이 완성하는 플래그십 SUV의 정숙한 존재감.</p>
+
+          <div class="gn-model-tabs" role="tablist" aria-label="플래그십 라인업 선택">
+            <button type="button" class="gn-model-tab" data-model="gv80" role="tab" aria-selected="true">GV80 3.5T AWD</button>
+            <button type="button" class="gn-model-tab" data-model="g90" role="tab" aria-selected="false">G90 Black LWB</button>
+            <button type="button" class="gn-model-tab" data-model="gv60" role="tab" aria-selected="false">GV60 Magma EV</button>
+          </div>
+        </div>
+
+        <div class="gn-hero-specs tabular" aria-label="핵심 제원 요약">
+          <div class="gn-hero-spec-cell">
+            <span>MAX OUTPUT</span>
+            <strong id="specPower">380 PS</strong>
+          </div>
+          <div class="gn-hero-spec-cell">
+            <span>DRIVETRAIN</span>
+            <strong id="specDrive">e-LSD AWD</strong>
+          </div>
+          <div class="gn-hero-spec-cell">
+            <span>BASE PRICE</span>
+            <strong id="specBase">₩ 89.5M</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bespoke Interior Leather / Trim Configurator -->
+    <section class="gn-wrap" id="configurator" aria-label="Interior Leather and Trim Configurator">
+      <div class="gn-config-grid">
+        <div class="gn-stage-box">
+          <div class="gn-stage-head">
+            <div>
+              <span style="font-size:12px;letter-spacing:0.12em;color:var(--ink-subtle);">BESPOKE STUDIO VIEW</span>
+              <div style="font-size:15px;font-weight:500;" id="stageCaptionTitle">익스테리어 프로파일 · 세빌 실버</div>
+            </div>
+
+            <div class="gn-view-switch" role="tablist" aria-label="차량 뷰 전환">
+              <button type="button" class="gn-view-btn" data-view="exterior" role="tab" aria-selected="true">익스테리어</button>
+              <button type="button" class="gn-view-btn" data-view="interior" role="tab" aria-selected="false">인테리어 콕핏</button>
+            </div>
+          </div>
+
+          <div class="gn-stage-media">
+            <img src="./img/ev-studio-profile.jpg" alt="제네시스 외장 프로파일 쇼룸 이미지" id="stagePhoto" />
+            <div class="gn-stage-overlay">
+              <div>
+                <div style="font-size:11px;letter-spacing:0.1em;color:#929296;">ACTIVE CONFIGURATION</div>
+                <div style="font-size:14px;font-weight:500;" id="activeComboText">세빌 실버 · 옵시디언 블랙 퀼팅 · 블랙 애쉬 우드</div>
+              </div>
+              <span style="display:inline-block;width:28px;height:14px;border:1px solid #CECED0;background:#CECED0;" id="activeSwatchChip"></span>
+            </div>
+          </div>
+
+          <div class="gn-stage-specs tabular">
+            <div class="gn-stage-spec-item">
+              <span>EXTERIOR PAINT</span>
+              <strong id="summaryPaint">세빌 실버</strong>
+            </div>
+            <div class="gn-stage-spec-item">
+              <span>QUILTED NAPPA</span>
+              <strong id="summaryLeather">옵시디언 블랙</strong>
+            </div>
+            <div class="gn-stage-spec-item">
+              <span>GARNISH TRIM</span>
+              <strong id="summaryTrim">블랙 애쉬 리얼 우드</strong>
+            </div>
+          </div>
+        </div>
+
+        <aside class="gn-panel" aria-label="옵션 선택 및 실시간 견적">
+          <div>
+            <div class="gn-group-label">
+              <span>01 · Exterior Metallic</span>
+              <span class="tabular" id="paintPriceLabel">+ ₩ 0</span>
+            </div>
+            <div class="gn-swatch-grid" role="radiogroup" aria-label="외장 컬러 선택">
+              <button type="button" class="gn-swatch" data-paint="세빌 실버" data-paint-price="0" data-hex="#CECED0" role="radio" aria-checked="true">
+                <span class="gn-chip-color" style="background:#CECED0;"></span>
+                <span class="gn-swatch-text"><span>세빌 실버</span><small>기본 메탈릭</small></span>
+              </button>
+              <button type="button" class="gn-swatch" data-paint="비크 블랙" data-paint-price="0" data-hex="#141416" role="radio" aria-checked="false">
+                <span class="gn-chip-color" style="background:#141416;"></span>
+                <span class="gn-swatch-text"><span>비크 블랙</span><small>기본 솔리드</small></span>
+              </button>
+              <button type="button" class="gn-swatch" data-paint="마칼루 그레이" data-paint-price="700000" data-hex="#535356" role="radio" aria-checked="false">
+                <span class="gn-chip-color" style="background:#535356;"></span>
+                <span class="gn-swatch-text"><span>마칼루 그레이</span><small>+ ₩700,000</small></span>
+              </button>
+              <button type="button" class="gn-swatch" data-paint="바르나 브라운" data-paint-price="1100000" data-hex="#7D4837" role="radio" aria-checked="false">
+                <span class="gn-chip-color" style="background:#7D4837;"></span>
+                <span class="gn-swatch-text"><span>바르나 브라운</span><small>+ ₩1,100,000</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="gn-group-label">
+              <span>02 · Interior Leather</span>
+              <span class="tabular" id="leatherPriceLabel">+ ₩ 0</span>
+            </div>
+            <div class="gn-swatch-grid" role="radiogroup" aria-label="내장 가죽 선택">
+              <button type="button" class="gn-swatch" data-leather="옵시디언 블랙" data-leather-price="0" data-hex="#1F1F22" role="radio" aria-checked="true">
+                <span class="gn-chip-color" style="background:#1F1F22;"></span>
+                <span class="gn-swatch-text"><span>옵시디언 블랙</span><small>프라임 나파 퀼팅</small></span>
+              </button>
+              <button type="button" class="gn-swatch" data-leather="테라코타 브라운" data-leather-price="1800000" data-hex="#AF6249" role="radio" aria-checked="false">
+                <span class="gn-chip-color" style="background:#AF6249;"></span>
+                <span class="gn-swatch-text"><span>테라코타 브라운</span><small>+ ₩1,800,000</small></span>
+              </button>
+              <button type="button" class="gn-swatch" data-leather="바닐라 베이지" data-leather-price="1200000" data-hex="#E5CDC5" role="radio" aria-checked="false">
+                <span class="gn-chip-color" style="background:#E5CDC5;"></span>
+                <span class="gn-swatch-text"><span>바닐라 베이지</span><small>+ ₩1,200,000</small></span>
+              </button>
+              <button type="button" class="gn-swatch" data-leather="세비야 레드 투톤" data-leather-price="2100000" data-hex="#8B2D25" role="radio" aria-checked="false">
+                <span class="gn-chip-color" style="background:#8B2D25;"></span>
+                <span class="gn-swatch-text"><span>세비야 레드</span><small>+ ₩2,100,000</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="gn-group-label">
+              <span>03 · Interior Trim &amp; Suspension</span>
+              <span class="tabular" id="trimPriceLabel">+ ₩ 0</span>
+            </div>
+            <div class="gn-swatch-grid" role="radiogroup" aria-label="내장 가니쉬 선택" style="margin-bottom:8px;">
+              <button type="button" class="gn-swatch" data-trim="블랙 애쉬 리얼 우드" data-trim-price="0" role="radio" aria-checked="true">
+                <span class="gn-chip-color" style="background:#3A322D;"></span>
+                <span class="gn-swatch-text"><span>블랙 애쉬 우드</span><small>오픈포어 마감</small></span>
+              </button>
+              <button type="button" class="gn-swatch" data-trim="포지드 카본" data-trim-price="1500000" role="radio" aria-checked="false">
+                <span class="gn-chip-color" style="background:#2C2C30;"></span>
+                <span class="gn-swatch-text"><span>포지드 카본</span><small>+ ₩1,500,000</small></span>
+              </button>
+            </div>
+
+            <button type="button" class="gn-pkg-toggle" id="pkgToggle" aria-pressed="false">
+              <div>
+                <div style="font-size:13px;font-weight:500;">22인치 스퍼터링 휠 · 프리뷰 전자제어 서스펜션</div>
+                <div style="font-size:11.5px;color:var(--ink-subtle);">노면 스캔 댐핑 제어 패키지 (+ ₩2,400,000)</div>
+              </div>
+              <span class="tabular" style="font-size:12px;color:var(--silver);" id="pkgStateLabel">선택 안함</span>
+            </button>
+          </div>
+
+          <div class="gn-price-box">
+            <div class="gn-price-row">
+              <span style="font-size:12px;letter-spacing:0.1em;color:var(--ink-subtle);">ESTIMATED TOTAL</span>
+              <strong class="gn-price-total tabular" id="totalPriceEl">₩ 89,500,000</strong>
+            </div>
+            <button type="button" class="gn-btn gn-btn-primary" id="saveQuoteBtn" style="width:100%;">맞춤 견적서 저장하기</button>
+            <div class="gn-quote-feedback tabular" id="quoteFeedback">예시 데이터 · Sample dataset</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gn-footer">
+    <span>GENESIS Korea · 제네시스 (Genesis) · 예시 데이터 · Sample dataset</span>
+    <nav class="gn-footer-links" aria-label="Footer Navigation">
+      <a href="./kr-mob-genesis.html">쇼룸</a>
+      <a href="./kr-mob-genesis-category.html">모델 라인업</a>
+      <a href="./kr-mob-genesis-detail.html?item=gv80">제원·시승 상세</a>
+      <a href="./kr-mob-genesis-company.html">스페이스·브랜드</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      rewriteLinks(document.documentElement.getAttribute('data-mode') || 'dark');
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          const next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      const models = {
+        gv80: {
+          title: 'GENESIS GV80 BLACK',
+          sub: '절제된 투라인 라이팅과 모노리스 블랙 프로파일이 완성하는 플래그십 SUV의 정숙한 존재감.',
+          power: '380 PS',
+          drive: 'e-LSD AWD',
+          baseLabel: '₩ 89.5M',
+          basePrice: 89500000
+        },
+        g90: {
+          title: 'GENESIS G90 LONG WHEEL BASE',
+          sub: '일렉트릭 슈퍼차저와 멀티 챔버 에어 서스펜션이 구현하는 쇼퍼 드리븐 최상위 세단.',
+          power: '415 PS',
+          drive: 'Rear Steer AWD',
+          baseLabel: '₩ 138.0M',
+          basePrice: 138000000
+        },
+        gv60: {
+          title: 'GENESIS GV60 MAGMA EV',
+          sub: '800V 초급속 아키텍처와 듀얼 모터 부스트 모드가 선사하는 고성능 럭셔리 일렉트릭.',
+          power: '650 PS',
+          drive: 'Dual Motor EV',
+          baseLabel: '₩ 96.4M',
+          basePrice: 96400000
+        }
+      };
+
+      const state = {
+        model: 'gv80',
+        view: 'exterior',
+        paint: '세빌 실버',
+        paintPrice: 0,
+        paintHex: '#CECED0',
+        leather: '옵시디언 블랙',
+        leatherPrice: 0,
+        leatherHex: '#1F1F22',
+        trim: '블랙 애쉬 리얼 우드',
+        trimPrice: 0,
+        pkg: false
+      };
+
+      const stagePhoto = document.getElementById('stagePhoto');
+      const stageCaption = document.getElementById('stageCaptionTitle');
+
+      function updateUI() {
+        const m = models[state.model];
+        document.getElementById('heroModelTitle').textContent = m.title;
+        document.getElementById('heroModelSub').textContent = m.sub;
+        document.getElementById('specPower').textContent = m.power;
+        document.getElementById('specDrive').textContent = m.drive;
+        document.getElementById('specBase').textContent = m.baseLabel;
+
+        if (state.view === 'exterior') {
+          stagePhoto.src = './img/ev-studio-profile.jpg';
+          stagePhoto.alt = `${m.title} ${state.paint} 외장 프로파일 쇼룸`;
+          stageCaption.textContent = `익스테리어 프로파일 · ${state.paint}`;
+          document.getElementById('activeSwatchChip').style.background = state.paintHex;
+        } else {
+          stagePhoto.src = './img/ev-cockpit-interior.jpg';
+          stagePhoto.alt = `${m.title} ${state.leather} 콕핏 인테리어 디테일`;
+          stageCaption.textContent = `인테리어 콕핏 · ${state.leather} / ${state.trim}`;
+          document.getElementById('activeSwatchChip').style.background = state.leatherHex;
+        }
+
+        document.getElementById('summaryPaint').textContent = state.paint;
+        document.getElementById('summaryLeather').textContent = state.leather;
+        document.getElementById('summaryTrim').textContent = state.trim;
+        document.getElementById('activeComboText').textContent = `${state.paint} · ${state.leather} · ${state.trim}`;
+
+        document.getElementById('paintPriceLabel').textContent = `+ ₩ ${state.paintPrice.toLocaleString()}`;
+        document.getElementById('leatherPriceLabel').textContent = `+ ₩ ${state.leatherPrice.toLocaleString()}`;
+        document.getElementById('trimPriceLabel').textContent = `+ ₩ ${(state.trimPrice + (state.pkg ? 2400000 : 0)).toLocaleString()}`;
+
+        const total = m.basePrice + state.paintPrice + state.leatherPrice + state.trimPrice + (state.pkg ? 2400000 : 0);
+        document.getElementById('totalPriceEl').textContent = `₩ ${total.toLocaleString()}`;
+        document.getElementById('pkgStateLabel').textContent = state.pkg ? '적용됨' : '선택 안함';
+      }
+
+      document.querySelectorAll('[data-model]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.model = btn.getAttribute('data-model');
+          document.querySelectorAll('[data-model]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.view = btn.getAttribute('data-view');
+          document.querySelectorAll('[data-view]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('[data-paint]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.paint = btn.getAttribute('data-paint');
+          state.paintPrice = Number(btn.getAttribute('data-paint-price'));
+          state.paintHex = btn.getAttribute('data-hex');
+          state.view = 'exterior';
+          document.querySelectorAll('[data-view]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b.getAttribute('data-view') === 'exterior'));
+          });
+          document.querySelectorAll('[data-paint]').forEach((b) => {
+            b.setAttribute('aria-checked', String(b === btn));
+          });
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('[data-leather]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.leather = btn.getAttribute('data-leather');
+          state.leatherPrice = Number(btn.getAttribute('data-leather-price'));
+          state.leatherHex = btn.getAttribute('data-hex');
+          state.view = 'interior';
+          document.querySelectorAll('[data-view]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b.getAttribute('data-view') === 'interior'));
+          });
+          document.querySelectorAll('[data-leather]').forEach((b) => {
+            b.setAttribute('aria-checked', String(b === btn));
+          });
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('[data-trim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.trim = btn.getAttribute('data-trim');
+          state.trimPrice = Number(btn.getAttribute('data-trim-price'));
+          state.view = 'interior';
+          document.querySelectorAll('[data-view]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b.getAttribute('data-view') === 'interior'));
+          });
+          document.querySelectorAll('[data-trim]').forEach((b) => {
+            b.setAttribute('aria-checked', String(b === btn));
+          });
+          updateUI();
+        });
+      });
+
+      const pkgBtn = document.getElementById('pkgToggle');
+      pkgBtn.addEventListener('click', () => {
+        state.pkg = !state.pkg;
+        pkgBtn.setAttribute('aria-pressed', String(state.pkg));
+        updateUI();
+      });
+
+      document.getElementById('saveQuoteBtn').addEventListener('click', () => {
+        const fb = document.getElementById('quoteFeedback');
+        const totalTxt = document.getElementById('totalPriceEl').textContent;
+        fb.textContent = `견적 코드 #GN-${Math.floor(1000 + Math.random() * 9000)} 저장됨 · ${totalTxt} (예시 데이터)`;
+      });
+
+      updateUI();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

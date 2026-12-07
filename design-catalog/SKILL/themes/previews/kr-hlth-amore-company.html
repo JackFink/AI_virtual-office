@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아모레퍼시픽 (AMOREPACIFIC) — R&amp;I 캠퍼스 · 지속가능성 ESG 리포트 (kr-hlth-amore)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --ap-blue: #005295;
+      --ap-cobalt: #0464B3;
+      --ap-navy: #062C5E;
+      --ap-navy-hover: #00437A;
+      --ap-wash: #E8ECF1;
+      --ap-esg: #007F4D;
+      --ap-esg-mint: #E6F4EE;
+      --bg-canvas: #FFFFFF;
+      --bg-mist: #F5F5F5;
+      --bg-tint: #F8F9FB;
+      --hairline: #E0E0E0;
+      --border-cool: #CCD0D9;
+      --ink: #1E2228;
+      --body: #505050;
+      --muted: #707070;
+      --slate: #5B6A7E;
+      --card-bg: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #08121E;
+      --bg-mist: #0F1D2E;
+      --bg-tint: #13253B;
+      --hairline: #233C59;
+      --border-cool: #2F4F73;
+      --ink: #F4F7FA;
+      --body: #C8D4E2;
+      --muted: #9EB1C7;
+      --slate: #B4C6DA;
+      --card-bg: #0F1D2E;
+      --ap-blue: #388CE0;
+      --ap-cobalt: #60A5FA;
+      --ap-wash: rgba(56, 140, 224, 0.16);
+      --ap-esg: #34D399;
+      --ap-esg-mint: rgba(16, 185, 129, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--bg-canvas); color: var(--ink);
+      font-family: "Pretendard", "AritaDotum", "Noto Sans KR", sans-serif;
+      font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    .buri-serif { font-family: "Buri", "Noto Serif KR", Georgia, serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; cursor: pointer; background: transparent; border: 0; padding: 0; }
+
+    .ap-header { position: sticky; top: 0; z-index: 40; background: var(--bg-canvas); border-bottom: 1px solid var(--hairline); }
+    .ap-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 32px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .ap-wordmark { display: inline-flex; flex-direction: column; line-height: 1.1; flex-shrink: 0; }
+    .ap-wordmark-en { font-size: 17px; font-weight: 800; letter-spacing: 0.16em; color: var(--ap-blue); }
+    .ap-wordmark-ko { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; margin-top: 2px; }
+    .ap-nav { display: flex; align-items: center; gap: 28px; }
+    .ap-nav a { font-size: 14.5px; font-weight: 600; color: var(--ink); white-space: nowrap; padding: 6px 0; border-bottom: 2px solid transparent; }
+    .ap-nav a[aria-current="page"] { color: var(--ap-cobalt); border-bottom-color: var(--ap-blue); }
+    .ap-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-ap-pill { min-height: 44px; padding: 0 20px; border-radius: 30px; background: var(--ap-blue); color: #FFFFFF; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+    html[data-mode="dark"] .btn-ap-pill { color: #071320; }
+    .btn-ap-outline { min-height: 44px; padding: 0 18px; border-radius: 30px; border: 1px solid var(--border-cool); background: var(--card-bg); color: var(--ink); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--hairline); font-size: 13px; font-weight: 600; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--bg-canvas); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 9px; background: var(--bg-mist); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    .gallery-wrap { max-width: 1320px; margin: 0 auto; padding: 36px 32px 84px; display: flex; flex-direction: column; gap: 44px; }
+
+    .mission-hero {
+      border-radius: 30px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-tint);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+    .mission-copy { padding: 40px 36px; background: var(--card-bg); display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .mission-copy h1 { font-size: clamp(26px, 2.9vw, 35px); font-weight: 700; line-height: 1.28; letter-spacing: -0.02em; }
+    .mission-media { position: relative; min-height: 300px; border-left: 1px solid var(--hairline); }
+    .mission-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .space-card { border-radius: 15px; border: 1px solid var(--hairline); background: var(--card-bg); overflow: hidden; display: flex; flex-direction: column; }
+    .space-media { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--hairline); overflow: hidden; }
+    .space-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-pill { position: absolute; bottom: 10px; left: 10px; padding: 4px 9px; border-radius: 5px; background: rgba(6, 44, 94, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .space-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
+    .space-body h3 { font-size: 18px; font-weight: 700; }
+    .space-body p { font-size: 13.5px; color: var(--body); line-height: 1.65; }
+
+    .ledger-wrap { border-radius: 15px; border: 1px solid var(--hairline); background: var(--card-bg); padding: 28px; overflow-x: auto; }
+    .ap-table { width: 100%; border-collapse: collapse; min-width: 560px; margin-top: 14px; }
+    .ap-table th, .ap-table td { padding: 14px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13.5px; }
+    .ap-table th { width: 220px; background: var(--bg-mist); color: var(--slate); font-weight: 700; }
+
+    .ap-footer { border-top: 1px solid var(--hairline); background: var(--bg-mist); padding: 36px 32px 48px; font-size: 13px; color: var(--muted); }
+    .ap-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) {
+      .mission-hero, .space-grid { grid-template-columns: 1fr; }
+      .mission-media { border-left: 0; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 640px) {
+      .ap-header-inner { padding: 0 16px; }
+      .ap-nav, .ap-header-actions .btn-ap-pill { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .gallery-wrap { padding: 22px 16px 56px; gap: 28px; }
+      .mission-copy { padding: 24px 18px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ap-header">
+    <div class="ap-header-inner">
+      <a href="./kr-hlth-amore.html" class="ap-wordmark">
+        <span class="ap-wordmark-en">AMOREPACIFIC</span>
+        <span class="ap-wordmark-ko">아모레퍼시픽 · Create New Beauty</span>
+      </a>
+      <nav class="ap-nav" aria-label="아모레퍼시픽 기업 내비게이션">
+        <a href="./kr-hlth-amore.html">Create New Beauty</a>
+        <a href="./kr-hlth-amore-category.html">브랜드 · R&amp;D 아카이브</a>
+        <a href="./kr-hlth-amore-detail.html?item=sulwhasoo">포뮬러 · 헤리티지 상세</a>
+        <a href="./kr-hlth-amore-company.html" aria-current="page">R&amp;I 캠퍼스 · ESG</a>
+      </nav>
+      <div class="ap-header-actions">
+        <a href="./kr-hlth-amore-category.html" class="btn-ap-pill">아카이브 보기</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./kr-hlth-amore.html">Create New Beauty</a>
+        <a href="./kr-hlth-amore-category.html">브랜드 · R&amp;D 아카이브</a>
+        <a href="./kr-hlth-amore-detail.html?item=sulwhasoo">포뮬러 · 헤리티지 상세</a>
+        <a href="./kr-hlth-amore-company.html" aria-current="page">R&amp;I 캠퍼스 · ESG</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="gallery-wrap">
+    <section class="mission-hero" aria-label="아모레퍼시픽 기업 미션">
+      <div class="mission-copy">
+        <span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--ap-cobalt);">AMOREPACIFIC R&amp;I CAMPUS &amp; SUSTAINABILITY</span>
+        <h1 class="buri-serif">자연의 지혜와 과학 기술로 여는 지속가능한 Create New Beauty</h1>
+        <p style="color:var(--body);">
+          아모레퍼시픽(AMOREPACIFIC)은 1945년 창업 이래 용산 본사의 열린 건축 미학과 용인 수지 R&amp;I 센터의 바이오 사이언스, 제주 다원의 보태니컬 원료 생태계를 통해 사람과 자연을 잇는 아름다움을 연구합니다.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
+          <a href="./kr-hlth-amore-category.html" class="btn-ap-pill">R&amp;D 아카이브 탐색</a>
+          <a href="./kr-hlth-amore-detail.html?item=sulwhasoo" class="btn-ap-outline">설화수 포뮬러 상세</a>
+        </div>
+      </div>
+      <figure class="mission-media">
+        <img src="./img/ths-sounds-forest.jpg" alt="제주 차밭과 보태니컬 숲 원료 생태계를 담은 아모레퍼시픽 R&amp;D 비주얼" />
+      </figure>
+    </section>
+
+    <section aria-label="아모레퍼시픽 R&amp;I 캠퍼스 · 헤리티지 · 수분 랩 3선">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <h2 class="buri-serif" style="font-size:24px;font-weight:700;">용산 헤리티지 · 수지 R&amp;I 바이오 랩 · 제주 원료 가든</h2>
+        <span style="font-size:12.5px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <div class="space-grid">
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/ed-ceramic-craft.jpg" alt="한국 백자의 절제미와 아모레퍼시픽 헤리티지 아카이브 공간" />
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ap-blue);">01 · YONGSAN HERITAGE GALLERY</span>
+            <h3 class="buri-serif">용산 아모레퍼시픽 · 헤리티지 아카이브</h3>
+            <p>달항아리에서 영감을 받은 백색 정원의 건축 철학과 1945년 동백기름·1966년 인삼크림의 문화 유산을 계승합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — R&amp;I 센터에서 정밀 발효·농축 공정을 검증하는 바이오 세럼" />
+            <span class="ai-pill">AI 생성 이미지</span>
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ap-blue);">02 · SUJI R&amp;I BIO LAB</span>
+            <h3 class="buri-serif">R&amp;I 센터 · 초정밀 바이오컨버전 랩</h3>
+            <p>AI 생성 이미지 연출 · 인삼 사포닌, 마이크로바이옴, AI 피부 진단 알고리즘 등 4,820건 이상의 연구 특허를 창출합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/ths-waterfall-garden.jpg" alt="제주 친환경 수자원 순환과 ESG 지속가능 가든 공간" />
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ap-esg);">03 · 2030 SUSTAINABILITY GARDEN</span>
+            <h3 class="buri-serif">제주 보태니컬 가든 &amp; 그린사이클</h3>
+            <p>유기농 다원 재배와 탄소 저감 공정, 공병 수거 리필 생태계를 통해 '2030 A MORE Beautiful Promise'를 이행합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ledger-wrap" aria-label="아모레퍼시픽 기업 거버넌스 및 ESG 원장">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 class="buri-serif" style="font-size:21px;font-weight:700;">아모레퍼시픽 (AMOREPACIFIC) 연구 · 지속가능성 원장</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="ap-table num">
+        <tbody>
+          <tr><th scope="row">창업 · 최초 연구실</th><td>1945년 창업 · 1954년 대한민국 최초 화장품 연구실 설립</td></tr>
+          <tr><th scope="row">대표 글로벌 브랜드</th><td>설화수(Sulwhasoo), 라네즈(LANEIGE), 이니스프리, 아모레퍼시픽</td></tr>
+          <tr><th scope="row">연구 성과 (예시)</th><td>보태니컬 바이오·피부과학 특허 4,820+건 및 국제 학술 논문 게재</td></tr>
+          <tr><th scope="row">ESG 2030 목표</th><td>2030 A MORE Beautiful Promise · 재활용·리필 가능 포장재 100% 전환 목표</td></tr>
+          <tr><th scope="row">운영 정보</th><td>주식회사 아모레퍼시픽 · 서울특별시 용산구 한강대로 (시안 예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ap-footer">
+    <div class="ap-footer-inner">
+      <div><strong>아모레퍼시픽 (AMOREPACIFIC)</strong> · R&amp;I 캠퍼스 · ESG 소개 · 예시 데이터 · Sample dataset</div>
+      <div class="num">Buri Serif &amp; Pretendard · #005295 / #0464B3 / #062C5E</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      function syncModeLinks() {
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

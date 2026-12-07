@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vercel — Build and deploy on the AI Cloud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --canvas-soft: #fafafa;
+      --canvas-softer: #f4f4f5;
+      --ink: #000000;
+      --ink-strong: #171717;
+      --body: #4d4d4d;
+      --mute: #666666;
+      --hairline: #ebebeb;
+      --hairline-strong: #d4d4d4;
+      --accent-blue: #0070f3;
+      --accent-cyan: #50e3c2;
+      --accent-violet: #7928ca;
+      --accent-pink: #ff0080;
+      --accent-amber: #f5a623;
+      --term-bg: #0a0a0a;
+      --term-ink: #ededed;
+      --term-mute: #888888;
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #000000;
+      --canvas-soft: #0a0a0a;
+      --canvas-softer: #111111;
+      --ink: #ffffff;
+      --ink-strong: #ededed;
+      --body: #a1a1a1;
+      --mute: #888888;
+      --hairline: rgba(255, 255, 255, 0.14);
+      --hairline-strong: rgba(255, 255, 255, 0.24);
+      --term-bg: #050505;
+      --term-ink: #f5f5f5;
+      --term-mute: #737373;
+      --nav-bg: rgba(0, 0, 0, 0.86);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink-strong);
+      font-family: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .vc-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .vc-header-inner {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vc-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .vc-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vc-nav a {
+      font-size: 14px;
+      color: var(--body);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .vc-nav a:hover {
+      color: var(--ink);
+      background: var(--canvas-soft);
+    }
+
+    .vc-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .vc-btn-outline {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      color: var(--ink-strong);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+
+    .vc-btn-outline:hover {
+      background: var(--canvas-soft);
+    }
+
+    .vc-btn-solid {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 13px;
+      font-weight: 500;
+      transition: opacity 0.15s ease;
+    }
+
+    .vc-btn-solid:hover {
+      opacity: 0.86;
+    }
+
+    /* Geist Grid Architecture */
+    .vc-grid-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+    }
+
+    /* Hero Band with Signature Mesh Accent */
+    .vc-hero {
+      position: relative;
+      padding: 72px 48px 64px;
+      border-bottom: 1px solid var(--hairline);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .vc-mesh-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(56% 52% at 24% 88%, rgba(0, 112, 243, 0.14), transparent 70%),
+        radial-gradient(48% 54% at 76% 86%, rgba(121, 40, 202, 0.14), transparent 70%),
+        radial-gradient(42% 48% at 50% 96%, rgba(80, 227, 194, 0.14), transparent 72%);
+      z-index: 0;
+    }
+
+    .vc-cross {
+      position: absolute;
+      font-family: "Geist Mono", monospace;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--hairline-strong);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .vc-cross.tl { top: -8px; left: -5px; }
+    .vc-cross.tr { top: -8px; right: -5px; }
+    .vc-cross.bl { bottom: -8px; left: -5px; }
+    .vc-cross.br { bottom: -8px; right: -5px; }
+
+    .vc-hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .vc-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--body);
+      margin-bottom: 24px;
+    }
+
+    .vc-badge-pill strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .vc-hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.2rem, 4.8vw, 3.35rem);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.05em;
+      color: var(--ink);
+    }
+
+    .vc-hero p {
+      margin: 0 auto 30px;
+      max-width: 560px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--body);
+    }
+
+    .vc-hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .vc-pill-primary {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vc-pill-secondary {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Interactive Edge Deployment & AI SDK Switcher */
+    .vc-runtime-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      border-bottom: 1px solid var(--hairline);
+      position: relative;
+    }
+
+    .vc-runtime-left {
+      padding: 36px 32px;
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .vc-section-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vc-section-eyebrow span.kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mute);
+    }
+
+    .vc-sample-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      color: var(--mute);
+    }
+
+    .vc-runtime-left h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .vc-runtime-left p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--body);
+      line-height: 1.55;
+    }
+
+    /* Region Switcher Pills */
+    .vc-region-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .vc-region-btn {
+      text-align: left;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas-soft);
+      color: var(--ink-strong);
+      transition: all 0.15s ease;
+      min-width: 0;
+    }
+
+    .vc-region-btn:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    .vc-region-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+      border-color: var(--ink);
+    }
+
+    .vc-region-code {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .vc-region-city {
+      display: block;
+      font-size: 11.5px;
+      opacity: 0.72;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Telemetry Grid + Latency Bar */
+    .vc-telemetry-card {
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      background: var(--canvas-soft);
+      padding: 16px;
+    }
+
+    .vc-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .vc-metric-box label {
+      display: block;
+      font-size: 11px;
+      color: var(--mute);
+      margin-bottom: 3px;
+    }
+
+    .vc-metric-box strong {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .vc-latency-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--mute);
+      margin-bottom: 6px;
+    }
+
+    .vc-latency-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--hairline);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .vc-lat-edge {
+      height: 100%;
+      background: var(--accent-blue);
+      transition: width 0.25s ease;
+    }
+
+    .vc-lat-ai {
+      height: 100%;
+      background: var(--accent-cyan);
+      transition: width 0.25s ease;
+    }
+
+    /* Right Build Output Terminal */
+    .vc-runtime-right {
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      background: var(--canvas-soft);
+    }
+
+    .vc-term-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vc-stream-tabs {
+      display: inline-flex;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 2px;
+      background: var(--canvas);
+    }
+
+    .vc-stream-tab {
+      border: none;
+      background: transparent;
+      color: var(--mute);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .vc-stream-tab[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+    }
+
+    .vc-terminal {
+      background: var(--term-bg);
+      color: var(--term-ink);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vc-term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11.5px;
+      color: var(--term-mute);
+    }
+
+    .vc-term-dots {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .vc-term-dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      display: block;
+    }
+
+    .vc-term-body {
+      padding: 16px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      overflow-x: auto;
+      min-height: 230px;
+    }
+
+    .vc-log-line {
+      display: flex;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .vc-log-ts {
+      color: #6b7280;
+      user-select: none;
+    }
+
+    .vc-log-tag-ok { color: #50e3c2; }
+    .vc-log-tag-blue { color: #3291ff; }
+    .vc-log-tag-pink { color: #ff4d8d; }
+
+    /* 3-Column Orthogonal Feature Grid */
+    .vc-triad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--hairline);
+      position: relative;
+    }
+
+    .vc-triad-cell {
+      padding: 32px 28px;
+      border-right: 1px solid var(--hairline);
+      min-width: 0;
+    }
+
+    .vc-triad-cell:last-child {
+      border-right: none;
+    }
+
+    .vc-triad-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .vc-triad-cell h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .vc-triad-cell p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--body);
+      line-height: 1.55;
+    }
+
+    /* Orthogonal Studio Photography Band */
+    .vc-studio-band {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      position: relative;
+    }
+
+    .vc-studio-cell {
+      margin: 0;
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--canvas);
+    }
+
+    .vc-studio-cell:last-child {
+      border-right: none;
+    }
+
+    .vc-studio-cell img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .vc-studio-cap {
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .vc-studio-cap h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .vc-studio-cap p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--body);
+      line-height: 1.55;
+    }
+
+    .vc-mobile-btn {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vc-mobile-drawer {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 24px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--canvas);
+    }
+
+    .vc-mobile-drawer.open {
+      display: grid;
+      gap: 8px;
+    }
+
+    .vc-mobile-drawer a {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      font-size: 14px;
+      color: var(--ink-strong);
+      background: var(--canvas-soft);
+    }
+
+    /* Footer */
+    .vc-footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--mute);
+    }
+
+    .vc-status-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-blue);
+      font-weight: 500;
+    }
+
+    .vc-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+    }
+
+    @media (max-width: 960px) {
+      .vc-runtime-band {
+        grid-template-columns: 1fr;
+      }
+      .vc-runtime-left {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .vc-triad,
+      .vc-studio-band {
+        grid-template-columns: 1fr;
+      }
+      .vc-triad-cell,
+      .vc-studio-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .vc-triad-cell:last-child,
+      .vc-studio-cell:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .vc-nav {
+        display: none;
+      }
+      .vc-mobile-btn {
+        display: inline-flex;
+      }
+      .vc-hero {
+        padding: 48px 20px 44px;
+      }
+      .vc-runtime-left,
+      .vc-runtime-right,
+      .vc-triad-cell {
+        padding: 24px 18px;
+      }
+      .vc-region-list {
+        grid-template-columns: 1fr;
+      }
+      .vc-metrics-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .vc-metric-box strong {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="vc-header">
+    <div class="vc-header-inner">
+      <a href="./gl-saas-vercel.html" class="vc-logo" aria-label="Vercel home">
+        <svg width="20" height="18" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+          <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+        </svg>
+        <span>Vercel</span>
+      </a>
+      <nav class="vc-nav" aria-label="Primary navigation">
+        <a href="./gl-saas-vercel.html" aria-current="page" style="color:var(--ink);font-weight:500;">Overview</a>
+        <a href="./gl-saas-vercel-category.html">Products</a>
+        <a href="./gl-saas-vercel-detail.html">Edge &amp; Pricing</a>
+        <a href="./gl-saas-vercel-company.html">Company</a>
+      </nav>
+      <div class="vc-header-actions">
+        <a href="./gl-saas-vercel-company.html" class="vc-btn-outline" style="display:inline-flex;align-items:center;">Trust</a>
+        <a href="./gl-saas-vercel-detail.html" class="vc-btn-solid" style="display:inline-flex;align-items:center;">Deploy</a>
+        <button type="button" class="vc-mobile-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="vc-mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./gl-saas-vercel.html">Overview (Home)</a>
+      <a href="./gl-saas-vercel-category.html">Products &amp; Templates</a>
+      <a href="./gl-saas-vercel-detail.html">Edge Compute &amp; Specs</a>
+      <a href="./gl-saas-vercel-company.html">Company &amp; Network</a>
+    </nav>
+  </header>
+
+  <div class="vc-grid-shell" id="top">
+    <section class="vc-hero">
+      <div class="vc-mesh-backdrop" aria-hidden="true"></div>
+      <span class="vc-cross tl">+</span>
+      <span class="vc-cross tr">+</span>
+      <span class="vc-cross bl">+</span>
+      <span class="vc-cross br">+</span>
+
+      <div class="vc-hero-content">
+        <div class="vc-badge-pill">
+          <span class="mono" style="color:var(--accent-blue);">AI SDK 4.2</span>
+          <span>·</span>
+          <span>Streaming Tool Calls across <strong>18 Edge Regions</strong></span>
+        </div>
+        <h1>Your complete platform for the web.</h1>
+        <p>Vercel provides the developer tools and cloud infrastructure to build, scale, and secure a faster, more personalized web.</p>
+        <div class="vc-hero-cta-row">
+          <button type="button" class="vc-pill-primary" id="deployTriggerBtn">
+            <svg width="13" height="12" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+              <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+            </svg>
+            Start Deploying
+          </button>
+          <button type="button" class="vc-pill-secondary">Get a Demo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="vc-runtime-band" id="runtime" aria-label="Interactive Edge Deployment and AI SDK runtime switcher">
+      <span class="vc-cross bl">+</span>
+      <span class="vc-cross br">+</span>
+
+      <div class="vc-runtime-left">
+        <div>
+          <div class="vc-section-eyebrow">
+            <span class="kicker mono">Edge Deployment &amp; AI SDK Runtime</span>
+            <span class="vc-sample-pill mono">Sample dataset</span>
+          </div>
+          <h2>Inspect edge cold start and streaming latency by POP.</h2>
+          <p>Switch active compute regions to inspect Fluid Compute routing, edge cache hit ratios, and AI SDK token streaming speed.</p>
+        </div>
+
+        <div class="vc-region-list" role="group" aria-label="Select edge deployment region">
+          <button type="button" class="vc-region-btn" data-region="iad1" aria-pressed="true">
+            <span class="vc-region-code mono">iad1</span>
+            <span class="vc-region-city">Washington, D.C.</span>
+          </button>
+          <button type="button" class="vc-region-btn" data-region="icn1" aria-pressed="false">
+            <span class="vc-region-code mono">icn1</span>
+            <span class="vc-region-city">Seoul, KR</span>
+          </button>
+          <button type="button" class="vc-region-btn" data-region="fra1" aria-pressed="false">
+            <span class="vc-region-code mono">fra1</span>
+            <span class="vc-region-city">Frankfurt, DE</span>
+          </button>
+        </div>
+
+        <div class="vc-telemetry-card">
+          <div class="vc-metrics-row">
+            <div class="vc-metric-box">
+              <label>Edge TTFB</label>
+              <strong class="mono tabular" id="metricTtfb">14 ms</strong>
+            </div>
+            <div class="vc-metric-box">
+              <label>AI SDK Stream</label>
+              <strong class="mono tabular" id="metricTokens">148 tok/s</strong>
+            </div>
+            <div class="vc-metric-box">
+              <label>Cache Hit</label>
+              <strong class="mono tabular" id="metricCache">99.4%</strong>
+            </div>
+          </div>
+
+          <div class="vc-latency-header">
+            <span class="mono" id="latencyBreakdownLabel">Routing 4ms · AI Gateway 10ms</span>
+            <span class="mono tabular" id="p95Label">P95: 29 ms</span>
+          </div>
+          <div class="vc-latency-track" aria-label="Latency composition bar">
+            <div class="vc-lat-edge" id="latEdgeBar" style="width: 28%;"></div>
+            <div class="vc-lat-ai" id="latAiBar" style="width: 44%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vc-runtime-right">
+        <div class="vc-term-controls">
+          <div class="vc-stream-tabs" role="group" aria-label="Terminal log stream filter">
+            <button type="button" class="vc-stream-tab" data-stream="build" aria-pressed="true">Build Output</button>
+            <button type="button" class="vc-stream-tab" data-stream="ai" aria-pressed="false">AI SDK Stream</button>
+          </div>
+          <button type="button" class="vc-btn-outline mono" id="rerunBuildBtn">↻ Re-run</button>
+        </div>
+
+        <div class="vc-terminal" aria-label="Deployment build output terminal">
+          <div class="vc-term-bar mono">
+            <span class="vc-term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="termHeaderLabel">vercel deploy --prod · iad1</span>
+            <span>UTC</span>
+          </div>
+          <div class="vc-term-body mono" id="terminalBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vc-triad" id="triad" aria-label="Develop Preview Ship workflow">
+      <article class="vc-triad-cell">
+        <div class="vc-triad-kicker mono" style="color:#0070f3;">01 · DEVELOP</div>
+        <h3>Zero-config framework primitives</h3>
+        <p>Write React Server Components, Edge Middleware, and AI SDK routes locally with automatic TypeScript and Turbopack HMR.</p>
+      </article>
+      <article class="vc-triad-cell">
+        <div class="vc-triad-kicker mono" style="color:#7928ca;">02 · PREVIEW</div>
+        <h3>Instant branch deployments</h3>
+        <p>Every pull request spawns an isolated, shareable preview URL with inline visual comments and deterministic environment variables.</p>
+      </article>
+      <article class="vc-triad-cell">
+        <div class="vc-triad-kicker mono" style="color:#ff0080;">03 · SHIP</div>
+        <h3>Global Fluid Compute network</h3>
+        <p>Traffic routes automatically to the closest healthy POP with instant atomic rollbacks and sub-second firewall mitigation.</p>
+      </article>
+    </section>
+
+    <section class="vc-studio-band" aria-label="Global edge infrastructure and architecture">
+      <span class="vc-cross bl">+</span>
+      <span class="vc-cross br">+</span>
+
+      <figure class="vc-studio-cell">
+        <img src="./img/term-datacenter-rack.jpg" alt="Vercel 글로벌 엣지 POP 데이터센터 서버 랙 인프라" />
+        <figcaption class="vc-studio-cap">
+          <div>
+            <div class="vc-section-eyebrow" style="margin-bottom:6px;">
+              <span class="kicker mono">18 EDGE REGIONS · FLUID COMPUTE</span>
+              <span class="vc-sample-pill mono">Sample dataset</span>
+            </div>
+            <h3>Global Edge Network &amp; Firewall</h3>
+            <p>전 세계 18개 주요 POP에서 동적 아이솔레이트와 DDoS 방화벽을 밀리초 단위로 실행합니다.</p>
+          </div>
+          <a href="./gl-saas-vercel-detail.html?item=fluid-compute" class="vc-pill-secondary" style="width:fit-content;height:36px;">Configure Edge →</a>
+        </figcaption>
+      </figure>
+
+      <figure class="vc-studio-cell">
+        <img src="./img/gen-startup-glass-prism.jpg" alt="Vercel AI Cloud 멀티 모델 프리즘 아키텍처 스튜디오 이미지 (AI 생성 이미지)" />
+        <figcaption class="vc-studio-cap">
+          <div>
+            <div class="vc-section-eyebrow" style="margin-bottom:6px;">
+              <span class="kicker mono">AI 생성 이미지 · AI CLOUD</span>
+              <span class="vc-sample-pill mono">Sample dataset</span>
+            </div>
+            <h3>AI SDK 4.2 &amp; Streaming Gateway</h3>
+            <p>멀티 프로바이더 모델 라우팅과 148 tok/s 스트리밍 응답을 단일 TypeScript 인터페이스로 통합합니다.</p>
+          </div>
+          <a href="./gl-saas-vercel-category.html" class="vc-pill-secondary" style="width:fit-content;height:36px;">Explore All Products →</a>
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <footer class="vc-footer">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <svg width="16" height="14" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+        <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+      </svg>
+      <span>© 2026 Vercel Inc. · Sample dataset</span>
+    </div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+      <a href="./gl-saas-vercel.html">Overview</a>
+      <a href="./gl-saas-vercel-category.html">Products</a>
+      <a href="./gl-saas-vercel-detail.html">Edge &amp; Pricing</a>
+      <a href="./gl-saas-vercel-company.html">Company</a>
+    </nav>
+    <a href="./gl-saas-vercel-company.html" class="vc-status-link">
+      <span class="vc-status-dot"></span>
+      <span>All systems normal</span>
+    </a>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const regions = {
+        iad1: {
+          city: 'Washington, D.C.',
+          ttfb: '14 ms',
+          tokens: '148 tok/s',
+          cache: '99.4%',
+          breakdown: 'Routing 4ms · AI Gateway 10ms',
+          p95: 'P95: 29 ms',
+          edgeW: '26%',
+          aiW: '42%',
+          buildLogs: [
+            ['16:12:01.04', 'vc-log-tag-blue', 'info', 'Cloning github.com/acme/ai-cloud (branch: main, commit: 9f4c21e)'],
+            ['16:12:02.18', 'vc-log-tag-blue', 'info', 'Turbopack build started · Next.js 15.2 (App Router)'],
+            ['16:12:04.62', 'vc-log-tag-ok', 'route', 'ƒ /api/chat          Edge Runtime (iad1)        14.2 kB'],
+            ['16:12:04.75', 'vc-log-tag-ok', 'route', '○ /dashboard         Static + PPR               98.4 kB'],
+            ['16:12:05.11', 'vc-log-tag-pink', 'edge', 'Promoted deployment dpl_8k2x91 to production (iad1 primary)']
+          ],
+          aiLogs: [
+            ['16:12:08.02', 'vc-log-tag-blue', 'sdk', 'streamText({ model: gateway("gpt-4o"), region: "iad1" })'],
+            ['16:12:08.09', 'vc-log-tag-ok', 'ttft', 'First token streamed in 14ms via AI Gateway cache'],
+            ['16:12:08.42', 'vc-log-tag-pink', 'tool', 'toolCall: inspectDeploymentMetrics({ pop: "iad1" })'],
+            ['16:12:09.10', 'vc-log-tag-ok', 'done', 'Completed 184 tokens · 148 tok/s · zero dropped frames']
+          ]
+        },
+        icn1: {
+          city: 'Seoul, KR',
+          ttfb: '18 ms',
+          tokens: '142 tok/s',
+          cache: '99.1%',
+          breakdown: 'Routing 6ms · AI Gateway 12ms',
+          p95: 'P95: 34 ms',
+          edgeW: '32%',
+          aiW: '45%',
+          buildLogs: [
+            ['16:12:01.08', 'vc-log-tag-blue', 'info', 'Syncing edge bundle artifacts to Asia Northeast (icn1)'],
+            ['16:12:02.41', 'vc-log-tag-blue', 'info', 'Fluid Compute warm pool provisioned · 48 isolates ready'],
+            ['16:12:03.90', 'vc-log-tag-ok', 'route', 'ƒ /api/chat          Edge Runtime (icn1)        14.2 kB'],
+            ['16:12:04.12', 'vc-log-tag-ok', 'route', '○ /ko/pricing        Static + ISR (60s)         84.1 kB'],
+            ['16:12:04.58', 'vc-log-tag-pink', 'edge', 'Seoul POP active · TLS 1.3 0-RTT verified (18ms TTFB)']
+          ],
+          aiLogs: [
+            ['16:12:08.11', 'vc-log-tag-blue', 'sdk', 'streamObject({ schema: TelemetrySchema, pop: "icn1" })'],
+            ['16:12:08.19', 'vc-log-tag-ok', 'ttft', 'First token streamed in 18ms via Seoul Edge POP'],
+            ['16:12:08.64', 'vc-log-tag-pink', 'tool', 'toolCall: verifyKRRegionFailover({ backup: "hnd1" })'],
+            ['16:12:09.32', 'vc-log-tag-ok', 'done', 'Completed 172 tokens · 142 tok/s · 0 retries']
+          ]
+        },
+        fra1: {
+          city: 'Frankfurt, DE',
+          ttfb: '21 ms',
+          tokens: '136 tok/s',
+          cache: '98.9%',
+          breakdown: 'Routing 7ms · AI Gateway 14ms',
+          p95: 'P95: 38 ms',
+          edgeW: '35%',
+          aiW: '48%',
+          buildLogs: [
+            ['16:12:01.15', 'vc-log-tag-blue', 'info', 'Deploying EU-central data residency compliant build (fra1)'],
+            ['16:12:02.84', 'vc-log-tag-blue', 'info', 'Edge Config KV replicated across 6 EU edge nodes'],
+            ['16:12:04.19', 'vc-log-tag-ok', 'route', 'ƒ /api/chat          Edge Runtime (fra1)        14.2 kB'],
+            ['16:12:04.44', 'vc-log-tag-ok', 'route', '◐ /eu/audit          Streaming SSR              91.0 kB'],
+            ['16:12:04.92', 'vc-log-tag-pink', 'edge', 'Frankfurt POP active · GDPR pinned compute verified']
+          ],
+          aiLogs: [
+            ['16:12:08.05', 'vc-log-tag-blue', 'sdk', 'streamText({ model: gateway("claude-3.7"), pop: "fra1" })'],
+            ['16:12:08.24', 'vc-log-tag-ok', 'ttft', 'First token streamed in 21ms · EU residency lock ON'],
+            ['16:12:08.79', 'vc-log-tag-pink', 'tool', 'toolCall: checkEdgeFirewall({ region: "fra1" })'],
+            ['16:12:09.45', 'vc-log-tag-ok', 'done', 'Completed 160 tokens · 136 tok/s · clean stream']
+          ]
+        }
+      };
+
+      let activeRegion = 'iad1';
+      let activeStream = 'build';
+
+      const regionBtns = document.querySelectorAll('.vc-region-btn');
+      const streamTabs = document.querySelectorAll('.vc-stream-tab');
+      const termBody = document.getElementById('terminalBody');
+
+      function renderRuntime() {
+        const data = regions[activeRegion];
+        document.getElementById('metricTtfb').textContent = data.ttfb;
+        document.getElementById('metricTokens').textContent = data.tokens;
+        document.getElementById('metricCache').textContent = data.cache;
+        document.getElementById('latencyBreakdownLabel').textContent = data.breakdown;
+        document.getElementById('p95Label').textContent = data.p95;
+        document.getElementById('latEdgeBar').style.width = data.edgeW;
+        document.getElementById('latAiBar').style.width = data.aiW;
+        document.getElementById('termHeaderLabel').textContent =
+          activeStream === 'build'
+            ? `vercel deploy --prod · ${activeRegion}`
+            : `ai-sdk-stream --pop=${activeRegion}`;
+
+        const lines = activeStream === 'build' ? data.buildLogs : data.aiLogs;
+        termBody.innerHTML = lines.map(([ts, cls, tag, msg]) => `
+          <div class="vc-log-line">
+            <span class="vc-log-ts">${ts}</span>
+            <span class="${cls}">[${tag}]</span>
+            <span>${msg}</span>
+          </div>
+        `).join('');
+      }
+
+      regionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRegion = btn.getAttribute('data-region');
+          regionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          renderRuntime();
+        });
+      });
+
+      streamTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeStream = tab.getAttribute('data-stream');
+          streamTabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+          renderRuntime();
+        });
+      });
+
+      document.getElementById('rerunBuildBtn').addEventListener('click', () => {
+        termBody.style.opacity = '0.4';
+        setTimeout(() => {
+          termBody.style.opacity = '1';
+          renderRuntime();
+        }, 180);
+      });
+
+      document.getElementById('deployTriggerBtn').addEventListener('click', () => {
+        document.getElementById('runtime').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+      }
+
+      renderRuntime();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

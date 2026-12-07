@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tesla — Model Detail &amp; Trim Configurator</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #3E6AE1;
+      --primary-hover: #3457B1;
+      --canvas: #FFFFFF;
+      --surface-soft: #F4F4F4;
+      --ink: #171A20;
+      --body: #393C41;
+      --mute: #5C5E62;
+      --hairline: #D0D1D2;
+      --nav-frost: rgba(255, 255, 255, 0.84);
+      --font-display: "Universal Sans Display", "Inter", -apple-system, Arial, sans-serif;
+      --font-text: "Universal Sans Text", "Inter", -apple-system, Arial, sans-serif;
+      --ease: cubic-bezier(0.5, 0, 0, 0.75);
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #171A20;
+      --surface-soft: #22252A;
+      --ink: #F4F4F4;
+      --body: #D0D1D2;
+      --mute: #9FA2A6;
+      --hairline: #393C41;
+      --nav-frost: rgba(23, 26, 32, 0.86);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-text);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.33s var(--ease), color 0.33s var(--ease);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--nav-frost);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      padding-left: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-center { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 4px 16px;
+      min-height: 32px;
+      white-space: nowrap;
+    }
+    .nav-item:hover,
+    .nav-item[aria-current="page"] { background-color: rgba(128, 128, 128, 0.16); }
+
+    .menu-toggle {
+      display: none;
+      background: rgba(128, 128, 128, 0.14);
+      border: 0;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 14px;
+      min-height: 32px;
+    }
+
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--canvas);
+      color: var(--ink);
+      padding: 20px 24px 32px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .mobile-drawer-link { padding: 14px 8px; font-size: 17px; font-weight: 500; border-radius: 4px; }
+
+    .ts-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    .breadcrumb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--mute);
+    }
+    .breadcrumb a { color: var(--ink); font-weight: 500; }
+
+    .model-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .model-tab {
+      padding: 6px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--body);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .model-tab[aria-pressed="true"] {
+      background: var(--surface-soft);
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .gallery-panel { min-width: 0; }
+    .stage-box {
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-soft);
+      aspect-ratio: 16 / 10;
+      margin-bottom: 10px;
+    }
+    .stage-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .stage-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 12px;
+    }
+
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .thumb-btn {
+      padding: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: var(--surface-soft);
+      aspect-ratio: 16 / 10;
+    }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .cfg-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .cfg-panel h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 40px;
+    }
+
+    .cfg-sub { margin: 4px 0 0; color: var(--mute); font-size: 14px; }
+
+    .cfg-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      text-align: center;
+    }
+    .cfg-telemetry strong { display: block; font-size: 20px; font-weight: 500; }
+    .cfg-telemetry span { font-size: 12px; color: var(--mute); }
+
+    .opt-label { display: block; font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
+    .opt-list { display: flex; flex-direction: column; gap: 8px; }
+    .opt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .opt-row[aria-pressed="true"] {
+      border: 2px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .paint-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .paint-btn {
+      padding: 10px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .paint-btn[aria-pressed="true"] {
+      border: 2px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .order-summary {
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-price-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .order-price-row strong { font-size: 24px; font-weight: 500; }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.33s var(--ease);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .order-note { font-size: 12.5px; color: var(--mute); text-align: center; min-height: 18px; }
+
+    .explain-band {
+      padding: 64px 32px;
+      border-top: 1px solid var(--hairline);
+    }
+    .explain-band.is-soft { background: var(--surface-soft); }
+
+    .explain-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+      align-items: center;
+    }
+    .explain-grid.is-reversed .explain-media { order: 2; }
+    .explain-media { min-width: 0; }
+    .explain-media img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .explain-cap { font-size: 12px; color: var(--mute); margin-top: 8px; }
+    .explain-copy h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 34px;
+    }
+    .explain-copy p { margin: 0 0 12px; color: var(--body); font-size: 14.5px; line-height: 22px; }
+
+    .spec-section {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 64px 32px 84px;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--hairline);
+      margin-top: 18px;
+    }
+    .spec-table th, .spec-table td {
+      padding: 15px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 14px;
+    }
+    .spec-table th { width: 220px; color: var(--mute); font-weight: 500; }
+
+    .ts-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 28px 32px 48px;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .ts-footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .pdp-grid, .explain-grid { grid-template-columns: 1fr; }
+      .explain-grid.is-reversed .explain-media { order: 0; }
+    }
+
+    @media (max-width: 768px) {
+      .site-header { padding: 0 16px; }
+      .nav-center { display: none; }
+      .menu-toggle { display: inline-flex; align-items: center; }
+      .ts-shell, .explain-band, .spec-section, .ts-footer { padding-left: 16px; padding-right: 16px; }
+      .paint-row { grid-template-columns: 1fr; }
+      .spec-table th { width: 130px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="site-header">
+    <a href="./gl-mob-tesla.html" class="brand-wordmark" aria-label="Tesla Home">TESLA</a>
+
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="./gl-mob-tesla.html" class="nav-item">Showroom</a>
+      <a href="./gl-mob-tesla-category.html" class="nav-item">Vehicles</a>
+      <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="nav-item" aria-current="page">Model Detail</a>
+      <a href="./gl-mob-tesla-category.html?cat=energy" class="nav-item">Energy</a>
+      <a href="./gl-mob-tesla-company.html" class="nav-item">Mission</a>
+    </nav>
+
+    <button type="button" class="menu-toggle" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-head">
+      <span class="brand-wordmark">TESLA</span>
+      <button type="button" class="menu-toggle" id="mobileCloseBtn" style="display:inline-flex;">Close</button>
+    </div>
+    <a href="./gl-mob-tesla.html" class="mobile-drawer-link">Showroom</a>
+    <a href="./gl-mob-tesla-category.html" class="mobile-drawer-link">Vehicles &amp; Energy</a>
+    <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="mobile-drawer-link">Model Detail</a>
+    <a href="./gl-mob-tesla-company.html" class="mobile-drawer-link">Mission &amp; Gigafactory</a>
+  </div>
+
+  <main>
+    <section class="ts-shell">
+      <div class="breadcrumb-row">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./gl-mob-tesla.html">TESLA</a>
+          <span>/</span>
+          <a href="./gl-mob-tesla-category.html">Vehicles</a>
+          <span>/</span>
+          <span id="crumbModel">Model S Plaid</span>
+        </nav>
+
+        <div class="model-tabs" role="group" aria-label="Switch Tesla model">
+          <button type="button" class="model-tab" data-item="model-s-plaid" aria-pressed="true">Model S</button>
+          <button type="button" class="model-tab" data-item="model-3-highland" aria-pressed="false">Model 3</button>
+          <button type="button" class="model-tab" data-item="cyber-chassis" aria-pressed="false">4680 Chassis</button>
+          <button type="button" class="model-tab" data-item="megapack-supercharger" aria-pressed="false">V4 Energy</button>
+        </div>
+      </div>
+
+      <div class="pdp-grid">
+        <div class="gallery-panel">
+          <div class="stage-box">
+            <img id="heroImg" src="./img/ev-studio-profile.jpg" alt="Tesla Model S Plaid studio side profile" />
+          </div>
+          <div class="stage-caption">
+            <span id="stageCap">Model S Plaid · Studio Elevation · Sample dataset · 예시 데이터</span>
+            <span class="tabular" id="stageCounter">1 / 3</span>
+          </div>
+          <div class="thumb-strip" role="group" aria-label="Vehicle elevation angles">
+            <button type="button" class="thumb-btn" data-thumb="0" aria-pressed="true"><img id="thumb0" src="./img/ev-studio-profile.jpg" alt="Studio side profile" /></button>
+            <button type="button" class="thumb-btn" data-thumb="1" aria-pressed="false"><img id="thumb1" src="./img/ev-cockpit-interior.jpg" alt="17-inch minimalist cockpit" /></button>
+            <button type="button" class="thumb-btn" data-thumb="2" aria-pressed="false"><img id="thumb2" src="./img/gen-ev-chassis-battery.jpg" alt="AI 생성 이미지 — 4680 structural battery skateboard chassis" /></button>
+          </div>
+        </div>
+
+        <aside class="cfg-panel" aria-label="Vehicle order configurator">
+          <div>
+            <h1 id="modelTitle">Model S Plaid</h1>
+            <p class="cfg-sub" id="modelSub">0% APR Available · Est. delivery: 2–4 weeks · Sample dataset · 예시 데이터</p>
+          </div>
+
+          <div class="cfg-telemetry tabular">
+            <div><strong id="telRange">550 km</strong><span>Range (WLTP)</span></div>
+            <div><strong id="telTop">322 km/h</strong><span>Top Speed</span></div>
+            <div><strong id="telAccel">2.1 s</strong><span>0–100 km/h</span></div>
+          </div>
+
+          <div>
+            <span class="opt-label">Select Trim</span>
+            <div class="opt-list" role="group" aria-label="Drivetrain trim">
+              <button type="button" class="opt-row" data-trim="rwd" aria-pressed="false">
+                <span>Rear-Wheel Drive</span><span class="tabular">$42,990</span>
+              </button>
+              <button type="button" class="opt-row" data-trim="lr" aria-pressed="false">
+                <span>Long Range AWD</span><span class="tabular">$52,990</span>
+              </button>
+              <button type="button" class="opt-row" data-trim="plaid" aria-pressed="true">
+                <span>Plaid Tri-Motor</span><span class="tabular">$64,990</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="opt-label">Exterior Finish</span>
+            <div class="paint-row" role="group" aria-label="Paint finish">
+              <button type="button" class="paint-btn" data-paint="0" aria-pressed="true">Pearl White</button>
+              <button type="button" class="paint-btn" data-paint="1500" aria-pressed="false">Stealth Grey (+$1,500)</button>
+              <button type="button" class="paint-btn" data-paint="2000" aria-pressed="false">Ultra Red (+$2,000)</button>
+            </div>
+          </div>
+
+          <div class="order-summary">
+            <div class="order-price-row tabular">
+              <span>Est. Purchase Price</span>
+              <strong id="estTotal">$64,990</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);" class="tabular">
+              <span>Est. 72-mo financing</span>
+              <span id="estMonthly">$903 / mo</span>
+            </div>
+            <button type="button" class="btn-primary" id="orderBtn">Order Now</button>
+            <div class="order-note" id="orderNote" role="status" aria-live="polite">Direct D2C configuration · Sample dataset</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="explain-band is-soft">
+      <div class="explain-grid">
+        <div class="explain-media">
+          <img src="./img/gen-ev-chassis-battery.jpg" alt="AI 생성 이미지 — Structural battery chassis and dual electric drive unit" />
+          <div class="explain-cap">AI 생성 이미지 · Structural skateboard pack &amp; thermal heat-pump loop</div>
+        </div>
+        <div class="explain-copy">
+          <h2>Structural Battery &amp; Octovalve Thermal Loop</h2>
+          <p>By integrating high-density cells directly into the lower chassis floor, front and rear mega-castings reduce structural part count while lowering the center of gravity for sharper cornering poise.</p>
+          <p class="tabular" style="font-weight:500;">250 kW Peak DC Supercharging · 320 km in 15 min</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-band">
+      <div class="explain-grid is-reversed">
+        <div class="explain-media">
+          <img src="./img/ev-cockpit-interior.jpg" alt="Minimalist 17-inch center touchscreen cockpit with uninterrupted sightline" />
+          <div class="explain-cap">Minimalist cockpit · Universal Sans UI unified across vehicle and app</div>
+        </div>
+        <div class="explain-copy">
+          <h2>Designed Around Zero Interface Clutter</h2>
+          <p>Air vents are concealed across the dash plane, tri-zone climate runs silently, and every drive setting—from regenerative braking to Dog Mode—updates wirelessly over the air.</p>
+          <p class="tabular" style="font-weight:500;">17-Inch Cinematic Display · 22-Speaker 960W Audio</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-band is-soft">
+      <div class="explain-grid">
+        <div class="explain-media">
+          <img src="./img/term-hardware-module.jpg" alt="Silicon carbide power electronics inverter and V4 Supercharger cabinet hardware" />
+          <div class="explain-cap">V4 Power Electronics · High-voltage silicon carbide inverter stack</div>
+        </div>
+        <div class="explain-copy">
+          <h2>V4 Supercharging &amp; Silicon Carbide Efficiency</h2>
+          <p>Liquid-cooled charge cables and bidirectional SiC inverters sustain high-amperage power delivery across extreme ambient temperatures without thermal throttling.</p>
+          <p class="tabular" style="font-weight:500;">50,000+ Global Superchargers · Plug &amp; Charge Ready</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="specTitle">
+      <h2 id="specTitle" style="margin:0;font-family:var(--font-display);font-size:26px;font-weight:500;">Vehicle Engineering Specifications (Sample dataset)</h2>
+      <table class="spec-table tabular" id="specTable"></table>
+    </section>
+  </main>
+
+  <footer class="ts-footer">
+    <div class="ts-footer-inner">
+      <span>Tesla © 2026 · Model Detail &amp; Configurator · Sample dataset · 예시 데이터</span>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;">
+        <a href="./gl-mob-tesla.html">Showroom</a>
+        <a href="./gl-mob-tesla-category.html">Vehicles</a>
+        <a href="./gl-mob-tesla-detail.html?item=model-s-plaid">Model Detail</a>
+        <a href="./gl-mob-tesla-company.html">Mission</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      const setDrawer = (open) => {
+        mobileDrawer.classList.toggle('open', open);
+        mobileDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      mobileMenuBtn.addEventListener('click', () => setDrawer(true));
+      mobileCloseBtn.addEventListener('click', () => setDrawer(false));
+
+      const MODELS = {
+        'model-s-plaid': {
+          name: 'Model S Plaid',
+          gallery: [
+            { src: './img/ev-studio-profile.jpg', alt: 'Tesla Model S Plaid studio side profile', cap: 'Model S Plaid · Studio Elevation' },
+            { src: './img/ev-cockpit-interior.jpg', alt: 'Minimalist electric vehicle cockpit interior', cap: '17-Inch Horizontal Touchscreen Cabin' },
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — Structural battery skateboard chassis', cap: 'AI 생성 이미지 · Tri-Motor Skateboard Architecture' }
+          ],
+          specs: [
+            ['Peak Power', '1,020 hp · Carbon-sleeved rotors'],
+            ['Drag Coefficient', '0.208 Cd'],
+            ['Supercharging Max', '250 kW (up to 320 km in 15 min)'],
+            ['Warranty', 'Basic Vehicle 4 yr / 80,000 km · Battery 8 yr / 240,000 km']
+          ]
+        },
+        'model-3-highland': {
+          name: 'Model 3 Long Range',
+          gallery: [
+            { src: './img/ev-cockpit-interior.jpg', alt: 'Acoustic cabin interior of Model 3', cap: 'Model 3 · 360° Acoustic Glass Cockpit' },
+            { src: './img/ev-studio-profile.jpg', alt: 'Aerodynamic sedan side profile', cap: 'Refined 0.219 Cd Exterior Profile' },
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — Dual motor electric chassis architecture', cap: 'AI 생성 이미지 · Dual Motor Skateboard Pack' }
+          ],
+          specs: [
+            ['Seating & Cargo', '5 Adults · 682 L total trunk + frunk'],
+            ['Drag Coefficient', '0.219 Cd'],
+            ['Supercharging Max', '250 kW DC'],
+            ['Connectivity', 'Dual wireless chargers · Rear 8-inch climate display']
+          ]
+        },
+        'cyber-chassis': {
+          name: '4680 Structural Battery Platform',
+          gallery: [
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — 4680 structural EV battery chassis', cap: 'AI 생성 이미지 · 4680 Structural Battery Floor' },
+            { src: './img/term-hardware-module.jpg', alt: 'SiC inverter and thermal valve hardware', cap: 'Silicon Carbide Inverter & Thermal Manifold' },
+            { src: './img/ev-studio-profile.jpg', alt: 'Vehicle silhouette over structural floor', cap: 'Integrated Underbody Mega-Casting' }
+          ],
+          specs: [
+            ['Cell Format', '4680 High-Density Tabless Cylindrical'],
+            ['Pack Structure', 'Structural floor · Front & rear mega-castings'],
+            ['Thermal System', 'Octovalve 8-way heat pump integration'],
+            ['Mass Reduction', '-10% pack-to-chassis mass ratio']
+          ]
+        },
+        'megapack-supercharger': {
+          name: 'V4 Supercharger & Megapack',
+          gallery: [
+            { src: './img/term-hardware-module.jpg', alt: 'V4 Supercharger power conversion hardware module', cap: 'V4 Liquid-Cooled Power Cabinet' },
+            { src: './img/term-datacenter-rack.jpg', alt: 'Grid balancing telemetry compute rack', cap: 'Autobidder Grid Load Telemetry' },
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — High-voltage battery charge interface', cap: 'AI 생성 이미지 · High-Amperage EV Charge Coupling' }
+          ],
+          specs: [
+            ['Peak Output', 'Up to 500 kW passenger EV / 3.9 MWh Megapack'],
+            ['Connector Standard', 'NACS & CCS liquid-cooled cable'],
+            ['Uptime Target', '99.95% global Supercharger availability'],
+            ['Grid Sync', 'Real-time solar & storage peak shaving']
+          ]
+        }
+      };
+
+      const TRIMS = {
+        rwd: { price: 42990, range: '435 km', top: '201 km/h', accel: '5.8 s' },
+        lr: { price: 52990, range: '610 km', top: '201 km/h', accel: '3.2 s' },
+        plaid: { price: 64990, range: '550 km', top: '322 km/h', accel: '2.1 s' }
+      };
+
+      const params = new URLSearchParams(window.location.search || '');
+      let curItem = MODELS[params.get('item')] ? params.get('item') : 'model-s-plaid';
+      let curThumb = 0;
+      let curTrim = 'plaid';
+      let paintAdd = 0;
+
+      function render() {
+        const m = MODELS[curItem];
+        const g = m.gallery[curThumb] || m.gallery[0];
+        const t = TRIMS[curTrim];
+        const total = t.price + paintAdd;
+        const monthly = Math.round(total / 72);
+
+        document.getElementById('crumbModel').textContent = m.name;
+        document.getElementById('modelTitle').textContent = m.name;
+        document.getElementById('telRange').textContent = t.range;
+        document.getElementById('telTop').textContent = t.top;
+        document.getElementById('telAccel').textContent = t.accel;
+        document.getElementById('estTotal').textContent = '$' + total.toLocaleString('en-US');
+        document.getElementById('estMonthly').textContent = '$' + monthly.toLocaleString('en-US') + ' / mo';
+
+        const heroImg = document.getElementById('heroImg');
+        heroImg.src = g.src;
+        heroImg.alt = g.alt;
+        document.getElementById('stageCap').textContent = `${g.cap} · Sample dataset · 예시 데이터`;
+        document.getElementById('stageCounter').textContent = `${curThumb + 1} / 3`;
+
+        m.gallery.forEach((item, idx) => {
+          const tImg = document.getElementById('thumb' + idx);
+          if (tImg) { tImg.src = item.src; tImg.alt = item.alt; }
+        });
+
+        document.querySelectorAll('.model-tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.item === curItem)));
+        document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.thumb) === curThumb)));
+        document.querySelectorAll('[data-trim]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.trim === curTrim)));
+        document.querySelectorAll('[data-paint]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.paint) === paintAdd)));
+
+        document.getElementById('specTable').innerHTML = `<tbody>${m.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody>`;
+      }
+
+      document.querySelectorAll('.model-tab').forEach((b) => b.addEventListener('click', () => { curItem = b.dataset.item; curThumb = 0; render(); }));
+      document.querySelectorAll('.thumb-btn').forEach((b) => b.addEventListener('click', () => { curThumb = Number(b.dataset.thumb); render(); }));
+      document.querySelectorAll('[data-trim]').forEach((b) => b.addEventListener('click', () => { curTrim = b.dataset.trim; render(); }));
+      document.querySelectorAll('[data-paint]').forEach((b) => b.addEventListener('click', () => { paintAdd = Number(b.dataset.paint); render(); }));
+      document.getElementById('orderBtn').addEventListener('click', () => {
+        const m = MODELS[curItem];
+        const total = document.getElementById('estTotal').textContent;
+        document.getElementById('orderNote').textContent = `Order configuration queued: ${m.name} (${total}) · Sample dataset`;
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

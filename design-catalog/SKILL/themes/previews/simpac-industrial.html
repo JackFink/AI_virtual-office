@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MONOLITH HEAVY — 하이엔드 인더스트리얼 (SIMPAC · DFY 벤치마크)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+  <title>SIMPAC — Synergy For Impact | B2B 프레스·자동화·소재</title>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #111317;
       --bg-subtle: #1A1E24;
@@ -19,6 +17,7 @@
       --primary: #E2E8F0;
       --primary-text: #111317;
       --safety: #C2410C;
+      --safety-text: #FB923C;
       --danger: #F87171;
     }
     html[data-mode="light"] {
@@ -31,9 +30,10 @@
       --primary: #1E293B;
       --primary-text: #FFFFFF;
       --safety: #C2410C;
+      --safety-text: #9A3412;
       --danger: #B91C1C;
     }
-    :root { --font-display: "Archivo", "Pretendard", sans-serif; --font-body: "Pretendard", sans-serif; }
+    :root { --font-display: "Archivo", "Pretendard Variable", "Pretendard", sans-serif; --font-body: "Pretendard Variable", "Pretendard", sans-serif; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
     img { display: block; max-width: 100%; }
@@ -73,22 +73,21 @@
       .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
     }
   </style>
-  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
 </head>
 <body>
   <div class="safety-bar">
-    <span>INDUSTRIAL PRECISION SYSTEM · SIMPAC (DFY®) AWWWARDS BENCHMARK</span>
-    <span>시안용 가상 B2B 중공업 엔터프라이즈 예시</span>
+    <span>SIMPAC · SYNERGY FOR IMPACT · PRESS &amp; ALLOY SYSTEM</span>
+    <span>시안용 B2B 중공업 엔터프라이즈 예시</span>
   </div>
   <header class="topbar">
     <div class="topbar-inner">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <a href="./simpac-industrial.html" class="logo">MONOLITH HEAVY</a>
-        <nav class="grp" aria-label="하이엔드 인더스트리얼 화면 이동">
-          <a href="./simpac-industrial.html" class="pill" aria-current="page">엔터프라이즈 홈</a>
-          <a href="./simpac-industrial-category.html" class="pill">사업부·설비 목록</a>
-          <a href="./simpac-industrial-detail.html?id=press-01" class="pill">설비·공정 상세</a>
-          <a href="./simpac-industrial-company.html" class="pill">기업 소개</a>
+        <a href="./simpac-industrial.html" class="logo">SIMPAC</a>
+        <nav class="grp" aria-label="SIMPAC 주요 화면 이동">
+          <a href="./simpac-industrial-company.html" class="pill">Company</a>
+          <a href="./simpac-industrial-category.html" class="pill">Business</a>
+          <a href="./simpac-industrial-detail.html?id=press-01" class="pill">Highlights</a>
+          <a href="./simpac-industrial.html" class="pill" aria-current="page">Simpac Story</a>
         </nav>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -106,41 +105,65 @@
     <div class="web-col">
       <section class="card hero-2col" aria-label="정밀 중공업 B2B 히어로">
         <div style="display:flex;flex-direction:column;gap:14px;">
-          <span style="display:inline-block;width:fit-content;padding:4px 10px;background:#C2410C;color:#FFFFFF;border-radius:2px;font-size:11px;font-weight:700;">SIMPLE &amp; COMPACT ENGINEERING</span>
-          <h1 style="font-family:var(--font-display);font-size:clamp(28px,3.4vw,42px);line-height:1.15;">무거운 B2B 제조 기술을 정밀 3D 메탈 비주얼로 시각화하다</h1>
-          <p style="color:var(--text-muted);">다크 건메탈(#111317)과 브러시드 스틸(#E2E8F0), 산업 안전 코퍼(#C2410C)로 구축한 SIMPAC(DFY®) B2B 리뉴얼 벤치마크입니다.</p>
+          <span style="display:inline-block;width:fit-content;padding:4px 10px;background:#C2410C;color:#FFFFFF;border-radius:2px;font-size:11px;font-weight:700;">SYNERGY FOR IMPACT</span>
+          <h1 style="font-family:var(--font-display);font-size:clamp(28px,3.4vw,42px);line-height:1.15;">Synergy For Impact — 프레스·자동화 라인·소재(합금철)의 통합 기술</h1>
+          <p style="color:var(--text-muted);">다크 건메탈(#111317)과 브러시드 스틸(#E2E8F0), 세이프티 코퍼(#C2410C)로 구축한 SIMPAC(심팩) 프레스·유압 프레스·서보 프레스·소재 통합 B2B 아키타입입니다.</p>
           <div class="grp" style="width:fit-content;">
-            <button type="button" class="pill div-btn" data-d="press" aria-pressed="true">서보 프레스</button>
-            <button type="button" class="pill div-btn" data-d="metal" aria-pressed="false">합금·자원 순환</button>
-            <button type="button" class="pill div-btn" data-d="auto" aria-pressed="false">스마트 자동화</button>
+            <button type="button" class="pill div-btn" data-d="press" aria-pressed="true">서보·유압 프레스</button>
+            <button type="button" class="pill div-btn" data-d="auto" aria-pressed="false">자동화 라인</button>
+            <button type="button" class="pill div-btn" data-d="metal" aria-pressed="false">소재(합금철)</button>
           </div>
           <p id="divDesc" style="font-size:13px;color:var(--text-muted);"></p>
           <a href="./simpac-industrial-detail.html?id=press-01" class="btn btn-primary" style="width:fit-content;">설비 엔지니어링 상세 ›</a>
         </div>
         <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;">
           <img src="./img/bench-simpac-steel.jpg" alt="AI 생성 — CNC 절삭 가공된 다크 건메탈과 브러시드 티타늄 원형 로터 3D 조형물" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
-          <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);background:var(--bg-base);border-top:1px solid var(--border);">정밀 메탈 순환 로터 3D 비주얼 (AI 생성 · 시안용 가상 설비)</figcaption>
+          <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);background:var(--bg-base);border-top:1px solid var(--border);">SIMPAC 정밀 메탈 순환 로터 3D 비주얼 (AI 생성 · 시안용 가상 설비)</figcaption>
         </figure>
       </section>
 
       <section class="grid-3col" aria-label="B2B 제조 디자인 요소">
         <article class="card"><strong style="font-family:var(--font-display);font-size:26px;">#111317</strong><p style="font-size:13px;color:var(--text-muted);margin-top:4px;">금속 가공 광택을 가장 선명히 살리는 다크 건메탈 바탕</p></article>
-        <article class="card"><strong style="font-family:var(--font-display);font-size:26px;">2,500 TON</strong><p style="font-size:13px;color:var(--text-muted);margin-top:4px;">자동차 차체 성형용 초대형 서보 프레스 규격(시안 예시)</p></article>
-        <article class="card"><strong style="font-family:var(--font-display);font-size:26px;">CIRCULARITY</strong><p style="font-size:13px;color:var(--text-muted);margin-top:4px;">금속 자원의 연속 순환을 상징하는 원형 3D 모티프</p></article>
+        <article class="card"><strong style="font-family:var(--font-display);font-size:26px;">2,500 TON</strong><p style="font-size:13px;color:var(--text-muted);margin-top:4px;">자동차 차체 성형용 유압·서보 프레스 규격(시안 예시)</p></article>
+        <article class="card"><strong style="font-family:var(--font-display);font-size:26px;">ALLOY &amp; LINE</strong><p style="font-size:13px;color:var(--text-muted);margin-top:4px;">프레스·자동화 라인·소재(합금철)의 수직 계열화</p></article>
+      </section>
+
+      <section class="grid-3col" aria-label="SIMPAC 핵심 인프라 비주얼">
+        <figure class="card" style="padding:0;overflow:hidden;">
+          <img src="./img/bench-simpac-steel.jpg" alt="SIMPAC 프레스 및 유압·서보 구동 메탈 구조물" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <figcaption style="padding:14px 16px;">
+            <span style="font-size:11px;font-weight:700;color:var(--safety-text);">01 · PRESS &amp; SERVO</span>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">기계·유압·서보 프레스 주구동부 정밀 가공 모듈</p>
+          </figcaption>
+        </figure>
+        <figure class="card" style="padding:0;overflow:hidden;">
+          <img src="./img/term-hardware-module.jpg" alt="SIMPAC 자동화 라인 서보 제어 모듈" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <figcaption style="padding:14px 16px;">
+            <span style="font-size:11px;font-weight:700;color:var(--safety-text);">02 · AUTOMATION LINE</span>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">고속 트랜스퍼 피더와 직결 서보 드라이브 제어기</p>
+          </figcaption>
+        </figure>
+        <figure class="card" style="padding:0;overflow:hidden;">
+          <img src="./img/term-control-room.jpg" alt="SIMPAC 스마트 팩토리 통합 관제실" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <figcaption style="padding:14px 16px;">
+            <span style="font-size:11px;font-weight:700;color:var(--safety-text);">03 · FERROALLOY &amp; NOC</span>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">합금철 공정 품질 및 프레스 부하 24시간 통합 관제</p>
+          </figcaption>
+        </figure>
       </section>
     </div>
 
     <aside class="mobile-shell" aria-label="모바일 B2B 브리프">
       <div style="padding:12px 16px;background:#C2410C;color:#FFFFFF;display:flex;justify-content:space-between;font-weight:700;">
-        <span>MONOLITH B2B</span>
-        <span>PRESS &amp; STEEL</span>
+        <span>SIMPAC B2B</span>
+        <span>PRESS &amp; ALLOY</span>
       </div>
       <img src="./img/bench-simpac-steel.jpg" alt="AI 생성 — 모바일 정밀 메탈 3D 렌더" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
         <span style="font-size:11px;color:var(--text-muted);">메탈 3D 스컬프처 (AI 생성)</span>
-        <strong style="font-size:17px;">스마트 서보 프레스 라인</strong>
-        <a href="./simpac-industrial-detail.html?id=press-01" class="btn btn-primary" style="width:100%;">설비 상세 보기</a>
-        <a href="./simpac-industrial-category.html" class="btn" style="width:100%;">사업부 목록 이동</a>
+        <strong style="font-size:17px;">Synergy For Impact · 서보 프레스</strong>
+        <a href="./simpac-industrial-detail.html?id=press-01" class="btn btn-primary" style="width:100%;">Highlights 상세 보기</a>
+        <a href="./simpac-industrial-category.html" class="btn" style="width:100%;">Business 목록 이동</a>
       </div>
     </aside>
   </main>
@@ -265,6 +288,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

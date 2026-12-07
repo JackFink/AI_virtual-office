@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제원 · 시승 상세 — 제네시스 (GENESIS Korea)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #000000;
+      --surface-1: #111111;
+      --surface-2: #1B1B1D;
+      --surface-ultimate: #252527;
+      --border: #3A3A3C;
+      --border-soft: #2A2A2D;
+      --ink: #F5F5F5;
+      --silver: #CECED0;
+      --ink-muted: #B7B7BA;
+      --ink-subtle: #929296;
+      --bronze: #AF6249;
+      --cta-bg: #CECED0;
+      --cta-ink: #111111;
+      --cta-hover: #FFFFFF;
+      --nav-bg: rgba(0, 0, 0, 0.86);
+      --font-head: "GenesisSansHeadKr", "Outfit", "Noto Sans KR", -apple-system, sans-serif;
+      --font-body: "GenesisSansTextKr", "Noto Sans KR", "Outfit", -apple-system, sans-serif;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --surface-1: #FAFAFB;
+      --surface-2: #F5F5F5;
+      --surface-ultimate: #EAEAEB;
+      --border: #CECED0;
+      --border-soft: #DCDCE0;
+      --ink: #111111;
+      --silver: #252527;
+      --ink-muted: #3A3A3C;
+      --ink-subtle: #535356;
+      --cta-bg: #111111;
+      --cta-ink: #FFFFFF;
+      --cta-hover: #252527;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background-color: var(--canvas); color: var(--ink);
+      font-family: var(--font-body); font-size: 14px; line-height: 1.55;
+      word-break: keep-all; -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    .gn-header {
+      position: sticky; top: 0; z-index: 40; height: 64px;
+      background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .gn-header-inner {
+      max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .gn-wordmark {
+      font-family: var(--font-head); font-size: 18px; font-weight: 500;
+      letter-spacing: 0.28em; text-transform: uppercase; flex-shrink: 0;
+    }
+    .gn-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .gn-nav::-webkit-scrollbar { display: none; }
+    .gn-nav a {
+      font-size: 13px; font-weight: 500; color: var(--ink-muted); letter-spacing: 0.04em;
+      min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center;
+      white-space: nowrap; border-bottom: 2px solid transparent;
+    }
+    .gn-nav a:hover { color: var(--ink); }
+    .gn-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--silver); }
+    .gn-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .gn-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 0 22px; border-radius: 0; font-size: 13.5px; font-weight: 500; letter-spacing: 0.04em;
+    }
+    .gn-btn-primary { background: var(--cta-bg); border: 1px solid var(--cta-bg); color: var(--cta-ink); }
+    .gn-btn-primary:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
+    .gn-btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+
+    .gn-wrap { max-width: 1280px; margin: 0 auto; padding: 28px 28px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .gn-crumb {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border-soft);
+      font-size: 12.5px; color: var(--ink-subtle);
+    }
+    .gn-crumb a:hover { color: var(--ink); }
+    .gn-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+    .gn-model-tab {
+      min-height: 44px; padding: 0 18px; border-radius: 2px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--ink-muted); font-size: 13px; font-weight: 500;
+    }
+    .gn-model-tab[aria-pressed="true"] {
+      background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-ink); font-weight: 600;
+    }
+
+    .gn-hero-grid {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 28px; align-items: start;
+    }
+    .gn-hero-grid > *, .gn-alt-row > * { min-width: 0; }
+    .gn-gallery-box {
+      background: var(--surface-1); border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+    }
+    .gn-gallery-main { position: relative; aspect-ratio: 16 / 10; background: #000000; border-bottom: 1px solid var(--border); }
+    .gn-gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .gn-gallery-cap {
+      padding: 10px 16px; font-size: 12px; color: var(--ink-subtle);
+      display: flex; justify-content: space-between; gap: 8px; background: var(--surface-2);
+    }
+    .gn-thumbs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      padding: 10px; background: var(--surface-1); border-top: 1px solid var(--border-soft);
+    }
+    .gn-thumb-btn {
+      padding: 0; border: 1px solid var(--border); border-radius: 2px; overflow: hidden;
+      background: var(--surface-2); min-height: 44px;
+    }
+    .gn-thumb-btn[aria-pressed="true"] { border: 2px solid var(--silver); }
+    .gn-thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .gn-panel {
+      background: var(--surface-ultimate); border: 1px solid var(--border); border-radius: 4px;
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .gn-eyebrow { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bronze); }
+    .gn-panel h1 { margin: 4px 0 6px; font-family: var(--font-head); font-size: 28px; font-weight: 300; line-height: 1.2; }
+    .gn-group-label {
+      font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink-subtle); margin-bottom: 8px; display: flex; justify-content: space-between;
+    }
+    .gn-swatch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .gn-swatch {
+      min-height: 48px; padding: 8px 12px; border-radius: 2px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      display: flex; align-items: center; gap: 10px; text-align: left; font-size: 12.5px;
+    }
+    .gn-swatch[aria-checked="true"] { border-color: var(--silver); background: var(--surface-1); }
+    .gn-chip { width: 16px; height: 16px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+    .gn-price-box {
+      padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .gn-price-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .gn-price-total { font-family: var(--font-head); font-size: 26px; font-weight: 400; }
+    .gn-feedback { font-size: 12px; color: var(--bronze); min-height: 18px; }
+
+    /* Alternating Sections */
+    .gn-alt-list { display: flex; flex-direction: column; gap: 24px; }
+    .gn-alt-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center;
+      background: var(--surface-1); border: 1px solid var(--border); border-radius: 4px; padding: 24px;
+    }
+    .gn-alt-row.is-rev .gn-alt-media { order: 2; }
+    .gn-alt-media { border: 1px solid var(--border); border-radius: 2px; overflow: hidden; background: #000000; }
+    .gn-alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .gn-alt-cap { padding: 8px 12px; font-size: 12px; color: var(--ink-subtle); background: var(--surface-2); border-top: 1px solid var(--border); }
+    .gn-alt-text h2 { margin: 6px 0 10px; font-family: var(--font-head); font-size: 22px; font-weight: 400; }
+    .gn-alt-text p { margin: 0 0 14px; color: var(--ink-muted); }
+    .gn-metric-tag {
+      display: inline-block; padding: 6px 12px; border-left: 2px solid var(--bronze);
+      background: var(--surface-2); font-size: 13px; font-weight: 500;
+    }
+
+    .gn-spec-section {
+      background: var(--surface-1); border: 1px solid var(--border); border-radius: 4px; padding: 24px;
+    }
+    .gn-spec-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .gn-spec-table th, .gn-spec-table td {
+      padding: 13px 16px; border-bottom: 1px solid var(--border-soft); text-align: left; font-size: 13.5px;
+    }
+    .gn-spec-table th { width: 210px; color: var(--ink-subtle); background: var(--surface-2); font-weight: 500; }
+
+    .gn-footer {
+      max-width: 1280px; margin: 0 auto; padding: 24px 28px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12px; color: var(--ink-subtle);
+    }
+    .gn-footer-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+    @media (max-width: 1024px) {
+      .gn-header { height: auto; }
+      .gn-header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 4px; }
+      .gn-nav { order: 3; width: 100%; border-top: 1px solid var(--border-soft); }
+      .gn-hero-grid, .gn-alt-row { grid-template-columns: 1fr; }
+      .gn-alt-row.is-rev .gn-alt-media { order: 0; }
+    }
+    @media (max-width: 680px) {
+      .gn-header-inner, .gn-wrap, .gn-footer { padding-left: 16px; padding-right: 16px; }
+      .gn-btn-outline.hide-sm { display: none; }
+      .gn-swatch-grid { grid-template-columns: 1fr; }
+      .gn-spec-table th { width: 120px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="gn-header">
+    <div class="gn-header-inner">
+      <a href="./kr-mob-genesis.html" class="gn-wordmark">GENESIS</a>
+      <nav class="gn-nav" aria-label="Genesis navigation">
+        <a href="./kr-mob-genesis.html">쇼룸</a>
+        <a href="./kr-mob-genesis-category.html">모델 라인업</a>
+        <a href="./kr-mob-genesis-detail.html?item=gv80" aria-current="page">제원·시승 상세</a>
+        <a href="./kr-mob-genesis-company.html">스페이스·브랜드</a>
+      </nav>
+      <div class="gn-actions">
+        <a href="./kr-mob-genesis-category.html" class="gn-btn gn-btn-outline hide-sm">전체 모델</a>
+        <a href="./kr-mob-genesis.html#configurator" class="gn-btn gn-btn-primary">내 차 만들기</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="gn-wrap">
+    <div class="gn-crumb">
+      <div>
+        <a href="./kr-mob-genesis.html">쇼룸</a> / <a href="./kr-mob-genesis-category.html">모델 라인업</a> / <strong id="crumbModel" style="color:var(--ink);">GV80 3.5T AWD BLACK</strong>
+      </div>
+      <span class="tabular">예시 데이터 · Sample dataset</span>
+    </div>
+
+    <div class="gn-switcher" role="group" aria-label="모델 선택">
+      <button type="button" class="gn-model-tab" data-item="gv80" aria-pressed="true">GV80 Black</button>
+      <button type="button" class="gn-model-tab" data-item="g90" aria-pressed="false">G90 LWB</button>
+      <button type="button" class="gn-model-tab" data-item="gv60" aria-pressed="false">GV60 Magma EV</button>
+      <button type="button" class="gn-model-tab" data-item="g80-ev" aria-pressed="false">Electrified G80</button>
+    </div>
+
+    <section class="gn-hero-grid" aria-label="모델 상세 갤러리 및 트림 견적">
+      <div class="gn-gallery-box">
+        <div class="gn-gallery-main">
+          <img id="heroImg" src="./img/ev-studio-profile.jpg" alt="제네시스 스튜디오 측면 프로파일" />
+        </div>
+        <div class="gn-gallery-cap">
+          <span id="heroCap">익스테리어 프로파일 · 세빌 실버</span>
+          <span class="tabular">BESPOKE STUDIO</span>
+        </div>
+        <div class="gn-thumbs" id="thumbStrip" role="group" aria-label="갤러리 썸네일"></div>
+      </div>
+
+      <aside class="gn-panel" aria-label="실시간 트림·내장 컨피규레이터">
+        <div>
+          <div class="gn-eyebrow" id="detailEyebrow">FLAGSHIP SUV · BLACK EDITION</div>
+          <h1 id="detailTitle">GV80 3.5T AWD BLACK</h1>
+          <p id="detailDesc" style="margin:0;color:var(--ink-muted);font-size:13.5px;"></p>
+        </div>
+
+        <div>
+          <div class="gn-group-label"><span>01 · Exterior Metallic</span><span class="tabular" id="paintAdd">+ ₩ 0</span></div>
+          <div class="gn-swatch-grid">
+            <button type="button" class="gn-swatch" data-paint="세빌 실버" data-price="0" aria-checked="true"><span class="gn-chip" style="background:#CECED0;"></span><span>세빌 실버</span></button>
+            <button type="button" class="gn-swatch" data-paint="비크 블랙" data-price="0" aria-checked="false"><span class="gn-chip" style="background:#141416;"></span><span>비크 블랙</span></button>
+            <button type="button" class="gn-swatch" data-paint="마칼루 그레이" data-price="700000" aria-checked="false"><span class="gn-chip" style="background:#535356;"></span><span>마칼루 그레이</span></button>
+            <button type="button" class="gn-swatch" data-paint="바르나 브라운" data-price="1100000" aria-checked="false"><span class="gn-chip" style="background:#7D4837;"></span><span>바르나 브라운</span></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="gn-group-label"><span>02 · Quilted Nappa &amp; Trim</span><span class="tabular" id="leatherAdd">+ ₩ 0</span></div>
+          <div class="gn-swatch-grid">
+            <button type="button" class="gn-swatch" data-leather="옵시디언 블랙" data-price="0" aria-checked="true"><span class="gn-chip" style="background:#1F1F22;"></span><span>옵시디언 블랙</span></button>
+            <button type="button" class="gn-swatch" data-leather="테라코타 브라운" data-price="1800000" aria-checked="false"><span class="gn-chip" style="background:#AF6249;"></span><span>테라코타 브라운</span></button>
+          </div>
+        </div>
+
+        <div class="gn-price-box">
+          <div class="gn-price-row">
+            <span style="font-size:11px;letter-spacing:0.12em;color:var(--ink-subtle);">ESTIMATED TOTAL</span>
+            <strong class="gn-price-total tabular" id="totalPrice">₩ 89,500,000</strong>
+          </div>
+          <button type="button" class="gn-btn gn-btn-primary" id="reserveDriveBtn" style="width:100%;">스페이스 시승 및 견적 저장</button>
+          <div class="gn-feedback tabular" id="driveFeedback">예시 데이터 · Sample dataset</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="gn-alt-list" id="altSections" aria-label="엔지니어링 및 비스포크 해설"></section>
+
+    <section class="gn-spec-section" aria-label="주요 제원표">
+      <div class="gn-eyebrow">TECHNICAL SPECIFICATION · TABULAR NUMERALS</div>
+      <h2 style="margin:4px 0 0;font-family:var(--font-head);font-size:22px;font-weight:400;" id="specHeading">GV80 3.5T AWD BLACK 제원 요약</h2>
+      <table class="gn-spec-table tabular">
+        <tbody id="specBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="gn-footer">
+    <span>GENESIS Korea · 제네시스 (Genesis) · 예시 데이터 · Sample dataset</span>
+    <nav class="gn-footer-links" aria-label="Footer Navigation">
+      <a href="./kr-mob-genesis.html">쇼룸</a>
+      <a href="./kr-mob-genesis-category.html">모델 라인업</a>
+      <a href="./kr-mob-genesis-detail.html?item=gv80">제원·시승 상세</a>
+      <a href="./kr-mob-genesis-company.html">스페이스·브랜드</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const DATA = {
+        gv80: {
+          eyebrow: 'FLAGSHIP SUV · BLACK EDITION',
+          title: 'GV80 3.5T AWD BLACK',
+          desc: '투라인 크레스트 그릴과 모노리스 블랙 프로파일, 프리뷰 전자제어 서스펜션이 결합된 제네시스 플래그십 SUV입니다.',
+          base: 89500000,
+          gallery: [
+            { src: './img/ev-studio-profile.jpg', alt: '제네시스 GV80 스튜디오 측면 프로파일', cap: '익스테리어 프로파일 · 모노리스 라인' },
+            { src: './img/ev-cockpit-interior.jpg', alt: '제네시스 나파 퀼팅 콕핏 인테리어', cap: '27인치 통합형 OLED & 나파 가죽 콕핏' },
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — 프리뷰 전자제어 서스펜션 및 차체 섀시 구조', cap: '차체 플랫폼 및 섀시 튜닝 (AI 생성 이미지)' }
+          ],
+          sections: [
+            { tag: '01 · ARCHITECTURE', title: '투라인 시그니처와 다크 크롬 조형미', desc: '보닛에서 테일게이트까지 끊김 없이 이어지는 파라볼릭 라인과 MLA 헤드램프가 어둠 속에서도 선명한 존재감을 드러냅니다.', metric: 'MLA Two-Line · Cd 0.31', src: './img/hero-showroom.jpg', alt: '다크 쇼룸 조명 아래 배치된 제네시스 플래그십 프로파일', cap: '제네시스 아키텍처 쇼룸 조형' },
+            { tag: '02 · BESPOKE CABIN', title: '여백의 미 · 27인치 OLED & 퀼팅 나파', desc: '오픈포어 블랙 애쉬 리얼 우드와 테라코타 브라운 나파 가죽이 운전자 중심의 정숙한 라운지를 형성합니다.', metric: '27" Panoramic OLED · B&O 18-Spk', src: './img/ev-cockpit-interior.jpg', alt: '제네시스 27인치 파노라믹 콕핏과 가죽 스티어링', cap: '인테리어 콕핏 & 어쿠스틱 패키지' },
+            { tag: '03 · CHASSIS & RIDE', title: '전방 노면 스캔 프리뷰 전자제어 서스펜션', desc: '전방 카메라가 과속방지턱과 노면 요철을 사전에 인식해 댐핑 감쇠력을 밀리초 단위로 최적화합니다.', metric: '380 PS · 54.0 kgf·m · e-LSD AWD', src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — 제네시스 섀시 및 액티브 서스펜션 구조', cap: '섀시 동력 전달 및 댐핑 제어 구조 (AI 생성 이미지)' }
+          ],
+          specs: [
+            ['파워트레인', 'V6 3.5 가솔린 트윈터보 · 8단 자동변속기'],
+            ['최고 출력 / 최대 토크', '380 PS / 54.0 kgf·m'],
+            ['전장 × 전폭 × 전고', '4,940 × 1,975 × 1,715 mm (휠베이스 2,955 mm)'],
+            ['구동 방식', '전자식 차동제한장치(e-LSD) 기반 상시 사륜구동']
+          ]
+        },
+        g90: {
+          eyebrow: 'CHAUFFEUR FLAGSHIP · LWB',
+          title: 'G90 Long Wheel Base',
+          desc: '48V 일렉트릭 슈퍼차저와 멀티 챔버 에어 서스펜션이 구현하는 쇼퍼 드리븐 최상위 플래그십 세단입니다.',
+          base: 138000000,
+          gallery: [
+            { src: './img/hero-showroom.jpg', alt: '제네시스 G90 롱휠베이스 쇼룸 외관', cap: 'G90 LWB 플래그십 쇼룸 뷰' },
+            { src: './img/ev-cockpit-interior.jpg', alt: '제네시스 G90 VIP 인테리어 라운지', cap: '뒷좌석 VIP 레그레스트 & 무드 큐레이터' },
+            { src: './img/ev-studio-profile.jpg', alt: '제네시스 G90 클램쉘 후드 프로파일', cap: '클램쉘 후드 & 5,465mm 롱휠베이스' }
+          ],
+          sections: [
+            { tag: '01 · SILENT POWER', title: '48V 일렉트릭 슈퍼차저 기반 즉각적 토크 응답', desc: '저회전 영역부터 전동 슈퍼차저가 과급을 보조해 V8 수준의 매끄러운 가속감을 정숙하게 구현합니다.', metric: '415 PS · 48V e-Supercharger', src: './img/hero-showroom.jpg', alt: '쇼룸 스튜디오 내 G90 실루엣', cap: '제네시스 플래그십 프로파일' },
+            { tag: '02 · CHAUFFEUR SUITE', title: '이지 클로즈 파워 도어 & 이그제큐티브 시트', desc: '버튼 하나로 여닫히는 전동 도어와 42도 리클라이닝 에르고 릴렉싱 시트가 이동 중 완벽한 휴식을 제공합니다.', metric: 'Wheelbase 3,370 mm · ANC-R', src: './img/ev-cockpit-interior.jpg', alt: '제네시스 G90 프리미엄 가죽 캐빈', cap: '쇼퍼 드리븐 세미아닐린 가죽 인테리어' },
+            { tag: '03 · AIR SUSPENSION', title: '능동형 후륜 조향(RWS) & 멀티 챔버 에어 서스펜션', desc: '저속 유턴 시 최대 4도 역위상 조향으로 대형 세단의 회전 반경을 준중형 수준으로 단축합니다.', metric: 'Rear Wheel Steer 4° · Multi-Air', src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — 멀티 챔버 에어 서스펜션과 후륜 조향 섀시', cap: '멀티 챔버 서스펜션 아키텍처 (AI 생성 이미지)' }
+          ],
+          specs: [
+            ['파워트레인', '3.5T 48V 일렉트릭 슈퍼차저 AWD'],
+            ['최고 출력 / 최대 토크', '415 PS / 56.0 kgf·m'],
+            ['전장 × 전폭 × 전고', '5,465 × 1,930 × 1,490 mm (휠베이스 3,370 mm)'],
+            ['서스펜션', '멀티 챔버 에어 서스펜션 · 능동형 후륜 조향']
+          ]
+        },
+        gv60: {
+          eyebrow: 'HIGH PERFORMANCE EV · MAGMA',
+          title: 'GV60 Magma EV',
+          desc: '800V 초급속 아키텍처와 듀얼 모터 부스트 모드가 선사하는 고성능 럭셔리 일렉트릭 크로스오버입니다.',
+          base: 96400000,
+          gallery: [
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — GV60 Magma 800V 배터리 및 듀얼 모터 섀시', cap: '800V E-GMP 듀얼 모터 플랫폼 (AI 생성 이미지)' },
+            { src: './img/ev-studio-profile.jpg', alt: '제네시스 EV 스튜디오 측면 실루엣', cap: '와이드 스탠스 에어로 프로파일' },
+            { src: './img/ev-cockpit-interior.jpg', alt: '크리스탈 스피어 및 버킷 콕핏 디테일', cap: '퍼포먼스 알칸타라 · 크리스탈 스피어' }
+          ],
+          sections: [
+            { tag: '01 · 800V PLATFORM', title: '18분 초급속 충전 & V2L 양방향 에너지', desc: '350kW 초급속 충전 시 18분 만에 10%에서 80%까지 충전되며, 배터리 프리컨디셔닝이 상시 최적화됩니다.', metric: '800V · 18 min (10→80%)', src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — 800V 고전압 배터리 아키텍처', cap: '800V E-GMP 고전압 배터리 팩 (AI 생성 이미지)' },
+            { tag: '02 · VIRTUAL GEAR SHIFT', title: '가상 변속(VGS) & e-액티브 사운드 디자인', desc: '모터 토크 제어를 통해 고성능 변속 충격과 전용 사운드를 재현해 직관적인 트랙 주행 감각을 전달합니다.', metric: '650 PS Boost · 0-100 3.4s', src: './img/ev-cockpit-interior.jpg', alt: '제네시스 EV 퍼포먼스 콕핏', cap: '스포츠 콕핏 및 부스트 스티어링 인터페이스' },
+            { tag: '03 · TOURING ENDURANCE', title: '가변형 전·후륜 토크 분배와 회생제동 캘리브레이션', desc: '드리프트 및 스포트 모드에서 후륜 구동 비중을 능동적으로 높여 와인딩 로드에서도 정교한 코너링을 발휘합니다.', metric: 'Dual Motor AWD · e-LSD', src: './img/gen-ev-adventure-suv.jpg', alt: 'AI 생성 이미지 — 퍼포먼스 EV 와인딩 주행 테스트', cap: '실차 섀시 주행 캘리브레이션 (AI 생성 이미지)' }
+          ],
+          specs: [
+            ['배터리 / 전압', '84.0 kWh 리튬이온 · 800V 멀티 급속 충전'],
+            ['시스템 합산 출력', '650 PS (부스트 모드 시 시안 예시)'],
+            ['초급속 충전 시간', '350kW 기준 10% → 80% 약 18분'],
+            ['특화 기능', 'VGS 가상 변속 · 드리프트 모드 · V2L 3.6kW']
+          ]
+        },
+        'g80-ev': {
+          eyebrow: 'EXECUTIVE ELECTRIFIED SEDAN',
+          title: 'Electrified G80',
+          desc: '94.5kWh 대용량 배터리와 확장된 2열 휠베이스로 정숙성과 주행거리를 동시에 끌어올린 전동화 세단입니다.',
+          base: 84900000,
+          gallery: [
+            { src: './img/ev-cockpit-interior.jpg', alt: 'Electrified G80 친환경 울 & 나파 가죽 캐빈', cap: '지속가능 울 패브릭 & 천연 염색 나파' },
+            { src: './img/ev-studio-profile.jpg', alt: 'Electrified G80 에어로다이내믹 프로파일', cap: 'G-매트릭스 클로즈드 그릴 프로파일' },
+            { src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — G80 전동화 바닥 배터리 통합 섀시', cap: '94.5kWh 저상 배터리 섀시 (AI 생성 이미지)' }
+          ],
+          sections: [
+            { tag: '01 · LONG RANGE', title: '94.5kWh 배터리와 1회 충전 475km 항속 거리', desc: '차체 하부 바닥을 매끈하게 설계한 언더플로어 커버와 저저항 휠로 고속도로 순항 효율을 높였습니다.', metric: '94.5 kWh · WLTP 475 km', src: './img/gen-ev-chassis-battery.jpg', alt: 'AI 생성 이미지 — 94.5kWh 저상형 배터리 팩', cap: '플랫 언더바디 배터리 팩 (AI 생성 이미지)' },
+            { tag: '02 · ACOUSTIC SILENCE', title: '이중 접합 차음 유리와 능동형 소음 제어', desc: '노면 소음의 역위상 음파를 실시간 송출해 도심과 고속 주행 모두에서 최상위 정숙성을 유지합니다.', metric: 'ANC-R · 57 dBA @ 100km/h', src: './img/ev-cockpit-interior.jpg', alt: 'Electrified G80 정숙 인테리어 콕핏', cap: '어쿠스틱 라미네이트 글라스 & 울 콕핏' },
+            { tag: '03 · SHOWROOM DELIVERY', title: '제네시스 스튜디오 프라이빗 핸드오버', desc: '전문 큐레이터가 차량 주요 전동화 기능과 충전 네트워크 이용 방법을 1:1로 안내합니다.', metric: '400V/800V Multi-Charging', src: './img/hero-showroom.jpg', alt: '제네시스 전동화 세단 프라이빗 딜리버리 라운지', cap: '제네시스 스튜디오 핸드오버 라운지' }
+          ],
+          specs: [
+            ['배터리 용량', '94.5 kWh 고전압 리튬이온 배터리'],
+            ['시스템 합산 출력', '370 PS (듀얼 모터 AWD)'],
+            ['1회 충전 주행거리', '복합 475 km (시안 예시)'],
+            ['2열 편의 사양', '전동 리클라이닝 시트 · 이지 클로즈 도어']
+          ]
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search || '');
+      let curId = DATA[params.get('item')] ? params.get('item') : 'gv80';
+      let thumbIdx = 0;
+      let paintPrice = 0;
+      let paintName = '세빌 실버';
+      let leatherPrice = 0;
+      let leatherName = '옵시디언 블랙';
+
+      function render() {
+        const d = DATA[curId];
+        const g = d.gallery[thumbIdx] || d.gallery[0];
+        document.getElementById('crumbModel').textContent = d.title;
+        document.getElementById('detailEyebrow').textContent = d.eyebrow;
+        document.getElementById('detailTitle').textContent = d.title;
+        document.getElementById('detailDesc').textContent = d.desc;
+        document.getElementById('specHeading').textContent = `${d.title} 제원 요약`;
+
+        const heroImg = document.getElementById('heroImg');
+        heroImg.src = g.src;
+        heroImg.alt = g.alt;
+        document.getElementById('heroCap').textContent = g.cap;
+
+        document.querySelectorAll('[data-item]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.item === curId));
+        });
+
+        const thumbStrip = document.getElementById('thumbStrip');
+        thumbStrip.innerHTML = d.gallery.map((item, idx) => `
+          <button type="button" class="gn-thumb-btn" data-idx="${idx}" aria-pressed="${idx === thumbIdx}" aria-label="갤러리 ${idx + 1}: ${item.cap}">
+            <img src="${item.src}" alt="${item.alt}" />
+          </button>
+        `).join('');
+        thumbStrip.querySelectorAll('.gn-thumb-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            thumbIdx = Number(btn.dataset.idx);
+            render();
+          });
+        });
+
+        document.getElementById('paintAdd').textContent = `+ ₩ ${paintPrice.toLocaleString('ko-KR')}`;
+        document.getElementById('leatherAdd').textContent = `+ ₩ ${leatherPrice.toLocaleString('ko-KR')}`;
+        const total = d.base + paintPrice + leatherPrice;
+        document.getElementById('totalPrice').textContent = `₩ ${total.toLocaleString('ko-KR')}`;
+
+        document.getElementById('altSections').innerHTML = d.sections.map((s, idx) => `
+          <article class="gn-alt-row${idx % 2 === 1 ? ' is-rev' : ''}">
+            <div class="gn-alt-media">
+              <img src="${s.src}" alt="${s.alt}" loading="lazy" />
+              <div class="gn-alt-cap">${s.cap}</div>
+            </div>
+            <div class="gn-alt-text">
+              <div class="gn-eyebrow">${s.tag}</div>
+              <h2>${s.title}</h2>
+              <p>${s.desc}</p>
+              <div class="gn-metric-tag tabular">${s.metric}</div>
+            </div>
+          </article>
+        `).join('');
+
+        document.getElementById('specBody').innerHTML = d.specs.map(([k, v]) => `
+          <tr><th scope="row">${k}</th><td>${v}</td></tr>
+        `).join('');
+
+        rewriteLinks(root.getAttribute('data-mode') || 'dark');
+      }
+
+      document.querySelectorAll('[data-item]').forEach((b) => {
+        b.addEventListener('click', () => {
+          curId = b.dataset.item;
+          thumbIdx = 0;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-paint]').forEach((b) => {
+        b.addEventListener('click', () => {
+          paintName = b.dataset.paint;
+          paintPrice = Number(b.dataset.price);
+          document.querySelectorAll('[data-paint]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-leather]').forEach((b) => {
+        b.addEventListener('click', () => {
+          leatherName = b.dataset.leather;
+          leatherPrice = Number(b.dataset.price);
+          document.querySelectorAll('[data-leather]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+          render();
+        });
+      });
+
+      document.getElementById('reserveDriveBtn').addEventListener('click', () => {
+        const d = DATA[curId];
+        const total = (d.base + paintPrice + leatherPrice).toLocaleString('ko-KR');
+        document.getElementById('driveFeedback').textContent =
+          `예시 시뮬레이션: ${d.title} (${paintName} · ${leatherName}) · ₩ ${total} 시승 신청 접수됨`;
+      });
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

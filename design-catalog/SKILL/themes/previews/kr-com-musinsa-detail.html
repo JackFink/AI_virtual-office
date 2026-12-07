@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>무신사 (MUSINSA) — 상품 상세 &amp; 실측 핏 가이드</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FAFAFA;
+      --concrete: #F5F5F5;
+      --tile: #EBEBEB;
+      --card: #FFFFFF;
+      --ink: #111111;
+      --ink-sub: #2A2A2A;
+      --muted: #5E646A;
+      --muted-soft: #8A8A8A;
+      --border: #E4E4E4;
+      --border-strong: #E0E0E0;
+      --cobalt: #245EFF;
+      --cobalt-bright: #3A6EFF;
+      --drop-red: #F31110;
+      --drop-red-text: #D10B0A;
+      --amber: #FA9200;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0E0F12;
+      --concrete: #17181D;
+      --tile: #22242C;
+      --card: #17181D;
+      --ink: #F5F5F7;
+      --ink-sub: #D4D6DC;
+      --muted: #9CA3AF;
+      --muted-soft: #717682;
+      --border: #2A2D36;
+      --border-strong: #343844;
+      --cobalt: #3A6EFF;
+      --cobalt-bright: #5B87FF;
+      --drop-red: #F73C3B;
+      --drop-red-text: #FF6B6A;
+      --amber: #FA9200;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, button, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .ms-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--border);
+    }
+    .ms-header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ms-brand-wrap { display: flex; align-items: center; gap: 24px; min-width: 0; }
+    .ms-logo { font-size: 18px; font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+    .ms-logo-box { width: 22px; height: 22px; border-radius: 4px; background: var(--ink); color: var(--canvas); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
+    .ms-nav { display: flex; align-items: center; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+    .ms-nav::-webkit-scrollbar { display: none; }
+    .ms-nav-link { min-height: 44px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+    .ms-nav-link[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .ms-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .ms-sample-badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; background: var(--tile); color: var(--muted); white-space: nowrap; }
+    .ms-bag-btn { min-height: 44px; padding: 0 14px; border-radius: 4px; background: var(--concrete); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .ms-bag-count { background: var(--cobalt); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 100px; }
+
+    .ms-main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .ms-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 2-Col Visual Hero & Buybox */
+    .ms-pdp-hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .ms-gallery-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ms-gallery-main {
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--tile);
+    }
+    .ms-gallery-main img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+    }
+    .ms-gallery-cap {
+      padding: 10px 14px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ms-thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ms-thumb-btn {
+      padding: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--tile);
+      min-height: 44px;
+    }
+    .ms-thumb-btn.is-active {
+      border-color: var(--cobalt);
+    }
+    .ms-thumb-btn img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .ms-buybox {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+    .ms-tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ms-tag-rank { background: #111111; color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 2px; }
+    .ms-tag-drop { background: var(--drop-red); color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 2px; }
+    .ms-tag-cobalt { background: rgba(36, 94, 255, 0.12); color: var(--cobalt); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 2px; }
+
+    .ms-buybox h1 {
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.28;
+    }
+    .ms-price-box {
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ms-pct { color: var(--drop-red-text); font-size: 22px; font-weight: 800; }
+    .ms-final { font-size: 26px; font-weight: 800; }
+    .ms-orig { font-size: 14px; color: var(--muted-soft); text-decoration: line-through; }
+
+    .ms-opt-label { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 8px; display: block; }
+    .ms-opt-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ms-opt-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--concrete);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ms-opt-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+      border-color: var(--ink);
+    }
+
+    .ms-qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--concrete);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .ms-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); background: var(--card); border-radius: 4px; }
+    .ms-stepper button { width: 40px; height: 40px; font-size: 16px; font-weight: 700; }
+    .ms-stepper span { min-width: 36px; text-align: center; font-weight: 700; }
+
+    .ms-cta-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+    .ms-btn-bag { min-height: 48px; border-radius: 4px; border: 1px solid var(--ink); font-size: 14px; font-weight: 700; background: var(--card); }
+    .ms-btn-buy { min-height: 48px; border-radius: 4px; background: var(--cobalt); color: #FFFFFF; font-size: 14px; font-weight: 700; }
+    .ms-toast { font-size: 12px; font-weight: 700; color: var(--cobalt); min-height: 18px; }
+
+    /* 3 Alternating Visual + Detailed Fit/Material Blocks */
+    .ms-alt-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .ms-alt-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .ms-alt-block.is-rev .ms-alt-media { order: 2; }
+    .ms-alt-media {
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--tile);
+    }
+    .ms-alt-media img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .ms-alt-cap {
+      padding: 8px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--concrete);
+      border-top: 1px solid var(--border);
+    }
+    .ms-alt-copy { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .ms-alt-copy h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .ms-alt-copy p { font-size: 14px; color: var(--ink-sub); line-height: 1.65; }
+    .ms-spec-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .ms-spec-chip { font-size: 12px; padding: 4px 10px; border-radius: 100px; background: var(--concrete); border: 1px solid var(--border); font-weight: 600; }
+
+    /* Spec Table */
+    .ms-spec-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .ms-spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      margin-top: 12px;
+    }
+    .ms-spec-table th, .ms-spec-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 13px;
+    }
+    .ms-spec-table th {
+      background: var(--concrete);
+      color: var(--muted);
+      font-weight: 700;
+      width: 160px;
+    }
+
+    .ms-footer {
+      border-top: 1px solid var(--border);
+      background: var(--concrete);
+      padding: 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ms-footer-inner { max-width: 1360px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .ms-pdp-hero, .ms-alt-block { grid-template-columns: 1fr; }
+      .ms-alt-block.is-rev .ms-alt-media { order: 0; }
+    }
+    @media (max-width: 680px) {
+      .ms-header-inner, .ms-main { padding-left: 16px; padding-right: 16px; }
+      .ms-header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 6px; gap: 8px; }
+      .ms-brand-wrap { flex-wrap: wrap; gap: 8px; width: 100%; justify-content: space-between; }
+      .ms-nav { width: 100%; gap: 14px; order: 3; border-top: 1px solid var(--border); }
+      .ms-sample-badge { display: none; }
+      .ms-buybox, .ms-alt-block { padding: 18px; }
+      .ms-cta-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ms-header">
+    <div class="ms-header-inner">
+      <div class="ms-brand-wrap">
+        <a href="./kr-com-musinsa.html" class="ms-logo">
+          <span class="ms-logo-box">M</span>
+          <span>무신사 (MUSINSA)</span>
+        </a>
+        <nav class="ms-nav" aria-label="주요 페이지 이동">
+          <a href="./kr-com-musinsa.html" class="ms-nav-link">홈 · 쇼룸</a>
+          <a href="./kr-com-musinsa-category.html" class="ms-nav-link">실시간 랭킹</a>
+          <a href="./kr-com-musinsa-detail.html?item=m1" class="ms-nav-link" aria-current="page">상품 상세</a>
+          <a href="./kr-com-musinsa-company.html" class="ms-nav-link">브랜드 소개</a>
+        </nav>
+      </div>
+      <div class="ms-header-actions">
+        <span class="ms-sample-badge">예시 데이터 · Sample dataset</span>
+        <a href="./kr-com-musinsa-category.html" class="ms-bag-btn">
+          <span>쇼핑백</span>
+          <span class="ms-bag-count tabular" id="bagCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ms-main">
+    <nav class="ms-breadcrumb" aria-label="브레드크럼">
+      <a href="./kr-com-musinsa.html">무신사 홈</a>
+      <span>/</span>
+      <a href="./kr-com-musinsa-category.html">실시간 랭킹</a>
+      <span>/</span>
+      <strong id="crumbCat" style="color:var(--ink);">아우터</strong>
+      <span>/</span>
+      <span id="crumbTitle">헤비 울 발마칸 오버코트 (차콜)</span>
+    </nav>
+
+    <section class="ms-pdp-hero" aria-label="상품 갤러리 및 구매 옵션">
+      <div class="ms-gallery-box">
+        <figure class="ms-gallery-main">
+          <img id="mainImg" src="./img/gen-fashion-lookbook.jpg" alt="AI 생성 이미지 — 헤비 울 발마칸 오버코트 스튜디오 화보" />
+          <figcaption class="ms-gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · 시즌 스냅 화보 컷 (01/03)</span>
+            <span class="tabular">4 : 5</span>
+          </figcaption>
+        </figure>
+        <div class="ms-thumb-grid" id="thumbGrid" role="group" aria-label="상품 썸네일 3종"></div>
+      </div>
+
+      <div class="ms-buybox">
+        <div class="ms-tag-row">
+          <span class="ms-tag-rank tabular" id="itemRank">랭킹 01위</span>
+          <span class="ms-tag-drop" id="itemBadge">단독</span>
+          <span class="ms-tag-cobalt">무신사 스탠다드 퀄리티 검수</span>
+        </div>
+
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--cobalt);margin-bottom:4px;" id="itemBrand">ATELIER NOIR</div>
+          <h1 id="itemTitle">헤비 울 발마칸 오버코트 (차콜)</h1>
+          <p style="font-size:13px;color:var(--muted);margin-top:6px;" id="itemSub">예시 데이터 · 920g 이중직 버진 울과 레글런 숄더 패턴으로 자연스럽게 떨어지는 오버사이즈 실루엣</p>
+        </div>
+
+        <div class="ms-price-box">
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span class="ms-pct tabular" id="itemPct">25%</span>
+            <span class="ms-final tabular" id="itemPrice">₩219,000</span>
+            <span class="ms-orig tabular" id="itemOrig">₩292,000</span>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--muted);" id="itemRating">★ 4.9 (1,840개 후기)</span>
+        </div>
+
+        <div>
+          <span class="ms-opt-label">1. 사이즈 선택 (Size)</span>
+          <div class="ms-opt-pills" id="sizePills" role="group" aria-label="사이즈 선택"></div>
+        </div>
+
+        <div>
+          <span class="ms-opt-label">2. 핏 · 컬러 옵션</span>
+          <div class="ms-opt-pills" id="fitPills" role="group" aria-label="컬러 옵션">
+            <button type="button" class="ms-opt-btn" data-fit="차콜 블랙" aria-pressed="true">차콜 블랙</button>
+            <button type="button" class="ms-opt-btn" data-fit="콘크리트 그레이" aria-pressed="false">콘크리트 그레이</button>
+          </div>
+        </div>
+
+        <div class="ms-qty-row">
+          <div class="ms-stepper" aria-label="수량 조절">
+            <button type="button" id="qtyMinus" aria-label="수량 감소">-</button>
+            <span class="tabular" id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="수량 증가">+</button>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--muted);">총 상품 금액 (무료배송)</div>
+            <strong class="tabular" style="font-size:20px;" id="totalPrice">₩219,000</strong>
+          </div>
+        </div>
+
+        <div class="ms-cta-grid">
+          <button type="button" class="ms-btn-bag" id="addBagBtn">쇼핑백 담기</button>
+          <button type="button" class="ms-btn-buy" id="buyNowBtn">바로 구매하기</button>
+        </div>
+        <div class="ms-toast" id="pdpToast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 3 Alternating Visual + Detailed Fit / Material Explanation -->
+    <section class="ms-alt-section" aria-label="소재·봉제·착장 상세 설명">
+      <article class="ms-alt-block">
+        <figure class="ms-alt-media">
+          <img src="./img/gen-fashion-lookbook.jpg" alt="AI 생성 이미지 — 헤비 울 발마칸 코트의 레글런 숄더 드레이프 실루엣" />
+          <figcaption class="ms-alt-cap">AI 생성 이미지 · 01. 스튜디오 착장 및 실루엣 분석 (예시 데이터)</figcaption>
+        </figure>
+        <div class="ms-alt-copy">
+          <span style="font-size:11px;font-weight:700;color:var(--cobalt);">01 · SILHOUETTE &amp; FIT</span>
+          <h2>178cm 기준 종아리를 덮는 입체 레글런 핏</h2>
+          <p>두꺼운 니트나 후드 스웨트셔츠 위에 레이어드해도 암홀 끼임이 없도록 2피스 레글런 슬리브 패턴으로 설계했습니다. 걸을 때 A라인으로 여유롭게 퍼지는 밑단 실루엣이 모노크롬 스타일링의 완성도를 높입니다.</p>
+          <div class="ms-spec-chips tabular">
+            <span class="ms-spec-chip">모델 178cm / L 착용</span>
+            <span class="ms-spec-chip">세미 오버핏</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="ms-alt-block is-rev">
+        <figure class="ms-alt-media">
+          <img src="./img/gen-technical-outerwear-detail.jpg" alt="AI 생성 이미지 — 고밀도 원단 직조와 심실링 방풍 봉제 마감 디테일" />
+          <figcaption class="ms-alt-cap">AI 생성 이미지 · 02. 원단 밀도 및 봉제 테크닉 상세 (예시 데이터)</figcaption>
+        </figure>
+        <div class="ms-alt-copy">
+          <span style="font-size:11px;font-weight:700;color:var(--cobalt);">02 · TEXTILE &amp; CONSTRUCTION</span>
+          <h2>이중직 멜튼 가공 &amp; 히든 플래킷 방풍 설계</h2>
+          <p>고밀도 직조 후 2차 축융 가공을 거쳐 바람을 막아주며, 단추가 겉으로 드러나지 않는 히든 비죠(Placket) 마감과 소뿔 천연 버튼으로 정갈한 미니멀 외관을 유지합니다.</p>
+          <div class="ms-spec-chips tabular">
+            <span class="ms-spec-chip">920g/yd 이중직</span>
+            <span class="ms-spec-chip">안감 벰버그 큐프라</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="ms-alt-block">
+        <figure class="ms-alt-media">
+          <img src="./img/hero-showroom.jpg" alt="성수 무신사 플래그십 쇼룸에 전시된 아우터 및 스니커즈 라인업" />
+          <figcaption class="ms-alt-cap">03. 성수 플래그십 쇼룸 실착 및 오프라인 픽업 안내 (예시 데이터)</figcaption>
+        </figure>
+        <div class="ms-alt-copy">
+          <span style="font-size:11px;font-weight:700;color:var(--cobalt);">03 · SHOWROOM STYLING</span>
+          <h2>성수 쇼룸 실착 및 당일 픽업 매칭 서비스</h2>
+          <p>모노 톤 스니커즈와 매치했을 때 가장 균형 잡힌 기장 비율을 성수 플래그십 쇼룸 피팅룸에서 직접 비교할 수 있으며, 앱 주문 후 매장 픽업 시 추가 적립 혜택을 제공합니다.</p>
+          <div class="ms-spec-chips tabular">
+            <span class="ms-spec-chip">성수 쇼룸 시착 가능</span>
+            <span class="ms-spec-chip">무료 반품/교환 1회</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="ms-spec-panel" aria-label="실측 사이즈 스펙표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:18px;font-weight:800;">실측 사이즈 스펙표 (cm · 단면 기준)</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="ms-spec-table tabular">
+        <thead>
+          <tr>
+            <th>사이즈</th>
+            <th>총장</th>
+            <th>가슴단면</th>
+            <th>소매길이 (화장)</th>
+            <th>권장 신장</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>M (95)</th><td>114.0</td><td>61.5</td><td>86.0</td><td>168 ~ 175 cm</td></tr>
+          <tr><th>L (100)</th><td>117.0</td><td>64.0</td><td>88.5</td><td>175 ~ 181 cm</td></tr>
+          <tr><th>XL (105)</th><td>120.0</td><td>66.5</td><td>91.0</td><td>181 ~ 188 cm</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ms-footer">
+    <div class="ms-footer-inner">
+      <span>무신사 (MUSINSA) · 상품 상세 &amp; 실측 가이드 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">KRW (₩) · Pretendard</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var CATALOG = {
+        m1: {
+          cat: '아우터', rank: '랭킹 01위', badge: '단독', brand: 'ATELIER NOIR',
+          title: '헤비 울 발마칸 오버코트 (차콜)',
+          sub: '예시 데이터 · 920g 이중직 버진 울과 레글런 숄더 패턴으로 자연스럽게 떨어지는 오버사이즈 실루엣',
+          pct: 25, price: 219000, orig: 292000, rating: '★ 4.9 (1,840개 후기)',
+          sizes: ['M (95)', 'L (100)', 'XL (105)'],
+          thumbs: [
+            { img: './img/gen-fashion-lookbook.jpg', alt: 'AI 생성 이미지 — 헤비 울 발마칸 오버코트 스튜디오 화보', cap: 'AI 생성 이미지 · 시즌 스냅 화보 컷 (01/03)' },
+            { img: './img/gen-technical-outerwear-detail.jpg', alt: 'AI 생성 이미지 — 고밀도 울 직조 및 히든 봉제 디테일', cap: 'AI 생성 이미지 · 봉제 및 원단 클로즈업 (02/03)' },
+            { img: './img/hero-showroom.jpg', alt: '성수 쇼룸 행어에 디스플레이된 아우터 실물 뷰', cap: '성수 플래그십 쇼룸 실물 컷 (03/03)' }
+          ]
+        },
+        m2: {
+          cat: '스니커즈', rank: '랭킹 02위', badge: 'LIVE DROP', brand: 'KINETIC LAB',
+          title: '스컬프처 메쉬 러너 V3 (모노 그레이)',
+          sub: '예시 데이터 · 입체 몰딩 TPU 케이지와 듀얼 덴시티 쿠셔닝 미드솔을 결합한 스컬프처 러너',
+          pct: 15, price: 189000, orig: 222000, rating: '★ 4.8 (920개 후기)',
+          sizes: ['260mm', '270mm', '280mm'],
+          thumbs: [
+            { img: './img/gen-sneaker-sculptural.jpg', alt: 'AI 생성 이미지 — 조각적인 모노크롬 메쉬 러닝 스니커즈', cap: 'AI 생성 이미지 · 스컬프처 러너 측면 컷 (01/03)' },
+            { img: './img/hero-showroom.jpg', alt: '성수 쇼룸 스니커즈 아카이브 존 전시 뷰', cap: '성수 쇼룸 전시 뷰 (02/03)' },
+            { img: './img/gen-fashion-lookbook.jpg', alt: 'AI 생성 이미지 — 와이드 팬츠와 매치한 스니커즈 룩북', cap: 'AI 생성 이미지 · 스냅 코디 매치 (03/03)' }
+          ]
+        },
+        m3: {
+          cat: '테크니컬', rank: '랭킹 03위', badge: '단독', brand: 'ARC SHELL LAB',
+          title: '3레이어 심실링 고어 쉘 테크 파카',
+          sub: '예시 데이터 · 내수압 20,000mm 투습 멤브레인과 방수 지퍼를 적용한 어반 테크니컬 쉘',
+          pct: 20, price: 264000, orig: 330000, rating: '★ 4.9 (685개 후기)',
+          sizes: ['S (90)', 'M (95)', 'L (100)', 'XL (105)'],
+          thumbs: [
+            { img: './img/gen-technical-outerwear-detail.jpg', alt: 'AI 생성 이미지 — 심실링 방수 테이프와 매트 지퍼 디테일', cap: 'AI 생성 이미지 · 심실링 디테일 컷 (01/03)' },
+            { img: './img/gen-fashion-lookbook.jpg', alt: 'AI 생성 이미지 — 테크니컬 쉘 파카 착장 룩북', cap: 'AI 생성 이미지 · 아웃핏 룩북 (02/03)' },
+            { img: './img/hero-showroom.jpg', alt: '성수 쇼룸 테크니컬 섹션 디스플레이', cap: '쇼룸 아카이브 디스플레이 (03/03)' }
+          ]
+        }
+      };
+
+      var qItem = (new URLSearchParams(window.location.search).get('item') || 'm1').toLowerCase();
+      var item = CATALOG[qItem] || CATALOG.m1;
+
+      document.getElementById('crumbCat').textContent = item.cat;
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('itemRank').textContent = item.rank;
+      document.getElementById('itemBadge').textContent = item.badge;
+      document.getElementById('itemBrand').textContent = item.brand;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemSub').textContent = item.sub;
+      document.getElementById('itemPct').textContent = item.pct + '%';
+      document.getElementById('itemPrice').textContent = '₩' + item.price.toLocaleString('en-US');
+      document.getElementById('itemOrig').textContent = '₩' + item.orig.toLocaleString('en-US');
+      document.getElementById('itemRating').textContent = item.rating;
+
+      var mainImg = document.getElementById('mainImg');
+      var mainCap = document.getElementById('mainCap');
+      var thumbGrid = document.getElementById('thumbGrid');
+
+      function setThumb(idx) {
+        var t = item.thumbs[idx] || item.thumbs[0];
+        mainImg.src = t.img;
+        mainImg.alt = t.alt;
+        mainCap.textContent = t.cap;
+        thumbGrid.querySelectorAll('.ms-thumb-btn').forEach(function (b, i) {
+          b.classList.toggle('is-active', i === idx);
+        });
+      }
+
+      thumbGrid.innerHTML = item.thumbs.map(function (t, i) {
+        return '<button type="button" class="ms-thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-tidx="' + i + '" aria-label="이미지 ' + (i + 1) + ' 선택">' +
+          '<img src="' + t.img + '" alt="' + t.alt + '" />' +
+        '</button>';
+      }).join('');
+      thumbGrid.querySelectorAll('[data-tidx]').forEach(function (b) {
+        b.addEventListener('click', function () { setThumb(Number(b.dataset.tidx)); });
+      });
+      setThumb(0);
+
+      var selectedSize = item.sizes[1] || item.sizes[0];
+      var selectedFit = '차콜 블랙';
+      var qty = 1;
+      var bagTotal = 0;
+
+      var sizePills = document.getElementById('sizePills');
+      sizePills.innerHTML = item.sizes.map(function (sz) {
+        return '<button type="button" class="ms-opt-btn" data-sz="' + sz + '" aria-pressed="' + String(sz === selectedSize) + '">' + sz + '</button>';
+      }).join('');
+      sizePills.querySelectorAll('[data-sz]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selectedSize = b.dataset.sz;
+          sizePills.querySelectorAll('[data-sz]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+      });
+
+      document.querySelectorAll('[data-fit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selectedFit = b.dataset.fit;
+          document.querySelectorAll('[data-fit]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+      });
+
+      function updateTotal() {
+        document.getElementById('qtyVal').textContent = String(qty);
+        document.getElementById('totalPrice').textContent = '₩' + (item.price * qty).toLocaleString('en-US');
+      }
+
+      document.getElementById('qtyMinus').addEventListener('click', function () {
+        if (qty > 1) { qty -= 1; updateTotal(); }
+      });
+      document.getElementById('qtyPlus').addEventListener('click', function () {
+        if (qty < 10) { qty += 1; updateTotal(); }
+      });
+
+      function pushBag(msg) {
+        bagTotal += qty;
+        document.getElementById('bagCount').textContent = String(bagTotal);
+        document.getElementById('pdpToast').textContent = msg + ' (' + selectedSize + ' · ' + selectedFit + ' · ' + qty + '개)';
+      }
+
+      document.getElementById('addBagBtn').addEventListener('click', function () { pushBag('쇼핑백에 상품이 담겼습니다'); });
+      document.getElementById('buyNowBtn').addEventListener('click', function () { pushBag('바로 구매 주문서를 생성했습니다 (예시)'); });
+      updateTotal();
+
+      function syncModeLinks() {
+        var root = document.documentElement;
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

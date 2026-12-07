@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coinbase — Institutional Digital Asset Markets (Theme Preview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0052ff;
+      --primary-active: #003ecc;
+      --ink: #0a0b0d;
+      --body: #5b616e;
+      --muted: #7c828a;
+      --canvas: #ffffff;
+      --surface-soft: #f7f7f7;
+      --surface-strong: #eef0f3;
+      --hairline: #dee1e6;
+      --surface-dark: #0a0b0d;
+      --surface-dark-elevated: #16181c;
+      --on-dark: #ffffff;
+      --on-dark-soft: #a8acb3;
+      --up: #05b169;
+      --down: #cf202f;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0a0b0d;
+      --ink: #ffffff;
+      --body: #b8bdc7;
+      --muted: #8b919c;
+      --surface-soft: #121418;
+      --surface-strong: #1b1e24;
+      --hairline: rgba(255, 255, 255, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 400;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-width: 0;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      height: 68px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .cb-wordmark {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover { color: var(--primary); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill-secondary {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 100px;
+      border: none;
+      background: var(--surface-strong);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-pill-blue {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 100px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-pill-blue:hover { background: var(--primary-active); }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 100px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-soft);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .mobile-drawer.open { display: grid; }
+
+    /* Hero Editorial Split */
+    .hero-band {
+      padding: 56px 0 72px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .cb-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(0, 82, 255, 0.08);
+      padding: 5px 12px;
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+
+    h1.cb-display {
+      margin: 0 0 18px;
+      font-size: clamp(38px, 5vw, 66px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 17px;
+      color: var(--body);
+      max-width: 520px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .dataset-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Buy / Swap Ticket Simulator */
+    .ticket-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .ticket-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-strong);
+      border-radius: 100px;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+
+    .ticket-tab {
+      border: none;
+      background: transparent;
+      color: var(--body);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 100px;
+      cursor: pointer;
+    }
+
+    .ticket-tab.active {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .amount-panel {
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .amount-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .amount-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .usd-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 30px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--hairline);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 100px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .ticket-select {
+      width: 100%;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .order-breakdown {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .ob-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--body);
+    }
+
+    .ob-row strong { color: var(--ink); }
+
+    .order-feedback {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--up);
+      min-height: 18px;
+    }
+
+    /* Market Table Band */
+    .market-band {
+      background: var(--surface-soft);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 72px 0;
+    }
+
+    .market-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .market-head h2 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+    }
+
+    .market-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-pill {
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      border-radius: 100px;
+      padding: 8px 14px;
+      font-size: 13px;
+      min-width: 190px;
+    }
+
+    .filter-tab {
+      border: none;
+      background: var(--surface-strong);
+      color: var(--ink);
+      border-radius: 100px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 8px 20px;
+      overflow-x: auto;
+    }
+
+    table.market-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    table.market-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    table.market-table td {
+      padding: 16px 10px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 15px;
+      vertical-align: middle;
+    }
+
+    table.market-table tr:last-child td { border-bottom: none; }
+
+    .asset-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .asset-glyph {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .delta-up { color: var(--up); }
+    .delta-down { color: var(--down); }
+
+    .trade-row-btn {
+      border: none;
+      background: var(--surface-strong);
+      color: var(--ink);
+      border-radius: 100px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .trade-row-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Dark Institutional Band */
+    .dark-band {
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      padding: 80px 0;
+    }
+
+    .dark-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .dark-band h2 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 3.6vw, 44px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+
+    .dark-band p {
+      margin: 0 0 24px;
+      color: var(--on-dark-soft);
+      font-size: 16px;
+    }
+
+    .prime-card {
+      background: var(--surface-dark-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .prime-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+    .prime-row:last-child { border-bottom: none; }
+
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .dark-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-links, .nav-actions .btn-pill-secondary {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .search-pill {
+        width: 100%;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="container top-nav">
+    <div class="nav-left">
+      <a href="./gl-fin-coinbase.html" class="cb-wordmark">coinbase</a>
+      <ul class="nav-links" aria-label="Primary Navigation">
+        <li><a href="./gl-fin-coinbase.html" aria-current="page" style="color:var(--primary);font-weight:600;">홈</a></li>
+        <li><a href="./gl-fin-coinbase-category.html">상품·마켓</a></li>
+        <li><a href="./gl-fin-coinbase-detail.html">커스터디·스테이킹</a></li>
+        <li><a href="./gl-fin-coinbase-company.html">회사·신뢰</a></li>
+      </ul>
+    </div>
+    <div class="nav-actions">
+      <a href="./gl-fin-coinbase-category.html" class="btn-pill-secondary" style="display:inline-flex;align-items:center;">Explore</a>
+      <a href="./gl-fin-coinbase-detail.html" class="btn-pill-blue">Get started</a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-fin-coinbase.html">홈 (Home)</a>
+      <a href="./gl-fin-coinbase-category.html">상품·마켓 목록</a>
+      <a href="./gl-fin-coinbase-detail.html">커스터디·스테이킹 상세</a>
+      <a href="./gl-fin-coinbase-company.html">회사·신뢰 소개</a>
+    </nav>
+  </div>
+
+  <section class="hero-band" id="top">
+    <div class="container hero-grid">
+      <div>
+        <div class="cb-eyebrow">Institutional-grade exchange &middot; Sample dataset</div>
+        <h1 class="cb-display">The future of money is here</h1>
+        <p class="hero-lead">
+          Buy, sell, swap, and earn rewards on leading digital assets with calm institutional typography, clear fee previews, and qualified custody.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#markets" class="btn-pill-blue" style="height:48px;padding:0 26px;">Explore spot markets</a>
+          <a href="#prime" class="btn-pill-secondary" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;">Prime Custody</a>
+        </div>
+        <div class="dataset-note">All spot quotes, APY rates, and ticket calculations are Sample dataset (예시 데이터).</div>
+      </div>
+
+      <aside class="ticket-card" id="simulator" aria-label="Buy and Swap Ticket Simulator">
+        <div class="ticket-tabs" role="tablist">
+          <button type="button" class="ticket-tab active" data-mode="buy">Buy</button>
+          <button type="button" class="ticket-tab" data-mode="swap">Swap</button>
+        </div>
+
+        <div class="amount-panel">
+          <div class="amount-top">
+            <span id="ticketInputLabel">Spend (USD)</span>
+            <span>Sample dataset</span>
+          </div>
+          <div class="amount-input-row">
+            <input type="number" id="ticketUsd" class="usd-input mono" value="1000" min="10" step="10" aria-label="Order USD Amount" />
+            <span class="mono" style="font-size:14px;color:var(--muted);">USD</span>
+          </div>
+        </div>
+
+        <div class="preset-row tnum">
+          <button type="button" class="preset-btn" data-amt="100">$100</button>
+          <button type="button" class="preset-btn" data-amt="500">$500</button>
+          <button type="button" class="preset-btn" data-amt="1000">$1,000</button>
+          <button type="button" class="preset-btn" data-amt="5000">$5,000</button>
+        </div>
+
+        <label for="assetSelect" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;" id="assetSelectLbl">Asset to receive</label>
+        <select id="assetSelect" class="ticket-select">
+          <option value="BTC">Bitcoin (BTC) &mdash; $97,420.00</option>
+          <option value="ETH">Ethereum (ETH) &mdash; $3,412.50</option>
+          <option value="SOL">Solana (SOL) &mdash; $218.40</option>
+          <option value="USDC">USD Coin (USDC) &mdash; $1.00</option>
+        </select>
+
+        <div class="order-breakdown mono">
+          <div class="ob-row"><span>Spot quote</span><strong id="obQuote">$97,420.00</strong></div>
+          <div class="ob-row"><span>Est. fee (0.45% / 0% USDC)</span><strong id="obFee">$4.50</strong></div>
+          <div class="ob-row"><span>Estimated receive</span><strong id="obReceive">0.010219 BTC</strong></div>
+        </div>
+
+        <button type="button" class="btn-pill-blue" id="previewOrderBtn" style="width:100%;height:48px;">Preview Buy Order</button>
+        <div class="order-feedback mono" id="orderFeedback"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="market-band" id="markets">
+    <div class="container">
+      <div class="market-head">
+        <div>
+          <h2>Spot &amp; APY Market Table</h2>
+          <div class="dataset-note">Sample dataset &middot; 예시 시세 데이터 (Click Trade to populate simulator)</div>
+        </div>
+        <div class="market-controls">
+          <input type="search" id="marketSearch" class="search-pill" placeholder="Filter BTC, ETH, SOL..." aria-label="Filter assets" />
+          <button type="button" class="filter-tab active" data-filter="all">All</button>
+          <button type="button" class="filter-tab" data-filter="apy">Earn APY</button>
+          <button type="button" class="filter-tab" data-filter="up">24h Gainers</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="market-table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Spot Price</th>
+              <th>24h Change</th>
+              <th>Rewards APY</th>
+              <th>Market Cap (Sample)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="marketTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark-band" id="prime">
+    <div class="container dark-grid">
+      <div>
+        <div class="cb-eyebrow" style="background:rgba(255,255,255,0.1);color:#ffffff;">Coinbase Prime &amp; Advanced</div>
+        <h2>Powerful tools, designed for the advanced trader</h2>
+        <p>
+          Deep aggregated liquidity, deterministic order routing, and segregated cold storage custody engineered for funds and treasuries.
+        </p>
+        <a href="#simulator" class="btn-pill-blue" style="height:48px;padding:0 26px;">Launch Trade Ticket</a>
+      </div>
+
+      <div class="prime-card mono">
+        <div class="prime-row">
+          <span style="color:var(--on-dark-soft);">BTC-USD Order Book Spread (Sample)</span>
+          <span style="color:var(--up);">$0.01</span>
+        </div>
+        <div class="prime-row">
+          <span style="color:var(--on-dark-soft);">USDC Treasury Rewards APY</span>
+          <span>4.70% APY</span>
+        </div>
+        <div class="prime-row">
+          <span style="color:var(--on-dark-soft);">ETH Staking Net APY</span>
+          <span>3.18% APY</span>
+        </div>
+        <div class="prime-row">
+          <span style="color:var(--on-dark-soft);">SOL Staking Net APY</span>
+          <span>5.42% APY</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
+      <figure style="margin:0;background:var(--surface-dark-elevated);border:1px solid rgba(255,255,255,0.1);border-radius:24px;overflow:hidden;">
+        <img src="./img/gen-crypto-security-hardware.jpg" alt="Coinbase 기관용 콜드 커스터디 하드웨어 키 볼트 (AI 생성 이미지)" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid rgba(255,255,255,0.08);" />
+        <figcaption style="padding:20px 24px;display:flex;flex-direction:column;gap:8px;">
+          <span style="font-size:12px;font-weight:600;color:#60a5fa;">Qualified Cold Custody &middot; AI 생성 이미지</span>
+          <strong style="font-size:18px;font-weight:600;color:#ffffff;">Offline air-gapped key vaults</strong>
+          <span style="font-size:14px;color:var(--on-dark-soft);">기관 고객 자산을 1:1 분리 보관하며 다중 서명 하드웨어 키로 보호합니다. (Sample dataset)</span>
+          <a href="./gl-fin-coinbase-detail.html?item=prime-custody" class="btn-pill-blue" style="width:fit-content;margin-top:6px;">Configure Custody &rarr;</a>
+        </figcaption>
+      </figure>
+      <figure style="margin:0;background:var(--surface-dark-elevated);border:1px solid rgba(255,255,255,0.1);border-radius:24px;overflow:hidden;">
+        <img src="./img/term-datacenter-rack.jpg" alt="Coinbase 초저지연 매칭 엔진 및 기관 인프라 데이터센터" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid rgba(255,255,255,0.08);" />
+        <figcaption style="padding:20px 24px;display:flex;flex-direction:column;gap:8px;">
+          <span style="font-size:12px;font-weight:600;color:#60a5fa;">Institutional Matching Engine</span>
+          <strong style="font-size:18px;font-weight:600;color:#ffffff;">SOC 1 &amp; SOC 2 Type II Infrastructure</strong>
+          <span style="font-size:14px;color:var(--on-dark-soft);">초저지연 FIX/REST 주문 라우팅과 상장사 수준의 투명한 준비금 감사를 제공합니다.</span>
+          <a href="./gl-fin-coinbase-company.html" class="btn-pill-secondary" style="width:fit-content;margin-top:6px;background:rgba(255,255,255,0.12);color:#ffffff;">Trust &amp; Governance &rarr;</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="container site-footer">
+    <div><strong style="color:var(--primary);">coinbase</strong> &middot; Theme Preview</div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;color:var(--ink);" aria-label="Footer navigation">
+      <a href="./gl-fin-coinbase.html">홈 (Home)</a>
+      <a href="./gl-fin-coinbase-category.html">상품·마켓</a>
+      <a href="./gl-fin-coinbase-detail.html">커스터디·스테이킹</a>
+      <a href="./gl-fin-coinbase-company.html">회사·신뢰</a>
+    </nav>
+    <div>Spot prices, APY &amp; simulated orders are Sample dataset (예시 데이터)</div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      const params = new URLSearchParams(window.location.search);
+      const urlMode = params.get('mode');
+      if (urlMode === 'dark' || urlMode === 'light') {
+        root.setAttribute('data-mode', urlMode);
+      }
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+        });
+      }
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+      }
+
+      const assets = [
+        { symbol: 'BTC', name: 'Bitcoin', price: 97420.00, change: 2.84, apy: 0, mcap: '$1.92T', color: '#f7931a' },
+        { symbol: 'ETH', name: 'Ethereum', price: 3412.50, change: 4.12, apy: 3.18, mcap: '$411.0B', color: '#627eea' },
+        { symbol: 'SOL', name: 'Solana', price: 218.40, change: -1.18, apy: 5.42, mcap: '$104.6B', color: '#14f195' },
+        { symbol: 'USDC', name: 'USD Coin', price: 1.00, change: 0.01, apy: 4.70, mcap: '$42.3B', color: '#2775ca' }
+      ];
+
+      let ticketMode = 'buy';
+      let tableFilter = 'all';
+      const usdInput = document.getElementById('ticketUsd');
+      const assetSelect = document.getElementById('assetSelect');
+      const tbody = document.getElementById('marketTbody');
+      const searchInput = document.getElementById('marketSearch');
+
+      function updateTicket() {
+        const usd = Math.max(0, parseFloat(usdInput.value) || 0);
+        const asset = assets.find((a) => a.symbol === assetSelect.value) || assets[0];
+        const feeRate = asset.symbol === 'USDC' ? 0 : (ticketMode === 'swap' ? 0.0025 : 0.0045);
+        const fee = usd * feeRate;
+        const net = Math.max(0, usd - fee);
+        const qty = net / asset.price;
+        const dec = asset.symbol === 'USDC' ? 2 : (asset.price > 1000 ? 6 : 4);
+
+        document.getElementById('obQuote').textContent = '$' + asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('obFee').textContent = '$' + fee.toFixed(2);
+        document.getElementById('obReceive').textContent = `${qty.toFixed(dec)} ${asset.symbol}`;
+        document.getElementById('previewOrderBtn').textContent = ticketMode === 'buy' ? `Preview Buy Order (${asset.symbol})` : `Preview Swap to ${asset.symbol}`;
+      }
+
+      function renderTable() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const rows = assets.filter((a) => {
+          if (tableFilter === 'apy' && a.apy <= 0) return false;
+          if (tableFilter === 'up' && a.change <= 0) return false;
+          if (q && !a.symbol.toLowerCase().includes(q) && !a.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        tbody.innerHTML = rows.map((a) => {
+          const isUp = a.change >= 0;
+          const textDark = a.symbol === 'SOL' ? '#0a0b0d' : '#ffffff';
+          return `
+            <tr>
+              <td>
+                <div class="asset-cell">
+                  <span class="asset-glyph" style="background:${a.color};color:${textDark};">${a.symbol.slice(0, 3)}</span>
+                  <div>
+                    <strong>${a.name}</strong>
+                    <div style="font-size:12px;color:var(--muted);">${a.symbol}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="mono">$${a.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td class="mono ${isUp ? 'delta-up' : 'delta-down'}">${isUp ? '+' : ''}${a.change.toFixed(2)}%</td>
+              <td class="mono">${a.apy > 0 ? a.apy.toFixed(2) + '% APY' : '—'}</td>
+              <td class="mono">${a.mcap}</td>
+              <td><button type="button" class="trade-row-btn" data-trade="${a.symbol}">Trade</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-trade]');
+        if (!btn) return;
+        assetSelect.value = btn.dataset.trade;
+        updateTicket();
+        document.getElementById('simulator').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.querySelectorAll('.ticket-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.ticket-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          ticketMode = tab.dataset.mode;
+          document.getElementById('ticketInputLabel').textContent = ticketMode === 'buy' ? 'Spend (USD)' : 'Swap from USDC value';
+          updateTicket();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          usdInput.value = btn.dataset.amt;
+          updateTicket();
+        });
+      });
+
+      document.querySelectorAll('.filter-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.filter-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          tableFilter = tab.dataset.filter;
+          renderTable();
+        });
+      });
+
+      usdInput.addEventListener('input', updateTicket);
+      assetSelect.addEventListener('change', updateTicket);
+      searchInput.addEventListener('input', renderTable);
+
+      document.getElementById('previewOrderBtn').addEventListener('click', () => {
+        const rec = document.getElementById('obReceive').textContent;
+        document.getElementById('orderFeedback').textContent =
+          `Simulated ${ticketMode.toUpperCase()} preview locked: ${rec} (Sample dataset)`;
+      });
+
+      renderTable();
+      updateTicket();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

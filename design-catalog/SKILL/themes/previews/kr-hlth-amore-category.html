@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아모레퍼시픽 (AMOREPACIFIC) — 브랜드 · R&amp;D 헤리티지 아카이브 (kr-hlth-amore)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --ap-blue: #005295;
+      --ap-cobalt: #0464B3;
+      --ap-navy: #062C5E;
+      --ap-navy-hover: #00437A;
+      --ap-wash: #E8ECF1;
+      --ap-esg: #007F4D;
+      --ap-esg-mint: #E6F4EE;
+      --bg-canvas: #FFFFFF;
+      --bg-mist: #F5F5F5;
+      --bg-tint: #F8F9FB;
+      --hairline: #E0E0E0;
+      --border-cool: #CCD0D9;
+      --ink: #1E2228;
+      --body: #505050;
+      --muted: #707070;
+      --slate: #5B6A7E;
+      --card-bg: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #08121E;
+      --bg-mist: #0F1D2E;
+      --bg-tint: #13253B;
+      --hairline: #233C59;
+      --border-cool: #2F4F73;
+      --ink: #F4F7FA;
+      --body: #C8D4E2;
+      --muted: #9EB1C7;
+      --slate: #B4C6DA;
+      --card-bg: #0F1D2E;
+      --ap-blue: #388CE0;
+      --ap-cobalt: #60A5FA;
+      --ap-wash: rgba(56, 140, 224, 0.16);
+      --ap-esg: #34D399;
+      --ap-esg-mint: rgba(16, 185, 129, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--bg-canvas); color: var(--ink);
+      font-family: "Pretendard", "AritaDotum", "Noto Sans KR", sans-serif;
+      font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    .buri-serif { font-family: "Buri", "Noto Serif KR", Georgia, serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 0; padding: 0; }
+
+    .ap-header { position: sticky; top: 0; z-index: 40; background: var(--bg-canvas); border-bottom: 1px solid var(--hairline); }
+    .ap-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 32px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .ap-wordmark { display: inline-flex; flex-direction: column; line-height: 1.1; flex-shrink: 0; }
+    .ap-wordmark-en { font-size: 17px; font-weight: 800; letter-spacing: 0.16em; color: var(--ap-blue); }
+    .ap-wordmark-ko { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; margin-top: 2px; }
+    .ap-nav { display: flex; align-items: center; gap: 28px; }
+    .ap-nav a { font-size: 14.5px; font-weight: 600; color: var(--ink); white-space: nowrap; padding: 6px 0; border-bottom: 2px solid transparent; }
+    .ap-nav a:hover, .ap-nav a[aria-current="page"] { color: var(--ap-cobalt); border-bottom-color: var(--ap-blue); }
+    .ap-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-ap-pill { min-height: 44px; padding: 0 20px; border-radius: 30px; background: var(--ap-blue); color: #FFFFFF; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    html[data-mode="dark"] .btn-ap-pill { color: #071320; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--hairline); font-size: 13px; font-weight: 600; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--hairline); background: var(--bg-canvas); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 9px; background: var(--bg-mist); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    .gallery-wrap { max-width: 1320px; margin: 0 auto; padding: 36px 32px 84px; display: flex; flex-direction: column; gap: 36px; }
+
+    .archive-filter-box {
+      background: var(--bg-tint);
+      border: 1px solid var(--hairline);
+      border-radius: 15px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .filter-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .filter-top h1 { font-size: clamp(24px, 2.8vw, 32px); font-weight: 700; line-height: 1.3; margin-top: 6px; }
+    .ap-search { width: 320px; max-width: 100%; min-height: 44px; padding: 0 16px; border-radius: 30px; border: 1px solid var(--border-cool); background: var(--card-bg); font-size: 14px; }
+
+    .filter-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .story-filter-btn { min-height: 44px; padding: 0 18px; border-radius: 30px; border: 1px solid var(--hairline); background: var(--card-bg); font-size: 13.5px; font-weight: 600; color: var(--body); }
+    .story-filter-btn[aria-pressed="true"] { background: var(--ap-blue); border-color: var(--ap-blue); color: #FFFFFF; }
+    html[data-mode="dark"] .story-filter-btn[aria-pressed="true"] { color: #071320; }
+    .patent-toggle { min-height: 44px; padding: 0 18px; border-radius: 9px; border: 1px solid var(--border-cool); background: var(--card-bg); font-size: 13px; font-weight: 600; }
+    .patent-toggle[aria-pressed="true"] { background: var(--ap-wash); border-color: var(--ap-blue); color: var(--ap-blue); font-weight: 700; }
+
+    .archive-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .archive-card { border-radius: 15px; border: 1px solid var(--hairline); background: var(--card-bg); overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: border-color 180ms ease; }
+    .archive-card:hover { border-color: var(--ap-blue); }
+    .archive-media { position: relative; aspect-ratio: 16 / 10; background: var(--bg-mist); overflow: hidden; }
+    .archive-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-pill { position: absolute; bottom: 10px; left: 10px; padding: 4px 9px; border-radius: 5px; background: rgba(6, 44, 94, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .era-pill { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 30px; background: rgba(8, 18, 30, 0.78); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+
+    .archive-body { padding: 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+    .brand-pill { align-self: flex-start; padding: 4px 10px; border-radius: 5px; background: var(--ap-wash); color: var(--ap-blue); font-size: 11.5px; font-weight: 700; }
+    .esg-pill { align-self: flex-start; padding: 4px 10px; border-radius: 5px; background: var(--ap-esg-mint); color: var(--ap-esg); font-size: 11.5px; font-weight: 700; }
+    .archive-title { font-size: 19px; font-weight: 700; line-height: 1.38; }
+    .archive-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .archive-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; }
+
+    .ledger-panel { border-radius: 15px; border: 1px solid var(--hairline); background: var(--card-bg); padding: 26px; overflow-x: auto; }
+    .ap-table { width: 100%; border-collapse: collapse; min-width: 580px; margin-top: 14px; }
+    .ap-table th, .ap-table td { padding: 13px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13.5px; }
+    .ap-table th { background: var(--bg-mist); color: var(--slate); font-size: 12px; font-weight: 700; }
+
+    .ap-footer { border-top: 1px solid var(--hairline); background: var(--bg-mist); padding: 36px 32px 48px; font-size: 13px; color: var(--muted); }
+    .ap-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) { .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .ap-header-inner { padding: 0 16px; }
+      .ap-nav, .ap-header-actions .btn-ap-pill { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .gallery-wrap { padding: 24px 16px 56px; gap: 24px; }
+      .archive-filter-box { padding: 18px; }
+      .ap-search { width: 100%; }
+      .archive-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ap-header">
+    <div class="ap-header-inner">
+      <a href="./kr-hlth-amore.html" class="ap-wordmark">
+        <span class="ap-wordmark-en">AMOREPACIFIC</span>
+        <span class="ap-wordmark-ko">아모레퍼시픽 · Create New Beauty</span>
+      </a>
+      <nav class="ap-nav" aria-label="아모레퍼시픽 기업 내비게이션">
+        <a href="./kr-hlth-amore.html">Create New Beauty</a>
+        <a href="./kr-hlth-amore-category.html" aria-current="page">브랜드 · R&amp;D 아카이브</a>
+        <a href="./kr-hlth-amore-detail.html?item=sulwhasoo">포뮬러 · 헤리티지 상세</a>
+        <a href="./kr-hlth-amore-company.html">R&amp;I 캠퍼스 · ESG</a>
+      </nav>
+      <div class="ap-header-actions">
+        <a href="./kr-hlth-amore-detail.html?item=sulwhasoo" class="btn-ap-pill">설화수 상세 보기</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./kr-hlth-amore.html">Create New Beauty</a>
+        <a href="./kr-hlth-amore-category.html" aria-current="page">브랜드 · R&amp;D 아카이브</a>
+        <a href="./kr-hlth-amore-detail.html?item=sulwhasoo">포뮬러 · 헤리티지 상세</a>
+        <a href="./kr-hlth-amore-company.html">R&amp;I 캠퍼스 · ESG</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="gallery-wrap">
+    <section class="archive-filter-box" aria-label="브랜드 및 연구 주제 필터">
+      <div class="filter-top">
+        <div>
+          <span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--ap-cobalt);">AMOREPACIFIC BRAND &amp; R&amp;D ARCHIVE</span>
+          <h1 class="buri-serif">설화수 · 라네즈 브랜드 서사와 보태니컬 연구 아카이브</h1>
+        </div>
+        <input type="search" id="searchInp" class="ap-search" placeholder="브랜드·원료·기술 검색 (예: 인삼, 녹차, 수분)" aria-label="아카이브 검색" />
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-pills" role="group" aria-label="아카이브 카테고리">
+          <button type="button" class="story-filter-btn" data-topic="전체" aria-pressed="true">전체 (6)</button>
+          <button type="button" class="story-filter-btn" data-topic="설화수 · 헤리티지" aria-pressed="false">설화수 · 헤리티지</button>
+          <button type="button" class="story-filter-btn" data-topic="라네즈 · 워터사이언스" aria-pressed="false">라네즈 · 워터사이언스</button>
+          <button type="button" class="story-filter-btn" data-topic="보태니컬 · ESG" aria-pressed="false">보태니컬 · ESG</button>
+        </div>
+        <button type="button" class="patent-toggle" id="patentOnlyBtn" aria-pressed="false">핵심 특허·임상 논문 등재만 보기</button>
+      </div>
+
+      <div id="statusTxt" class="num" style="font-size:13px;color:var(--muted);">
+        전체 6개 아카이브 · 예시 데이터 · Sample dataset
+      </div>
+    </section>
+
+    <section class="archive-grid" id="archiveGrid" aria-live="polite"></section>
+
+    <section class="ledger-panel" aria-label="아모레퍼시픽 80년 R&amp;D 마일스톤 요약 원장">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 class="buri-serif" style="font-size:22px;font-weight:700;">1945–2026 주요 R&amp;D 기술 및 브랜드 전환점</h2>
+        <span style="font-size:12.5px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="ap-table num">
+        <thead>
+          <tr>
+            <th>연도</th>
+            <th>대표 브랜드 / 이니셔티브</th>
+            <th>핵심 연구 기술</th>
+            <th>헤리티지 의의</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1954</strong></td><td>아모레퍼시픽 연구실</td><td>식물성 오일 정제 · 품질 표준화</td><td>대한민국 최초 화장품 연구실 개설</td></tr>
+          <tr><td><strong>1966</strong></td><td>ABC 인삼크림</td><td>고려인삼 사포닌 피부 추출</td><td>세계 최초 한방 인삼 화장품 탄생</td></tr>
+          <tr><td><strong>1997</strong></td><td>설화수 (Sulwhasoo)</td><td>바이오컨버전 · 자음단™</td><td>글로벌 홀리스틱 헤리티지 브랜드 정립</td></tr>
+          <tr><td><strong>2008</strong></td><td>라네즈 (LANEIGE)</td><td>초저분자 블루 히알루론산</td><td>워터 사이언스 및 슬리핑 뷰티 개척</td></tr>
+          <tr><td><strong>2025</strong></td><td>AP Group R&amp;I 센터</td><td>AI 피부진단 · 마이크로바이옴</td><td>누적 특허 4,820+ 건 (예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ap-footer">
+    <div class="ap-footer-inner">
+      <div><strong>아모레퍼시픽 (AMOREPACIFIC)</strong> · 브랜드 및 R&amp;D 아카이브 · 예시 데이터 · Sample dataset</div>
+      <div class="num">Buri Serif &amp; Pretendard · #005295 / #0464B3 / #062C5E</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var ARCHIVES = [
+        {
+          id: 'sulwhasoo',
+          topic: '설화수 · 헤리티지',
+          era: '1966 → 2026',
+          title: '백자의 절제미와 인삼 바이오컨버전 기술의 만남',
+          desc: '1966년 ABC 인삼크림에서 시작된 고려인삼 사포닌 연구를 진세노믹스™ 바이오컨버전 공정으로 완성한 설화수 헤리티지.',
+          meta: '특허 등재 · 자음단™ & 진세노믹스',
+          patent: true,
+          esg: false,
+          img: './img/ed-ceramic-craft.jpg',
+          alt: '백자 도자기 장인정신과 설화수 한방 헤리티지를 담은 사진'
+        },
+        {
+          id: 'laneige',
+          topic: '라네즈 · 워터사이언스',
+          era: '2008 → 2026',
+          title: '초저분자 블루 히알루론산과 슬리핑 뷰티 사이언스',
+          desc: '20년 넘게 탐구한 피부 수분 장벽 데이터와 야간 수분 회복 메커니즘을 결합한 라네즈의 워터 사이언스 리포트.',
+          meta: '글로벌 40+ 마켓 · 워터뱅크',
+          patent: true,
+          esg: false,
+          img: './img/ths-waterfall-garden.jpg',
+          alt: '맑은 수분 순환과 라네즈 워터 사이언스를 상징하는 폭포 정원 사진'
+        },
+        {
+          id: 'greentea',
+          topic: '보태니컬 · ESG',
+          era: '1979 → 2026',
+          title: '제주 돌송이 차밭에서 발견한 녹차 유산균과 카테킨',
+          desc: '황무지를 다원으로 일군 40여 년의 제주 보태니컬 헤리티지와 녹차 유래 바이오 소재의 항산화 효능 연구.',
+          meta: '제주 원료 생태 · 제주 다원',
+          patent: true,
+          esg: true,
+          img: './img/ths-sounds-forest.jpg',
+          alt: '제주 차밭과 숲의 보태니컬 원료 연구 환경을 상징하는 자연 사진'
+        },
+        {
+          id: 'ginseng',
+          topic: '설화수 · 헤리티지',
+          era: '2025 R&I',
+          title: '희귀 진세노사이드 6,000배 농축 스포이드 포뮬러',
+          desc: '인삼 뿌리 1,000g에서 극소량만 얻어지는 유효 성분을 피부 흡수 최적 입자로 안정화한 차세대 안티에이징 세럼.',
+          meta: '국제 학술지 게재 (예시)',
+          patent: true,
+          esg: false,
+          img: './img/gen-serum-dropper-macro.jpg',
+          alt: 'AI 생성 이미지 — 인삼 바이오 액티브를 농축한 고순도 세럼 스포이드 매크로'
+        },
+        {
+          id: 'greencycle',
+          topic: '보태니컬 · ESG',
+          era: '2030 PROMISE',
+          title: '그린사이클(GREENCYCLE) 리필 · 보태니컬 클린 패키징',
+          desc: '단일 재질 유리·재활용 플라스틱 적용과 리필 스테이션 확대를 통해 2030 지속가능 포장 100% 목표를 실현합니다.',
+          meta: 'Sustainability · ESG Report',
+          patent: false,
+          esg: true,
+          img: './img/gen-botanical-skincare.jpg',
+          alt: 'AI 생성 이미지 — 친환경 리필과 보태니컬 원료 중심의 지속가능 스킨케어 용기'
+        },
+        {
+          id: 'aiskin',
+          topic: '라네즈 · 워터사이언스',
+          era: '2026 TECH',
+          title: '초정밀 AI 피부 진단 및 아시아인 피부 빅데이터 살롱',
+          desc: '수십만 건의 피부 광학 측정 데이터를 기반으로 개개인의 유수분 균형과 탄력 궤적을 예측하는 맞춤형 솔루션.',
+          meta: 'AI 피부진단 · R&I Center',
+          patent: false,
+          esg: false,
+          img: './img/ths-culture-salon.jpg',
+          alt: '아모레퍼시픽 브랜드 문화 공간 및 맞춤형 뷰티 컨설팅 라운지'
+        }
+      ];
+
+      var activeTopic = '전체';
+      var patentOnly = false;
+      var query = '';
+
+      var gridEl = document.getElementById('archiveGrid');
+      var statusEl = document.getElementById('statusTxt');
+
+      function render() {
+        var q = query.trim().toLowerCase();
+        var list = ARCHIVES.filter(function (a) {
+          var okT = activeTopic === '전체' || a.topic === activeTopic;
+          var okP = !patentOnly || a.patent;
+          var okQ = !q || a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.meta.toLowerCase().includes(q);
+          return okT && okP && okQ;
+        });
+
+        statusEl.textContent = activeTopic + (patentOnly ? ' · 특허/학술 등재' : '') + ' ' + list.length + '개 아카이브 · 예시 데이터 · Sample dataset';
+
+        if (!list.length) {
+          gridEl.innerHTML = '<div style="grid-column:1/-1;padding:32px;border-radius:15px;border:1px solid var(--hairline);background:var(--bg-mist);"><strong>조건에 맞는 아카이브가 없습니다.</strong><div style="margin-top:12px;"><button type="button" id="resetBtn" class="btn-ap-pill">필터 초기화</button></div></div>';
+          document.getElementById('resetBtn').onclick = function () {
+            activeTopic = '전체'; patentOnly = false; query = '';
+            document.getElementById('searchInp').value = '';
+            document.getElementById('patentOnlyBtn').setAttribute('aria-pressed', 'false');
+            document.querySelectorAll('[data-topic]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.topic === '전체')); });
+            render();
+          };
+          return;
+        }
+
+        gridEl.innerHTML = list.map(function (a) {
+          var isAi = a.img.indexOf('gen-') >= 0;
+          return '<article class="archive-card">' +
+            '<a href="./kr-hlth-amore-detail.html?item=' + a.id + '" class="archive-media">' +
+              '<img src="' + a.img + '" alt="' + a.alt + '" loading="lazy" />' +
+              '<span class="era-pill num">' + a.era + '</span>' +
+              (isAi ? '<span class="ai-pill">AI 생성 이미지</span>' : '') +
+            '</a>' +
+            '<div class="archive-body">' +
+              '<span class="' + (a.esg ? 'esg-pill' : 'brand-pill') + '">' + a.topic + '</span>' +
+              '<a href="./kr-hlth-amore-detail.html?item=' + a.id + '" class="archive-title buri-serif">' + a.title + '</a>' +
+              '<p class="archive-desc">' + a.desc + '</p>' +
+              '<div class="archive-foot">' +
+                '<span class="num" style="color:var(--slate);">' + a.meta + '</span>' +
+                '<a href="./kr-hlth-amore-detail.html?item=' + a.id + '" style="color:var(--ap-cobalt);font-weight:700;white-space:nowrap;">Read Story →</a>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+
+        syncModeLinks();
+      }
+
+      document.querySelectorAll('[data-topic]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeTopic = btn.dataset.topic;
+          document.querySelectorAll('[data-topic]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+
+      document.getElementById('patentOnlyBtn').addEventListener('click', function () {
+        patentOnly = !patentOnly;
+        this.setAttribute('aria-pressed', String(patentOnly));
+        render();
+      });
+
+      document.getElementById('searchInp').addEventListener('input', function (e) {
+        query = e.target.value;
+        render();
+      });
+
+      function syncModeLinks() {
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      render();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

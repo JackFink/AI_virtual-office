@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #111112;
       --bg-subtle: #1B1C1E;
@@ -66,6 +65,13 @@
     .hero-2col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; }
     .kpi-4col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .gallery-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--bg-base); }
+    .thumb-btn { border: 2px solid transparent; border-radius: 4px; overflow: hidden; cursor: pointer; background: var(--bg-subtle); padding: 0; transition: border-color 120ms ease; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+    .detail-sections { display: flex; flex-direction: column; gap: 18px; }
+    .explain-row { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 24px; align-items: center; }
+    html[data-view="split"] .explain-row { grid-template-columns: 1fr; }
     .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
     .corp-table th { width: 170px; background: var(--bg-base); color: var(--text-muted); }
@@ -74,10 +80,11 @@
     .mobile-shell { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
 
     @media (max-width: 960px) {
-      .hero-2col, .kpi-4col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .hero-2col, .kpi-4col, .grid-3col, .explain-row, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="race-strip disp">
@@ -108,35 +115,15 @@
   </header>
   <main class="stage-wrap">
     <div class="web-col">
-      <section class="panel hero-2col">
-        <figure style="border:1px solid var(--border);border-radius:6px;overflow:hidden;">
-          <img src="./img/bench-lando-helmet.jpg" alt="AI 생성 — 카본 레이싱 헬멧 클로즈업" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
-          <figcaption style="padding:8px 14px;font-size:12px;color:var(--text-muted);background:var(--bg-base);">매트 카본 에디션 스튜디오 컷 (AI 생성)</figcaption>
-        </figure>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <span class="disp" style="font-size:13px;color:var(--accent-text);">SPECIFICATION SHEET · EDITION 01</span>
-          <h1 style="font-size:28px;">매트 카본 라임 에어로 헬멧</h1>
-          <p style="color:var(--text-muted);">초경량 풀 카본 외피와 고압 라임 에어로 라인이 결합된 쇼룸 대표 오브제입니다 (시안용 가상 제원).</p>
-          <table class="corp-table">
-            <tbody>
-              <tr><th>외피 소재</th><td>고탄성 T800 드라이 카본 컴포지트</td></tr>
-              <tr><th>중량 (예시)</th><td>1,180 g (바이저 및 에어로 스포일러 포함)</td></tr>
-              <tr><th>시그니처 컬러</th><td>카본 블랙 #111112 · 일렉트릭 라임 #D2FF00</td></tr>
-            </tbody>
-          </table>
-          <a href="./lando-motorsport-category.html" class="btn btn-primary" style="width:fit-content;">아카이브 목록으로 돌아가기</a>
-        </div>
-      </section>
-    </div>
-    <aside class="mobile-shell">
-      <div class="disp" style="padding:12px 16px;background:#D2FF00;color:#111112;font-weight:800;">SPEC BRIEF</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <img src="./img/bench-lando-helmet.jpg" alt="AI 생성 — 모바일 헬멧 스펙 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;" />
-        <strong>매트 카본 라임 에어로 헬멧</strong>
-        <p style="font-size:13px;color:var(--text-muted);">1,180g 초경량 카본 쉘 · 시안 예시 데이터</p>
-        <a href="./lando-motorsport.html" class="btn btn-primary" style="width:100%;">드라이버 허브 홈</a>
+      <div class="grp" role="group" aria-label="아카이브 모델 선택" style="width:fit-content;">
+        <button type="button" class="pill p-btn" data-id="helmet-01" aria-pressed="true">01 // 매트 카본 라임</button>
+        <button type="button" class="pill p-btn" data-id="helmet-02" aria-pressed="false">02 // 야간 이리듐 에디션</button>
+        <button type="button" class="pill p-btn" data-id="gear-01" aria-pressed="false">03 // 텔레메트리 레이스 기어</button>
       </div>
-    </aside>
+      <section class="panel hero-2col" id="detMount" aria-live="polite"></section>
+      <section class="detail-sections" id="detailSections" aria-label="모터스포츠 엔지니어링 상세 해설"></section>
+    </div>
+    <aside class="mobile-shell" id="mDetMount" aria-label="모바일 스펙 브리핑"></aside>
   </main>
   <script>(function(){      const root = document.documentElement;
       const params = new URLSearchParams(window.location.search);
@@ -154,7 +141,90 @@
         const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
         root.setAttribute("data-mode", next);
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
-      });})();</script>
+      });
+
+      const DATA = {
+        "helmet-01": {
+          tag: "SPECIFICATION SHEET · EDITION 01",
+          title: "매트 카본 라임 에어로 헬멧",
+          desc: "초경량 풀 카본 외피와 고압 라임 에어로 라인이 결합된 쇼룸 대표 오브제입니다 (시안용 가상 제원).",
+          img: "./img/bench-lando-helmet.jpg",
+          cap: "매트 카본 에디션 스튜디오 컷",
+          gallery: [
+            { src: "./img/bench-lando-helmet.jpg", alt: "매트 카본 라임 에어로 헬멧 스튜디오 클로즈업", cap: "EDITION 01 — T800 카본 쉘 & 라임 라인" },
+            { src: "./img/ev-cockpit-interior.jpg", alt: "카본 레이싱 콕핏 드라이버 시야각 통합 테스트", cap: "COCKPIT FIT — 헤드레스트 & 바이저 시야 검증" },
+            { src: "./img/gen-technical-outerwear-detail.jpg", alt: "AI 생성 이미지 — 헬멧 연동 방염 넥 칼라 및 레이스 기어 디테일", cap: "AERO SEAL — 방염 넥 실링 디테일 (AI 생성 이미지)" }
+          ],
+          sections: [
+            { tag: "AERO 01 · WIND TUNNEL", title: "330km/h 리프트 억제 리어 스포일러 & 덕트", desc: "풍동 시뮬레이션을 통해 정수리 부압을 상쇄하는 듀얼 벤트 채널을 성형하여 고속 직선 구간에서 헬멧 떨림(Buffeting)을 최소화합니다.", metric: "Drag -6.8% @ 330 km/h", src: "./img/ev-studio-profile.jpg", alt: "풍동 기반 고속 에어로다이내믹 프로파일 테스트", cap: "풍동 에어로 프로파일 및 리어 와류 제어" },
+            { tag: "AERO 02 · TELEMETRY SYNC", title: "무선 팀 라디오 & 바이저 김서림 방지 히팅", desc: "내장 노이즈 캔슬링 붐 마이크와 100Hz 피트월 텔레메트리 알림 LED를 바이저 하단 림에 통합해 주행 중 즉각 피드백을 제공합니다.", metric: "100 Hz Pit-Wall Telemetry", src: "./img/term-control-room.jpg", alt: "서킷 피트월 실시간 텔레메트리 및 무전 관제실", cap: "피트월 텔레메트리 동기화 & 무전 모니터링" },
+            { tag: "AERO 03 · MATERIAL CRAFT", title: "T800 드라이 카본 14겹 오토클레이브 성형", desc: "항공우주 등급 프리프레그 카본 시트를 6기압 오토클레이브에서 경화하여 FIA 충격 흡수 기준을 충족하면서도 1,180g 초경량을 달성했습니다.", metric: "1,180 g · T800 Autoclave", src: "./img/gen-technical-outerwear-detail.jpg", alt: "AI 생성 이미지 — 드라이 카본 및 아라미드 직조 보호 기어", cap: "고탄성 복합소재 적층 및 심리스 마감 (AI 생성 이미지)" }
+          ],
+          rows: [["외피 소재", "고탄성 T800 드라이 카본 컴포지트"], ["중량 (예시)", "1,180 g (바이저 및 에어로 스포일러 포함)"], ["시그니처 컬러", "카본 블랙 #111112 · 일렉트릭 라임 #D2FF00"]]
+        },
+        "helmet-02": {
+          tag: "SPECIFICATION SHEET · EDITION 02",
+          title: "실버스톤 야간 이리듐 에디션",
+          desc: "야간 서킷 투광등과 빗길 난반사를 억제하는 다층 이리듐 코팅 바이저와 저조도 시인성 강조 패키지를 적용한 에디션입니다.",
+          img: "./img/gen-endurance-cyclist-dawn.jpg",
+          cap: "여명·야간 엔듀런스 트랙 테스트 (AI 생성 이미지)",
+          gallery: [
+            { src: "./img/gen-endurance-cyclist-dawn.jpg", alt: "AI 생성 이미지 — 새벽 내구 서킷 테스트 실루엣", cap: "EDITION 02 — 저조도 트랙 테스트 (AI 생성 이미지)" },
+            { src: "./img/bench-lando-helmet.jpg", alt: "다크 이리듐 바이저 및 카본 쉘 기본 구조", cap: "VISOR OPTICS — 다층 반사 방지 바이저" },
+            { src: "./img/ev-studio-profile.jpg", alt: "고속 주행 차체 공력 매칭 테스트", cap: "AERO MATCH — 차체 와류 연계 테스트" }
+          ],
+          sections: [
+            { tag: "OPTICS 01 · ANTI-GLARE", title: "다층 스퍼터링 이리듐 쉴드 & 티어오프 포스트", desc: "야간 투광등 플레어를 72% 차단하면서도 광투과율 85%를 유지해 브레이킹 포인트와 에이펙스 연석 식별력을 극대화합니다.", metric: "Glare -72% · VLT 85%", src: "./img/gen-endurance-cyclist-dawn.jpg", alt: "AI 생성 이미지 — 여명 환경 저조도 에어로 시야 테스트", cap: "여명·야간 저조도 시인성 검증 (AI 생성 이미지)" },
+            { tag: "OPTICS 02 · CHASSIS WAKE", title: "오픈 콕핏 헤일로 난류 우회 프로파일", desc: "전방 헤일로(Halo) 바에서 발생하는 불규칙 와류를 바이저 상단 에어로 리브로 분산시켜 코너 진입 시 안정된 시야를 유지합니다.", metric: "Wake Turbulence -19%", src: "./img/ev-studio-profile.jpg", alt: "고속 공력 튜닝 차체 및 와류 흐름 프로파일", cap: "헤일로 후류 우회 에어로 캘리브레이션" },
+            { tag: "OPTICS 03 · PIT LINK", title: "야간 내구레이스 스틴트 교대 데이터 로거", desc: "헬멧 내부 열전대와 심박 광학 센서를 통해 장거리 스틴트 중 드라이버 체온 상승과 집중도 변화를 피트월에 전송합니다.", metric: "24H Endurance Telemetry", src: "./img/term-control-room.jpg", alt: "야간 내구레이스 피트월 텔레메트리 관제", cap: "스틴트 생체·열부하 실시간 피트월 전송" }
+          ],
+          rows: [["바이저 코팅", "다층 나노 이리듐 안티글레어 (3.2mm 폴리카보네이트)"], ["냉각 덕트", "상부 4포트 + 턱부 2포트 강제 순환"], ["인증 규격", "FIA 8860-2018 ABP 준수 가상 스펙"]]
+        },
+        "gear-01": {
+          tag: "SPECIFICATION SHEET · AERO GEAR",
+          title: "모듈형 텔레메트리 레이스 슈트",
+          desc: "초경량 방염 아라미드 3중 직물 내부에 유연한 ECG 심박·횡가속도 센서 패치를 통합한 차세대 드라이버 슈트입니다.",
+          img: "./img/gen-technical-outerwear-detail.jpg",
+          cap: "아라미드 레이스 기어 디테일 (AI 생성 이미지)",
+          gallery: [
+            { src: "./img/gen-technical-outerwear-detail.jpg", alt: "AI 생성 이미지 — 모듈형 텔레메트리 레이스 슈트 직조 디테일", cap: "AERO GEAR — 3중 방염 아라미드 직물 (AI 생성 이미지)" },
+            { src: "./img/term-control-room.jpg", alt: "레이스 슈트 생체 텔레메트리 수신 피트월 콘솔", cap: "TELEMETRY — 실시간 심박·G포스 수신" },
+            { src: "./img/ev-cockpit-interior.jpg", alt: "버킷 시트 및 6점식 하네스 압력 분산 핏", cap: "COCKPIT FIT — 6점식 벨트 인체공학 컷" }
+          ],
+          sections: [
+            { tag: "GEAR 01 · ARAMID WEAVE", title: "265 g/㎡ 초경량 3중 노멕스·아라미드 구조", desc: "무봉제 플랫락 스티치와 신축성 립 패널을 어깨·허리 관절에 배치하여 6점식 하네스 체결 상태에서도 스티어링 조작이 자유롭습니다.", metric: "265 g/㎡ · FIA Fireproof", src: "./img/gen-technical-outerwear-detail.jpg", alt: "AI 생성 이미지 — 초경량 방염 아라미드 슈트 봉제 디테일", cap: "플랫락 스티치 및 립 스트레치 존 (AI 생성 이미지)" },
+            { tag: "GEAR 02 · BIOMETRIC STREAM", title: "무선 BLE·UWB 드라이버 생체신호 수집", desc: "슈트 좌측 흉부 포켓의 초박형 텔레메트리 노드가 심박변이도와 호흡수를 시트 안테나로 지연 없이 중계합니다.", metric: "UWB < 5ms Biometric Sync", src: "./img/term-control-room.jpg", alt: "피트월 생체신호 및 차량 텔레메트리 통합 모니터", cap: "드라이버 생체신호·차량 랩타임 통합 대시보드" },
+            { tag: "GEAR 03 · SEAT HARNESS FIT", title: "콕핏 열배출 메쉬 & 시트 마찰 최적화", desc: "등과 허벅지 접촉면에 통기성 카본 사 직조 패널을 적용해 고온 서킷 환경에서 땀 배출 속도를 40% 향상했습니다.", metric: "Airflow +40% Cabin Cooling", src: "./img/ev-cockpit-interior.jpg", alt: "모노코크 콕핏 시트 착좌 및 통풍 구조", cap: "콕핏 시트 접촉면 열배출 최적화" }
+          ],
+          rows: [["원단 구성", "3-Layer Aramid / Nomex (265 g/㎡)"], ["통합 센서", "ECG 심박 · 피부온도 · 6축 IMU 포켓 내장"], ["무게 (사이즈 50)", "780 g (센서 모듈 제외 시안 기준)"]]
+        }
+      };
+
+      let curId = DATA[params.get("id")] ? params.get("id") : "helmet-01";
+      let curThumbIdx = 0;
+      const mount = document.getElementById("detMount");
+      const secMount = document.getElementById("detailSections");
+      const mMount = document.getElementById("mDetMount");
+
+      function render() {
+        const d = DATA[curId];
+        const activeImg = d.gallery[curThumbIdx] || d.gallery[0];
+        document.querySelectorAll(".p-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === curId)));
+        mount.innerHTML = `<figure style="border:1px solid var(--border);border-radius:6px;overflow:hidden;"><img id="heroImg" src="${activeImg.src}" alt="${activeImg.alt}" style="width:100%;aspect-ratio:16/9;object-fit:cover;" /><figcaption id="heroCap" style="padding:8px 14px;font-size:12px;color:var(--text-muted);background:var(--bg-base);">${activeImg.cap}</figcaption><div class="gallery-thumbs" role="group" aria-label="아카이브 갤러리 썸네일">${d.gallery.map((g, i) => `<button type="button" class="thumb-btn" data-idx="${i}" aria-pressed="${i === curThumbIdx}" aria-label="갤러리 이미지 ${i + 1}: ${g.cap}"><img src="${g.src}" alt="${g.alt}" /></button>`).join("")}</div></figure><div style="display:flex;flex-direction:column;gap:12px;"><span class="disp" style="font-size:13px;color:var(--accent-text);">${d.tag}</span><h1 style="font-size:28px;">${d.title}</h1><p style="color:var(--text-muted);">${d.desc}</p><table class="corp-table"><tbody>${d.rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</tbody></table><a href="./lando-motorsport-category.html" class="btn btn-primary" style="width:fit-content;">아카이브 목록으로 돌아가기</a></div>`;
+        mount.querySelectorAll(".thumb-btn").forEach((btn) => btn.addEventListener("click", () => {
+          curThumbIdx = Number(btn.dataset.idx);
+          const g = d.gallery[curThumbIdx];
+          document.getElementById("heroImg").src = g.src;
+          document.getElementById("heroImg").alt = g.alt;
+          document.getElementById("heroCap").textContent = g.cap;
+          mount.querySelectorAll(".thumb-btn").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.idx) === curThumbIdx)));
+        }));
+        secMount.innerHTML = d.sections.map((s) => `<article class="panel explain-row"><figure style="border:1px solid var(--border);border-radius:6px;overflow:hidden;"><img src="${s.src}" alt="${s.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><figcaption style="padding:8px 12px;font-size:12px;color:var(--text-muted);background:var(--bg-base);">${s.cap}</figcaption></figure><div style="display:flex;flex-direction:column;gap:10px;"><span class="disp" style="font-size:12px;color:var(--accent-text);">${s.tag}</span><h2 style="font-size:22px;">${s.title}</h2><p style="color:var(--text-muted);">${s.desc}</p><div class="disp" style="margin-top:4px;padding:8px 12px;border-left:3px solid var(--primary);background:var(--bg-base);font-size:13px;font-weight:700;width:fit-content;">${s.metric}</div></div></article>`).join("");
+        mMount.innerHTML = `<div class="disp" style="padding:12px 16px;background:#D2FF00;color:#111112;font-weight:800;">SPEC BRIEF</div><div style="padding:16px;display:flex;flex-direction:column;gap:10px;"><img src="${activeImg.src}" alt="${activeImg.alt}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;" /><strong>${d.title}</strong><p style="font-size:13px;color:var(--text-muted);">${d.desc}</p><a href="./lando-motorsport.html" class="btn btn-primary" style="width:100%;">드라이버 허브 홈</a></div>`;
+      }
+      document.querySelectorAll(".p-btn").forEach((b) => b.addEventListener("click", () => { curId = b.dataset.id; curThumbIdx = 0; render(); }));
+      render();
+      })();</script>
   <script id="viewPersistScript">
     (function () {
       const root = document.documentElement;
@@ -243,6 +313,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

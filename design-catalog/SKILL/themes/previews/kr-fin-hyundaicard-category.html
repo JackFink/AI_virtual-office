@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plate Catalog — 현대카드 (Hyundai Card DIVE)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --bg-canvas: #000000;
+      --bg-elevated: #141417;
+      --bg-plate: #1C1C20;
+      --bg-stone: #EDE9E9;
+      --ink-main: #FFFFFF;
+      --ink-mute: #A1A1AA;
+      --ink-on-stone: #000000;
+      --ink-stone-mute: #4A4A52;
+      --line-main: #27272A;
+      --line-stone: #D6D0D0;
+      --accent-crimson: #D92B2B;
+      --accent-brass: #9E8458;
+      --r-none: 0px;
+      --r-btn: 2px;
+      --r-card: 4px;
+      --font-display: "Space Grotesk", "Pretendard", -apple-system, sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-mode="light"] {
+      --bg-canvas: #FFFFFF;
+      --bg-elevated: #F4F4F5;
+      --bg-plate: #E4E4E7;
+      --ink-main: #000000;
+      --ink-mute: #52525B;
+      --line-main: #D4D4D8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-canvas); color: var(--ink-main); font-family: var(--font-body);
+      font-size: 15px; line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    .hc-nav {
+      min-height: 68px; border-bottom: 1px solid var(--line-main); background: var(--bg-canvas);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .hc-nav-inner {
+      max-width: 1240px; margin: 0 auto; min-height: 68px; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .hc-wordmark {
+      font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: -0.04em;
+      text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap; flex-shrink: 0;
+    }
+    .hc-plate-mark { width: 14px; height: 22px; border: 1.5px solid var(--ink-main); border-radius: 1px; }
+    .hc-links { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .hc-links::-webkit-scrollbar { display: none; }
+    .hc-links a {
+      font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--ink-mute); min-height: 44px; padding: 0 12px;
+      border-radius: var(--r-btn); display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    .hc-links a:hover { color: var(--ink-main); }
+    .hc-links a[aria-current="page"] { background: var(--ink-main); color: var(--bg-canvas); }
+    .hc-badge {
+      font-family: var(--font-display); font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 6px 12px; border: 1px solid var(--line-main);
+      border-radius: var(--r-btn); color: var(--ink-mute); white-space: nowrap;
+    }
+
+    .hc-main { padding: 48px 0 88px; display: flex; flex-direction: column; gap: 32px; }
+    .hc-code {
+      font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-mute);
+    }
+    .hc-filter-panel {
+      border: 1px solid var(--line-main); border-radius: var(--r-card); background: var(--bg-elevated);
+      padding: 28px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .hc-filter-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .hc-filter-head h1 {
+      font-family: var(--font-display); font-size: clamp(28px, 3.6vw, 44px); font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1.12; margin-top: 8px;
+    }
+    .hc-search {
+      width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid var(--line-main);
+      border-radius: var(--r-btn); background: var(--bg-canvas); color: var(--ink-main); font-size: 15px; outline: none;
+    }
+    .hc-search:focus { border-color: var(--ink-main); }
+    .hc-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hc-tab {
+      min-height: 44px; padding: 0 18px; border: 1px solid var(--line-main); border-radius: var(--r-btn);
+      font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--ink-mute); background: var(--bg-canvas);
+    }
+    .hc-tab[aria-pressed="true"] { background: var(--ink-main); color: var(--bg-canvas); border-color: var(--ink-main); }
+
+    .plate-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--line-main); border-left: 1px solid var(--line-main);
+    }
+    .plate-card {
+      border-right: 1px solid var(--line-main); border-bottom: 1px solid var(--line-main);
+      background: var(--bg-canvas); display: flex; flex-direction: column; min-width: 0;
+    }
+    .plate-cover {
+      position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+      border-bottom: 1px solid var(--line-main); background: var(--bg-elevated);
+    }
+    .plate-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .plate-serial {
+      position: absolute; top: 12px; left: 12px; background: rgba(0, 0, 0, 0.85); color: #FFFFFF;
+      font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      padding: 4px 10px; border: 1px solid #3F3F46; border-radius: var(--r-btn);
+    }
+    .ai-badge {
+      position: absolute; bottom: 10px; right: 10px; background: rgba(0, 0, 0, 0.85); color: #FFFFFF;
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: var(--r-btn);
+    }
+    .plate-body {
+      padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1;
+    }
+    .plate-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .plate-desc { font-size: 14px; color: var(--ink-mute); flex: 1; }
+    .plate-foot {
+      padding-top: 16px; margin-top: 6px; border-top: 1px solid var(--line-main);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .btn-mono-solid {
+      background: var(--ink-main); color: var(--bg-canvas); font-family: var(--font-display);
+      font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 0 18px; min-height: 44px; border-radius: var(--r-btn); display: inline-flex; align-items: center;
+    }
+
+    .dive-strip {
+      background: var(--bg-stone); color: var(--ink-on-stone); border: 1px solid var(--line-stone);
+      padding: 28px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+
+    .hc-footer {
+      padding: 40px 0 88px; background: var(--bg-canvas); border-top: 1px solid var(--line-main);
+      color: var(--ink-mute); font-size: 12px;
+    }
+    .hc-footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .hc-footer-links { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; }
+    .hc-footer-links a:hover { color: var(--ink-main); }
+
+    @media (max-width: 960px) {
+      .plate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .container, .hc-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .plate-grid { grid-template-columns: 1fr; }
+      .hc-filter-panel { padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hc-nav">
+    <div class="hc-nav-inner">
+      <a href="./kr-fin-hyundaicard.html" class="hc-wordmark">
+        <span class="hc-plate-mark" aria-hidden="true"></span>
+        <span>현대카드 · HYUNDAI CARD</span>
+      </a>
+      <nav class="hc-links" aria-label="Primary Navigation">
+        <a href="./kr-fin-hyundaicard.html">Plates</a>
+        <a href="./kr-fin-hyundaicard-category.html" aria-current="page">Catalog</a>
+        <a href="./kr-fin-hyundaicard-detail.html?item=m">Spec &amp; Calc</a>
+        <a href="./kr-fin-hyundaicard-company.html">DIVE &amp; Company</a>
+      </nav>
+      <span class="hc-badge">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container hc-main">
+    <section class="hc-filter-panel" aria-label="현대카드 플레이트 카탈로그 필터">
+      <div class="hc-filter-head">
+        <div>
+          <div class="hc-code">ARCHITECTURAL PLATE SERIES · 0PX~4PX · RATIO 1:1.58</div>
+          <h1>Hyundai Card Plate Catalog</h1>
+        </div>
+        <span class="num" id="countLabel" style="font-size:13px;font-weight:700;color:var(--ink-mute);">6 PLATES (예시 데이터)</span>
+      </div>
+
+      <input type="search" id="searchInput" class="hc-search" placeholder="플레이트 이름 또는 혜택 검색 (예: M포인트, ZERO, Summit, 라운지)" aria-label="카드 플레이트 검색" />
+
+      <div class="hc-tabs" role="group" aria-label="카드 시리즈 필터">
+        <button type="button" class="hc-tab" data-cat="all" aria-pressed="true">ALL PLATES</button>
+        <button type="button" class="hc-tab" data-cat="m" aria-pressed="false">M SERIES</button>
+        <button type="button" class="hc-tab" data-cat="zero" aria-pressed="false">ZERO &amp; X</button>
+        <button type="button" class="hc-tab" data-cat="premium" aria-pressed="false">PREMIUM</button>
+      </div>
+    </section>
+
+    <section id="plateGrid" class="plate-grid" aria-live="polite"></section>
+
+    <section class="dive-strip" aria-label="Hyundai Card DIVE 컬처 안내">
+      <div>
+        <div class="hc-code" style="color:var(--ink-stone-mute);">WARM STONE #EDE9E9 · DIVE CULTURE PASS</div>
+        <h2 style="font-family:var(--font-display);font-size:24px;margin-top:4px;">라이브러리 &amp; 언더스테이지 아카이브</h2>
+        <p style="color:var(--ink-stone-mute);font-size:14px;margin-top:4px;">플레이트 등급별 DIVE 라이브러리 입장권과 전시·공연 예매 우대 조건을 확인하세요.</p>
+      </div>
+      <a href="./kr-fin-hyundaicard-company.html" class="btn-mono-solid" style="background:#000000;color:#FFFFFF;">DIVE 공간 보기 ›</a>
+    </section>
+  </main>
+
+  <footer class="hc-footer">
+    <div class="container hc-footer-inner">
+      <div><strong>현대카드 (Hyundai Card DIVE)</strong> · Plate Catalog · 예시 데이터(Sample dataset)</div>
+      <nav class="hc-footer-links" aria-label="Footer Navigation">
+        <a href="./kr-fin-hyundaicard.html">Plates</a>
+        <a href="./kr-fin-hyundaicard-category.html">Catalog</a>
+        <a href="./kr-fin-hyundaicard-detail.html?item=m">Spec &amp; Calc</a>
+        <a href="./kr-fin-hyundaicard-company.html">DIVE &amp; Company</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const initMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase();
+      if (initMode === 'dark' || initMode === 'light') root.setAttribute('data-mode', initMode);
+      rewriteLinks(root.getAttribute('data-mode') || 'dark');
+
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      const PLATES = [
+        {
+          id: 'm',
+          cat: 'm',
+          code: 'EDITION 01 · M',
+          title: '현대카드 M (M Edition3)',
+          spec: '기본 1.5% · 우대 5% M포인트 · 연회비 30,000 KRW',
+          desc: '국내외 가맹점 기본 적립과 외식·온라인몰·해외 5% 특별 적립을 제공하는 올라운드 메탈 라인입니다.',
+          img: './img/gen-fintech-metal-card.jpg',
+          alt: 'AI 생성 이미지 — 브러시드 아노다이징 메탈 질감의 현대카드 M 플레이트',
+          ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'zero',
+          cat: 'zero',
+          code: 'EDITION 02 · ZERO',
+          title: '현대카드 ZERO Edition3',
+          spec: '조건 없는 0.8% 할인 · 생활 1.5% · 연회비 15,000 KRW',
+          desc: '전월 실적과 한도 제한 없이 매트 초크 화이트 플레이트로 매 결제마다 즉시 청구 할인을 적용합니다.',
+          img: './img/detail-dark-hero.jpg',
+          alt: '미니멀 매트 표면 조형을 담은 현대카드 ZERO 에디션 스틸컷',
+          ai: ''
+        },
+        {
+          id: 'summit',
+          cat: 'premium',
+          code: 'EDITION 03 · SUMMIT',
+          title: '현대카드 Summit',
+          spec: '1.5% 적립 + 20만 크레딧 · 라운지 연 4회 · 200,000 KRW',
+          desc: '항공·특급호텔·병원·골프 5% 우대 적립과 연간 바우처·공항 라운지 특전을 결합한 프리미엄 라인입니다.',
+          img: './img/fin-private-lounge.jpg',
+          alt: '프리미엄 공항 및 프라이빗 라운지 무드의 현대카드 Summit 공간',
+          ai: ''
+        },
+        {
+          id: 'red',
+          cat: 'premium',
+          code: 'EDITION 04 · THE RED',
+          title: '현대카드 the Red Stripe',
+          spec: '연간 20만 트래블·쇼핑 바우처 · M포인트 2% 적립',
+          desc: '크림슨 엣지 디테일과 트래블·고메 바우처를 갖춘 럭셔리 라이프스타일 플래그십 플레이트입니다.',
+          img: './img/fin-sculpture-vault.jpg',
+          alt: '건축적 대리석과 메탈 구조물이 어우러진 현대카드 the Red 전시 오브제',
+          ai: ''
+        },
+        {
+          id: 'x',
+          cat: 'zero',
+          code: 'EDITION 05 · X',
+          title: '현대카드 X',
+          spec: '최대 1% 청구 할인 · 분기별 X캐시백 보너스',
+          desc: '직관적인 현금 할인과 시즌별 추가 캐시백으로 실속 있는 소비 패턴에 맞춘 지오메트릭 플레이트입니다.',
+          img: './img/gen-pos-payment-terminal.jpg',
+          alt: 'AI 생성 이미지 — 애플페이 및 NFC 비접촉 결제 단말기 터치 장면',
+          ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'boutique',
+          cat: 'm',
+          code: 'EDITION 06 · BOUTIQUE',
+          title: '현대카드 Boutique',
+          spec: '올리브영·무신사·크림 5% 적립 · 연회비 80,000 KRW',
+          desc: '패션·컬처·디자인 브랜드 소비에 특화된 5% 적립과 DIVE 전시 우선 예매 혜택을 제공합니다.',
+          img: './img/ths-listening-room.jpg',
+          alt: '바이닐과 우드 어쿠스틱 톤의 현대카드 DIVE 컬처 라운지',
+          ai: ''
+        }
+      ];
+
+      let curCat = 'all';
+      let curQ = '';
+      const grid = document.getElementById('plateGrid');
+      const countLabel = document.getElementById('countLabel');
+      const searchInput = document.getElementById('searchInput');
+
+      function render() {
+        const mode = root.getAttribute('data-mode') || 'dark';
+        const items = PLATES.filter((p) => {
+          const okCat = curCat === 'all' || p.cat === curCat;
+          const okQ = !curQ || p.title.toLowerCase().includes(curQ) || p.desc.toLowerCase().includes(curQ) || p.spec.toLowerCase().includes(curQ);
+          return okCat && okQ;
+        });
+
+        countLabel.textContent = `${items.length} PLATES (예시 데이터)`;
+
+        if (!items.length) {
+          grid.innerHTML = `
+            <div style="grid-column:1 / -1;padding:48px 24px;text-align:center;border-right:1px solid var(--line-main);border-bottom:1px solid var(--line-main);">
+              <strong style="font-size:18px;">일치하는 플레이트가 없습니다</strong>
+              <p style="color:var(--ink-mute);margin:8px 0 16px;">필터를 초기화하여 전체 6종의 메탈·컬처 플레이트를 확인하세요.</p>
+              <button type="button" class="btn-mono-solid" id="resetBtn">RESET FILTER</button>
+            </div>
+          `;
+          document.getElementById('resetBtn').addEventListener('click', () => {
+            curCat = 'all';
+            curQ = '';
+            searchInput.value = '';
+            document.querySelectorAll('.hc-tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === 'all')));
+            render();
+          });
+          return;
+        }
+
+        grid.innerHTML = items.map((p) => `
+          <article class="plate-card">
+            <div class="plate-cover">
+              <img src="${p.img}" alt="${p.alt}" />
+              <span class="plate-serial">${p.code}</span>
+              ${p.ai ? `<span class="ai-badge">${p.ai}</span>` : ''}
+            </div>
+            <div class="plate-body">
+              <div class="hc-code num">${p.spec}</div>
+              <h2 class="plate-title">${p.title}</h2>
+              <p class="plate-desc">${p.desc}</p>
+              <div class="plate-foot">
+                <span class="hc-code">RATIO 1:1.58</span>
+                <a href="./kr-fin-hyundaicard-detail.html?item=${p.id}&mode=${mode}" class="btn-mono-solid">SPEC &amp; CALC ›</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('.hc-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.hc-tab').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+      searchInput.addEventListener('input', (e) => {
+        curQ = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

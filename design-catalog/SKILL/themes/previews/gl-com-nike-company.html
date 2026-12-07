@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nike — Sport Research Lab &amp; Brand Story (gl-com-nike)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --soft-cloud: #f5f5f5;
+      --ink: #111111;
+      --mute: #707072;
+      --hairline: #cacacb;
+      --hairline-soft: #e5e5e5;
+    }
+    html[data-mode="dark"] {
+      --canvas: #111111;
+      --soft-cloud: #1d1d20;
+      --ink: #ffffff;
+      --mute: #a1a1aa;
+      --hairline: #333338;
+      --hairline-soft: #26262a;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden; max-width: 100%;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .utility-bar { background: var(--soft-cloud); color: var(--ink); height: 36px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; }
+    .utility-links { display: flex; align-items: center; gap: 14px; }
+    .utility-links span.sep { color: var(--hairline); }
+
+    .primary-nav { position: sticky; top: 0; z-index: 40; background: var(--canvas); color: var(--ink); box-shadow: inset 0 -1px 0 var(--hairline-soft); }
+    .primary-nav-inner { max-width: 1440px; height: 58px; margin: 0 auto; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .swoosh-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-center { display: flex; align-items: center; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .nav-center a { font-size: 16px; font-weight: 500; padding: 16px 0; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .nav-center a[aria-current="page"], .nav-center a:hover { border-bottom-color: var(--ink); }
+    .nav-cluster { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .circle-icon-btn { width: 40px; height: 40px; border-radius: 9999px; border: 0; background: var(--soft-cloud); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .mobile-menu-trigger { display: none; }
+    .mobile-nav-drawer { display: none; padding: 12px 20px 20px; border-top: 1px solid var(--hairline-soft); background: var(--canvas); }
+    .mobile-nav-drawer.is-open { display: block; }
+    .mobile-nav-drawer a { display: block; padding: 12px 0; font-size: 16px; font-weight: 500; border-bottom: 1px solid var(--hairline-soft); }
+
+    /* Mission Hero */
+    .mission-hero { max-width: 1440px; margin: 0 auto; }
+    .hero-tile { position: relative; background: #111111; overflow: hidden; }
+    .hero-tile img { width: 100%; height: 520px; object-fit: cover; }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(17,17,17,0.78) 0%, rgba(17,17,17,0.32) 60%, rgba(17,17,17,0.1) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 48px; color: #ffffff;
+    }
+    .display-campaign { margin: 0 0 12px; font-family: "Bebas Neue", "Inter", sans-serif; font-size: clamp(48px, 6.8vw, 92px); font-weight: 400; line-height: 0.9; text-transform: uppercase; max-width: 720px; }
+    .hero-sub { margin: 0 0 24px; font-size: 16px; line-height: 1.5; max-width: 540px; color: rgba(255,255,255,0.9); }
+    .pill-white { display: inline-flex; align-items: center; justify-content: center; border-radius: 30px; padding: 12px 24px; font-size: 16px; font-weight: 500; background: #ffffff; color: #111111; width: fit-content; }
+    .ai-strip { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 10px 36px; background: var(--soft-cloud); color: var(--mute); font-size: 12px; font-weight: 500; }
+
+    /* 3 Visual Lab / Retail / Craft Space Cards */
+    .spaces-section { max-width: 1440px; margin: 0 auto; padding: 48px 36px; }
+    .section-title { margin: 0 0 24px; font-size: 28px; font-weight: 500; text-transform: uppercase; }
+    .spaces-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .space-card { background: var(--canvas); min-width: 0; }
+    .space-img { background: var(--soft-cloud); aspect-ratio: 4 / 3; overflow: hidden; }
+    .space-img img { width: 100%; height: 100%; object-fit: cover; }
+    .space-body { padding: 14px 0 8px; }
+    .space-kicker { font-size: 12px; font-weight: 500; color: var(--mute); text-transform: uppercase; margin-bottom: 4px; }
+    .space-body h3 { margin: 0 0 6px; font-size: 20px; font-weight: 500; }
+    .space-body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--mute); }
+
+    /* Milestones Table */
+    .milestones-section { max-width: 1440px; margin: 0 auto; padding: 24px 36px 72px; border-top: 1px solid var(--hairline-soft); }
+    .table-wrap { overflow-x: auto; border-top: 1px solid var(--hairline); margin-top: 20px; }
+    .m-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .m-table th, .m-table td { padding: 16px 14px; border-bottom: 1px solid var(--hairline-soft); text-align: left; font-size: 14px; }
+    .m-table th { font-size: 12px; text-transform: uppercase; color: var(--mute); font-weight: 500; }
+
+    .nike-footer { border-top: 1px solid var(--hairline); background: var(--canvas); color: var(--mute); padding: 48px 36px 96px; }
+    .footer-inner { max-width: 1440px; margin: 0 auto; }
+    .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 36px; }
+    .footer-cols h4 { margin: 0 0 14px; font-size: 14px; font-weight: 500; color: var(--ink); }
+    .footer-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-cols a { font-size: 14px; color: var(--mute); }
+    .footer-fine { padding-top: 20px; border-top: 1px solid var(--hairline-soft); font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 1023px) {
+      .spaces-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 960px) {
+      .nav-center { display: none; }
+      .mobile-menu-trigger { display: inline-flex; }
+      .utility-bar, .primary-nav-inner, .ai-strip, .spaces-section, .milestones-section, .nike-footer { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 639px) {
+      .utility-bar { display: none; }
+      .hero-tile img { height: 400px; }
+      .hero-scrim { padding: 28px 20px; }
+      .footer-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <div class="utility-bar">
+    <span>Free Standard Shipping for Members</span>
+    <div class="utility-links">
+      <a href="./gl-com-nike-company.html">Find a Store</a>
+      <span class="sep">|</span>
+      <a href="./gl-com-nike-category.html">Catalog</a>
+      <span class="sep">|</span>
+      <a href="./gl-com-nike.html">Home</a>
+    </div>
+  </div>
+
+  <header class="primary-nav">
+    <div class="primary-nav-inner">
+      <a href="./gl-com-nike.html" class="swoosh-link" aria-label="Nike Home">
+        <svg width="52" height="20" viewBox="0 0 60 22" fill="currentColor" aria-hidden="true">
+          <path d="M58.5 1.1L16.3 19c-4.7 2-8.7 2.4-11.6 1.1-3.1-1.4-4-4.7-2.4-8.8C3.6 8 6.4 4.7 10 1.4c-1.5 3.1-2 6-.7 7.9 1.3 1.9 4.2 2.2 8.1.5L58.5 1.1z" />
+        </svg>
+      </a>
+
+      <ul class="nav-center">
+        <li><a href="./gl-com-nike.html">New &amp; Featured</a></li>
+        <li><a href="./gl-com-nike-category.html">Footwear &amp; Gear</a></li>
+        <li><a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a></li>
+        <li><a href="./gl-com-nike-company.html" aria-current="page">About Nike</a></li>
+      </ul>
+
+      <div class="nav-cluster">
+        <a href="./gl-com-nike-category.html" class="circle-icon-btn" aria-label="Catalog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </a>
+        <button type="button" class="circle-icon-btn mobile-menu-trigger" id="mobileMenuBtn" aria-expanded="false" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav-drawer" id="mobileDrawer" aria-label="Mobile Menu">
+      <a href="./gl-com-nike.html">New &amp; Featured</a>
+      <a href="./gl-com-nike-category.html">Footwear &amp; Gear</a>
+      <a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a>
+      <a href="./gl-com-nike-company.html">About Nike</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="mission-hero">
+      <div class="hero-tile">
+        <img src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — Endurance athlete training at dawn for Nike Sport Research Lab" />
+        <div class="hero-scrim">
+          <h1 class="display-campaign">If you have a body, you are an athlete.</h1>
+          <p class="hero-sub">
+            From Beaverton biomechanics chambers to flagship city running hubs, Nike builds footwear and apparel anchored in athlete science and Move to Zero circularity.
+          </p>
+          <a href="./gl-com-nike-category.html" class="pill-white">Shop Performance Catalog</a>
+        </div>
+      </div>
+      <div class="ai-strip">
+        <span>AI 생성 이미지 · Endurance Campaign Visual (gen-endurance-cyclist-dawn.jpg)</span>
+        <span>Sample dataset · 예시 데이터</span>
+      </div>
+    </section>
+
+    <section class="spaces-section" id="spaces" aria-label="Nike Research & Retail Spaces">
+      <h2 class="section-title">Design Labs, Studios &amp; Flagships</h2>
+      <div class="spaces-grid">
+        <article class="space-card">
+          <div class="space-img">
+            <img src="./img/gen-sneaker-sculptural.jpg" alt="AI 생성 이미지 — Nike Sport Research Lab Footwear Prototyping Studio" />
+          </div>
+          <div class="space-body">
+            <div class="space-kicker">Beaverton · AI 생성 이미지</div>
+            <h3>Nike Sport Research Lab</h3>
+            <p>High-speed motion capture and force-plate runways tune foam geometry and carbon plate deflection for elite marathoners (AI 생성 이미지).</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-img">
+            <img src="./img/gen-technical-outerwear-detail.jpg" alt="AI 생성 이미지 — Storm-FIT Material Testing Atelier" />
+          </div>
+          <div class="space-body">
+            <div class="space-kicker">Apparel Innovation · AI 생성 이미지</div>
+            <h3>Environmental Textile Chamber</h3>
+            <p>Technical ripstop weaves and ultrasonic seams are tested across simulated monsoon humidity and sub-zero alpine gusts (AI 생성 이미지).</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-img">
+            <img src="./img/gen-fashion-lookbook.jpg" alt="AI 생성 이미지 — House of Innovation Flagship Studio" />
+          </div>
+          <div class="space-body">
+            <div class="space-kicker">Global Flagships · AI 생성 이미지</div>
+            <h3>House of Innovation Spaces</h3>
+            <p>Seoul, Tokyo, Paris, and New York retail spaces blend custom run-club lounges with real-time member sneaker pickups (AI 생성 이미지).</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="milestones-section" id="milestones" aria-label="Nike Innovation Milestones">
+      <h2 class="section-title">Nike Innovation Ledger · 예시 데이터</h2>
+      <div class="table-wrap">
+        <table class="m-table tabular">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Breakthrough</th>
+              <th>Lab / Location</th>
+              <th>Performance Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1979</strong></td>
+              <td>Nike Air Cushioning</td>
+              <td>Oregon Footwear Lab</td>
+              <td>Pressurized urethane air bags reduce impact shock</td>
+            </tr>
+            <tr>
+              <td><strong>2012</strong></td>
+              <td>Flyknit Single-Thread Upper</td>
+              <td>Beaverton Textile Studio</td>
+              <td>60% less manufacturing waste vs. cut-and-sew</td>
+            </tr>
+            <tr>
+              <td><strong>2017</strong></td>
+              <td>ZoomX + Carbon Flyplate</td>
+              <td>Nike Sport Research Lab</td>
+              <td>4%+ running economy improvement validated in marathon trials</td>
+            </tr>
+            <tr>
+              <td><strong>2026</strong></td>
+              <td>Vapor Sculpt &amp; Move to Zero</td>
+              <td>Global Circular Supply Chain</td>
+              <td>100% renewable electricity in owned facilities</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nike-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div>
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="./gl-com-nike.html">New &amp; Featured</a></li>
+            <li><a href="./gl-com-nike-category.html">All Gear</a></li>
+            <li><a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Collections</h4>
+          <ul>
+            <li><a href="./gl-com-nike-category.html?cat=footwear">Running</a></li>
+            <li><a href="./gl-com-nike-category.html?cat=apparel">ACG Outerwear</a></li>
+            <li><a href="./gl-com-nike-category.html?cat=endurance">Endurance</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="./gl-com-nike-company.html">About Nike</a></li>
+            <li><a href="./gl-com-nike-company.html#spaces">Research Lab</a></li>
+            <li><a href="./gl-com-nike-company.html#milestones">Milestones</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Member</h4>
+          <ul>
+            <li><a href="./gl-com-nike-category.html?cat=sale">Member Sale</a></li>
+            <li><a href="./gl-com-nike-company.html">Move to Zero</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-fine">
+        <span>gl-com-nike Design System Preview · Sample dataset / 예시 데이터</span>
+        <span>United States · Terms of Sale · Privacy Policy</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

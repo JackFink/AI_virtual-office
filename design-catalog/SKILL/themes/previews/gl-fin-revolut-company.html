@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company, Safeguarding &amp; Trust — Revolut</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --primary: #494fdf;
+      --on-primary: #ffffff;
+      --ink: #191c1f;
+      --mute: #505a63;
+      --stone: #8d969e;
+      --on-dark: #ffffff;
+      --on-dark-mute: rgba(255, 255, 255, 0.72);
+      --canvas-light: #ffffff;
+      --canvas-dark: #000000;
+      --surface-soft: #f4f4f4;
+      --surface-elevated: #16181a;
+      --hairline-light: #e2e2e7;
+      --hairline-dark: rgba(255, 255, 255, 0.12);
+      --divider-soft: rgba(255, 255, 255, 0.08);
+      --font-display: "Plus Jakarta Sans", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: "Inter", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-md: 12px;
+      --r-lg: 20px;
+      --r-xl: 28px;
+      --r-full: 9999px;
+    }
+
+    html[data-mode="light"] .nav-bar,
+    html[data-mode="light"] .band-hero {
+      background: var(--canvas-light);
+      color: var(--ink);
+      border-color: var(--hairline-light);
+    }
+    html[data-mode="light"] .nav-link,
+    html[data-mode="light"] .nav-login { color: var(--ink); }
+    html[data-mode="light"] .nav-link:hover,
+    html[data-mode="light"] .nav-link.is-active { background: var(--surface-soft); color: var(--ink); }
+    html[data-mode="light"] .btn-nav-primary { background: var(--canvas-dark); color: var(--on-dark); }
+    html[data-mode="light"] .hero-sub { color: var(--mute); }
+    html[data-mode="light"] .kpi-card { background: var(--surface-soft); border-color: var(--hairline-light); color: var(--ink); }
+    html[data-mode="light"] .kpi-lbl { color: var(--mute); }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas-dark);
+      color: var(--on-dark);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .nav-bar {
+      height: 64px;
+      background: var(--canvas-dark);
+      color: var(--on-dark);
+      border-bottom: 1px solid var(--hairline-dark);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 32px; min-width: 0; }
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+    .wordmark-dot { width: 9px; height: 9px; border-radius: var(--r-full); background: var(--primary); }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      font-size: 15px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--r-full);
+      color: var(--on-dark-mute);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .nav-link:hover, .nav-link.is-active { color: var(--on-dark); background: rgba(255, 255, 255, 0.09); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .nav-login {
+      min-height: 44px;
+      padding: 0 16px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: var(--r-full);
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .btn-nav-primary {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: var(--r-full);
+      background: var(--canvas-light);
+      color: var(--canvas-dark);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .band-hero {
+      background: var(--canvas-dark);
+      color: var(--on-dark);
+      padding: 72px 0;
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .badge-violet {
+      display: inline-flex;
+      padding: 4px 12px;
+      border-radius: var(--r-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .band-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 5vw, 68px);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+    }
+    .hero-sub {
+      font-size: 18px;
+      line-height: 1.56;
+      color: var(--on-dark-mute);
+      margin-top: 18px;
+    }
+    .mission-fig {
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      border: 1px solid var(--hairline-dark);
+      background: var(--surface-elevated);
+    }
+    .mission-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .mission-fig figcaption {
+      padding: 12px 18px;
+      font-size: 12px;
+      color: var(--on-dark-mute);
+      border-top: 1px solid var(--hairline-dark);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-4 {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline-dark);
+      border-radius: var(--r-lg);
+      padding: 24px;
+    }
+    .kpi-num {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.1;
+    }
+    .kpi-lbl { font-size: 13px; color: var(--on-dark-mute); margin-top: 8px; }
+
+    .band-light {
+      background: var(--canvas-light);
+      color: var(--ink);
+      padding: 80px 0;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.8vw, 48px);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .gallery-3 {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .craft-card {
+      background: var(--canvas-light);
+      border: 1px solid var(--hairline-light);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .craft-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline-light); }
+    .craft-body { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+    .craft-cap { font-size: 12px; color: var(--mute); font-weight: 600; }
+    .craft-body h3 { font-family: var(--font-display); font-size: 22px; font-weight: 500; }
+    .craft-body p { font-size: 15px; color: var(--mute); }
+
+    .ledger-box {
+      margin-top: 56px;
+      background: var(--surface-soft);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      overflow-x: auto;
+    }
+    .ledger-table { width: 100%; border-collapse: collapse; min-width: 600px; margin-top: 16px; }
+    .ledger-table th, .ledger-table td { padding: 14px 12px; border-bottom: 1px solid var(--hairline-light); text-align: left; font-size: 15px; }
+    .ledger-table th { color: var(--mute); font-weight: 600; width: 220px; }
+    .ledger-table tr:last-child th, .ledger-table tr:last-child td { border-bottom: none; }
+
+    .footer {
+      background: var(--canvas-dark);
+      color: var(--on-dark-mute);
+      padding: 72px 0 48px;
+      border-top: 1px solid var(--hairline-dark);
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--divider-soft);
+    }
+    .footer-cols h4 { color: var(--on-dark); font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+    .footer-cols ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+    .footer-legal { padding-top: 24px; font-size: 13px; color: var(--stone); }
+
+    @media (max-width: 960px) {
+      .mission-grid, .gallery-3 { grid-template-columns: 1fr; }
+      .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-login { display: none; }
+      .kpi-4, .footer-cols { grid-template-columns: 1fr; }
+      .band-hero, .band-light { padding: 52px 0; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="nav-bar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="./gl-fin-revolut.html" class="wordmark" aria-label="Revolut Home">
+          <span class="wordmark-dot" aria-hidden="true"></span>
+          <span>Revolut</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./gl-fin-revolut.html" class="nav-link">홈</a>
+          <a href="./gl-fin-revolut-category.html" class="nav-link">상품·서비스</a>
+          <a href="./gl-fin-revolut-detail.html" class="nav-link">메탈·플랜 상세</a>
+          <a href="./gl-fin-revolut-company.html" class="nav-link is-active" aria-current="page">회사·신뢰</a>
+        </nav>
+      </div>
+      <div class="nav-actions">
+        <a href="./gl-fin-revolut-category.html" class="nav-login">Products</a>
+        <a href="./gl-fin-revolut-detail.html" class="btn-nav-primary">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band-hero">
+    <div class="container">
+      <div class="mission-grid">
+        <div>
+          <span class="badge-violet">Company &amp; Safeguarding</span>
+          <h1>Building one global app for all things money</h1>
+          <p class="hero-sub">
+            런던 카나리 워프 글로벌 HQ를 중심으로 40+ 국가 규제 라이선스와 제1금융권 분리 수탁 체계를 운영하며, 7,000만 이상의 고객에게 투명한 금융 인프라를 제공합니다. (Sample dataset)
+          </p>
+        </div>
+        <figure class="mission-fig">
+          <img src="./img/bench-plusx-hall.jpg" alt="Revolut 글로벌 본사 아키텍처 및 오픈 홀 공간" />
+          <figcaption>
+            <span>London Canary Wharf Global HQ Concept</span>
+            <span>Sample dataset</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="kpi-4 tnum">
+        <div class="kpi-card">
+          <div class="kpi-num">70M+</div>
+          <div class="kpi-lbl">Retail &amp; Business customers (예시 데이터)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">30+</div>
+          <div class="kpi-lbl">Held in-app currencies with interbank FX</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">99.98%</div>
+          <div class="kpi-lbl">Core ledger availability SLA (Sample dataset)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">24/7</div>
+          <div class="kpi-lbl">Sherlock real-time fraud monitoring</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="band-light">
+    <div class="container">
+      <h2 class="section-title">Campus, Security &amp; Craft</h2>
+      <p style="font-size:18px;color:var(--mute);margin-top:12px;max-width:58ch;">
+        전 세계 엔지니어링 허브와 제로트러스트 데이터센터, 그리고 수탁 금고 아키텍처가 단일 신뢰 원장을 지탱합니다.
+      </p>
+
+      <div class="gallery-3">
+        <article class="craft-card">
+          <img src="./img/gen-modern-hr-collaboration.jpg" alt="Revolut 런던 글로벌 프로덕트 및 컴플라이언스 협업 스튜디오 (AI 생성 이미지)" />
+          <div class="craft-body">
+            <span class="craft-cap">AI 생성 이미지 · Global Product Teams</span>
+            <h3>Cross-border product engineering</h3>
+            <p>런던·빌뉴스·뉴욕·싱가포르 허브의 엔지니어들이 24시간 무중단 릴리즈 파이프라인을 운영합니다.</p>
+          </div>
+        </article>
+
+        <article class="craft-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="Revolut 고가용성 결제 원장 및 보안 데이터센터 랙" />
+          <div class="craft-body">
+            <span class="craft-cap">ISO 27001 &amp; PCI-DSS Level 1</span>
+            <h3>Active-active settlement clusters</h3>
+            <p>다중 리전 암호화 클러스터가 초당 수만 건의 카드 승인 및 실시간 환전 주문을 처리합니다.</p>
+          </div>
+        </article>
+
+        <article class="craft-card">
+          <img src="./img/fin-sculpture-vault.jpg" alt="Revolut 고객 예치금 분리 수탁 및 자산 보호 금고 콘셉트" />
+          <div class="craft-body">
+            <span class="craft-cap">Ring-Fenced Client Funds</span>
+            <h3>Tier-1 safeguarding custody</h3>
+            <p>고객 예치금은 회사 운영 자금과 완전히 분리되어 지정 파트너 은행에 100% 수탁 보관됩니다.</p>
+          </div>
+        </article>
+      </div>
+
+      <section class="ledger-box" aria-label="Trust and governance ledger">
+        <h2 style="font-family:var(--font-display);font-size:28px;font-weight:500;">Trust &amp; Regulatory Ledger (Sample dataset · 예시 데이터)</h2>
+        <table class="ledger-table tnum">
+          <tbody>
+            <tr><th scope="row">Entity Name</th><td>Revolut Ltd / Revolut Bank UAB (Benchmark Example)</td></tr>
+            <tr><th scope="row">Headquarters</th><td>7 Westferry Circus, Canary Wharf, London E14 4HD</td></tr>
+            <tr><th scope="row">Safeguarding Rail</th><td>100% Segregated Tier-1 Partner Banks &amp; European Deposit Guarantee</td></tr>
+            <tr><th scope="row">Security Certifications</th><td>PCI-DSS Level 1 · ISO/IEC 27001 · FIDO2 Biometric Auth</td></tr>
+            <tr><th scope="row">Real-Time Fraud Prevention</th><td>ML-powered Sherlock Engine (&lt; 45 ms scoring, 예시 지표)</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div>
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="./gl-fin-revolut.html">홈 (Home)</a></li>
+            <li><a href="./gl-fin-revolut-category.html">상품·서비스 목록</a></li>
+            <li><a href="./gl-fin-revolut-detail.html">플랜·카드 상세</a></li>
+            <li><a href="./gl-fin-revolut-company.html">회사·신뢰 소개</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Governance</h4>
+          <ul>
+            <li><a href="./gl-fin-revolut-company.html">Safeguarding Policy</a></li>
+            <li><a href="./gl-fin-revolut-company.html">PCI-DSS Compliance</a></li>
+            <li><a href="./gl-fin-revolut-company.html">Fraud Telemetry</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Products</h4>
+          <ul>
+            <li><a href="./gl-fin-revolut-category.html">Metal &amp; Ultra</a></li>
+            <li><a href="./gl-fin-revolut-category.html">FX Pockets</a></li>
+            <li><a href="./gl-fin-revolut-category.html">Reader POS</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Configurator</h4>
+          <ul>
+            <li><a href="./gl-fin-revolut-detail.html?item=metal-card">Card Tier Builder</a></li>
+            <li><a href="./gl-fin-revolut-detail.html?item=fx-pockets">FX Volume Estimator</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        Revolut Design System Benchmark · All metrics and corporate details are Sample dataset (예시 데이터).
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

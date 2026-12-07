@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>닥터나우 (Dr.Now) — 비대면 진료 · 처방 약국 트래커 (kr-hlth-drnow)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-clinical: #EEF1F4;
+      --surface-soft: #F7F8FA;
+      --ink: #23262C;
+      --ink-muted: #5A606B;
+      --ink-subtle: #78808C;
+      --hairline: #E2E6EB;
+      --orange: #FD7E14;
+      --orange-deep: #F76707;
+      --orange-ink: #B94700;
+      --trust-blue: #007AFF;
+      --trust-blue-deep: #1C7ED6;
+      --trust-ink: #005EC4;
+      --urgent-red: #FA5252;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --r-btn: 8px;
+      --r-card: 12px;
+      --r-pill: 100px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #14161A;
+      --surface-clinical: #1E2128;
+      --surface-soft: #262A33;
+      --ink: #F4F6F8;
+      --ink-muted: #B6BCC7;
+      --ink-subtle: #9098A6;
+      --hairline: #2E333D;
+      --orange-ink: #FF9A44;
+      --trust-ink: #66B2FF;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, figcaption { word-break: keep-all; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top Clinical Header */
+    .drnow-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-cross {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--orange);
+      color: #1A1D22;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .drnow-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .drnow-nav::-webkit-scrollbar { display: none; }
+
+    .drnow-nav-link {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--r-btn);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .drnow-nav-link:hover,
+    .drnow-nav-link[aria-current="page"] {
+      background: var(--surface-clinical);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .symptom-substrip {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .symptom-substrip-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 6px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .symptom-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .symptom-nav::-webkit-scrollbar { display: none; }
+
+    .nav-sym-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--r-btn);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .nav-sym-btn:hover,
+    .nav-sym-btn[aria-current="true"] {
+      background: var(--surface-clinical);
+      color: var(--ink);
+    }
+
+    .btn-triage {
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--r-btn);
+      background: var(--orange);
+      color: #16181D;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 140ms ease;
+    }
+
+    .btn-triage:hover { background: var(--orange-deep); }
+
+    .btn-trust {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--r-btn);
+      background: var(--trust-blue-deep);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    /* Main Container */
+    .clinic-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Hero Triage Split */
+    .hero-clinic {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy-box {
+      background: var(--surface-clinical);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .trust-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--trust-ink);
+    }
+
+    .trust-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--trust-blue);
+    }
+
+    .hero-copy-box h1 {
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      margin-top: 10px;
+    }
+
+    .hero-copy-box p {
+      color: var(--ink-muted);
+      font-size: 15px;
+      margin-top: 10px;
+    }
+
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .step-tile {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-btn);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .step-tile span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--orange-ink);
+    }
+
+    .step-tile strong {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .hero-media {
+      background: var(--surface-soft);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-media img {
+      width: 100%;
+      flex: 1;
+      min-height: 260px;
+      object-fit: cover;
+    }
+
+    .hero-media figcaption {
+      padding: 12px 16px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      background: var(--canvas);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Symptom Triage & Telehealth Queue */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--trust-ink);
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(20px, 2.4vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sample-tag {
+      padding: 6px 12px;
+      border-radius: var(--r-btn);
+      background: var(--surface-clinical);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .symptom-pills-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sym-pill {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--r-pill);
+      background: var(--surface-clinical);
+      border: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 140ms ease;
+    }
+
+    .sym-pill[aria-pressed="true"] {
+      background: var(--orange);
+      border-color: var(--orange-deep);
+      color: #16181D;
+      font-weight: 700;
+    }
+
+    .triage-board {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .doctor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .doctor-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .doctor-card.is-selected {
+      border: 2px solid var(--orange-deep);
+    }
+
+    .doc-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    .doc-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge-blue {
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      background: rgba(0, 122, 255, 0.12);
+      color: var(--trust-ink);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-wait {
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      background: var(--surface-clinical);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .doc-info h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .doc-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .doc-action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .doc-fee {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Live Prescription & Queue Tracker */
+    .tracker-card {
+      background: var(--surface-clinical);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tracker-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tracker-row {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-btn);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .tracker-row.is-active {
+      border-color: var(--orange-deep);
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-clinical);
+      color: var(--ink-muted);
+    }
+
+    .tracker-row.is-active .status-pill {
+      background: var(--orange);
+      color: #16181D;
+    }
+
+    .tracker-row.is-done .status-pill {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--trust-ink);
+    }
+
+    /* Clinic Trust Band */
+    .trust-band {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 24px;
+      align-items: stretch;
+      background: var(--surface-soft);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 24px;
+    }
+
+    .trust-photo {
+      border-radius: var(--r-btn);
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+    }
+
+    .trust-photo img {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      object-fit: cover;
+    }
+
+    .trust-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-btn);
+      padding: 14px;
+    }
+
+    .stat-box span {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .stat-box strong {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    .drnow-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface-soft);
+      padding: 24px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .hero-clinic,
+      .triage-board,
+      .trust-band {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+      }
+      .drnow-nav {
+        order: 3;
+        width: 100%;
+        padding-bottom: 4px;
+      }
+      .symptom-substrip-inner {
+        padding: 6px 16px;
+      }
+      .clinic-wrap {
+        padding: 24px 16px 56px;
+        gap: 36px;
+      }
+      .hero-copy-box {
+        padding: 22px;
+      }
+      .step-strip,
+      .trust-stats {
+        grid-template-columns: 1fr;
+      }
+      .doc-action {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="drnow-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-drnow.html" class="brand-logo">
+        <span class="brand-cross" aria-hidden="true">+</span>
+        닥터나우 (Dr.Now)
+      </a>
+      <nav class="drnow-nav" aria-label="닥터나우 주요 페이지">
+        <a href="./kr-hlth-drnow.html" class="drnow-nav-link" aria-current="page">홈 · 비대면 진료</a>
+        <a href="./kr-hlth-drnow-category.html" class="drnow-nav-link">진료과목 · 약국</a>
+        <a href="./kr-hlth-drnow-detail.html?item=pediatrics" class="drnow-nav-link">진료·처방 상세</a>
+        <a href="./kr-hlth-drnow-company.html" class="drnow-nav-link">제휴 네트워크</a>
+      </nav>
+      <a href="#triage-console" class="btn-triage">비대면 진료 접수</a>
+    </div>
+    <div class="symptom-substrip">
+      <div class="symptom-substrip-inner">
+        <nav class="symptom-nav" aria-label="진료 과목 및 증상 바로가기">
+          <button type="button" class="nav-sym-btn" data-sym-jump="pediatrics" aria-current="true">소아청소년과</button>
+          <button type="button" class="nav-sym-btn" data-sym-jump="cold">감기/독감</button>
+          <button type="button" class="nav-sym-btn" data-sym-jump="eyedrops">인공눈물</button>
+          <button type="button" class="nav-sym-btn" data-sym-jump="hair">탈모</button>
+          <button type="button" class="nav-sym-btn" data-sym-jump="acne">여드름</button>
+        </nav>
+        <a href="./kr-hlth-drnow-category.html" style="font-size:12px;font-weight:700;color:var(--trust-ink);white-space:nowrap;">전체 과목 카탈로그 ›</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="clinic-wrap">
+    <section class="hero-clinic" aria-labelledby="drnow-hero-title">
+      <div class="hero-copy-box">
+        <div>
+          <div class="trust-chip">
+            <span class="trust-dot" aria-hidden="true"></span>
+            900만이 선택한 대한민국 1위 비대면 진료
+          </div>
+          <h1 id="drnow-hero-title">지금 아픈 증상, 기다림 없이 전문의 비대면 진료</h1>
+          <p>
+            일요일·야간에도 진료 가능한 소아청소년과부터 감기/독감, 인공눈물, 탈모, 여드름 처방 및 주변 최저가 약국 전송까지 한 번에 연결합니다.
+          </p>
+        </div>
+
+        <div class="step-strip">
+          <div class="step-tile">
+            <span>STEP 01</span>
+            <strong>증상·전문의 선택</strong>
+          </div>
+          <div class="step-tile">
+            <span>STEP 02</span>
+            <strong>전화·화상 비대면 진료</strong>
+          </div>
+          <div class="step-tile">
+            <span>STEP 03</span>
+            <strong>약국 처방전 즉시 전송</strong>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="#triage-console" class="btn-triage">증상 선택하고 접수하기</a>
+          <a href="./kr-hlth-drnow-detail.html?item=pediatrics" class="btn-trust">진료·처방 상세 보기</a>
+          <a href="./kr-hlth-drnow-company.html" class="btn-trust" style="background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);">제휴 병원·약국 보기</a>
+        </div>
+      </div>
+
+      <figure class="hero-media">
+        <img
+          src="./img/gen-telemed-tablet.jpg"
+          alt="AI 생성 이미지 — 태블릿 화면으로 전문의와 비대면 원격 진료를 진행하는 클리니컬 장면"
+        />
+        <figcaption>
+          <span>실시간 비대면 진료 태블릿 상담 화면 (AI 생성 이미지)</span>
+          <span class="tabular" style="font-weight:700;color:var(--trust-ink);">평균 연결 4분 내외 · 예시 데이터</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="triage-console" aria-labelledby="triage-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow">SYMPTOM TRIAGE &amp; TELEHEALTH QUEUE</p>
+          <h2 id="triage-heading">증상별 실시간 진료 가능 전문의</h2>
+        </div>
+        <span class="sample-tag">예시 데이터 (Sample dataset) · 실제 진료 매칭 시 변동</span>
+      </div>
+
+      <div class="symptom-pills-bar" role="group" aria-label="증상 필터">
+        <button type="button" class="sym-pill" data-sym="pediatrics" aria-pressed="true">소아청소년과</button>
+        <button type="button" class="sym-pill" data-sym="cold" aria-pressed="false">감기/독감</button>
+        <button type="button" class="sym-pill" data-sym="eyedrops" aria-pressed="false">인공눈물</button>
+        <button type="button" class="sym-pill" data-sym="hair" aria-pressed="false">탈모</button>
+        <button type="button" class="sym-pill" data-sym="acne" aria-pressed="false">여드름</button>
+      </div>
+
+      <div class="triage-board">
+        <div class="doctor-list" id="doctorQueueList"></div>
+
+        <aside class="tracker-card" aria-label="진료 및 처방전 상태 트래커">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <p style="font-size:12px;font-weight:700;color:var(--orange-ink);">LIVE TRIAGE TRACKER</p>
+              <h3 id="selectedDocName" style="font-size:18px;font-weight:800;margin-top:2px;">김서현 소아청소년과 전문의</h3>
+            </div>
+            <span class="badge-blue tabular" id="selectedWaitBadge">대기 2명</span>
+          </div>
+          <p id="selectedClinicNote" style="font-size:13.5px;color:var(--ink-muted);">
+            연세아이들의원 (서울 서초구) · 화상/전화 진료 및 처방전 약국 전송 지원 (예시 데이터)
+          </p>
+
+          <div class="tracker-steps" id="trackerSteps">
+            <div class="tracker-row is-done">
+              <span>1. 증상 문진표 작성 완료</span>
+              <span class="status-pill">완료</span>
+            </div>
+            <div class="tracker-row is-active" id="stepConsultRow">
+              <span>2. 전문의 진료실 대기 중</span>
+              <span class="status-pill tabular" id="stepWaitTime">약 3분</span>
+            </div>
+            <div class="tracker-row" id="stepRxRow">
+              <span>3. 지정 약국 처방전 전송</span>
+              <span class="status-pill" id="stepRxStatus">대기</span>
+            </div>
+          </div>
+
+          <button type="button" id="advanceStepBtn" class="btn-triage" style="width:100%;">진료 신청 및 처방전 전송 시뮬레이션</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="trust-network" class="trust-band" aria-labelledby="trust-title">
+      <figure class="trust-photo">
+        <img src="./img/med-clinic-lobby.jpg" alt="정돈된 오프라인 제휴 클리닉 접수 데스크 및 진료 대기 공간" />
+      </figure>
+      <div style="display:flex;flex-direction:column;justify-content:center;">
+        <p class="section-eyebrow">VERIFIED MEDICAL &amp; PHARMACY NETWORK</p>
+        <h2 id="trust-title" style="font-size:24px;font-weight:800;">전국 제휴 병원과 약국 재고를 한눈에</h2>
+        <p style="color:var(--ink-muted);margin-top:8px;">
+          닥터나우는 보건복지부 비대면 진료 시범사업 기준을 준수하며, 진료 후 가까운 약국의 보유 약제 여부와 비급여 최저가를 투명하게 안내합니다.
+        </p>
+        <div class="trust-stats">
+          <div class="stat-box">
+            <span>누적 이용자 (예시)</span>
+            <strong class="tabular">900만+</strong>
+          </div>
+          <div class="stat-box">
+            <span>제휴 약국 연계</span>
+            <strong class="tabular">4,800곳</strong>
+          </div>
+          <div class="stat-box">
+            <span>평균 응답 시간</span>
+            <strong class="tabular">3.8분</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="drnow-footer">
+    <div class="footer-inner">
+      <div><strong>닥터나우 (Dr.Now)</strong> · `doctornow.co.kr` 실측 클리니컬 토큰 기반 벤치마크</div>
+      <div>표시된 의료진·대기열·진료비·통계는 예시 데이터(Sample dataset)이며 실제 의료 상담이 아닙니다.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const QUEUE_DATA = {
+        pediatrics: [
+          {
+            id: 'p1',
+            name: '김서현 소아청소년과 전문의',
+            clinic: '연세아이들의원 · 서울 서초구',
+            mode: '화상/전화 진료 · 일요일 운영',
+            wait: '대기 2명',
+            eta: '약 3분',
+            fee: '4,900원 (급여 본인부담)',
+            rx: '근처 12개 약국 조제 가능'
+          },
+          {
+            id: 'p2',
+            name: '박정훈 소아청소년과 전문의',
+            clinic: '온누리소아과의원 · 경기 성남시',
+            mode: '전화 진료 · 영유아 열·기침 상담',
+            wait: '대기 4명',
+            eta: '약 6분',
+            fee: '4,900원 (급여 본인부담)',
+            rx: '해열제 보유 약국 매칭'
+          }
+        ],
+        cold: [
+          {
+            id: 'c1',
+            name: '이민규 내과 전문의',
+            clinic: '서울바른내과 · 서울 강남구',
+            mode: '전화 진료 · 야간·주말 가능',
+            wait: '대기 1명',
+            eta: '약 2분',
+            fee: '4,600원 (급여 본인부담)',
+            rx: '항바이러스제·진해거담제 처방'
+          },
+          {
+            id: 'c2',
+            name: '정유진 가정의학과 전문의',
+            clinic: '하늘가정의학과의원 · 부산 해운대구',
+            mode: '화상/전화 진료 · 독감·인후통',
+            wait: '대기 3명',
+            eta: '약 5분',
+            fee: '4,600원 (급여 본인부담)',
+            rx: '인근 약국 즉시 전송 가능'
+          }
+        ],
+        eyedrops: [
+          {
+            id: 'e1',
+            name: '최도윤 안과 전문의',
+            clinic: '맑은눈안과의원 · 서울 마포구',
+            mode: '화상 진료 · 안구건조·결막염',
+            wait: '대기 1명',
+            eta: '약 2분',
+            fee: '5,200원 (급여 본인부담)',
+            rx: '히알루론산 일회용 점안액 처방'
+          }
+        ],
+        hair: [
+          {
+            id: 'h1',
+            name: '강태우 피부과 전문의',
+            clinic: '스칼프메디컬의원 · 서울 종로구',
+            mode: '전화 진료 · 비급여 최저가 약국 비교',
+            wait: '대기 0명',
+            eta: '즉시 연결',
+            fee: '10,000원 (비급여 진료)',
+            rx: '제휴 약국 3개월분 최저가 확인'
+          }
+        ],
+        acne: [
+          {
+            id: 'a1',
+            name: '한지민 피부과 전문의',
+            clinic: '클린더마피부과 · 서울 송파구',
+            mode: '화상 진료 · 병변 사진 첨부 상담',
+            wait: '대기 2명',
+            eta: '약 4분',
+            fee: '8,500원 (진료비 안내)',
+            rx: '국소 연고·경구제 약국 조제'
+          }
+        ]
+      };
+
+      let currentSym = 'pediatrics';
+      let selectedDocId = 'p1';
+      let rxDispatched = false;
+
+      function renderQueue() {
+        const list = QUEUE_DATA[currentSym] || QUEUE_DATA.pediatrics;
+        if (!list.some((d) => d.id === selectedDocId)) {
+          selectedDocId = list[0].id;
+          rxDispatched = false;
+        }
+
+        document.querySelectorAll('[data-sym]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.sym === currentSym));
+        });
+        document.querySelectorAll('[data-sym-jump]').forEach((b) => {
+          b.setAttribute('aria-current', String(b.dataset.symJump === currentSym));
+        });
+
+        const container = document.getElementById('doctorQueueList');
+        container.innerHTML = list.map((doc) => {
+          const isSel = doc.id === selectedDocId;
+          return `
+            <article class="doctor-card ${isSel ? 'is-selected' : ''}">
+              <div class="doc-info">
+                <div class="doc-badges">
+                  <span class="badge-blue">전문의 인증</span>
+                  <span class="badge-wait tabular">${doc.wait} · ${doc.eta}</span>
+                </div>
+                <h3>${doc.name}</h3>
+                <p class="doc-meta">${doc.clinic} · ${doc.mode}</p>
+                <p class="doc-meta" style="color:var(--trust-ink);font-weight:600;">${doc.rx}</p>
+              </div>
+              <div class="doc-action">
+                <span class="doc-fee tabular">${doc.fee}</span>
+                <button type="button" class="btn-triage" data-select-doc="${doc.id}">
+                  ${isSel ? '선택됨' : '진료 선택'}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-select-doc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDocId = btn.dataset.selectDoc;
+            rxDispatched = false;
+            renderQueue();
+          });
+        });
+
+        const sel = list.find((d) => d.id === selectedDocId) || list[0];
+        document.getElementById('selectedDocName').textContent = sel.name;
+        document.getElementById('selectedWaitBadge').textContent = sel.wait;
+        document.getElementById('selectedClinicNote').textContent = sel.clinic + ' · ' + sel.rx + ' (예시 데이터)';
+        updateTracker(sel);
+      }
+
+      function updateTracker(doc) {
+        const consultRow = document.getElementById('stepConsultRow');
+        const rxRow = document.getElementById('stepRxRow');
+        const waitEl = document.getElementById('stepWaitTime');
+        const rxStatusEl = document.getElementById('stepRxStatus');
+        const advanceBtn = document.getElementById('advanceStepBtn');
+
+        if (!rxDispatched) {
+          consultRow.className = 'tracker-row is-active';
+          rxRow.className = 'tracker-row';
+          waitEl.textContent = doc.eta;
+          rxStatusEl.textContent = '대기';
+          advanceBtn.textContent = '진료 신청 및 처방전 전송 시뮬레이션';
+        } else {
+          consultRow.className = 'tracker-row is-done';
+          rxRow.className = 'tracker-row is-active';
+          waitEl.textContent = '진료 완료';
+          rxStatusEl.textContent = '전송 완료';
+          advanceBtn.textContent = '초기 대기 상태로 되돌리기';
+        }
+      }
+
+      document.querySelectorAll('[data-sym]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentSym = btn.dataset.sym;
+          rxDispatched = false;
+          renderQueue();
+        });
+      });
+
+      document.querySelectorAll('[data-sym-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentSym = btn.dataset.symJump;
+          rxDispatched = false;
+          renderQueue();
+          document.getElementById('triage-console').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('advanceStepBtn').addEventListener('click', () => {
+        rxDispatched = !rxDispatched;
+        const list = QUEUE_DATA[currentSym] || QUEUE_DATA.pediatrics;
+        const sel = list.find((d) => d.id === selectedDocId) || list[0];
+        updateTracker(sel);
+      });
+
+      renderQueue();
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스테이 건축 상세 · 견적 — 스테이폴리오 (STAYFOLIO)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Abel&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --sf-canvas: #ffffff;
+      --sf-container: #fafafa;
+      --sf-soft: #f2f2f2;
+      --sf-ink: #181818;
+      --sf-primary: #1a1a1a;
+      --sf-primary-hover: #000000;
+      --sf-on-primary: #ffffff;
+      --sf-body: #333333;
+      --sf-muted: #595959;
+      --sf-muted-light: #767676;
+      --sf-hairline: #e6e6e6;
+      --sf-border-strong: #cccccc;
+      --sf-benefit: #0199f8;
+    }
+
+    html[data-mode="dark"] {
+      --sf-canvas: #141414;
+      --sf-container: #1b1b1b;
+      --sf-soft: #242424;
+      --sf-ink: #f2f2f2;
+      --sf-primary: #f2f2f2;
+      --sf-primary-hover: #ffffff;
+      --sf-on-primary: #141414;
+      --sf-body: #d6d6d6;
+      --sf-muted: #a6a6a6;
+      --sf-muted-light: #8c8c8c;
+      --sf-hairline: #2c2c2c;
+      --sf-border-strong: #404040;
+      --sf-benefit: #4cb8ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--sf-canvas); color: var(--sf-ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px; line-height: 1.55; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    .sf-header { position: sticky; top: 0; z-index: 30; background: var(--sf-canvas); border-bottom: 1px solid var(--sf-hairline); }
+    .sf-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .sf-brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .sf-brand-mark {
+      width: 24px; height: 24px; border: 1.5px solid var(--sf-ink); border-radius: 2px;
+      display: inline-flex; align-items: center; justify-content: center; font-family: "Abel", sans-serif; font-size: 13px;
+    }
+    .sf-brand-name { font-family: "Abel", Pretendard, sans-serif; font-size: 18px; letter-spacing: 0.14em; }
+    .sf-nav { display: flex; align-items: center; gap: 20px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .sf-nav::-webkit-scrollbar { display: none; }
+    .sf-nav a {
+      padding: 10px 4px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap;
+      font-family: "Abel", Pretendard, sans-serif; font-size: 13px; letter-spacing: 0.1em;
+      color: var(--sf-muted); border-bottom: 2px solid transparent;
+    }
+    .sf-nav a[aria-current="page"] { color: var(--sf-ink); border-bottom-color: var(--sf-ink); }
+    .sf-sample-tag { font-size: 11px; color: var(--sf-muted); background: var(--sf-soft); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--sf-hairline); white-space: nowrap; }
+
+    .sf-main { max-width: 1280px; margin: 0 auto; padding: 28px 32px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .sf-crumb {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--sf-hairline); font-size: 12.5px; color: var(--sf-muted);
+    }
+    .sf-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sf-chip {
+      min-height: 40px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--sf-hairline);
+      background: var(--sf-soft); color: var(--sf-body); font-size: 13px; font-weight: 500;
+    }
+    .sf-chip[aria-pressed="true"] { background: var(--sf-primary); color: var(--sf-on-primary); border-color: var(--sf-primary); }
+
+    .sf-hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .sf-hero-grid > *, .sf-alt-row > * { min-width: 0; }
+
+    .sf-gallery-box { border: 1px solid var(--sf-hairline); border-radius: 8px; overflow: hidden; background: var(--sf-container); }
+    .sf-gallery-main { aspect-ratio: 4 / 3; background: var(--sf-soft); overflow: hidden; }
+    .sf-gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .sf-gallery-cap { padding: 10px 14px; font-size: 12px; color: var(--sf-muted); border-top: 1px solid var(--sf-hairline); display: flex; justify-content: space-between; }
+    .sf-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-top: 1px solid var(--sf-hairline); background: var(--sf-canvas); }
+    .sf-thumb-btn { padding: 0; border: 1px solid var(--sf-hairline); border-radius: 4px; overflow: hidden; min-height: 44px; background: var(--sf-soft); }
+    .sf-thumb-btn[aria-pressed="true"] { border: 2px solid var(--sf-ink); }
+    .sf-thumb-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+    .sf-panel {
+      background: var(--sf-container); border: 1px solid var(--sf-hairline); border-radius: 8px;
+      padding: 28px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .sf-eyebrow { font-family: "Abel", Pretendard, sans-serif; font-size: 12px; letter-spacing: 0.14em; color: var(--sf-muted); }
+    .sf-panel h1 { margin: 4px 0 6px; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; }
+    .sf-serif-desc { margin: 0; font-family: "Noto Serif KR", Georgia, serif; font-size: 14px; color: var(--sf-muted); line-height: 1.7; }
+    .sf-ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--sf-hairline); }
+    .sf-stepper { display: inline-flex; align-items: center; border: 1px solid var(--sf-border-strong); border-radius: 4px; background: var(--sf-canvas); }
+    .sf-stepper button { width: 38px; height: 38px; border: 0; background: transparent; color: var(--sf-ink); font-size: 16px; }
+    .sf-stepper span { min-width: 44px; text-align: center; font-weight: 600; font-size: 13px; }
+    .sf-addon-btn {
+      width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 4px;
+      border: 1px solid var(--sf-hairline); background: var(--sf-canvas); color: var(--sf-ink);
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+    .sf-addon-btn[aria-pressed="true"] { border-color: var(--sf-ink); background: var(--sf-soft); font-weight: 600; }
+    .sf-btn-primary {
+      width: 100%; min-height: 46px; border: 0; border-radius: 4px;
+      background: var(--sf-primary); color: var(--sf-on-primary); font-size: 14px; font-weight: 600;
+    }
+    .sf-btn-primary:hover { background: var(--sf-primary-hover); }
+
+    .sf-alt-list { display: flex; flex-direction: column; gap: 24px; }
+    .sf-alt-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center;
+      background: var(--sf-container); border: 1px solid var(--sf-hairline); border-radius: 8px; padding: 24px;
+    }
+    .sf-alt-row.is-rev .sf-alt-media { order: 2; }
+    .sf-alt-media { border: 1px solid var(--sf-hairline); border-radius: 6px; overflow: hidden; background: var(--sf-soft); }
+    .sf-alt-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .sf-alt-cap { padding: 8px 12px; font-size: 12px; color: var(--sf-muted); background: var(--sf-canvas); border-top: 1px solid var(--sf-hairline); }
+    .sf-alt-text h2 { margin: 6px 0 10px; font-size: 20px; font-weight: 600; }
+    .sf-alt-text p { margin: 0 0 12px; color: var(--sf-body); }
+    .sf-spec-pill { display: inline-block; padding: 6px 12px; border-radius: 4px; background: var(--sf-soft); border: 1px solid var(--sf-hairline); font-size: 12.5px; font-weight: 500; }
+
+    .sf-spec-card { background: var(--sf-canvas); border: 1px solid var(--sf-hairline); border-radius: 8px; padding: 24px; }
+    .sf-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .sf-table th, .sf-table td { padding: 13px 16px; border-bottom: 1px solid var(--sf-hairline); text-align: left; font-size: 13.5px; }
+    .sf-table th { width: 200px; color: var(--sf-muted); background: var(--sf-container); font-weight: 500; }
+
+    .sf-footer { border-top: 1px solid var(--sf-hairline); background: var(--sf-container); padding: 24px 32px; }
+    .sf-footer-inner {
+      max-width: 1280px; margin: 0 auto; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--sf-muted);
+    }
+    .sf-footer-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-family: "Abel", Pretendard, sans-serif; letter-spacing: 0.08em; }
+
+    @media (max-width: 1040px) {
+      .sf-hero-grid, .sf-alt-row { grid-template-columns: 1fr; }
+      .sf-alt-row.is-rev .sf-alt-media { order: 0; }
+    }
+    @media (max-width: 680px) {
+      .sf-header-inner { padding: 8px 16px 4px; height: auto; flex-wrap: wrap; }
+      .sf-nav { order: 3; width: 100%; border-top: 1px solid var(--sf-hairline); }
+      .sf-main, .sf-footer { padding-left: 16px; padding-right: 16px; }
+      .sf-table th { width: 120px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="sf-header">
+    <div class="sf-header-inner">
+      <a href="./kr-mob-stayfolio.html" class="sf-brand">
+        <span class="sf-brand-mark" aria-hidden="true">SF</span>
+        <span class="sf-brand-name">스테이폴리오 (STAYFOLIO)</span>
+      </a>
+      <nav class="sf-nav" aria-label="스테이폴리오 메뉴">
+        <a href="./kr-mob-stayfolio.html">CURATION</a>
+        <a href="./kr-mob-stayfolio-category.html">STAYS</a>
+        <a href="./kr-mob-stayfolio-detail.html?item=basalt-horizon" aria-current="page">STAY DETAIL</a>
+        <a href="./kr-mob-stayfolio-company.html">JOURNAL &amp; STUDIO</a>
+      </nav>
+      <span class="sf-sample-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="sf-main">
+    <div class="sf-crumb">
+      <div>
+        <a href="./kr-mob-stayfolio.html">CURATION</a> / <a href="./kr-mob-stayfolio-category.html">STAYS</a> / <strong id="crumbTitle" style="color:var(--sf-ink);">바살트 호라이즌 파빌리온</strong>
+      </div>
+      <span class="tabular">예시 데이터 · Sample dataset</span>
+    </div>
+
+    <div class="sf-switcher" role="group" aria-label="스테이 전환">
+      <button type="button" class="sf-chip" data-item="basalt-horizon" aria-pressed="true">바살트 호라이즌</button>
+      <button type="button" class="sf-chip" data-item="courtyard-stone" aria-pressed="false">돌담 중정 스테이</button>
+      <button type="button" class="sf-chip" data-item="monolith-paju" aria-pressed="false">모노리스 콘크리트</button>
+      <button type="button" class="sf-chip" data-item="tea-pavilion" aria-pressed="false">다실 정자 아카이브</button>
+    </div>
+
+    <section class="sf-hero-grid" aria-label="스테이 갤러리 및 예약 견적">
+      <div class="sf-gallery-box">
+        <div class="sf-gallery-main">
+          <img id="heroImg" src="./img/stay-cliff-pool.jpg" alt="제주 서귀포 바살트 호라이즌 파빌리온 전경" />
+        </div>
+        <div class="sf-gallery-cap">
+          <span id="heroCap">현무암 절벽과 온수 인피니티 풀 전경</span>
+          <span class="tabular">ARCHITECTURE VIEW</span>
+        </div>
+        <div class="sf-thumbs" id="thumbStrip" role="group" aria-label="공간 갤러리 썸네일"></div>
+      </div>
+
+      <aside class="sf-panel" aria-label="일정 및 요금 산출">
+        <div>
+          <div class="sf-eyebrow" id="stayMetaTop">PRE-ORDER · 제주 서귀포</div>
+          <h1 id="stayTitle">바살트 호라이즌 파빌리온</h1>
+          <p class="sf-serif-desc" id="stayDesc"></p>
+        </div>
+
+        <div class="sf-ctrl-row">
+          <span>숙박 일수</span>
+          <div class="sf-stepper">
+            <button type="button" id="nMinus" aria-label="1박 줄이기">−</button>
+            <span class="tabular" id="nCount">2박</span>
+            <button type="button" id="nPlus" aria-label="1박 늘리기">+</button>
+          </div>
+        </div>
+
+        <div class="sf-ctrl-row">
+          <span>투숙 인원 (기준 2인 / 최대 4인)</span>
+          <div class="sf-stepper">
+            <button type="button" id="gMinus" aria-label="인원 줄이기">−</button>
+            <span class="tabular" id="gCount">2명</span>
+            <button type="button" id="gPlus" aria-label="인원 늘리기">+</button>
+          </div>
+        </div>
+
+        <button type="button" class="sf-addon-btn" id="addonToggle" aria-pressed="false">
+          <span>건축가 도록 &amp; 로컬 다도 키트 포함</span>
+          <span class="tabular">+ ₩35,000</span>
+        </button>
+
+        <div style="padding-top:14px;border-top:1px solid var(--sf-hairline);display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:12px;color:var(--sf-muted);" id="rateBreakdown">1박 ₩460,000 × 2박</span>
+          <strong class="tabular" style="font-size:22px;" id="totalRate">₩920,000</strong>
+        </div>
+
+        <button type="button" class="sf-btn-primary" id="reserveBtn">선택 일정으로 스테이 예약 요청</button>
+        <p id="reserveMsg" style="margin:0;font-size:12px;color:var(--sf-benefit);min-height:18px;" aria-live="polite"></p>
+      </aside>
+    </section>
+
+    <section class="sf-alt-list" id="altSections" aria-label="건축 및 공간 서사"></section>
+
+    <section class="sf-spec-card" aria-label="건축가 및 공간 제원">
+      <div class="sf-eyebrow">ARCHITECT &amp; SPACE SPEC SHEET</div>
+      <h2 style="margin:4px 0 0;font-size:20px;font-weight:600;" id="specTitle">공간 정보 요약</h2>
+      <table class="sf-table tabular">
+        <tbody id="specBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="sf-footer">
+    <div class="sf-footer-inner">
+      <span>스테이폴리오 (STAYFOLIO) · 건축 큐레이션 파인 스테이 · 예시 데이터 · Sample dataset</span>
+      <nav class="sf-footer-links" aria-label="Footer Navigation">
+        <a href="./kr-mob-stayfolio.html">CURATION</a>
+        <a href="./kr-mob-stayfolio-category.html">STAYS</a>
+        <a href="./kr-mob-stayfolio-detail.html?item=basalt-horizon">STAY DETAIL</a>
+        <a href="./kr-mob-stayfolio-company.html">JOURNAL &amp; STUDIO</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const DATA = {
+        'basalt-horizon': {
+          meta: 'PRE-ORDER · 제주 서귀포 · 오브제 아키텍츠',
+          title: '바살트 호라이즌 파빌리온',
+          desc: '현무암 옹벽과 온수 인피니티 풀이 바다의 수평선과 겹쳐지는 단독 별채. 불필요한 장식을 비워 빛의 이동을 온전히 감상하도록 설계했습니다.',
+          price: 460000,
+          gallery: [
+            { src: './img/stay-cliff-pool.jpg', alt: '현무암 절벽 위 인피니티 풀을 품은 제주 스테이 전경', cap: '수평선 인피니티 풀과 현무암 옹벽' },
+            { src: './img/jeju-stay.jpg', alt: '제주 돌담과 미니멀 정원 마당 뷰', cap: '프라이빗 중정과 현무암 진입 동선' },
+            { src: './img/ed-tea-pavilion.jpg', alt: '나무 창호 너머 바다가 보이는 다실 라운지', cap: '오후의 채광이 스며드는 차실 라운지' }
+          ],
+          sections: [
+            { tag: '01 · SITE & MASS', title: '현무암 절벽의 지형을 거스르지 않는 수평 매스', desc: '제주의 거친 해풍을 막아주는 낮은 현무암 옹벽 안쪽으로 온수 풀과 거실을 수평으로 배치해 바다를 프레임화했습니다.', metric: '148㎡ 단독 별채 · 해발 42m', src: './img/stay-cliff-pool.jpg', alt: '해안 절벽 지형에 맞춰 배치된 파빌리온 전경', cap: '대지 경사면을 따라 낮게 앉힌 건축 매스' },
+            { tag: '02 · LIGHT & MATERIAL', title: '거친 현무암과 따뜻한 삼나무 천장의 물성 대비', desc: '바닥은 무광 테라조, 천장은 제주 삼나무 루버로 마감하여 햇빛의 각도에 따라 공간의 온도가 부드럽게 변합니다.', metric: 'Natural Stone + Cedar Wood', src: './img/jeju-stay.jpg', alt: '현무암 돌담과 목재 마감이 어우러진 중정', cap: '자연광이 스미는 중정과 목조 툇마루' },
+            { tag: '03 · RITUAL & TEA', title: '머무름의 속도를 늦추는 다도 리추얼 공간', desc: '해 질 녘 파도 소리를 들으며 제주 유기농 녹차를 즐길 수 있도록 2인 전용 좌식 다실과 맞춤형 음향 시스템을 갖췄습니다.', metric: 'Check-in 15:00 · Check-out 11:00', src: './img/ed-tea-pavilion.jpg', alt: '정원을 마주한 고요한 목조 다실 공간', cap: '머무름의 사색을 돕는 프라이빗 다실' }
+          ],
+          specs: [
+            ['설계 스튜디오', '오브제 아키텍츠 (Objet Architects)'],
+            ['위치 / 유형', '제주특별자치도 서귀포시 · 프라이빗 풀빌라'],
+            ['공간 면적 / 정원', '실내 148㎡ + 야외 풀 테라스 64㎡ · 기준 2명 / 최대 4명'],
+            ['주요 어메니티', '사계절 온수 인피니티 풀 · 뱅앤올룹슨 사운드 · 전용 다실']
+          ]
+        },
+        'courtyard-stone': {
+          meta: 'CURATOR PICK · 제주 애월 · 스튜디오 사계',
+          title: '돌담 중정 스테이 제주',
+          desc: '오래된 제주 농가의 현무암 골조를 살리고 내부는 미송 목재와 회반죽으로 정갈하게 비운 고요한 쉼터입니다.',
+          price: 340000,
+          gallery: [
+            { src: './img/jeju-stay.jpg', alt: '제주 돌담과 미니멀 중정 마당 전경', cap: '리노베이션된 구옥 돌담과 마당' },
+            { src: './img/jeju-forest.jpg', alt: '스테이 인근 고요한 제주 삼나무 숲길', cap: '도보 5분 거리 곶자왈 산책로' },
+            { src: './img/ed-tea-pavilion.jpg', alt: '따뜻한 창호 채광이 드는 실내 다실', cap: '회반죽 벽면과 미송 목조 실내' }
+          ],
+          sections: [
+            { tag: '01 · RENOVATION', title: '시간의 결을 보존한 제주 구옥 안거리·밖거리 구조', desc: '기존 목조 서까래와 돌담의 높이를 그대로 보존하여 오래된 마을의 풍경 속에 자연스럽게 스며듭니다.', metric: '112㎡ · 1978년 구옥 재생', src: './img/jeju-stay.jpg', alt: '돌담 안쪽으로 자리한 제주 독채 숙소', cap: '마을 안길과 연결된 현무암 돌담' },
+            { tag: '02 · GARDEN', title: '바람을 들이고 시선을 가려주는 중정 식재', desc: '제주 억새와 동백나무가 사계절 마당의 풍경을 바꾸며 외부 시선을 자연스럽게 차단합니다.', metric: 'Private Courtyard 78㎡', src: './img/ths-waterfall-garden.jpg', alt: '수공간과 이끼가 어우러진 고요한 중정 정원', cap: '돌과 물이 있는 고요한 중정' },
+            { tag: '03 · SURROUNDINGS', title: '이른 아침의 삼나무 숲 산책', desc: '체크아웃 전 이른 아침, 숙소 뒤편으로 이어지는 비포장 숲길을 따라 고요한 사색의 시간을 가질 수 있습니다.', metric: '기준 2명 / 최대 3명', src: './img/jeju-forest.jpg', alt: '안개 낀 제주 삼나무 숲길', cap: '숙소 인근 숲길 산책 코스' }
+          ],
+          specs: [
+            ['설계 스튜디오', '스튜디오 사계'],
+            ['위치 / 유형', '제주특별자치도 제주시 애월읍 · 독채 구옥 리노베이션'],
+            ['공간 면적 / 정원', '112㎡ · 기준 2명 / 최대 3명'],
+            ['호스트 제공', '주중 연박 시 제주 제철 다과 및 핸드드립 커피 키트']
+          ]
+        },
+        'monolith-paju': {
+          meta: 'JOURNAL VOL.14 · 경기 파주 · 아틀리에 선',
+          title: '모노리스 콘크리트 하우스',
+          desc: '수면 위에 떠 있는 듯한 노출 콘크리트 매스와 높은 천창을 통해 시시각각 변하는 자연광의 그림자를 경험합니다.',
+          price: 410000,
+          gallery: [
+            { src: './img/ed-cover-architecture.jpg', alt: '기하학적 노출 콘크리트 파사드 스테이', cap: '수면 위에 비친 노출 콘크리트 파사드' },
+            { src: './img/ths-waterfall-garden.jpg', alt: '수공간과 연결된 야외 석재 테라스', cap: '거실과 이어지는 정원 수벽' },
+            { src: './img/stay-cliff-pool.jpg', alt: '넓은 수평 창을 통해 보는 야외 풀 공간', cap: '프라이빗 풀과 미니멀 테라스' }
+          ],
+          sections: [
+            { tag: '01 · MONOLITH', title: '송판 무늬 노출 콘크리트와 직선의 조형미', desc: '빛을 흡수하고 반사하는 송판 무늬 콘크리트 벽면이 하루의 시간대에 따라 전혀 다른 음영을 만들어냅니다.', metric: '176㎡ · 천고 4.2m 갤러리 홀', src: './img/ed-cover-architecture.jpg', alt: '기하학적 구조의 콘크리트 건축 외관', cap: '빛의 각도에 따라 변하는 콘크리트 입면' },
+            { tag: '02 · WATER COURT', title: '건축을 감싸는 정적의 수공간', desc: '건물 하단을 둘러싼 얕은 수조가 하늘의 구름과 빛을 실내 천장까지 반사시킵니다.', metric: 'Reflecting Pool · 42㎡', src: './img/ths-waterfall-garden.jpg', alt: '건물 앞 수공간과 이끼 정원', cap: '빛을 실내로 끌어들이는 반사 수조' },
+            { tag: '03 · ARCHIVE LIBRARY', title: '건축 저널과 바이닐 컬렉션 서재', desc: '스테이 내부 서재에는 120여 권의 국내외 건축 모노그래프와 턴테이블이 비치되어 있습니다.', metric: 'Architecture Monographs 120+', src: './img/ed-tea-pavilion.jpg', alt: '목조 책상과 창이 있는 고요한 서재 공간', cap: '사색과 독서를 위한 프라이빗 서재' }
+          ],
+          specs: [
+            ['설계 스튜디오', '아틀리에 선 (Atelier Seon)'],
+            ['위치 / 유형', '경기도 파주시 · 노출 콘크리트 독채'],
+            ['공간 면적 / 정원', '176㎡ · 기준 2명 / 최대 4명'],
+            ['체크인 / 체크아웃', '15:00 / 11:00 (주차 2대 전용 차고)']
+          ]
+        },
+        'tea-pavilion': {
+          meta: 'TEA SALON · 서울 종로 · 공간 결',
+          title: '다실 정자 아카이브',
+          desc: '북악산 자락의 좁은 골목 끝에 숨겨진 2인 전용 한옥 다실. 툇마루에 앉아 빗소리와 차 향기에 집중하는 시간입니다.',
+          price: 380000,
+          gallery: [
+            { src: './img/ed-tea-pavilion.jpg', alt: '창호 너머 정원이 보이는 한옥 다실 공간', cap: '북악산 자락을 마주한 목조 다실' },
+            { src: './img/ths-waterfall-garden.jpg', alt: '이끼 정원과 빗물이 떨어지는 처마 아래', cap: '처마 아래 작은 수조와 이끼 정원' },
+            { src: './img/jeju-stay.jpg', alt: '한옥 마당의 정갈한 돌길', cap: '소박한 돌길과 대문 진입로' }
+          ],
+          sections: [
+            { tag: '01 · HANOK', title: '전통 창호와 현대적 단열이 공존하는 목조 다실', desc: '한지를 투과해 들어오는 은은한 확산광이 하루의 긴장을 천천히 내려놓게 합니다.', metric: '94㎡ · 2인 전용 한옥', src: './img/ed-tea-pavilion.jpg', alt: '창호가 열린 목조 다실 내부', cap: '전통 창호와 좌식 다실 공간' },
+            { tag: '02 · GARDEN', title: '도심 속에서 만나는 소우주 같은 이끼 정원', desc: '작은 중정에 조성된 수공간과 단풍나무가 사계절의 변화를 안방 앞까지 데려옵니다.', metric: 'Private Moss Garden', src: './img/ths-waterfall-garden.jpg', alt: '수공간과 이끼가 있는 도심 한옥 정원', cap: '작은 마당의 수공간과 돌' },
+            { tag: '03 · TEA SERVICE', title: '호스트가 선별한 계절 차 큐레이션', desc: '체크인 시 계절에 맞춘 보이차·우롱차·말차 세트를 다기와 함께 정성스럽게 안내합니다.', metric: 'Seasonal Tea Pairing Included', src: './img/ed-cover-architecture.jpg', alt: '건축적 비례가 돋보이는 파빌리온 입면', cap: '전통과 현대가 교차하는 파빌리온' }
+          ],
+          specs: [
+            ['설계 스튜디오', '공간 결'],
+            ['위치 / 유형', '서울특별시 종로구 · 한옥 다실 스테이'],
+            ['공간 면적 / 정원', '94㎡ · 기준 2명 / 최대 2명'],
+            ['포함 혜택', '호스트 다도 세레모니 및 조식 죽/다과 제공']
+          ]
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search || '');
+      let curId = DATA[params.get('item')] ? params.get('item') : 'basalt-horizon';
+      let thumbIdx = 0;
+      let nights = 2;
+      let guests = 2;
+      let addon = false;
+
+      function render() {
+        const s = DATA[curId];
+        const g = s.gallery[thumbIdx] || s.gallery[0];
+        document.getElementById('crumbTitle').textContent = s.title;
+        document.getElementById('stayMetaTop').textContent = s.meta;
+        document.getElementById('stayTitle').textContent = s.title;
+        document.getElementById('stayDesc').textContent = s.desc;
+        document.getElementById('specTitle').textContent = `${s.title} 공간 정보 요약`;
+
+        const heroImg = document.getElementById('heroImg');
+        heroImg.src = g.src;
+        heroImg.alt = g.alt;
+        document.getElementById('heroCap').textContent = g.cap;
+
+        document.querySelectorAll('[data-item]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.item === curId));
+        });
+
+        const strip = document.getElementById('thumbStrip');
+        strip.innerHTML = s.gallery.map((item, idx) => `
+          <button type="button" class="sf-thumb-btn" data-idx="${idx}" aria-pressed="${idx === thumbIdx}" aria-label="사진 ${idx + 1}: ${item.cap}">
+            <img src="${item.src}" alt="${item.alt}" />
+          </button>
+        `).join('');
+        strip.querySelectorAll('.sf-thumb-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            thumbIdx = Number(btn.dataset.idx);
+            render();
+          });
+        });
+
+        const extraGuestFee = Math.max(0, guests - 2) * 40000 * nights;
+        const addonFee = addon ? 35000 : 0;
+        const total = s.price * nights + extraGuestFee + addonFee;
+
+        document.getElementById('nCount').textContent = `${nights}박`;
+        document.getElementById('gCount').textContent = `${guests}명`;
+        document.getElementById('rateBreakdown').textContent =
+          `1박 ₩${s.price.toLocaleString('ko-KR')} × ${nights}박${extraGuestFee ? ` + 추가인원 ₩${extraGuestFee.toLocaleString('ko-KR')}` : ''}${addonFee ? ' + 다도키트' : ''}`;
+        document.getElementById('totalRate').textContent = `₩${total.toLocaleString('ko-KR')}`;
+
+        document.getElementById('altSections').innerHTML = s.sections.map((sec, idx) => `
+          <article class="sf-alt-row${idx % 2 === 1 ? ' is-rev' : ''}">
+            <div class="sf-alt-media">
+              <img src="${sec.src}" alt="${sec.alt}" loading="lazy" />
+              <div class="sf-alt-cap">${sec.cap}</div>
+            </div>
+            <div class="sf-alt-text">
+              <div class="sf-eyebrow">${sec.tag}</div>
+              <h2>${sec.title}</h2>
+              <p>${sec.desc}</p>
+              <span class="sf-spec-pill tabular">${sec.metric}</span>
+            </div>
+          </article>
+        `).join('');
+
+        document.getElementById('specBody').innerHTML = s.specs.map(([k, v]) => `
+          <tr><th scope="row">${k}</th><td>${v}</td></tr>
+        `).join('');
+
+        rewriteLinks(root.getAttribute('data-mode') || 'light');
+      }
+
+      document.querySelectorAll('[data-item]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curId = btn.dataset.item;
+          thumbIdx = 0;
+          document.getElementById('reserveMsg').textContent = '';
+          render();
+        });
+      });
+
+      document.getElementById('nMinus').addEventListener('click', () => { if (nights > 1) { nights--; render(); } });
+      document.getElementById('nPlus').addEventListener('click', () => { if (nights < 7) { nights++; render(); } });
+      document.getElementById('gMinus').addEventListener('click', () => { if (guests > 1) { guests--; render(); } });
+      document.getElementById('gPlus').addEventListener('click', () => { if (guests < 4) { guests++; render(); } });
+      document.getElementById('addonToggle').addEventListener('click', (e) => {
+        addon = !addon;
+        e.currentTarget.setAttribute('aria-pressed', String(addon));
+        render();
+      });
+
+      document.getElementById('reserveBtn').addEventListener('click', () => {
+        const s = DATA[curId];
+        const totalTxt = document.getElementById('totalRate').textContent;
+        document.getElementById('reserveMsg').textContent =
+          `예시 시뮬레이션: [${s.title}] ${nights}박 · ${guests}명 · 총 ${totalTxt} 예약 문의가 접수되었습니다.`;
+      });
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

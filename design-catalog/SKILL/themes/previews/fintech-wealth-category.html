@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #FAF9F6;
       --bg-subtle: #F2EFE9;
@@ -88,6 +87,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="market-strip num">
@@ -140,6 +140,7 @@
     </div>
     <aside class="mobile-shell" aria-label="모바일 리서치 목록">
       <div style="padding:12px 16px;background:#064E3B;color:#FFFFFF;font-weight:700;">STRATEGIES</div>
+      <img src="./img/fin-private-lounge.jpg" alt="베리디안 프라이빗 웰스 자문 라운지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
         <a href="./fintech-wealth-detail.html?view=mobile&id=global-income" class="fin-btn fin-btn-primary" style="width:100%;">글로벌 우량채 인컴 ›</a>
         <a href="./fintech-wealth-detail.html?view=mobile&id=dividend-core" class="fin-btn" style="width:100%;">배당 귀족 코어 ›</a>
@@ -167,12 +168,12 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const ITEMS = [
-        { id: "global-income", cat: "bond", tag: "FIXED INCOME", title: "글로벌 국채·우량 회사채 사다리 전략", desc: "만기 1~7년 구간 균등 분산으로 금리 변동 위험을 낮추는 현금흐름 포트폴리오", risk: "위험등급 5등급(낮음·예시)" },
-        { id: "dividend-core", cat: "equity", tag: "DIVIDEND EQUITY", title: "글로벌 배당 귀족주 멀티에셋 전략", desc: "현금창출력이 검증된 글로벌 배당 성장 기업과 실물 인프라 리츠 결합", risk: "위험등급 3등급(중위험·예시)" },
-        { id: "family-office", cat: "advisory", tag: "FAMILY OFFICE", title: "가업승계 · 법인 자금 맞춤형 일임 솔루션", desc: "법인 여유자금 유동성 관리 및 세대 간 자산 이전 세무·법률 통합 자문", risk: "맞춤형 자문 계약" },
-        { id: "global-income", cat: "bond", tag: "FX HEDGED", title: "환헤지 단기 우량채 파킹 솔루션", desc: "기업 단기 운전자금을 위한 분기 단위 고신용 채권 운용 전략", risk: "위험등급 5등급(낮음·예시)" },
-        { id: "dividend-core", cat: "equity", tag: "ALL WEATHER", title: "사계절 매크로 리스크 패리티 포트폴리오", desc: "인플레이션·경기국면 변화에 대응하는 주식·국채·원자재 균형 배분", risk: "위험등급 4등급(보통·예시)" },
-        { id: "family-office", cat: "advisory", tag: "RESEARCH BRIEF", title: "2027 상반기 글로벌 금리 및 크레딧 전망 리포트", desc: "주요국 통화정책 경로와 우량 크레딧 스프레드 분석 백서", risk: "리서치 보고서" }
+        { id: "global-income", cat: "bond", tag: "FIXED INCOME", title: "글로벌 국채·우량 회사채 사다리 전략", desc: "만기 1~7년 구간 균등 분산으로 금리 변동 위험을 낮추는 현금흐름 포트폴리오", risk: "위험등급 5등급(낮음·예시)", img: "./img/fin-sculpture-vault.jpg", alt: "아카이브 채권·자산 균형 조형물 스틸라이프" },
+        { id: "dividend-core", cat: "equity", tag: "DIVIDEND EQUITY", title: "글로벌 배당 귀족주 멀티에셋 전략", desc: "현금창출력이 검증된 글로벌 배당 성장 기업과 실물 인프라 리츠 결합", risk: "위험등급 3등급(중위험·예시)", img: "./img/bench-ai-venture-sculpture.jpg", alt: "글로벌 배당·인프라 자산 포트폴리오 아키텍처 오브제" },
+        { id: "family-office", cat: "advisory", tag: "FAMILY OFFICE", title: "가업승계 · 법인 자금 맞춤형 일임 솔루션", desc: "법인 여유자금 유동성 관리 및 세대 간 자산 이전 세무·법률 통합 자문", risk: "맞춤형 자문 계약", img: "./img/fin-private-lounge.jpg", alt: "여의도 패밀리오피스 프라이빗 보드룸 자문 라운지" },
+        { id: "global-income", cat: "bond", tag: "FX HEDGED", title: "환헤지 단기 우량채 파킹 솔루션", desc: "기업 단기 운전자금을 위한 분기 단위 고신용 채권 운용 전략", risk: "위험등급 5등급(낮음·예시)", img: "./img/gen-fintech-metal-card.jpg", alt: "AI 생성 이미지 — 멀티커런시 자산관리 전용 메탈 카드 및 크레딧 유동성" },
+        { id: "dividend-core", cat: "equity", tag: "ALL WEATHER", title: "사계절 매크로 리스크 패리티 포트폴리오", desc: "인플레이션·경기국면 변화에 대응하는 주식·국채·원자재 균형 배분", risk: "위험등급 4등급(보통·예시)", img: "./img/gen-pos-payment-terminal.jpg", alt: "AI 생성 이미지 — 실시간 현금흐름 정산 및 리밸런싱 터미널" },
+        { id: "family-office", cat: "advisory", tag: "RESEARCH BRIEF", title: "2027 상반기 글로벌 금리 및 크레딧 전망 리포트", desc: "주요국 통화정책 경로와 우량 크레딧 스프레드 분석 백서", risk: "리서치 보고서", img: "./img/ed-cover-architecture.jpg", alt: "베리디안 리서치 매크로 브리핑 아카이브 건축 공간" }
       ];
       let curCat = "all", curQ = "", curSt = "ready";
       const mount = document.getElementById("mount");
@@ -193,7 +194,7 @@
           document.getElementById("resetBtn").addEventListener("click", () => { curCat = "all"; curQ = ""; curSt = "ready"; qInput.value = ""; render(); });
           return;
         }
-        mount.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="fin-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;"><div><span style="font-size:11px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">${x.tag}</span><h2 style="font-size:18px;font-weight:700;margin-top:6px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:var(--text-muted);">${x.risk}</span><a href="./fintech-wealth-detail.html?id=${x.id}" class="fin-btn fin-btn-primary" style="padding:0 14px;">상세 ›</a></div></article>`).join("")}</div>`;
+        mount.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="fin-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;"><img src="${x.img}" alt="${x.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><div style="padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;flex:1;"><div><span style="font-size:11px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">${x.tag}</span><h2 style="font-size:18px;font-weight:700;margin-top:6px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:var(--text-muted);">${x.risk}</span><a href="./fintech-wealth-detail.html?id=${x.id}" class="fin-btn fin-btn-primary" style="padding:0 14px;">상세 ›</a></div></div></article>`).join("")}</div>`;
       }
       document.querySelectorAll(".f-btn").forEach((b) => b.addEventListener("click", () => { curCat = b.dataset.cat; curSt = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
       document.querySelectorAll(".st-btn").forEach((b) => b.addEventListener("click", () => { curSt = b.dataset.st; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
@@ -302,6 +303,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Superhuman — The fastest email experience ever made</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --velvet: #0B0A10;
+      --velvet-card: #13111C;
+      --velvet-elevated: #1A1727;
+      --violet: #7F63F4;
+      --violet-soft: #C9B4FA;
+      --indigo: #1B1938;
+      --teal-deep: #0E3030;
+      --teal-mid: #155555;
+      --canvas: #0B0A10;
+      --ink: #F8F7FC;
+      --ink-mute: #BCBAC9;
+      --ink-faint: #7E7A96;
+      --hairline: rgba(201, 180, 250, 0.14);
+      --hairline-strong: rgba(201, 180, 250, 0.28);
+      --spotlight: radial-gradient(64% 52% at 50% 0%, rgba(127, 99, 244, 0.24) 0%, rgba(27, 25, 56, 0.28) 42%, rgba(11, 10, 16, 0) 78%);
+      --font-sans: "Super Sans VF", "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #ffffff;
+      --velvet-card: #fafaf8;
+      --velvet-elevated: #f3f1f9;
+      --ink: #292827;
+      --ink-mute: #73706d;
+      --ink-faint: #9a9794;
+      --hairline: #e8e4dd;
+      --hairline-strong: #d4cedc;
+      --spotlight: radial-gradient(64% 52% at 50% 0%, rgba(127, 99, 244, 0.12) 0%, rgba(255, 255, 255, 0) 75%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-variation-settings: "wght" 460;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .hero-atmosphere {
+      background-image: var(--spotlight);
+      background-repeat: no-repeat;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    .top-nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-variation-settings: "wght" 600;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      color: var(--ink-mute);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .btn-violet-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      border: 0;
+      background-color: var(--violet-soft);
+      color: #1B1938;
+      font-size: 14px;
+      font-variation-settings: "wght" 600;
+      line-height: 1;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-violet-pill:hover {
+      background-color: #dcd0fd;
+    }
+
+    .btn-rect-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(127, 99, 244, 0.45);
+      background-color: var(--violet);
+      color: #ffffff;
+      font-size: 15px;
+      font-variation-settings: "wght" 600;
+      line-height: 1;
+    }
+
+    .btn-rect-primary:hover {
+      background-color: #6f52eb;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--velvet-card);
+      font-size: 12px;
+      color: var(--violet-soft);
+      margin-bottom: 24px;
+    }
+
+    html[data-mode="light"] .hero-kicker {
+      color: #4f38b8;
+    }
+
+    .hero-title {
+      margin: 0 auto;
+      max-width: 780px;
+      font-size: 64px;
+      font-variation-settings: "wght" 540;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-sub {
+      margin: 22px auto 0;
+      max-width: 560px;
+      font-size: 18px;
+      font-variation-settings: "wght" 460;
+      line-height: 1.5;
+      color: var(--ink-mute);
+    }
+
+    .hero-cta-row {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--velvet-card);
+      color: var(--ink);
+      font-size: 14px;
+      font-variation-settings: "wght" 540;
+    }
+
+    .kbd-key {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--velvet-elevated);
+      font-size: 12px;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+
+    /* Interactive Split Inbox + Command Palette Simulator */
+    .simulator-section {
+      padding: 16px 0 64px;
+    }
+
+    .inbox-frame {
+      border-radius: 12px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--velvet-card);
+      overflow: hidden;
+    }
+
+    .inbox-toolbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .split-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .split-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-mute);
+      font-size: 13px;
+      font-variation-settings: "wght" 540;
+    }
+
+    .split-tab[aria-selected="true"] {
+      background-color: var(--velvet-elevated);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      color: var(--violet-soft);
+    }
+
+    html[data-mode="light"] .tab-count {
+      color: #5b41cf;
+    }
+
+    .inbox-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .triage-btn {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background-color: var(--velvet-elevated);
+      color: var(--ink);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .triage-btn:hover {
+      border-color: var(--violet);
+    }
+
+    .inbox-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mail-row {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr) 88px;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .mail-row:last-child {
+      border-bottom: 0;
+    }
+
+    .mail-row.active {
+      background-color: rgba(127, 99, 244, 0.12);
+      box-shadow: inset 3px 0 0 var(--violet);
+    }
+
+    .mail-sender {
+      font-size: 14px;
+      font-variation-settings: "wght" 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mail-content {
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .mail-subject {
+      font-size: 14px;
+      font-variation-settings: "wght" 540;
+      white-space: nowrap;
+    }
+
+    .mail-snippet {
+      font-size: 14px;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mail-time {
+      font-size: 12px;
+      color: var(--ink-faint);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .inbox-statusbar {
+      padding: 10px 20px;
+      border-top: 1px solid var(--hairline);
+      background-color: var(--velvet-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-mute);
+      flex-wrap: wrap;
+    }
+
+    /* Command Palette Modal */
+    .palette-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(6, 5, 10, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 96px 16px 24px;
+    }
+
+    .palette-backdrop.open {
+      display: flex;
+    }
+
+    .palette-dialog {
+      width: 100%;
+      max-width: 540px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline-strong);
+      background-color: #14121d;
+      color: #f8f7fc;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .palette-input-wrap {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(201, 180, 250, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .palette-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #f8f7fc;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    .palette-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .palette-item {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #f8f7fc;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    .palette-item:hover {
+      background-color: rgba(127, 99, 244, 0.22);
+    }
+
+    /* Speed Metrics + Waitlist Form */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+
+    .metric-card {
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background-color: var(--velvet-card);
+      padding: 24px;
+    }
+
+    .metric-num {
+      font-size: 36px;
+      font-variation-settings: "wght" 540;
+      line-height: 1.05;
+      color: var(--violet-soft);
+    }
+
+    html[data-mode="light"] .metric-num {
+      color: #5b41cf;
+    }
+
+    .metric-label {
+      margin-top: 8px;
+      font-size: 15px;
+      font-variation-settings: "wght" 540;
+    }
+
+    .metric-desc {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-mute);
+    }
+
+    /* Priority Waitlist Section */
+    .waitlist-card {
+      border-radius: 16px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--velvet-card);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .waitlist-title {
+      margin: 0;
+      font-size: 32px;
+      font-variation-settings: "wght" 540;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .waitlist-copy {
+      margin: 12px 0 0;
+      color: var(--ink-mute);
+      font-size: 15px;
+    }
+
+    .waitlist-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--velvet-elevated);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--violet);
+    }
+
+    .form-feedback {
+      font-size: 13px;
+      min-height: 20px;
+    }
+
+    .form-feedback.error {
+      color: #fb7185;
+    }
+
+    .form-feedback.success {
+      color: #34d399;
+    }
+
+    /* Deep Teal Closing Band (signature from Superhuman DESIGN.md) */
+    .teal-band {
+      margin-top: 64px;
+      border-radius: 12px;
+      background-color: var(--teal-deep);
+      color: #ffffff;
+      padding: 56px 32px;
+      text-align: center;
+    }
+
+    .teal-title {
+      margin: 0 auto;
+      max-width: 600px;
+      font-size: 34px;
+      font-variation-settings: "wght" 540;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-on-teal {
+      margin-top: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 8px;
+      border: 0;
+      background-color: #ffffff;
+      color: var(--teal-deep);
+      font-size: 15px;
+      font-variation-settings: "wght" 600;
+    }
+
+    .site-footer {
+      padding: 36px 0 56px;
+      font-size: 13px;
+      color: var(--ink-faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Dark Studio Visual Showcase */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+
+    .studio-card {
+      margin: 0;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background-color: var(--velvet-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .studio-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .studio-cap {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .studio-kicker {
+      font-size: 11px;
+      color: var(--violet-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    html[data-mode="light"] .studio-kicker {
+      color: #5b41cf;
+    }
+
+    .studio-cap h3 {
+      margin: 0;
+      font-size: 18px;
+      font-variation-settings: "wght" 540;
+      color: var(--ink);
+    }
+
+    .studio-cap p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-mute);
+      line-height: 1.5;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--velvet-card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 0 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .mobile-drawer.open {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mobile-drawer a {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--velvet-card);
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .hero-title {
+        font-size: 46px;
+      }
+      .pillars-grid,
+      .waitlist-card,
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .mail-row {
+        grid-template-columns: 120px minmax(0, 1fr) 64px;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .hero {
+        padding: 48px 0 36px;
+      }
+      .hero-title {
+        font-size: 38px;
+      }
+      .waitlist-card {
+        padding: 24px;
+      }
+      .mail-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .mail-content {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body class="hero-atmosphere">
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="container top-nav">
+    <a href="./st-land-consumer-waitlist.html" class="wordmark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B4FA" stroke-width="2" aria-hidden="true"><path d="M4 17 20 5l-5 14-4-5-7 3Z"/></svg>
+      <span>SUPERHUMAN</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./st-land-consumer-waitlist.html" aria-current="page" style="color:var(--ink);">Overview</a>
+      <a href="./st-land-consumer-waitlist-category.html">Workflows</a>
+      <a href="./st-land-consumer-waitlist-detail.html">Plans &amp; Speed</a>
+      <a href="./st-land-consumer-waitlist-company.html">Company</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+      <a href="./st-land-consumer-waitlist-detail.html" class="btn-violet-pill">Request Access</a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+    </div>
+  </header>
+  <nav class="container mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="./st-land-consumer-waitlist.html">Overview (Home)</a>
+    <a href="./st-land-consumer-waitlist-category.html">AI Workflows &amp; Suites</a>
+    <a href="./st-land-consumer-waitlist-detail.html">Plans &amp; 100ms Architecture</a>
+    <a href="./st-land-consumer-waitlist-company.html">Company &amp; Craft</a>
+  </nav>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-kicker">
+        <span>Keyboard-first productivity · Sample dataset</span>
+      </div>
+
+      <h1 class="hero-title">The fastest email experience ever made</h1>
+
+      <p class="hero-sub">
+        Fly through your inbox in half the time. AI-native triage, Split Inbox focus, and instant keyboard execution built under the 100ms rule.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="#waitlist" class="btn-rect-primary">Join Priority Waitlist</a>
+        <button type="button" class="kbd-chip" id="openPaletteHeroBtn">
+          <span>Command Palette</span>
+          <span class="kbd-key">⌘K</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Interactive Split Inbox & Command Palette Simulator -->
+    <section class="simulator-section" id="simulator" aria-label="Split Inbox Triage Simulator">
+      <div class="inbox-frame">
+        <div class="inbox-toolbar">
+          <div class="split-tabs" role="tablist" aria-label="Split Inbox Views">
+            <button type="button" class="split-tab" role="tab" data-split="vip" aria-selected="true">
+              <span>VIP</span>
+              <span class="tab-count tabular" id="count-vip">3</span>
+            </button>
+            <button type="button" class="split-tab" role="tab" data-split="team" aria-selected="false">
+              <span>Team</span>
+              <span class="tab-count tabular" id="count-team">2</span>
+            </button>
+            <button type="button" class="split-tab" role="tab" data-split="newsletters" aria-selected="false">
+              <span>Newsletters</span>
+              <span class="tab-count tabular" id="count-newsletters">2</span>
+            </button>
+            <button type="button" class="split-tab" role="tab" data-split="done" aria-selected="false">
+              <span>Done</span>
+              <span class="tab-count tabular" id="count-done">0</span>
+            </button>
+          </div>
+
+          <div class="inbox-actions-bar">
+            <button type="button" class="triage-btn" id="btnArchive">Archive <span class="kbd-key">E</span></button>
+            <button type="button" class="triage-btn" id="btnRemind">Remind <span class="kbd-key">H</span></button>
+            <button type="button" class="triage-btn" id="openPaletteBarBtn">Commands <span class="kbd-key">⌘K</span></button>
+          </div>
+        </div>
+
+        <div class="inbox-list" id="inboxList"></div>
+
+        <div class="inbox-statusbar">
+          <span id="triageStatus">Click a thread or press ⌘K / E to triage · Sample dataset</span>
+          <span class="tabular" id="speedReadout">Response budget: 42 ms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Speed Metrics -->
+    <section id="metrics" aria-label="Performance Benchmarks">
+      <div class="pillars-grid">
+        <article class="metric-card">
+          <div class="metric-num tabular">4 hrs</div>
+          <div class="metric-label">Saved every week</div>
+          <p class="metric-desc">Automated Split Inbox rules keep VIP threads, team approvals, and digests cleanly separated. (Sample dataset)</p>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-num tabular">&lt; 100 ms</div>
+          <div class="metric-label">Every interaction</div>
+          <p class="metric-desc">Optimistic local cache ensures zero spinner wait across search, archive, and instant reply.</p>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-num tabular">2x</div>
+          <div class="metric-label">Faster triage velocity</div>
+          <p class="metric-desc">Single-keystroke navigation and ⌘K Command Palette eliminate mouse round-trips.</p>
+        </article>
+      </div>
+
+      <div class="studio-grid" aria-label="Keyboard-first workstation and telemetry studio">
+        <figure class="studio-card">
+          <img src="./img/gen-developer-workstation-dark.jpg" alt="Superhuman 100ms 키보드 퍼스트 데스크 워크스테이션 다크 스튜디오 사진 (AI 생성 이미지)" />
+          <figcaption class="studio-cap">
+            <div>
+              <div class="studio-kicker">
+                <span>AI 생성 이미지 · 100MS RULE</span>
+                <span>Sample dataset</span>
+              </div>
+              <h3>Zero-Spinner Local Cache Workstation</h3>
+              <p>로컬 IndexedDB 인덱싱과 즉각적인 키보드 명령 팔레트로 매주 4시간의 이메일 처리 시간을 절감합니다.</p>
+            </div>
+            <a href="./st-land-consumer-waitlist-detail.html?item=split-inbox" class="kbd-chip" style="width:fit-content;">Configure Team Plan →</a>
+          </figcaption>
+        </figure>
+
+        <figure class="studio-card">
+          <img src="./img/term-control-room.jpg" alt="Superhuman 엔터프라이즈 텔레메트리 및 보안 관제 인프라 스튜디오" />
+          <figcaption class="studio-cap">
+            <div>
+              <div class="studio-kicker">
+                <span>SOC 2 TYPE II · TELEMETRY</span>
+                <span>Sample dataset</span>
+              </div>
+              <h3>AI Triage &amp; Enterprise Security</h3>
+              <p>VIP 우선순위 자동 분류와 Instant Reply 초안 생성 엔진을 엔터프라이즈 보안 표준 위에서 실행합니다.</p>
+            </div>
+            <a href="./st-land-consumer-waitlist-company.html" class="kbd-chip" style="width:fit-content;">Company &amp; Trust →</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Priority Access Waitlist Form -->
+    <section id="waitlist" aria-label="Priority Access Waitlist">
+      <div class="waitlist-card">
+        <div>
+          <h2 class="waitlist-title">Request Priority Onboarding</h2>
+          <p class="waitlist-copy">
+            Join founders, executives, and high-velocity product teams. Enter your work email to reserve a 1-on-1 onboarding slot.
+          </p>
+        </div>
+
+        <form class="waitlist-form" id="waitlistForm" novalidate>
+          <input type="email" class="form-input" id="waitlistEmail" placeholder="name@company.com" aria-label="Work email address" required />
+          <select class="form-input" id="waitlistTeamSize" aria-label="Team size">
+            <option value="solo">Individual (1 seat)</option>
+            <option value="team">Growth Team (2–25 seats)</option>
+            <option value="enterprise">Organization (25+ seats)</option>
+          </select>
+          <button type="submit" class="btn-rect-primary">Reserve Priority Access</button>
+          <div class="form-feedback" id="waitlistFeedback" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Signature Deep Teal Closing CTA Band -->
+    <section class="teal-band" aria-label="Closing call to action">
+      <h2 class="teal-title">Reclaim your attention. Hit Inbox Zero every single day.</h2>
+      <a href="#waitlist" class="btn-on-teal">Get Priority Access</a>
+    </section>
+
+    <footer class="site-footer">
+      <span>Superhuman Design System Preview · Velvet Dark &amp; Violet Spotlight</span>
+      <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+        <a href="./st-land-consumer-waitlist.html">Overview</a>
+        <a href="./st-land-consumer-waitlist-category.html">Workflows</a>
+        <a href="./st-land-consumer-waitlist-detail.html">Plans &amp; Speed</a>
+        <a href="./st-land-consumer-waitlist-company.html">Company</a>
+      </nav>
+      <span>Simulated inbox threads and queue ticket are Sample dataset entries</span>
+    </footer>
+  </main>
+
+  <!-- Command Palette Overlay -->
+  <div class="palette-backdrop" id="paletteModal" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="palette-dialog">
+      <div class="palette-input-wrap">
+        <span class="kbd-key">⌘K</span>
+        <input type="text" class="palette-input" id="paletteSearch" placeholder="Type a command or search..." />
+        <button type="button" class="triage-btn" id="closePaletteBtn">Esc</button>
+      </div>
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const urlMode = (params.get('mode') || '').toLowerCase();
+      if (urlMode === 'dark' || urlMode === 'light') {
+        root.setAttribute('data-mode', urlMode);
+      }
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+
+      const THREADS = [
+        { id: 1, split: 'vip', sender: 'Elena Rostova', subject: 'Series B Term Sheet Redlines', snippet: 'Updated board observer clause attached for review before 4 PM.', time: '2m ago' },
+        { id: 2, split: 'vip', sender: 'Marcus Vance', subject: 'Q4 Enterprise Renewal — Acme Corp', snippet: 'Procurement signed off on multi-year pricing tier.', time: '18m ago' },
+        { id: 3, split: 'vip', sender: 'Claire Chen', subject: 'Design Review: Latency Telemetry', snippet: 'Approved the sub-50ms target across EU edge nodes.', time: '41m ago' },
+        { id: 4, split: 'team', sender: 'DevOps Alerts', subject: 'Deploy #4821 succeeded (us-east)', snippet: 'Zero regressions across 142 integration assertions.', time: '1h ago' },
+        { id: 5, split: 'team', sender: 'Hannah Park', subject: 'User Research Synthesis', snippet: 'Top 3 keyboard shortcuts requested by new cohorts.', time: '2h ago' },
+        { id: 6, split: 'newsletters', sender: 'Systems Weekly', subject: 'Issue #214: Zero-Copy Serialization', snippet: 'Benchmarking binary wire formats on modern ARM cores.', time: '3h ago' },
+        { id: 7, split: 'newsletters', sender: 'Product Craft', subject: 'Why 100ms Changes Everything', snippet: 'Perceived latency thresholds in daily productivity tools.', time: '5h ago' }
+      ];
+
+      let activeSplit = 'vip';
+      let selectedId = 1;
+
+      const inboxList = document.getElementById('inboxList');
+      const triageStatus = document.getElementById('triageStatus');
+      const speedReadout = document.getElementById('speedReadout');
+
+      const updateCounts = () => {
+        ['vip', 'team', 'newsletters', 'done'].forEach((s) => {
+          document.getElementById(`count-${s}`).textContent = THREADS.filter((t) => t.split === s).length;
+        });
+      };
+
+      const renderInbox = () => {
+        updateCounts();
+        const visible = THREADS.filter((t) => t.split === activeSplit);
+        if (!visible.length) {
+          inboxList.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--ink-mute);">Inbox Zero in ${activeSplit.toUpperCase()} — 0 remaining threads (Sample dataset)</div>`;
+          selectedId = null;
+          return;
+        }
+        if (!visible.some((t) => t.id === selectedId)) {
+          selectedId = visible[0].id;
+        }
+
+        inboxList.innerHTML = visible.map((t) => `
+          <div class="mail-row ${t.id === selectedId ? 'active' : ''}" data-id="${t.id}" tabindex="0">
+            <div class="mail-sender">${t.sender}</div>
+            <div class="mail-content">
+              <span class="mail-subject">${t.subject}</span>
+              <span class="mail-snippet">— ${t.snippet}</span>
+            </div>
+            <div class="mail-time tabular">${t.time}</div>
+          </div>
+        `).join('');
+
+        inboxList.querySelectorAll('.mail-row').forEach((row) => {
+          row.addEventListener('click', () => {
+            selectedId = Number(row.getAttribute('data-id'));
+            renderInbox();
+          });
+        });
+      };
+
+      const archiveSelected = () => {
+        const item = THREADS.find((t) => t.id === selectedId && t.split !== 'done');
+        if (!item) return;
+        item.split = 'done';
+        triageStatus.textContent = `Archived "${item.subject}" in 34 ms`;
+        speedReadout.textContent = `Response budget: 34 ms`;
+        renderInbox();
+      };
+
+      const remindSelected = () => {
+        const item = THREADS.find((t) => t.id === selectedId);
+        if (!item) return;
+        item.time = 'Tomorrow 9am';
+        triageStatus.textContent = `Snoozed "${item.subject}" until Tomorrow 9:00 AM`;
+        speedReadout.textContent = `Response budget: 29 ms`;
+        renderInbox();
+      };
+
+      const moveSelectedToVip = () => {
+        const item = THREADS.find((t) => t.id === selectedId);
+        if (!item) return;
+        item.split = 'vip';
+        triageStatus.textContent = `Moved "${item.subject}" to VIP Split`;
+        renderInbox();
+      };
+
+      document.querySelectorAll('[data-split]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeSplit = tab.getAttribute('data-split');
+          document.querySelectorAll('[data-split]').forEach((t) => {
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
+          renderInbox();
+        });
+      });
+
+      document.getElementById('btnArchive').addEventListener('click', archiveSelected);
+      document.getElementById('btnRemind').addEventListener('click', remindSelected);
+
+      const COMMANDS = [
+        { label: 'Mark Done (Archive Thread)', key: 'E', run: archiveSelected },
+        { label: 'Remind Me Tomorrow 9:00 AM', key: 'H', run: remindSelected },
+        { label: 'Move Thread to VIP Split', key: 'V', run: moveSelectedToVip },
+        { label: 'Switch Split: Team', key: '2', run: () => document.querySelector('[data-split="team"]').click() },
+        { label: 'Switch Split: Done', key: '4', run: () => document.querySelector('[data-split="done"]').click() },
+        { label: 'Jump to Priority Waitlist', key: 'G W', run: () => document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' }) }
+      ];
+
+      const paletteModal = document.getElementById('paletteModal');
+      const paletteSearch = document.getElementById('paletteSearch');
+      const paletteList = document.getElementById('paletteList');
+
+      const renderCommands = (filter = '') => {
+        const q = filter.trim().toLowerCase();
+        const filtered = COMMANDS.filter((c) => c.label.toLowerCase().includes(q));
+        paletteList.innerHTML = filtered.map((c, idx) => `
+          <button type="button" class="palette-item" data-cmd-idx="${idx}">
+            <span>${c.label}</span>
+            <span class="kbd-key">${c.key}</span>
+          </button>
+        `).join('');
+
+        paletteList.querySelectorAll('.palette-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cmd = filtered[Number(btn.getAttribute('data-cmd-idx'))];
+            closePalette();
+            if (cmd) cmd.run();
+          });
+        });
+      };
+
+      const openPalette = () => {
+        paletteModal.classList.add('open');
+        paletteSearch.value = '';
+        renderCommands('');
+        setTimeout(() => paletteSearch.focus(), 20);
+      };
+
+      const closePalette = () => {
+        paletteModal.classList.remove('open');
+      };
+
+      document.getElementById('openPaletteHeroBtn').addEventListener('click', openPalette);
+      document.getElementById('openPaletteBarBtn').addEventListener('click', openPalette);
+      document.getElementById('closePaletteBtn').addEventListener('click', closePalette);
+      paletteModal.addEventListener('click', (e) => {
+        if (e.target === paletteModal) closePalette();
+      });
+      paletteSearch.addEventListener('input', () => renderCommands(paletteSearch.value));
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (paletteModal.classList.contains('open')) closePalette();
+          else openPalette();
+        } else if (e.key === 'Escape' && paletteModal.classList.contains('open')) {
+          closePalette();
+        }
+      });
+
+      // Waitlist validation
+      const waitlistForm = document.getElementById('waitlistForm');
+      const waitlistEmail = document.getElementById('waitlistEmail');
+      const waitlistTeamSize = document.getElementById('waitlistTeamSize');
+      const waitlistFeedback = document.getElementById('waitlistFeedback');
+
+      waitlistForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = waitlistEmail.value.trim();
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if (!emailOk) {
+          waitlistFeedback.className = 'form-feedback error';
+          waitlistFeedback.textContent = 'Please enter a valid work email address.';
+          waitlistEmail.focus();
+          return;
+        }
+        const ticket = `#SH-${Math.floor(4100 + Math.random() * 899)}`;
+        waitlistFeedback.className = 'form-feedback success tabular';
+        waitlistFeedback.textContent = `Confirmed (${ticket}) for ${email} · ${waitlistTeamSize.options[waitlistTeamSize.selectedIndex].text} (Sample dataset)`;
+        waitlistEmail.value = '';
+      });
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+      }
+
+      renderInbox();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

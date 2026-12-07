@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nike — Footwear, Apparel &amp; Performance Catalog (gl-com-nike)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --soft-cloud: #f5f5f5;
+      --ink: #111111;
+      --charcoal: #39393b;
+      --mute: #707072;
+      --hairline: #cacacb;
+      --hairline-soft: #e5e5e5;
+      --sale: #d30005;
+      --success: #007d48;
+      --btn-bg: #111111;
+      --btn-ink: #ffffff;
+    }
+    html[data-mode="dark"] {
+      --canvas: #111111;
+      --soft-cloud: #1d1d20;
+      --ink: #ffffff;
+      --charcoal: #d4d4d8;
+      --mute: #a1a1aa;
+      --hairline: #333338;
+      --hairline-soft: #26262a;
+      --btn-bg: #ffffff;
+      --btn-ink: #111111;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden; max-width: 100%;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* Utility Bar & Primary Nav */
+    .utility-bar {
+      background: var(--soft-cloud); color: var(--ink); height: 36px; padding: 0 36px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500;
+    }
+    .utility-links { display: flex; align-items: center; gap: 14px; }
+    .utility-links span.sep { color: var(--hairline); }
+
+    .primary-nav {
+      position: sticky; top: 0; z-index: 40; background: var(--canvas); color: var(--ink);
+      box-shadow: inset 0 -1px 0 var(--hairline-soft);
+    }
+    .primary-nav-inner {
+      max-width: 1440px; height: 58px; margin: 0 auto; padding: 0 36px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .swoosh-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-center { display: flex; align-items: center; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .nav-center a { font-size: 16px; font-weight: 500; padding: 16px 0; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .nav-center a[aria-current="page"], .nav-center a:hover { border-bottom-color: var(--ink); }
+    .nav-cluster { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .search-pill {
+      display: inline-flex; align-items: center; gap: 8px; background: var(--soft-cloud); color: var(--ink);
+      border-radius: 24px; height: 40px; padding: 8px 16px; border: 2px solid transparent;
+    }
+    .search-pill:focus-within { background: var(--canvas); border-color: var(--ink); box-shadow: 0 0 0 6px var(--soft-cloud); }
+    .search-pill input { border: 0; background: transparent; color: var(--ink); font-size: 14px; width: 150px; outline: none; }
+    .circle-icon-btn {
+      width: 40px; height: 40px; border-radius: 9999px; border: 0; background: var(--soft-cloud); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center; position: relative; padding: 0;
+    }
+    .mobile-menu-trigger { display: none; }
+    .mobile-nav-drawer { display: none; padding: 12px 20px 20px; border-top: 1px solid var(--hairline-soft); background: var(--canvas); }
+    .mobile-nav-drawer.is-open { display: block; }
+    .mobile-nav-drawer a { display: block; padding: 12px 0; font-size: 16px; font-weight: 500; border-bottom: 1px solid var(--hairline-soft); }
+
+    /* Sub-nav & Filter Strip */
+    .plp-wrap { max-width: 1440px; margin: 0 auto; padding: 32px 36px 72px; }
+    .plp-header {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+      padding-bottom: 20px; border-bottom: 1px solid var(--hairline-soft); margin-bottom: 24px;
+    }
+    .plp-title { margin: 0; font-family: "Bebas Neue", "Inter", sans-serif; font-size: clamp(36px, 4.5vw, 56px); font-weight: 400; line-height: 0.94; text-transform: uppercase; }
+    .plp-sub { margin: 8px 0 0; font-size: 14px; color: var(--mute); }
+
+    .filter-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-chip {
+      min-height: 44px; padding: 8px 18px; border-radius: 30px; border: 1px solid var(--hairline);
+      background: var(--canvas); color: var(--ink); font-size: 14px; font-weight: 500;
+    }
+    .filter-chip.is-active { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+
+    /* 3-Up 8px Gutter Zero-Radius Nike Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px 8px;
+    }
+    .p-card { background: var(--canvas); min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .p-img-box { position: relative; background: var(--soft-cloud); aspect-ratio: 1 / 1; overflow: hidden; }
+    .p-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .promo-badge {
+      position: absolute; top: 12px; left: 12px; padding: 4px 12px; border-radius: 30px;
+      background: #ffffff; color: #111111; border: 1px solid #cacacb; font-size: 12px; font-weight: 500;
+    }
+    .ai-badge {
+      position: absolute; bottom: 10px; right: 10px; padding: 4px 10px; border-radius: 30px;
+      background: rgba(17, 17, 17, 0.82); color: #ffffff; font-size: 11px; font-weight: 500;
+    }
+    .p-meta { padding: 12px 4px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .swatches { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .s-dot { width: 12px; height: 12px; border-radius: 9999px; border: 1px solid var(--hairline); }
+    .p-name { font-size: 16px; font-weight: 500; }
+    .p-cat { font-size: 14px; color: var(--mute); }
+    .p-price { font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .p-sale { color: var(--sale); font-weight: 600; }
+    .p-strike { color: var(--mute); text-decoration: line-through; font-weight: 400; }
+    .pill-cta {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 22px;
+      border-radius: 30px; background: var(--btn-bg); color: var(--btn-ink); font-size: 14px; font-weight: 500; width: fit-content;
+    }
+    .pill-cta:active { transform: scale(0.92); opacity: 0.75; }
+
+    /* Spec Table */
+    .table-band { max-width: 1440px; margin: 0 auto; padding: 0 36px 72px; }
+    .table-wrap { border-top: 1px solid var(--hairline); overflow-x: auto; }
+    .nike-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    .nike-table th, .nike-table td { padding: 16px 14px; border-bottom: 1px solid var(--hairline-soft); text-align: left; font-size: 14px; }
+    .nike-table th { font-size: 12px; text-transform: uppercase; color: var(--mute); font-weight: 500; }
+
+    .nike-footer { border-top: 1px solid var(--hairline); background: var(--canvas); color: var(--mute); padding: 48px 36px 96px; }
+    .footer-inner { max-width: 1440px; margin: 0 auto; }
+    .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 36px; }
+    .footer-cols h4 { margin: 0 0 14px; font-size: 14px; font-weight: 500; color: var(--ink); }
+    .footer-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-cols a { font-size: 14px; color: var(--mute); }
+    .footer-fine { padding-top: 20px; border-top: 1px solid var(--hairline-soft); font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 1023px) {
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .nav-center { display: none; }
+      .mobile-menu-trigger { display: inline-flex; }
+      .utility-bar, .primary-nav-inner, .plp-wrap, .table-band, .nike-footer { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 639px) {
+      .utility-bar { display: none; }
+      .search-pill { display: none; }
+      .product-grid, .footer-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <div class="utility-bar">
+    <span>Free Standard Shipping for Members</span>
+    <div class="utility-links">
+      <a href="./gl-com-nike-company.html">Find a Store</a>
+      <span class="sep">|</span>
+      <a href="./gl-com-nike-category.html">Catalog</a>
+      <span class="sep">|</span>
+      <a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a>
+    </div>
+  </div>
+
+  <header class="primary-nav">
+    <div class="primary-nav-inner">
+      <a href="./gl-com-nike.html" class="swoosh-link" aria-label="Nike Home">
+        <svg width="52" height="20" viewBox="0 0 60 22" fill="currentColor" aria-hidden="true">
+          <path d="M58.5 1.1L16.3 19c-4.7 2-8.7 2.4-11.6 1.1-3.1-1.4-4-4.7-2.4-8.8C3.6 8 6.4 4.7 10 1.4c-1.5 3.1-2 6-.7 7.9 1.3 1.9 4.2 2.2 8.1.5L58.5 1.1z" />
+        </svg>
+      </a>
+
+      <ul class="nav-center">
+        <li><a href="./gl-com-nike.html">New &amp; Featured</a></li>
+        <li><a href="./gl-com-nike-category.html" aria-current="page">Footwear &amp; Gear</a></li>
+        <li><a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a></li>
+        <li><a href="./gl-com-nike-company.html">About Nike</a></li>
+      </ul>
+
+      <div class="nav-cluster">
+        <label class="search-pill" aria-label="Search catalog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input type="search" id="plpSearch" placeholder="Search gear..." aria-label="Search gear" />
+        </label>
+
+        <a href="./gl-com-nike-detail.html?item=vapor-sculpt" class="circle-icon-btn" aria-label="Bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 7h12l1 13H5L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+        </a>
+
+        <button type="button" class="circle-icon-btn mobile-menu-trigger" id="mobileMenuBtn" aria-expanded="false" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav-drawer" id="mobileDrawer" aria-label="Mobile Menu">
+      <a href="./gl-com-nike.html">New &amp; Featured</a>
+      <a href="./gl-com-nike-category.html">Footwear &amp; Gear</a>
+      <a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a>
+      <a href="./gl-com-nike-company.html">About Nike</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="plp-wrap" aria-label="Nike Performance Catalog">
+      <div class="plp-header">
+        <div>
+          <h1 class="plp-title">Performance Footwear &amp; Technical Gear</h1>
+          <p class="plp-sub">New &amp; Featured · Sample dataset / 예시 데이터 · 8px Studio Grid</p>
+        </div>
+        <span class="tabular" id="plpCount" style="font-size:14px;font-weight:500;">6 Products</span>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group" role="group" aria-label="Category Filter">
+          <button type="button" class="filter-chip is-active" data-cat="all">All Gear</button>
+          <button type="button" class="filter-chip" data-cat="footwear">Footwear</button>
+          <button type="button" class="filter-chip" data-cat="apparel">Technical Outerwear</button>
+          <button type="button" class="filter-chip" data-cat="endurance">Endurance &amp; Cycling</button>
+          <button type="button" class="filter-chip" data-cat="sale">Member Sale</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="plpGrid"></div>
+    </section>
+
+    <section class="table-band" aria-label="Performance Lineup Comparison">
+      <h2 style="margin:0 0 16px;font-size:24px;font-weight:500;text-transform:uppercase;">Technical Lineup Matrix</h2>
+      <div class="table-wrap">
+        <table class="nike-table tabular">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Discipline</th>
+              <th>Primary Technology</th>
+              <th>Weight / Rating</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><a href="./gl-com-nike-detail.html?item=vapor-sculpt" style="text-decoration:underline;">Air Vapor Sculpt Pro</a></strong></td>
+              <td>Road &amp; Track Racing</td>
+              <td>Dual ZoomX + Carbon Flyplate</td>
+              <td>196 g · 8 mm drop</td>
+              <td>$210.00</td>
+            </tr>
+            <tr>
+              <td><strong><a href="./gl-com-nike-detail.html?item=storm-shell" style="text-decoration:underline;">ACG Storm-FIT Shell</a></strong></td>
+              <td>All-Weather Trail</td>
+              <td>3-Layer Seam-Sealed Ripstop</td>
+              <td>20,000 mm waterproof</td>
+              <td>$285.00</td>
+            </tr>
+            <tr>
+              <td><strong><a href="./gl-com-nike-detail.html?item=aero-cyclist" style="text-decoration:underline;">Aero Dawn Tempo Kit</a></strong></td>
+              <td>Endurance Road</td>
+              <td>Dri-FIT ADV Aero Weave</td>
+              <td>145 g/m² compressive</td>
+              <td>$165.00</td>
+            </tr>
+            <tr>
+              <td><strong><a href="./gl-com-nike-detail.html?item=urban-track" style="text-decoration:underline;">Tech Fleece Atelier Coat</a></strong></td>
+              <td>Lifestyle &amp; Studio</td>
+              <td>Articulated Thermal Knit</td>
+              <td>310 g insulated</td>
+              <td>$240.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nike-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div>
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="./gl-com-nike.html">New &amp; Featured</a></li>
+            <li><a href="./gl-com-nike-category.html">All Gear</a></li>
+            <li><a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Collections</h4>
+          <ul>
+            <li><a href="./gl-com-nike-category.html?cat=footwear">Running Footwear</a></li>
+            <li><a href="./gl-com-nike-category.html?cat=apparel">ACG Outerwear</a></li>
+            <li><a href="./gl-com-nike-category.html?cat=endurance">Endurance Cycling</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="./gl-com-nike-company.html">About Nike</a></li>
+            <li><a href="./gl-com-nike-company.html#spaces">Nike Sport Research Lab</a></li>
+            <li><a href="./gl-com-nike-company.html#milestones">Milestones</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Promotions</h4>
+          <ul>
+            <li><a href="./gl-com-nike-category.html?cat=sale">Member Sale</a></li>
+            <li><a href="./gl-com-nike-company.html">Move to Zero</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-fine">
+        <span>gl-com-nike Design System Preview · Sample dataset / 예시 데이터</span>
+        <span>United States · Terms of Sale · Privacy Policy</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var PRODUCTS = [
+        {
+          id: 'vapor-sculpt',
+          cat: 'footwear',
+          badge: 'Just In',
+          name: 'Air Vapor Sculpt Pro',
+          subtitle: "Men's Road & Track Racing Shoes",
+          price: '$210.00',
+          strike: '',
+          sale: false,
+          swatches: ['#111111', '#0a7281', '#e5e5e5'],
+          img: './img/gen-sneaker-sculptural.jpg',
+          alt: 'AI 생성 이미지 — Air Vapor Sculpt Pro running shoe on studio backdrop',
+          isAi: true
+        },
+        {
+          id: 'storm-shell',
+          cat: 'apparel',
+          badge: 'Recycled Materials',
+          name: 'ACG Storm-FIT Technical Shell',
+          subtitle: 'All-Weather Seam-Sealed Jacket',
+          price: '$285.00',
+          strike: '',
+          sale: false,
+          swatches: ['#111111', '#39393b'],
+          img: './img/gen-technical-outerwear-detail.jpg',
+          alt: 'AI 생성 이미지 — ACG Storm-FIT technical outerwear fabric and zip seam detail',
+          isAi: true
+        },
+        {
+          id: 'aero-cyclist',
+          cat: 'endurance',
+          badge: '20% Off',
+          name: 'Aero Dawn Endurance Kit',
+          subtitle: 'Pro Peloton Tempo Jersey & Bib',
+          price: '$132.00',
+          strike: '$165.00',
+          sale: true,
+          swatches: ['#111111', '#d30005'],
+          img: './img/gen-endurance-cyclist-dawn.jpg',
+          alt: 'AI 생성 이미지 — Endurance road cyclist in aerodynamic tempo kit at dawn',
+          isAi: true
+        },
+        {
+          id: 'urban-track',
+          cat: 'apparel',
+          badge: 'Member Exclusive',
+          name: 'Tech Atelier Oversized Coat',
+          subtitle: 'Structured Studio Outerwear',
+          price: '$240.00',
+          strike: '',
+          sale: false,
+          swatches: ['#111111', '#707072'],
+          img: './img/gen-fashion-lookbook.jpg',
+          alt: 'AI 생성 이미지 — Structured athletic studio outerwear lookbook',
+          isAi: true
+        },
+        {
+          id: 'aero-tempo',
+          cat: 'footwear',
+          badge: '21% Off',
+          name: 'Aero Tempo Trainer',
+          subtitle: 'Unisex Track & Gym',
+          price: '$119.00',
+          strike: '$150.00',
+          sale: true,
+          swatches: ['#39393b', '#d30005'],
+          img: './img/hero-airflow.jpg',
+          alt: 'Aero Tempo Trainer aerodynamic sole and mesh contour',
+          isAi: false
+        },
+        {
+          id: 'acg-carbon',
+          cat: 'endurance',
+          badge: 'ACG Lab',
+          name: 'ACG Carbon Trail Kit',
+          subtitle: 'All Conditions Protective Shell & Pod',
+          price: '$240.00',
+          strike: '',
+          sale: false,
+          swatches: ['#111111', '#beaffd'],
+          img: './img/bench-lando-helmet.jpg',
+          alt: 'ACG Carbon composite protective shell',
+          isAi: false
+        }
+      ];
+
+      var p = new URLSearchParams(window.location.search || '');
+      var initCat = p.get('cat') || 'all';
+      if (['all', 'footwear', 'apparel', 'endurance', 'sale'].indexOf(initCat) === -1) initCat = 'all';
+
+      var state = { cat: initCat, query: '' };
+      var grid = document.getElementById('plpGrid');
+      var countEl = document.getElementById('plpCount');
+      var searchInp = document.getElementById('plpSearch');
+
+      function syncChips() {
+        document.querySelectorAll('.filter-chip').forEach(function (c) {
+          c.classList.toggle('is-active', c.dataset.cat === state.cat);
+        });
+      }
+
+      function render() {
+        var list = PRODUCTS.filter(function (item) {
+          if (state.cat === 'sale' && !item.sale) return false;
+          if (state.cat !== 'all' && state.cat !== 'sale' && item.cat !== state.cat) return false;
+          if (state.query) {
+            var q = state.query.toLowerCase();
+            if ((item.name + ' ' + item.subtitle).toLowerCase().indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = list.length + (list.length === 1 ? ' Product' : ' Products');
+
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;background:var(--soft-cloud);color:var(--mute);">No matching Nike gear in Sample dataset.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (item) {
+          var dots = item.swatches.map(function (hex) {
+            return '<span class="s-dot" style="background:' + hex + ';"></span>';
+          }).join('');
+          var priceHtml = item.sale
+            ? '<span class="p-sale tabular">' + item.price + '</span><span class="p-strike tabular">' + item.strike + '</span>'
+            : '<span class="tabular">' + item.price + '</span>';
+          var aiFlag = item.isAi ? '<span class="ai-badge">AI 생성 이미지</span>' : '';
+          var subNote = item.isAi ? item.subtitle + ' · AI 생성 이미지' : item.subtitle;
+
+          return (
+            '<article class="p-card">' +
+              '<div>' +
+                '<a href="./gl-com-nike-detail.html?item=' + item.id + '" class="p-img-box" style="display:block;">' +
+                  '<img src="' + item.img + '" alt="' + item.alt + '" />' +
+                  '<span class="promo-badge">' + item.badge + '</span>' +
+                  aiFlag +
+                '</a>' +
+                '<div class="p-meta">' +
+                  '<div class="swatches">' + dots + '</div>' +
+                  '<a href="./gl-com-nike-detail.html?item=' + item.id + '" class="p-name">' + item.name + '</a>' +
+                  '<div class="p-cat">' + subNote + '</div>' +
+                  '<div class="p-price">' + priceHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<a href="./gl-com-nike-detail.html?item=' + item.id + '" class="pill-cta">Select Size &amp; Buy</a>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.filter-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.cat = btn.dataset.cat;
+          syncChips();
+          render();
+        });
+      });
+
+      if (searchInp) {
+        searchInp.addEventListener('input', function (e) {
+          state.query = e.target.value.trim();
+          render();
+        });
+      }
+
+      syncChips();
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

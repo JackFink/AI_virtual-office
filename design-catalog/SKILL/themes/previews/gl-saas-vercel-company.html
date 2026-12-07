@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company, Edge Network &amp; Trust — Vercel</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'light' || m === 'dark') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --canvas-soft: #fafafa;
+      --ink: #000000;
+      --ink-strong: #171717;
+      --body: #4d4d4d;
+      --mute: #666666;
+      --hairline: #ebebeb;
+      --hairline-strong: #d4d4d4;
+      --accent-blue: #0070f3;
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+    html[data-mode="dark"] {
+      --canvas: #000000;
+      --canvas-soft: #0a0a0a;
+      --ink: #ffffff;
+      --ink-strong: #ededed;
+      --body: #a1a1a1;
+      --mute: #888888;
+      --hairline: rgba(255, 255, 255, 0.14);
+      --hairline-strong: rgba(255, 255, 255, 0.24);
+      --nav-bg: rgba(0, 0, 0, 0.86);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink-strong);
+      font-family: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .vc-header { position: sticky; top: 0; z-index: 40; height: 64px; background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--hairline); }
+    .vc-header-inner { max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .vc-logo { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); flex-shrink: 0; }
+    .vc-nav { display: flex; align-items: center; gap: 6px; }
+    .vc-nav a { font-size: 14px; color: var(--body); padding: 6px 12px; border-radius: 999px; }
+    .vc-nav a:hover, .vc-nav a[aria-current="page"] { color: var(--ink); background: var(--canvas-soft); font-weight: 500; }
+    .vc-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .vc-btn-outline { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--hairline-strong); background: var(--canvas); color: var(--ink-strong); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; }
+    .vc-btn-solid { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; }
+    .vc-mobile-btn { display: none; width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--hairline-strong); background: var(--canvas); color: var(--ink); align-items: center; justify-content: center; }
+    .vc-mobile-drawer { display: none; max-width: 1200px; margin: 0 auto; padding: 12px 24px 16px; border-bottom: 1px solid var(--hairline); background: var(--canvas); }
+    .vc-mobile-drawer.open { display: grid; gap: 8px; }
+    .vc-mobile-drawer a { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--hairline); font-size: 14px; color: var(--ink-strong); background: var(--canvas-soft); }
+
+    .vc-grid-shell { max-width: 1200px; margin: 0 auto; border-left: 1px solid var(--hairline); border-right: 1px solid var(--hairline); }
+    .vc-mission-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      border-bottom: 1px solid var(--hairline);
+      position: relative;
+    }
+    .vc-mission-copy { padding: 48px 36px; border-right: 1px solid var(--hairline); display: flex; flex-direction: column; justify-content: center; gap: 14px; min-width: 0; }
+    .vc-badge { display: inline-flex; width: fit-content; padding: 4px 12px; border-radius: 999px; background: var(--canvas-soft); border: 1px solid var(--hairline); font-size: 12px; color: var(--accent-blue); }
+    .vc-mission-copy h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.045em; color: var(--ink); }
+    .vc-mission-copy p { margin: 0; font-size: 16px; color: var(--body); }
+    .vc-mission-fig { margin: 0; display: flex; flex-direction: column; min-width: 0; }
+    .vc-mission-fig img { width: 100%; height: 100%; min-height: 260px; max-height: 360px; object-fit: cover; display: block; border-bottom: 1px solid var(--hairline); }
+    .vc-mission-fig figcaption { padding: 10px 20px; font-size: 12px; color: var(--mute); background: var(--canvas-soft); display: flex; justify-content: space-between; gap: 8px; }
+
+    .vc-kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--hairline); }
+    .vc-kpi-cell { padding: 26px 24px; border-right: 1px solid var(--hairline); }
+    .vc-kpi-cell:last-child { border-right: none; }
+    .vc-kpi-val { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+    .vc-kpi-lbl { font-size: 12.5px; color: var(--mute); margin-top: 4px; }
+
+    .vc-section-head { padding: 36px 32px 24px; border-bottom: 1px solid var(--hairline); }
+    .vc-section-head h2 { margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+    .vc-section-head p { margin: 0; font-size: 14.5px; color: var(--body); }
+
+    .vc-gallery-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--hairline); }
+    .vc-space-card { border-right: 1px solid var(--hairline); display: flex; flex-direction: column; min-width: 0; }
+    .vc-space-card:last-child { border-right: none; }
+    .vc-space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-bottom: 1px solid var(--hairline); }
+    .vc-space-body { padding: 22px 24px; display: grid; gap: 6px; }
+    .vc-space-kicker { font-size: 11px; color: var(--accent-blue); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    .vc-space-body h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--ink); }
+    .vc-space-body p { margin: 0; font-size: 14px; color: var(--body); line-height: 1.5; }
+
+    .vc-ledger-wrap { padding: 32px; overflow-x: auto; border-bottom: 1px solid var(--hairline); }
+    .vc-ledger-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 10px; }
+    .vc-ledger-table th, .vc-ledger-table td { padding: 13px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .vc-ledger-table th { color: var(--mute); font-weight: 500; width: 220px; }
+    .vc-ledger-table tr:last-child th, .vc-ledger-table tr:last-child td { border-bottom: none; }
+
+    .vc-footer { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--mute); }
+
+    @media (max-width: 960px) {
+      .vc-mission-grid, .vc-gallery-3 { grid-template-columns: 1fr; }
+      .vc-mission-copy, .vc-space-card { border-right: none; border-bottom: 1px solid var(--hairline); }
+      .vc-space-card:last-child { border-bottom: none; }
+      .vc-kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .vc-kpi-cell:nth-child(2n) { border-right: none; }
+      .vc-kpi-cell:nth-child(-n+2) { border-bottom: 1px solid var(--hairline); }
+    }
+    @media (max-width: 680px) {
+      .vc-nav, .vc-header-actions .vc-btn-outline { display: none; }
+      .vc-mobile-btn { display: inline-flex; }
+      .vc-mission-copy, .vc-section-head, .vc-ledger-wrap { padding: 24px 18px; }
+      .vc-kpi-4 { grid-template-columns: 1fr; }
+      .vc-kpi-cell { border-right: none !important; border-bottom: 1px solid var(--hairline); }
+      .vc-kpi-cell:last-child { border-bottom: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="vc-header">
+    <div class="vc-header-inner">
+      <a href="./gl-saas-vercel.html" class="vc-logo" aria-label="Vercel home">
+        <svg width="20" height="18" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+          <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+        </svg>
+        <span>Vercel</span>
+      </a>
+      <nav class="vc-nav" aria-label="Primary navigation">
+        <a href="./gl-saas-vercel.html">Overview</a>
+        <a href="./gl-saas-vercel-category.html">Products</a>
+        <a href="./gl-saas-vercel-detail.html">Edge &amp; Pricing</a>
+        <a href="./gl-saas-vercel-company.html" aria-current="page">Company</a>
+      </nav>
+      <div class="vc-header-actions">
+        <a href="./gl-saas-vercel-category.html" class="vc-btn-outline">Products</a>
+        <a href="./gl-saas-vercel-detail.html" class="vc-btn-solid">Deploy</a>
+        <button type="button" class="vc-mobile-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="vc-mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./gl-saas-vercel.html">Overview (Home)</a>
+      <a href="./gl-saas-vercel-category.html">Products &amp; Templates</a>
+      <a href="./gl-saas-vercel-detail.html">Edge Compute &amp; Specs</a>
+      <a href="./gl-saas-vercel-company.html">Company &amp; Network</a>
+    </nav>
+  </header>
+
+  <main class="vc-grid-shell">
+    <section class="vc-mission-grid">
+      <div class="vc-mission-copy">
+        <span class="vc-badge mono">Vercel AI Cloud · Global Edge</span>
+        <h1>Enable developers to build and ship at the speed of thought</h1>
+        <p>Next.js, Turbopack, AI SDK, 그리고 전 세계 18개 엣지 컴퓨트 리전을 결합하여 모든 프런트엔드와 AI 애플리케이션에 즉각적인 속도를 제공합니다.</p>
+      </div>
+      <figure class="vc-mission-fig">
+        <img src="./img/gen-startup-glass-prism.jpg" alt="Vercel 프리즘 아키텍처 및 AI Cloud 컴퓨팅 콘셉트 (AI 생성 이미지)" />
+        <figcaption class="mono">
+          <span>AI 생성 이미지 · Vercel AI Cloud Architecture</span>
+          <span>Sample dataset</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="vc-kpi-4 tabular" aria-label="Network reliability metrics">
+      <div class="vc-kpi-cell">
+        <div class="vc-kpi-val mono">18</div>
+        <div class="vc-kpi-lbl">Global Fluid Compute Edge Regions</div>
+      </div>
+      <div class="vc-kpi-cell">
+        <div class="vc-kpi-val mono">14 ms</div>
+        <div class="vc-kpi-lbl">Median iad1 Edge TTFB (예시 지표)</div>
+      </div>
+      <div class="vc-kpi-cell">
+        <div class="vc-kpi-val mono">99.99%</div>
+        <div class="vc-kpi-lbl">Enterprise Edge Availability SLA</div>
+      </div>
+      <div class="vc-kpi-cell">
+        <div class="vc-kpi-val mono">99.4%</div>
+        <div class="vc-kpi-lbl">Edge Cache Hit Ratio across POPs</div>
+      </div>
+    </section>
+
+    <section aria-label="Global edge spaces">
+      <div class="vc-section-head">
+        <h2>Edge Datacenters, Security Operations &amp; Engineering Hubs</h2>
+        <p>글로벌 Anycast 엣지 POP, 실시간 DDoS 방화벽 관제실, 샌프란시스코 및 분산 엔지니어링 스튜디오를 운영합니다.</p>
+      </div>
+      <div class="vc-gallery-3">
+        <article class="vc-space-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="Vercel 글로벌 엣지 POP 서버 랙 인프라" />
+          <div class="vc-space-body">
+            <span class="vc-space-kicker mono">18 EDGE REGIONS</span>
+            <h3>Fluid Compute Edge POPs</h3>
+            <p>iad1, icn1, fra1을 포함한 전 세계 에지 노드에 동적 아이솔레이트 풀을 상시 대기시킵니다.</p>
+          </div>
+        </article>
+        <article class="vc-space-card">
+          <img src="./img/term-control-room.jpg" alt="Vercel 24x7 DDoS 방화벽 및 트래픽 관제실" />
+          <div class="vc-space-body">
+            <span class="vc-space-kicker mono">EDGE FIREWALL</span>
+            <h3>Automated Mitigation NOC</h3>
+            <p>L7 트래픽 급증과 DDoS 시도를 엣지 경계에서 1초 이내에 탐지·격리하는 관제 체계를 운영합니다.</p>
+          </div>
+        </article>
+        <article class="vc-space-card">
+          <img src="./img/bench-ai-venture-campus.jpg" alt="Vercel 샌프란시스코 엔지니어링 캠퍼스" />
+          <div class="vc-space-body">
+            <span class="vc-space-kicker mono">SAN FRANCISCO &amp; REMOTE</span>
+            <h3>Open-Source Craft Hubs</h3>
+            <p>Next.js, Turbopack, Geist 디자인 시스템을 설계하는 글로벌 코어 엔지니어링 팀입니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vc-ledger-wrap" aria-label="Reliability and compliance ledger">
+      <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.025em;">Uptime, POP Latency &amp; Compliance Ledger (Sample dataset · 예시 데이터)</h2>
+      <table class="vc-ledger-table tabular">
+        <tbody>
+          <tr><th scope="row">Primary Compute POPs</th><td class="mono">iad1 (14 ms) · icn1 (18 ms) · fra1 (21 ms)</td></tr>
+          <tr><th scope="row">Availability Guarantee</th><td class="mono">99.99% Enterprise SLA · Multi-AZ Failover</td></tr>
+          <tr><th scope="row">Security &amp; Privacy</th><td class="mono">SOC 2 Type II · ISO 27001 · PCI-DSS · GDPR</td></tr>
+          <tr><th scope="row">Deployment Architecture</th><td>Immutable atomic deploys with instant rollback</td></tr>
+          <tr><th scope="row">Network Protection</th><td class="mono">TLS 1.3 0-RTT · L7 Edge Firewall &amp; Rate Limiting</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="vc-footer">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <svg width="16" height="14" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+        <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+      </svg>
+      <span>© 2026 Vercel Inc. · Sample dataset (예시 데이터)</span>
+    </div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+      <a href="./gl-saas-vercel.html">Overview</a>
+      <a href="./gl-saas-vercel-category.html">Products</a>
+      <a href="./gl-saas-vercel-detail.html">Edge &amp; Pricing</a>
+      <a href="./gl-saas-vercel-company.html">Company</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기업 · 보안 아키텍처 — 뱅크샐러드</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FAFAFA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F5F5F5;
+      --ink-main: #191F28;
+      --ink-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #008552;
+      --primary-on: #FFFFFF;
+      --emerald: #13BD7E;
+      --emerald-soft: #EAFAF3;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D1411;
+      --bg-card: #151F1B;
+      --bg-subtle: #1B2923;
+      --ink-main: #F8FAFC;
+      --ink-muted: #A3B8AE;
+      --border: #22332B;
+      --primary: #34D399;
+      --primary-on: #0F172A;
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.58; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "ss01", "ss07"; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .bs-header { position: sticky; top: 0; z-index: 40; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+    .bs-header-inner {
+      max-width: 1200px; margin: 0 auto; min-height: 68px; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .bs-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .bs-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--emerald); color: #0F172A; display: grid; place-items: center; font-size: 14px; font-weight: 900; }
+    .bs-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .bs-nav::-webkit-scrollbar { display: none; }
+    .bs-nav a { min-height: 44px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+    .bs-nav a:hover { background: var(--bg-subtle); color: var(--ink-main); }
+    .bs-nav a[aria-current="page"] { background: var(--emerald-soft); color: var(--primary); font-weight: 700; }
+    .bs-pill-tag { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 100px; background: var(--emerald-soft); color: var(--primary); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .bs-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 24px; }
+    .bs-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .mission-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; }
+    .mission-hero > * { min-width: 0; }
+    .hero-frame { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-subtle); }
+    .hero-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-badge { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 6px; background: rgba(13, 20, 17, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .cap { padding: 10px 14px; font-size: 12.5px; color: var(--ink-muted); background: var(--bg-subtle); border-top: 1px solid var(--border); }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+    .space-card { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-subtle); display: flex; flex-direction: column; min-width: 0; }
+    .space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .space-body { padding: 18px; background: var(--bg-card); flex: 1; }
+
+    .corp-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .corp-table th, .corp-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+    .corp-table th { width: 210px; color: var(--ink-muted); background: var(--bg-subtle); font-weight: 600; }
+
+    .btn-primary { min-height: 46px; padding: 0 22px; border-radius: 10px; background: var(--primary); color: var(--primary-on); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .bs-footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 30px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .bs-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .bs-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .bs-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 920px) { .mission-hero, .space-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container, .bs-header-inner { padding-left: 16px; padding-right: 16px; }
+      .bs-card { padding: 20px; }
+      .corp-table th { width: 120px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="bs-header">
+    <div class="bs-header-inner">
+      <a href="./kr-fin-banksalad.html" class="bs-brand">
+        <span class="bs-mark">B</span>
+        <span>뱅크샐러드</span>
+      </a>
+      <nav class="bs-nav" aria-label="뱅크샐러드 주요 화면">
+        <a href="./kr-fin-banksalad.html">마이데이터 홈</a>
+        <a href="./kr-fin-banksalad-category.html">카드·대출·보험</a>
+        <a href="./kr-fin-banksalad-detail.html?item=health">건강·자산 진단</a>
+        <a href="./kr-fin-banksalad-company.html" aria-current="page">기업 · 보안</a>
+      </nav>
+      <span class="bs-pill-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container bs-main">
+    <section class="bs-card mission-hero" aria-label="뱅크샐러드 미션">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <span class="bs-pill-tag">BANKSALAD · DATA &amp; WELLNESS</span>
+        <h1 style="font-size:clamp(26px,3.2vw,36px);font-weight:800;line-height:1.25;">데이터로 내 삶을 가장 유리하게 설계하는 마이데이터 파트너</h1>
+        <p style="color:var(--ink-muted);">
+          뱅크샐러드는 은행·카드·보험·증권 금융 데이터와 유전자·건강검진 데이터를 개인의 주권 아래 투명하게 연결해 정보 비대칭을 해소합니다.
+        </p>
+        <div>
+          <a href="./kr-fin-banksalad-detail.html?item=health" class="btn-primary">건강·자산 진단 체험하기</a>
+        </div>
+      </div>
+
+      <figure class="hero-frame">
+        <img src="./img/fin-private-lounge.jpg" alt="뱅크샐러드 금융·건강 자산 자문 라운지" />
+        <figcaption class="cap">서울 여의도 데이터 금융 · 마이데이터 센터</figcaption>
+      </figure>
+    </section>
+
+    <section class="bs-card" aria-label="핵심 인프라 및 보안 환경">
+      <h2 style="font-size:22px;font-weight:800;">마이데이터 보안 · 바이오 데이터 3대 거점</h2>
+      <div class="space-grid">
+        <figure class="space-card">
+          <img src="./img/fin-sculpture-vault.jpg" alt="마이데이터 암호화 보관 금고 조형물" />
+          <figcaption class="space-body">
+            <h3 style="font-size:17px;font-weight:700;">마이데이터 제로트러스트 금고</h3>
+            <p style="font-size:14px;color:var(--ink-muted);margin-top:6px;">
+              금융보안원 표준 API 기반 토큰 인증으로 개인 금융정보를 안전하게 암호화합니다.
+            </p>
+          </figcaption>
+        </figure>
+        <figure class="space-card">
+          <img src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — 건강 데이터 웰니스 연구" />
+          <span class="ai-badge">AI 생성 이미지</span>
+          <figcaption class="space-body">
+            <h3 style="font-size:17px;font-weight:700;">웰니스 · 유전자 분석 랩</h3>
+            <p style="font-size:14px;color:var(--ink-muted);margin-top:6px;">
+              65종 유전자 및 미생물 데이터를 금융 데이터와 분리 보관하여 맞춤 건강 인사이트를 만듭니다.
+            </p>
+          </figcaption>
+        </figure>
+        <figure class="space-card">
+          <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 소비 매칭 엔진 메탈 카드" />
+          <span class="ai-badge">AI 생성 이미지</span>
+          <figcaption class="space-body">
+            <h3 style="font-size:17px;font-weight:700;">소비·금리 매칭 엔진 스튜디오</h3>
+            <p style="font-size:14px;color:var(--ink-muted);margin-top:6px;">
+              카드 혜택, 대출 대환, 예적금 우대금리를 실시간으로 시뮬레이션하는 추천 알고리즘을 운영합니다.
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="bs-card" aria-label="기업 및 보안 인증 지표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:22px;font-weight:800;">기업 정보 &amp; 보안 인증 체계 (예시 데이터)</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="corp-table">
+        <tbody>
+          <tr><th scope="row">서비스명</th><td>뱅크샐러드 (BankSalad) — 마이데이터 자산·건강 관리 플랫폼</td></tr>
+          <tr><th scope="row">핵심 서비스</th><td>카드 · 대출 · 예적금 · 무료 건강 검사 · 건강 보험 · 자동차보험 · 돈이 된다! 머니피드</td></tr>
+          <tr><th scope="row">보안 · 개인정보 인증</th><td>ISMS-P · 마이데이터 본허가 · ISO/IEC 27001 · 27701</td></tr>
+          <tr><th scope="row">타이포 · 수치 규격</th><td class="num">Pretendard · OpenType tabular-nums ("tnum","ss01","ss07")</td></tr>
+          <tr><th scope="row">소재지</th><td>서울특별시 영등포구 여의도 금융지구 일대</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="bs-footer">
+    <div class="container bs-footer-inner">
+      <div><strong>뱅크샐러드 (BankSalad)</strong> · 기업 및 보안 아키텍처 · 예시 데이터(Sample dataset)</div>
+      <nav class="bs-footer-links" aria-label="푸터 이동">
+        <a href="./kr-fin-banksalad.html">마이데이터 홈</a>
+        <a href="./kr-fin-banksalad-category.html">카드·대출·보험</a>
+        <a href="./kr-fin-banksalad-detail.html?item=health">건강·자산 진단</a>
+        <a href="./kr-fin-banksalad-company.html">기업 · 보안</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

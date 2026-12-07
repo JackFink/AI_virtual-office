@@ -32,9 +32,9 @@ SKILL/
     ├── igloo-glacial.md       # 아크틱 스페이셜 3D · 딥 슬레이트(#141820)·실버 프로스트 Awwwards SOTY 벤치마크
     ├── opal-hardware.md       # 매크로 하드웨어 랜딩 · 순백(#FFFFFF)·세이프티 옐로우(#FFDB01) Awwwards SOTD 벤치마크
     ├── plusx-bxgrid.md        # 모듈러 BX 그리드 · 1px 직교좌표(+) 무채색 Awwwards SOTD · GDWEB 1위 벤치마크
-    ├── simpac-industrial.md   # 하이엔드 인더스트리얼 · 건메탈(#111317)·브러시드 스틸 B2B 제조 벤치마크
+    ├── simpac-industrial.md   # 하이엔드 인더스트리얼 · 건메탈(#111317)·브러시드 스틸 SIMPAC B2B 제조
     ├── toss-mobbin-ux.md      # 하이 유틸리티 클린 UX · 쿨 미스트(#F2F4F6)·비비드 블루(#1B64DA) 앱·웹 UX 벤치마크
-    ├── ai-venture.md          # 프런티어 AI 벤처 · 웜 페이퍼(#FAF9F5)·차콜(#141413)·테라코타 AI 기업소개
+    ├── ai-venture.md          # Anthropic (Claude) · 웜 페이퍼(#FAF9F5)·차콜(#141413)·테라코타 AI 연구소
     ├── mistral-ai.md          # 유러피언 엠버 워크숍 · 파치먼트(#FBFBF8)·엠버 오렌지(#C23B06) Mistral 벤치마크
     ├── perplexity-ai.md       # 리서치 터미널 · 알라바스터(#FDFBFA)·딥 틸(#016A71) Perplexity 벤치마크
     └── _template.md           # 새 테마 추가용 표준 템플릿
@@ -67,9 +67,9 @@ SKILL/
 | [igloo-glacial.md](./themes/igloo-glacial.md) | **아크틱 스페이셜 3D** | 딥 슬레이트 `#141820` · 실버 프로스트 `#B6BAC5` · `Space Grotesk` · 코너 좌표 타이포 | 3D 웹, 디지털 아트, Awwwards 2024 SOTY 벤치마크 |
 | [opal-hardware.md](./themes/opal-hardware.md) | **매크로 하드웨어 랜딩** | 순백 `#FFFFFF` · 세이프티 옐로우 `#FFDB01` · `Plus Jakarta Sans` · 레이어 분해(Teardown) 탭 | 컨슈머 하드웨어, 테크 제품 쇼룸, Awwwards SOTD 벤치마크 |
 | [plusx-bxgrid.md](./themes/plusx-bxgrid.md) | **모듈러 BX 그리드** | 퓨어 화이트 `#FFFFFF` · 먹색 `#0A0A0A` · `0px` 직각 · `+` 직교좌표 블루프린트 | 브랜드 에이전시, 디자인 시스템, GDWEB 1위 벤치마크 |
-| [simpac-industrial.md](./themes/simpac-industrial.md) | **하이엔드 인더스트리얼** | 건메탈 `#111317` · 브러시드 스틸 `#E2E8F0` · 세이프티 오렌지 `#C2410C` · `Archivo` | B2B 중공업·스마트 팩토리, 글로벌 기업 리뉴얼 벤치마크 |
+| [simpac-industrial.md](./themes/simpac-industrial.md) | **SIMPAC · 하이엔드 인더스트리얼** | 건메탈 `#111317` · 브러시드 스틸 `#E2E8F0` · 세이프티 오렌지 `#C2410C` · `Archivo` | B2B 중공업·스마트 팩토리, 프레스 제조 |
 | [toss-mobbin-ux.md](./themes/toss-mobbin-ux.md) | **하이 유틸리티 클린 UX** | 쿨 미스트 `#F2F4F6` · 순백 `#FFFFFF` `20px` 아일랜드 · 블루 `#1B64DA` · 원-포커스 카피 | 핀테크·생활 앱, 고사용성 SaaS, Mobbin 패턴 벤치마크 |
-| [ai-venture.md](./themes/ai-venture.md) | **프런티어 AI 벤처** | 웜 페이퍼 `#FAF9F5` · 차콜 잉크 `#141413` · 테라코타 `#B34829` · `Newsreader` 세리프 | AI 벤처·파운데이션 모델, 딥테크 연구소 기업소개 |
+| [ai-venture.md](./themes/ai-venture.md) | **Anthropic · Claude** | 웜 페이퍼 `#FAF9F5` · 차콜 잉크 `#141413` · 테라코타 `#CC785C` · 세리프 저널 | Anthropic 연구소, Claude 제품·안전성 소개 |
 | [mistral-ai.md](./themes/mistral-ai.md) | **유러피언 엠버 워크숍** | 파치먼트 `#FBFBF8` · 엠버 오렌지 `#C23B06` · `0px` 직각 · 5단 스펙트럼 밴드 | 오픈웨이트 AI, 유럽형 워크숍, 개발자 모델 플랫폼 |
 | [perplexity-ai.md](./themes/perplexity-ai.md) | **리서치 터미널** | 알라바스터 `#FDFBFA` · 딥 리서치 틸 `#016A71` · 출처 배지 `[1]` · `Figtree` | AI 검색·리서치 에이전트, 학술 탐색 터미널 |
 

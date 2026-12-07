@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COS — 더블브레스티드 울 코트 상세페이지 (pdp-fashion-outer)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --lookbook: #F7F7F5;
+      --hairline: #E5E5E2;
+      --ink: #1B1B1B;
+      --ink-muted: #595959;
+      --primary: #1B1B1B;
+      --on-primary: #FFFFFF;
+      --focus-ring: #1B1B1B;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #111110;
+      --lookbook: #1A1A18;
+      --hairline: #2E2E2B;
+      --ink: #F5F5F2;
+      --ink-muted: #B3B3AE;
+      --primary: #F5F5F2;
+      --on-primary: #111110;
+      --focus-ring: #F5F5F2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; border-radius: 0px !important; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+
+    body { padding-bottom: 88px; }
+    h1, h2, h3, p, figcaption, span, a, button { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .cos-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 1320px; margin: 0 auto; padding: 0 24px;
+      min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .cos-brand {
+      font-size: 20px; font-weight: 700; letter-spacing: 0.16em;
+      min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 4px; list-style: none;
+      overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center;
+      font-size: 13px; font-weight: 500; color: var(--ink-muted); white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .bag-top {
+      min-height: 44px; padding: 0 14px; border: 1px solid var(--hairline);
+      background: var(--lookbook); font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Main 2-Column Asymmetric Split */
+    .cos-shell {
+      max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px;
+      display: flex; flex-direction: column; gap: 56px;
+    }
+    .pdp-split {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 40px; align-items: start;
+    }
+
+    .gallery-col {
+      position: sticky; top: 80px;
+      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .lookbook-frame {
+      border: 1px solid var(--hairline);
+      background: var(--lookbook);
+      overflow: hidden;
+    }
+    .lookbook-frame img {
+      width: 100%; aspect-ratio: 3 / 4; object-fit: cover;
+    }
+    .lookbook-cap {
+      padding: 10px 14px; border-top: 1px solid var(--hairline); background: var(--canvas);
+      font-size: 12px; color: var(--ink-muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .thumb-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    .thumb-btn {
+      min-height: 44px; padding: 0; border: 1px solid var(--hairline); background: var(--lookbook); overflow: hidden;
+    }
+    .thumb-btn.is-active { border: 2px solid var(--ink); }
+    .thumb-btn img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+
+    /* Right Buybox */
+    .buybox {
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      padding: 28px;
+      display: flex; flex-direction: column; gap: 20px; min-width: 0;
+    }
+    .micro-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-muted);
+    }
+    .pdp-title { font-size: 24px; font-weight: 600; line-height: 1.32; letter-spacing: -0.015em; }
+    .pdp-price { font-size: 20px; font-weight: 600; margin-top: 6px; }
+    .rws-inline {
+      padding: 12px 14px; background: var(--lookbook); border: 1px solid var(--hairline);
+      font-size: 13px; display: flex; flex-direction: column; gap: 4px;
+    }
+
+    .opt-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .color-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .color-chip {
+      min-height: 44px; padding: 0 14px; border: 1px solid var(--hairline); background: var(--canvas);
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
+    }
+    .color-chip.is-active { border: 2px solid var(--ink); font-weight: 700; }
+    .swatch-sq { width: 14px; height: 14px; border: 1px solid var(--hairline); display: inline-block; }
+
+    .size-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .size-chip {
+      min-height: 44px; border: 1px solid var(--hairline); background: var(--canvas);
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .size-chip.is-active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+    .fit-note {
+      padding: 12px 14px; border: 1px solid var(--hairline); background: var(--lookbook);
+      font-size: 13px; color: var(--ink-muted);
+    }
+    .cta-primary {
+      width: 100%; min-height: 48px; background: var(--primary); color: var(--on-primary);
+      font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* cm Size Spec Matrix & RWS Section */
+    .matrix-section {
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: start;
+    }
+    .spec-box { border: 1px solid var(--hairline); background: var(--canvas); padding: 24px; }
+    .spec-box h2 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
+    .cm-table { width: 100%; border-collapse: collapse; }
+    .cm-table th, .cm-table td {
+      padding: 12px 10px; border-bottom: 1px solid var(--hairline);
+      text-align: left; font-size: 13px;
+    }
+    .cm-table th { background: var(--lookbook); color: var(--ink-muted); font-weight: 600; }
+    .cm-table tr.is-selected td, .cm-table tr.is-selected th {
+      background: var(--lookbook); font-weight: 700;
+    }
+    .cm-table tr.is-selected td:first-child {
+      border-left: 3px solid var(--ink);
+    }
+
+    .rws-box { border: 1px solid var(--hairline); background: var(--lookbook); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .rws-badge {
+      align-self: flex-start; padding: 4px 10px; border: 1px solid var(--ink);
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+    }
+
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: var(--canvas); border-top: 1px solid var(--hairline);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .sticky-bar-inner { max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .cos-toast {
+      position: fixed; right: 24px; bottom: 80px; z-index: 50;
+      background: var(--primary); color: var(--on-primary);
+      padding: 12px 18px; font-size: 13px; font-weight: 600; display: none;
+    }
+    .cos-toast.is-visible { display: block; }
+
+    .cos-footer {
+      border-top: 1px solid var(--hairline); background: var(--lookbook); padding: 24px;
+      font-size: 12.5px; color: var(--ink-muted);
+    }
+    .cos-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .pdp-split, .matrix-section { grid-template-columns: 1fr; }
+      .gallery-col { position: static; }
+      .sticky-bar { display: block; }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .cos-shell, .cos-footer { padding-left: 16px; padding-right: 16px; }
+      .header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .nav-links { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .buybox, .spec-box, .rws-box { padding: 20px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="cos-header">
+    <div class="header-inner">
+      <a href="./pdp-fashion-outer.html" class="cos-brand">COS</a>
+      <nav aria-label="COS 페이지 이동">
+        <ul class="nav-links">
+          <li><a href="./pdp-fashion-outer.html" aria-current="page">PDP 홈</a></li>
+          <li><a href="./pdp-fashion-outer-category.html">아우터 카탈로그</a></li>
+          <li><a href="./pdp-fashion-outer-detail.html">실측 · RWS 상세</a></li>
+          <li><a href="./pdp-fashion-outer-company.html">아틀리에 소개</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="bag-top" id="topBagBtn">
+        <span>쇼핑백</span>
+        <span class="num" id="bagCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="cos-shell">
+    <section class="pdp-split" aria-label="COS 아우터 갤러리 및 바이박스">
+      <div class="gallery-col">
+        <figure class="lookbook-frame">
+          <img id="mainLookImg" src="./img/gen-fashion-lookbook.jpg" alt="AI 생성 이미지 — COS 더블브레스티드 울 코트 풀 룩북 컷" />
+          <figcaption class="lookbook-cap">
+            <span id="mainLookCap">AI 생성 이미지 · 더블브레스티드 울 코트 (Model 178cm · M 착용)</span>
+            <span>예시 데이터 · Sample dataset</span>
+          </figcaption>
+        </figure>
+        <div class="thumb-row" role="group" aria-label="룩북 이미지 선택">
+          <button type="button" class="thumb-btn is-active" data-src="./img/gen-fashion-lookbook.jpg" data-alt="AI 생성 이미지 — COS 더블브레스티드 울 코트 풀 룩북 컷" data-cap="AI 생성 이미지 · 더블브레스티드 울 코트 (Model 178cm · M 착용)" aria-label="룩북 메인 컷">
+            <img src="./img/gen-fashion-lookbook.jpg" alt="AI 생성 이미지 — 룩북 메인 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/gen-technical-outerwear-detail.jpg" data-alt="AI 생성 이미지 — 더블브레스티드 울 코트 라펠 및 테일러드 디테일 컷" data-cap="AI 생성 이미지 · 피크드 라펠 &amp; 더블페이스 울 마감" aria-label="라펠 디테일 컷">
+            <img src="./img/gen-technical-outerwear-detail.jpg" alt="AI 생성 이미지 — 테일러드 디테일 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/cat-bathroom-hero.jpg" data-alt="COS 스칸디나비안 아키텍처럴 스톤 스페이스 무드 컷" data-cap="스칸디나비안 아키텍처럴 스튜디오 무드" aria-label="아키텍처 무드 컷">
+            <img src="./img/cat-bathroom-hero.jpg" alt="아키텍처 무드 썸네일" />
+          </button>
+        </div>
+      </div>
+
+      <div class="buybox">
+        <div class="micro-row">
+          <span>OUTERWEAR / COATS</span>
+          <span>RWS CERTIFIED · 예시 데이터</span>
+        </div>
+
+        <div>
+          <h1 class="pdp-title">더블브레스티드 울 코트 (Double-Breasted Wool Coat)</h1>
+          <p class="pdp-price num">450,000원</p>
+        </div>
+
+        <p style="color:var(--ink-muted);">
+          부드러운 드레이프가 돋보이는 RWS 인증 버진 울 블렌드 소재로 제작된 COS 릴렉스드 핏 더블브레스티드 코트입니다. 정갈한 피크드 라펠과 히든 플라켓 디테일이 건축적인 실루엣을 완성합니다.
+        </p>
+
+        <div>
+          <div class="opt-label">
+            <span>컬러</span>
+            <span id="colorNameText" style="color:var(--ink-muted);">Black</span>
+          </div>
+          <div class="color-row" role="radiogroup" aria-label="컬러 선택">
+            <button type="button" class="color-chip is-active" data-color="Black" aria-checked="true" role="radio">
+              <span class="swatch-sq" style="background:#1B1B1B;"></span>
+              <span>Black</span>
+            </button>
+            <button type="button" class="color-chip" data-color="Dark Navy" aria-checked="false" role="radio">
+              <span class="swatch-sq" style="background:#1E293B;"></span>
+              <span>Dark Navy</span>
+            </button>
+            <button type="button" class="color-chip" data-color="Stone Beige" aria-checked="false" role="radio">
+              <span class="swatch-sq" style="background:#C8C2B6;"></span>
+              <span>Stone Beige</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="opt-label">
+            <span>사이즈 선택 (cm 실측표 연동)</span>
+            <span id="stockStatusText" class="num" style="color:var(--ink-muted);">M: 즉시 출고</span>
+          </div>
+          <div class="size-grid" role="radiogroup" aria-label="사이즈 선택">
+            <button type="button" class="size-chip" data-size="S" data-stock="S: 즉시 출고 (여유)" data-fit="어깨 48.0cm · 가슴단면 58.0cm · 총장 116.0cm (168~175cm 권장)" aria-checked="false" role="radio">S</button>
+            <button type="button" class="size-chip is-active" data-size="M" data-stock="M: 즉시 출고 (모델 착용)" data-fit="어깨 50.0cm · 가슴단면 60.5cm · 총장 118.5cm (175~181cm 권장)" aria-checked="true" role="radio">M</button>
+            <button type="button" class="size-chip" data-size="L" data-stock="L: 소량 잔여 (2점)" data-fit="어깨 52.0cm · 가슴단면 63.0cm · 총장 121.0cm (181~188cm 권장)" aria-checked="false" role="radio">L</button>
+          </div>
+        </div>
+
+        <div class="fit-note num" id="fitNoteBox">
+          선택 사이즈 M 실측: 어깨 50.0cm · 가슴단면 60.5cm · 총장 118.5cm (175~181cm 권장)
+        </div>
+
+        <div class="rws-inline">
+          <strong>RWS 책임 울 인증 · 소재 구성 (예시 데이터)</strong>
+          <span style="color:var(--ink-muted);">RWS 인증 버진 울 80% · 재생 폴리아미드 20% · 안감 비스코스 100%</span>
+        </div>
+
+        <button type="button" class="cta-primary" id="addBagBtn">쇼핑백 담기 — 450,000원</button>
+      </div>
+    </section>
+
+    <!-- cm Measurement Matrix & RWS Certification -->
+    <section class="matrix-section" aria-label="cm 단위 실측표 및 RWS 책임 울 인증">
+      <div class="spec-box">
+        <h2>cm 단위 제품 실측표 (Flat Measurements · 예시 데이터)</h2>
+        <p style="font-size:13px;color:var(--ink-muted);">위에서 사이즈(S / M / L)를 선택하면 해당 행이 즉시 강조됩니다. (측정 오차 ±1.0cm)</p>
+        <div class="table-wrap">
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th>사이즈</th>
+                <th>어깨너비</th>
+                <th>가슴단면</th>
+                <th>소매길이</th>
+                <th>총장</th>
+              </tr>
+            </thead>
+            <tbody id="cmTableBody">
+              <tr data-row="S">
+                <td>S (95)</td>
+                <td class="num">48.0 cm</td>
+                <td class="num">58.0 cm</td>
+                <td class="num">62.5 cm</td>
+                <td class="num">116.0 cm</td>
+              </tr>
+              <tr data-row="M" class="is-selected">
+                <td>M (100)</td>
+                <td class="num">50.0 cm</td>
+                <td class="num">60.5 cm</td>
+                <td class="num">64.0 cm</td>
+                <td class="num">118.5 cm</td>
+              </tr>
+              <tr data-row="L">
+                <td>L (105)</td>
+                <td class="num">52.0 cm</td>
+                <td class="num">63.0 cm</td>
+                <td class="num">65.5 cm</td>
+                <td class="num">121.0 cm</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="rws-box" aria-label="RWS 책임 울 인증 안내">
+        <span class="rws-badge">RWS CERTIFIED WOOL</span>
+        <h2 style="font-size:18px;font-weight:600;">책임 울 표준 (Responsible Wool Standard)</h2>
+        <p style="font-size:13.5px;color:var(--ink-muted);">
+          COS는 동물 복지와 목초지 토양 보전을 준수하는 인증 농장의 RWS 버진 울과 인증된 재생 폴리아미드를 블렌드하여 오래 입을 수 있는 구조적 아우터를 제작합니다. (예시 데이터 · Sample dataset)
+        </p>
+        <a href="./pdp-fashion-outer-detail.html" style="font-size:13px;font-weight:700;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center;">소재 트레이서빌리티 &amp; 케어 보기 ›</a>
+      </aside>
+    </section>
+  </main>
+
+  <div class="sticky-bar" aria-label="하단 고정 구매 바">
+    <div class="sticky-bar-inner">
+      <div>
+        <span id="mobOptText" style="font-size:12px;color:var(--ink-muted);display:block;">Black / M</span>
+        <strong class="num" style="font-size:16px;">450,000원</strong>
+      </div>
+      <button type="button" class="cta-primary" id="mobAddBtn" style="width:auto;padding:0 22px;min-height:44px;">쇼핑백 담기</button>
+    </div>
+  </div>
+
+  <div class="cos-toast" id="cosToast" role="status" aria-live="polite"></div>
+
+  <footer class="cos-footer">
+    <div class="cos-footer-inner">
+      <span>COS Architectural Outerwear PDP (`pdp-fashion-outer`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-fashion-outer.html">PDP 홈</a>
+        <a href="./pdp-fashion-outer-category.html">아우터 카탈로그</a>
+        <a href="./pdp-fashion-outer-detail.html">실측 · RWS 상세</a>
+        <a href="./pdp-fashion-outer-company.html">아틀리에 소개</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('modeToggleBtn').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      var state = { color: 'Black', size: 'M', bag: 0 };
+
+      function syncSummary() {
+        document.getElementById('colorNameText').textContent = state.color;
+        document.getElementById('mobOptText').textContent = state.color + ' / ' + state.size;
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var img = document.getElementById('mainLookImg');
+          img.src = btn.getAttribute('data-src');
+          img.alt = btn.getAttribute('data-alt');
+          document.getElementById('mainLookCap').textContent = btn.getAttribute('data-cap');
+        });
+      });
+
+      document.querySelectorAll('.color-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.color-chip').forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-checked', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-checked', 'true');
+          state.color = btn.getAttribute('data-color');
+          syncSummary();
+        });
+      });
+
+      document.querySelectorAll('.size-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.size-chip').forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-checked', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-checked', 'true');
+          state.size = btn.getAttribute('data-size');
+          document.getElementById('stockStatusText').textContent = btn.getAttribute('data-stock');
+          document.getElementById('fitNoteBox').textContent = '선택 사이즈 ' + state.size + ' 실측: ' + btn.getAttribute('data-fit');
+          document.querySelectorAll('#cmTableBody tr').forEach(function (tr) {
+            tr.classList.toggle('is-selected', tr.getAttribute('data-row') === state.size);
+          });
+          syncSummary();
+        });
+      });
+
+      var toastTimer;
+      function addBag() {
+        state.bag += 1;
+        document.getElementById('bagCount').textContent = String(state.bag);
+        var t = document.getElementById('cosToast');
+        t.textContent = '쇼핑백에 담겼습니다: 더블브레스티드 울 코트 (' + state.color + ' / ' + state.size + ')';
+        t.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('is-visible'); }, 3000);
+      }
+      document.getElementById('addBagBtn').addEventListener('click', addBag);
+      document.getElementById('mobAddBtn').addEventListener('click', addBag);
+
+      syncSummary();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

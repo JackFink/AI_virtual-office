@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>29CM — 브랜드 소개 · 이구성수 쇼룸 &amp; PT 철학</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --gallery: #F4F4F4;
+      --ink: #1F1F1F;
+      --body: #474747;
+      --muted: #5D5D5D;
+      --hairline: #E4E4E4;
+      --hairline-strong: #C4C4C4;
+      --accent-blue: #375FFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+    }
+    html[data-mode="dark"] {
+      --canvas: #121214;
+      --gallery: #1B1B1F;
+      --ink: #F5F5F7;
+      --body: #D4D4D8;
+      --muted: #A1A1AA;
+      --hairline: #2C2C32;
+      --hairline-strong: #3E3E46;
+      --accent-blue: #659EFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, button, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .e29-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .e29-header-top { max-width: 1320px; margin: 0 auto; padding: 12px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .e29-logo { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; }
+    .e29-sample-tag { padding: 3px 8px; border-radius: 2px; background: var(--gallery); border: 1px solid var(--hairline); font-size: 11px; font-weight: 600; color: var(--muted); }
+    .e29-nav-bar { max-width: 1320px; margin: 0 auto; padding: 4px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .e29-page-nav { display: flex; align-items: center; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+    .e29-page-nav::-webkit-scrollbar { display: none; }
+    .e29-page-link { min-height: 44px; font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; display: inline-flex; align-items: center; }
+    .e29-page-link[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .e29-main { max-width: 1320px; margin: 0 auto; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 40px; }
+
+    .e29-mission {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--gallery);
+    }
+    .e29-mission-copy { padding: 36px 32px; background: var(--canvas); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .e29-accent-bar { height: 4px; width: 56px; border-radius: 2px; background: linear-gradient(90deg, var(--periwinkle), var(--lilac)); }
+    .e29-mission-copy h1 { font-size: clamp(24px, 2.8vw, 34px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; }
+    .e29-mission-media { border-left: 1px solid var(--hairline); min-height: 280px; }
+    .e29-mission-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .e29-space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .e29-space-card { border: 1px solid var(--hairline); border-radius: 2px; overflow: hidden; background: var(--canvas); display: flex; flex-direction: column; }
+    .e29-space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .e29-space-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+
+    .e29-table-wrap { border: 1px solid var(--hairline); border-radius: 2px; padding: 24px; overflow-x: auto; }
+    .e29-table { width: 100%; border-collapse: collapse; min-width: 540px; margin-top: 12px; }
+    .e29-table th, .e29-table td { padding: 13px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13px; }
+    .e29-table th { width: 180px; background: var(--gallery); color: var(--muted); font-weight: 700; }
+
+    .e29-footer { border-top: 1px solid var(--hairline); background: var(--gallery); padding: 24px; font-size: 12px; color: var(--muted); }
+    .e29-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .e29-mission, .e29-space-grid { grid-template-columns: 1fr; }
+      .e29-mission-media { border-left: 0; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 680px) {
+      .e29-header-top, .e29-nav-bar, .e29-main { padding-left: 16px; padding-right: 16px; }
+      .e29-sample-tag { display: none; }
+      .e29-mission-copy { padding: 22px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="e29-header">
+    <div class="e29-header-top">
+      <a href="./kr-com-29cm.html" class="e29-logo">29CM</a>
+      <span class="e29-sample-tag">예시 데이터 · Sample dataset</span>
+    </div>
+    <nav class="e29-nav-bar" aria-label="29CM 페이지 이동">
+      <div class="e29-page-nav">
+        <a href="./kr-com-29cm.html" class="e29-page-link">홈 · Showcase</a>
+        <a href="./kr-com-29cm-category.html" class="e29-page-link">셀렉션 목록</a>
+        <a href="./kr-com-29cm-detail.html?item=c1" class="e29-page-link">상품 상세</a>
+        <a href="./kr-com-29cm-company.html" class="e29-page-link" aria-current="page">브랜드 소개</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="e29-main">
+    <section class="e29-mission" aria-label="29CM 브랜드 미션">
+      <div class="e29-mission-copy">
+        <div class="e29-accent-bar"></div>
+        <span style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--accent-blue);">GUIDE TO BETTER CHOICE · 29CM</span>
+        <h1>더 나은 선택을 위한 취향의 큐레이션,<br/>모든 취향 곁에 29CM</h1>
+        <p style="color:var(--body);">
+          29CM(이구센티미터)는 브랜드의 철학과 장인의 제작 과정을 매거진 문법(PT · Showcase)으로 번역해, 고객이 가격보다 가치와 취향으로 상품을 만나도록 돕는 감도형 셀렉트샵입니다.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <a href="./kr-com-29cm-category.html" style="min-height:44px;padding:0 18px;border-radius:2px;background:var(--ink);color:var(--canvas);font-weight:700;font-size:13px;display:inline-flex;align-items:center;">셀렉션 아카이브 보기 ›</a>
+          <a href="./kr-com-29cm-detail.html?item=c1" style="min-height:44px;padding:0 18px;border-radius:2px;border:1px solid var(--hairline-strong);font-weight:700;font-size:13px;display:inline-flex;align-items:center;">Special-Order 상세</a>
+        </div>
+      </div>
+      <figure class="e29-mission-media">
+        <img src="./img/discover-editorial.jpg" alt="오브제와 자연광이 어우러진 29CM 에디토리얼 큐레이션 공간" />
+      </figure>
+    </section>
+
+    <section aria-label="29CM 큐레이션 공간 3선">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--hairline);">
+        <h2 style="font-size:20px;font-weight:800;">이구성수 쇼룸 &amp; 에디토리얼 스튜디오</h2>
+        <span style="font-size:12px;color:var(--muted);">3개 큐레이션 공간 · 예시 데이터</span>
+      </div>
+      <div class="e29-space-grid">
+        <article class="e29-space-card">
+          <img src="./img/neo-creative-loft.jpg" alt="성수동 이구성수 쇼룸의 원목 가구 및 라이프스타일 전시 공간" />
+          <div class="e29-space-body">
+            <span style="font-size:11px;font-weight:800;color:var(--accent-blue);">01 · 29CM SEONGSU</span>
+            <h3 style="font-size:16px;font-weight:800;">이구성수(29CM SEONGSU) 쇼룸</h3>
+            <p style="font-size:13px;color:var(--body);">계절마다 하나의 라이프스타일 테마를 선정해 입점 브랜드의 오브제와 가구를 오프라인 전시로 선보입니다.</p>
+          </div>
+        </article>
+
+        <article class="e29-space-card">
+          <img src="./img/ed-ceramic-craft.jpg" alt="소규모 공예 스튜디오의 백자 세라믹 협업 작품" />
+          <div class="e29-space-body">
+            <span style="font-size:11px;font-weight:800;color:var(--accent-blue);">02 · SPECIAL-ORDER STUDIO</span>
+            <h3 style="font-size:16px;font-weight:800;">장인 · 독립 스튜디오 협업 랩</h3>
+            <p style="font-size:13px;color:var(--body);">도예가·목공방과 공동 기획한 단독 에디션을 선주문 방식으로 제작해 불필요한 재고를 줄입니다.</p>
+          </div>
+        </article>
+
+        <article class="e29-space-card">
+          <img src="./img/gen-scandi-living-interior.jpg" alt="AI 생성 이미지 — 29HOME 리빙 큐레이션 인테리어 쇼케이스" />
+          <div class="e29-space-body">
+            <span style="font-size:11px;font-weight:800;color:var(--accent-blue);">03 · 29HOME ARCHIVE</span>
+            <h3 style="font-size:16px;font-weight:800;">AI 생성 이미지 · 이구홈(29HOME) 리빙관</h3>
+            <p style="font-size:13px;color:var(--body);">조명·패브릭·테이블웨어를 공간의 빛과 비례 기준으로 큐레이션하는 홈 리빙 전문 채널입니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="e29-table-wrap" aria-label="29CM 브랜드 마일스톤">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:18px;font-weight:800;">29CM 마일스톤 &amp; 플랫폼 정보</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="e29-table tabular">
+        <tbody>
+          <tr><th scope="row">2011 · 서비스 론칭</th><td>온라인 셀렉트샵 29CM 오픈 및 스토리텔링형 PT 포맷 도입</td></tr>
+          <tr><th scope="row">2019 · Special-Order</th><td>입점 브랜드 단독 선공개 · 한정 수량 큐레이션 채널 정례화</td></tr>
+          <tr><th scope="row">2022 · 이구성수 개관</th><td>서울 성수동 오프라인 브랜드 큐레이션 쇼룸 '이구성수' 오픈</td></tr>
+          <tr><th scope="row">2026 · Ruler v2 고도화</th><td>2px 직각 갤러리 프레임과 29CM Editorial 서체 시스템 확장</td></tr>
+          <tr><th scope="row">운영 정보</th><td>주식회사 무신사 29CM 사업부 · 서울특별시 성동구 (시안 예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="e29-footer">
+    <div class="e29-footer-inner">
+      <span>29CM (이구센티미터) · 브랜드 소개 &amp; 이구성수 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">Ruler v2 · Pretendard Variable</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      function syncModeLinks() {
+        var root = document.documentElement;
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

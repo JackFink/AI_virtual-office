@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>금융상품 목록 — 카카오뱅크</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --primary: #FFE300;
+      --primary-ink: #000000;
+      --accent-blue: #007BFF;
+      --accent-mint: #00D080;
+      --accent-mint-ink: #006B42;
+      --accent-indigo: #425EFF;
+      --accent-danger: #EC4343;
+      --bg-canvas: #FFFFFF;
+      --bg-soft: #F7F7F7;
+      --bg-muted: #F4F4F4;
+      --bg-subtle: #FAFAFA;
+      --ink-main: #000000;
+      --ink-body: #444444;
+      --ink-mute: #666666;
+      --line-main: #DDDDDD;
+      --line-soft: #EEEEEE;
+      --r-card: 16px;
+      --r-panel: 20px;
+      --r-btn: 12px;
+      --r-sm: 8px;
+      --r-pill: 30px;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #0F131A;
+      --bg-soft: #161C26;
+      --bg-muted: #19202B;
+      --bg-subtle: #1D2532;
+      --ink-main: #FAFAFA;
+      --ink-body: #D1D5DB;
+      --ink-mute: #BBBBBB;
+      --line-main: #2D3748;
+      --line-soft: #232B38;
+      --accent-blue: #4DA3FF;
+      --accent-mint-ink: #34E89E;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .kb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: 72px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .kb-header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      min-height: 72px;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .kb-brand-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .kb-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .kb-nav::-webkit-scrollbar { display: none; }
+    .kb-nav a {
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-body);
+      border-radius: var(--r-sm);
+      white-space: nowrap;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .kb-nav a:hover { background: var(--bg-soft); color: var(--ink-main); }
+    .kb-nav a[aria-current="page"] {
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-weight: 700;
+    }
+    .kb-sample-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      background: var(--bg-soft);
+      border: 1px solid var(--line-main);
+      color: var(--ink-mute);
+      white-space: nowrap;
+    }
+
+    /* Main */
+    .kb-main {
+      padding: 36px 0 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .filter-panel {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-panel);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .filter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kb-kicker {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .filter-top h1 {
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+    .search-box {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: var(--r-btn);
+      border: 1px solid var(--line-main);
+      background: var(--bg-soft);
+      font-size: 15px;
+      outline: none;
+    }
+    .search-box:focus {
+      border-color: var(--accent-blue);
+      background: var(--bg-canvas);
+    }
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-filter {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--r-pill);
+      background: var(--bg-soft);
+      border: 1px solid var(--line-main);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-body);
+    }
+    .pill-filter[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: #000000;
+      font-weight: 700;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .prod-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: transform 160ms ease;
+    }
+    .prod-card:hover { transform: translateY(-2px); }
+    .prod-cover {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--bg-muted);
+      overflow: hidden;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .prod-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .prod-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .ai-cap-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+    .prod-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .prod-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .prod-desc {
+      font-size: 14px;
+      color: var(--ink-mute);
+      flex: 1;
+    }
+    .prod-rate {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0, 208, 128, 0.14);
+      color: var(--accent-mint-ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .prod-foot {
+      padding-top: 14px;
+      margin-top: 4px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .prod-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--r-btn);
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      padding: 40px 24px;
+      text-align: center;
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+
+    /* Footer */
+    .kb-footer {
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--line-soft);
+      padding: 36px 0 88px;
+      font-size: 13px;
+      color: var(--ink-mute);
+    }
+    .kb-footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kb-footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kb-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 960px) {
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .wrap, .kb-header-inner { padding-left: 16px; padding-right: 16px; }
+      .filter-panel { padding: 20px; }
+      .product-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kb-header">
+    <div class="kb-header-inner">
+      <a href="./kr-fin-kakaobank.html" class="kb-brand">
+        <span class="kb-brand-badge" aria-hidden="true">B</span>
+        <span>카카오뱅크</span>
+      </a>
+      <nav class="kb-nav" aria-label="카카오뱅크 주요 메뉴">
+        <a href="./kr-fin-kakaobank.html">홈</a>
+        <a href="./kr-fin-kakaobank-category.html" aria-current="page">금융상품</a>
+        <a href="./kr-fin-kakaobank-detail.html?item=week26">상품 상세 · 계산</a>
+        <a href="./kr-fin-kakaobank-company.html">은행 소개 · 안전금융</a>
+      </nav>
+      <span class="kb-sample-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="wrap kb-main">
+    <section class="filter-panel" aria-label="카카오뱅크 금융상품 검색 및 필터">
+      <div class="filter-top">
+        <div>
+          <span class="kb-kicker">KAKAOBANK PRODUCT CATALOG · #FFE300</span>
+          <h1>일상에 맞춘 카카오뱅크 금융상품</h1>
+          <p style="color:var(--ink-mute);margin-top:6px;">예금·적금부터 모임통장, 세이프박스, 비대면 대출까지 한눈에 비교하고 금리를 시뮬레이션하세요.</p>
+        </div>
+        <span class="num" id="countLabel" style="font-size:14px;font-weight:700;color:var(--accent-blue);">총 6개 상품 (예시 데이터)</span>
+      </div>
+
+      <input type="search" id="searchInput" class="search-box" placeholder="상품명 또는 키워드 검색 (예: 26주, 모임, 세이프박스, 전월세)" aria-label="금융상품 검색" />
+
+      <div class="pill-row" role="group" aria-label="상품 카테고리 필터">
+        <button type="button" class="pill-filter" data-cat="all" aria-pressed="true">전체 상품</button>
+        <button type="button" class="pill-filter" data-cat="saving" aria-pressed="false">예금·적금</button>
+        <button type="button" class="pill-filter" data-cat="group" aria-pressed="false">모임·파킹</button>
+        <button type="button" class="pill-filter" data-cat="loan" aria-pressed="false">대출·신용</button>
+      </div>
+    </section>
+
+    <section id="productGrid" class="product-grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="kb-footer">
+    <div class="wrap kb-footer-grid">
+      <div><strong>카카오뱅크 (KakaoBank)</strong> · 금융상품 아카이브 · 예시 데이터(Sample dataset)</div>
+      <nav class="kb-footer-links" aria-label="푸터 페이지 이동">
+        <a href="./kr-fin-kakaobank.html">홈</a>
+        <a href="./kr-fin-kakaobank-category.html">금융상품</a>
+        <a href="./kr-fin-kakaobank-detail.html?item=week26">상품 상세</a>
+        <a href="./kr-fin-kakaobank-company.html">은행 소개</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const initMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase();
+      if (initMode === 'dark' || initMode === 'light') root.setAttribute('data-mode', initMode);
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      const PRODUCTS = [
+        {
+          id: 'week26',
+          cat: 'saving',
+          tag: '26주 챌린지',
+          title: '26주적금',
+          rate: '최고 연 5.50% (세전 · 예시)',
+          desc: '매주 최초 가입 금액만큼 자동으로 증액 저축하며 캐릭터 스탬프를 모으는 대표 챌린지 적금입니다.',
+          meta: '1천원~1만원 증액',
+          img: './img/fin-private-lounge.jpg',
+          alt: '따뜻한 우드 라운지 무드의 카카오뱅크 저축 공간 이미지',
+          aiBadge: ''
+        },
+        {
+          id: 'group',
+          cat: 'group',
+          tag: '모임 정산',
+          title: '모임통장',
+          rate: '연 2.40% (세이프박스 연계 · 예시)',
+          desc: '카카오톡 친구를 바로 초대해 회비 납부 현황과 카드 사용 내역을 투명하게 함께 확인합니다.',
+          meta: '최대 100명 참여',
+          img: './img/gen-modern-hr-collaboration.jpg',
+          alt: 'AI 생성 이미지 — 여럿이 함께 회비와 지출을 확인하는 모임통장 협업 장면',
+          aiBadge: 'AI 생성 이미지'
+        },
+        {
+          id: 'safebox',
+          cat: 'group',
+          tag: '여유자금 파킹',
+          title: '세이프박스',
+          rate: '연 2.10% (하루만 맡겨도 · 예시)',
+          desc: '계좌 속 작은 금고처럼 여유자금을 분리 보관하고, 매일 쌓이는 이자를 원할 때 바로 받습니다.',
+          meta: '최대 1억원 한도',
+          img: './img/fin-sculpture-vault.jpg',
+          alt: '정갈한 금고 조형물이 배치된 세이프박스 자산 보존 공간',
+          aiBadge: ''
+        },
+        {
+          id: 'checkcard',
+          cat: 'saving',
+          tag: '생활 캐시백',
+          title: '프렌즈 체크카드',
+          rate: '최대 1.2% 캐시백 (예시)',
+          desc: '전월 실적 조건 없이 기본 캐시백을 제공하고, 주말·온라인·편의점 프로모션 혜택을 더합니다.',
+          meta: '연회비 무료 · 국내외겸용',
+          img: './img/gen-fintech-metal-card.jpg',
+          alt: 'AI 생성 이미지 — 미니멀한 질감의 카카오뱅크 체크카드 플레이트',
+          aiBadge: 'AI 생성 이미지'
+        },
+        {
+          id: 'emergency',
+          cat: 'loan',
+          tag: '90초 비대면',
+          title: '비상금대출',
+          rate: '최저 연 4.65%~ (예시)',
+          desc: '서류 제출 없이 서울보증보험 연계로 최대 300만원 마이너스 통장을 1분 만에 개설합니다.',
+          meta: '50만~300만원 한도',
+          img: './img/bench-toss-clean.jpg',
+          alt: '모바일 앱에서 빠르게 한도를 확인하는 간편 금융 화면',
+          aiBadge: ''
+        },
+        {
+          id: 'jeonse',
+          cat: 'loan',
+          tag: '주거 금융',
+          title: '전월세보증금 대출',
+          rate: '최저 연 3.82%~ (예시)',
+          desc: '임대차계약서 촬영만으로 중도상환해약금 없이 1금융권 전월세 보증금 한도를 조회합니다.',
+          meta: '중도상환해약금 면제',
+          img: './img/gen-scandi-living-interior.jpg',
+          alt: 'AI 생성 이미지 — 밝고 따뜻한 북유럽풍 신혼·청년 주거 공간 인테리어',
+          aiBadge: 'AI 생성 이미지'
+        }
+      ];
+
+      let curCat = 'all';
+      let curQuery = '';
+      const grid = document.getElementById('productGrid');
+      const countLabel = document.getElementById('countLabel');
+      const searchInput = document.getElementById('searchInput');
+
+      function render() {
+        const mode = root.getAttribute('data-mode') || 'light';
+        const filtered = PRODUCTS.filter((p) => {
+          const matchCat = curCat === 'all' || p.cat === curCat;
+          const matchQ = !curQuery || p.title.toLowerCase().includes(curQuery) || p.desc.toLowerCase().includes(curQuery) || p.tag.toLowerCase().includes(curQuery);
+          return matchCat && matchQ;
+        });
+
+        countLabel.textContent = `총 ${filtered.length}개 상품 (예시 데이터)`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column:1 / -1;">
+              <strong style="font-size:18px;">조건에 맞는 상품이 없습니다</strong>
+              <p style="color:var(--ink-mute);font-size:14px;">검색어를 지우거나 전체 상품 필터로 돌아가 보세요.</p>
+              <button type="button" class="prod-btn" id="resetBtn">전체 상품 보기</button>
+            </div>
+          `;
+          document.getElementById('resetBtn').addEventListener('click', () => {
+            curCat = 'all';
+            curQuery = '';
+            searchInput.value = '';
+            document.querySelectorAll('.pill-filter').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === 'all')));
+            render();
+          });
+          return;
+        }
+
+        grid.innerHTML = filtered.map((p) => `
+          <article class="prod-card">
+            <div class="prod-cover">
+              <img src="${p.img}" alt="${p.alt}" />
+              <span class="prod-tag">${p.tag}</span>
+              ${p.aiBadge ? `<span class="ai-cap-badge">${p.aiBadge}</span>` : ''}
+            </div>
+            <div class="prod-body">
+              <span class="prod-rate num">${p.rate}</span>
+              <h2 class="prod-title">${p.title}</h2>
+              <p class="prod-desc">${p.desc}</p>
+              <div class="prod-foot">
+                <span class="num" style="font-size:13px;color:var(--ink-mute);font-weight:600;">${p.meta}</span>
+                <a href="./kr-fin-kakaobank-detail.html?item=${p.id}&mode=${mode}" class="prod-btn">자세히 계산하기 ›</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('.pill-filter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.pill-filter').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        curQuery = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>29CM — 감도형 매거진 커머스 PT</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --gallery: #F4F4F4;
+      --soft: #F5F5F5;
+      --ink: #1F1F1F;
+      --ink-deep: #19191A;
+      --body: #474747;
+      --muted: #5D5D5D;
+      --muted-light: #8A8A8A;
+      --hairline: #E4E4E4;
+      --hairline-strong: #C4C4C4;
+      --accent-blue: #375FFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+      --promo-red: #FF4800;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #121214;
+      --gallery: #1B1B1F;
+      --soft: #222227;
+      --ink: #F5F5F7;
+      --ink-deep: #FFFFFF;
+      --body: #D4D4D8;
+      --muted: #A1A1AA;
+      --muted-light: #71717A;
+      --hairline: #2C2C32;
+      --hairline-strong: #3E3E46;
+      --accent-blue: #659EFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+      --promo-red: #FF6933;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p, span, button {
+      word-break: keep-all;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Editorial Top Header */
+    .e29-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .e29-header-top {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .e29-logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .e29-util {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .e29-sample-tag {
+      padding: 3px 8px;
+      border-radius: 2px;
+      background: var(--gallery);
+      border: 1px solid var(--hairline);
+      font-size: 11px;
+    }
+
+    .e29-nav-bar {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 4px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .e29-nav-list {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .e29-nav-list::-webkit-scrollbar { display: none; }
+
+    .e29-nav-tab {
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .e29-nav-tab[aria-pressed="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .e29-page-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .e29-page-nav::-webkit-scrollbar { display: none; }
+
+    .e29-page-link {
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+    }
+
+    .e29-page-link[aria-current="page"] {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--ink);
+    }
+
+    /* Main Layout */
+    .e29-main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Showcase Editorial Slider */
+    .e29-showcase {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 0;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--gallery);
+    }
+
+    .e29-slide-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--gallery);
+      overflow: hidden;
+    }
+
+    .e29-slide-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .e29-slide-panel {
+      background: var(--canvas);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      border-left: 1px solid var(--hairline);
+    }
+
+    .e29-accent-bar {
+      height: 4px;
+      width: 56px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--periwinkle), var(--lilac));
+      margin-bottom: 14px;
+    }
+
+    .e29-slide-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .e29-slide-title {
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+      margin-bottom: 12px;
+    }
+
+    .e29-slide-desc {
+      font-size: 14px;
+      color: var(--body);
+      line-height: 1.65;
+    }
+
+    .e29-slider-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .e29-slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .e29-dot {
+      width: 24px;
+      height: 3px;
+      background: var(--hairline-strong);
+      border-radius: 2px;
+      transition: background 0.2s ease, width 0.2s ease;
+    }
+
+    .e29-dot.is-active {
+      width: 40px;
+      background: var(--ink);
+    }
+
+    .e29-arrow-grp {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .e29-arrow-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 2px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* PT Editorial Spread */
+    .e29-pt-spread {
+      background: #1F1F1F;
+      color: #FFFFFF;
+      border-radius: 4px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .e29-pt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 2px;
+      background: rgba(153, 172, 255, 0.16);
+      color: #99ACFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .e29-pt-spread h2 {
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      margin-bottom: 12px;
+    }
+
+    .e29-pt-spread p {
+      font-size: 14px;
+      color: #D4D4D8;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .e29-pt-cta {
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      color: #1F1F1F;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .e29-pt-visual {
+      border-radius: 2px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      aspect-ratio: 16 / 10;
+    }
+
+    .e29-pt-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Selection Grid */
+    .e29-sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .e29-sec-head h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .e29-sec-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .e29-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .e29-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .e29-card-media {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: var(--gallery);
+      border-radius: 2px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+    }
+
+    .e29-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    .e29-card:hover .e29-card-media img {
+      transform: scale(1.03);
+    }
+
+    .e29-card-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 7px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--canvas);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+    }
+
+    .e29-card-tag.is-special {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border-color: var(--accent-blue);
+    }
+
+    .e29-like-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1F1F1F;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .e29-like-btn.is-liked {
+      color: #FF4800;
+    }
+
+    .e29-card-brand {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .e29-card-name {
+      font-size: 13px;
+      color: var(--body);
+      line-height: 1.42;
+    }
+
+    .e29-card-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .e29-pct {
+      color: var(--promo-red);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .e29-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .e29-card-likes {
+      font-size: 11px;
+      color: var(--muted-light);
+    }
+
+    .e29-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--gallery);
+      padding: 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .e29-footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1024px) {
+      .e29-showcase { grid-template-columns: 1fr; }
+      .e29-slide-panel { border-left: 0; border-top: 1px solid var(--hairline); }
+      .e29-pt-spread { grid-template-columns: 1fr; }
+      .e29-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .e29-header-top, .e29-nav-bar, .e29-main { padding-left: 16px; padding-right: 16px; }
+      .e29-nav-bar { flex-wrap: wrap; gap: 4px; }
+      .e29-page-nav { width: 100%; border-top: 1px solid var(--hairline); gap: 14px; }
+      .e29-sample-tag { display: none; }
+      .e29-slide-panel { padding: 20px 16px; }
+      .e29-pt-spread { padding: 20px 16px; }
+      .e29-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="e29-header">
+    <div class="e29-header-top">
+      <a href="./kr-com-29cm.html" class="e29-logo">29CM</a>
+      <div class="e29-util">
+        <span class="e29-sample-tag">예시 데이터 · Sample dataset</span>
+        <span class="tabular">좋아요 <strong id="likeTotal">2</strong></span>
+        <span class="tabular">장바구니 <strong id="cartTotal">0</strong></span>
+      </div>
+    </div>
+    <nav class="e29-nav-bar" aria-label="29CM 에디토리얼 내비게이션">
+      <div class="e29-nav-list">
+        <button type="button" class="e29-nav-tab" data-channel="전체" aria-pressed="true">전체</button>
+        <button type="button" class="e29-nav-tab" data-channel="Special-Order" aria-pressed="false">Special-Order</button>
+        <button type="button" class="e29-nav-tab" data-channel="Showcase" aria-pressed="false">Showcase</button>
+        <button type="button" class="e29-nav-tab" data-channel="PT" aria-pressed="false">PT</button>
+      </div>
+      <div class="e29-page-nav" aria-label="페이지 이동">
+        <a href="./kr-com-29cm.html" class="e29-page-link" aria-current="page">홈 · Showcase</a>
+        <a href="./kr-com-29cm-category.html" class="e29-page-link">셀렉션 목록</a>
+        <a href="./kr-com-29cm-detail.html?item=c1" class="e29-page-link">상품 상세</a>
+        <a href="./kr-com-29cm-company.html" class="e29-page-link">브랜드 소개</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="e29-main" id="top">
+    <section class="e29-showcase" aria-label="29CM Showcase 슬라이더">
+      <figure class="e29-slide-media">
+        <img id="slideImg" src="./img/discover-editorial.jpg" alt="오브제와 자연광이 어우러진 29CM 에디토리얼 갤러리" />
+      </figure>
+      <div class="e29-slide-panel">
+        <div>
+          <div class="e29-accent-bar" id="accentBar"></div>
+          <div class="e29-slide-kicker" id="slideKicker">SHOWCASE · ISSUE 01</div>
+          <h1 class="e29-slide-title" id="slideTitle">취향의 밀도를 높이는 조형적 라이프 오브제</h1>
+          <p class="e29-slide-desc" id="slideDesc">단순한 기능 설명을 넘어 공간의 온도와 빛의 방향까지 함께 제안하는 29CM의 Showcase 스토리텔링입니다.</p>
+        </div>
+        <div class="e29-slider-controls">
+          <div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;" class="tabular" id="slideCounter">01 / 03</div>
+            <div class="e29-slide-dots" id="slideDots"></div>
+          </div>
+          <div class="e29-arrow-grp">
+            <button type="button" class="e29-arrow-btn" id="prevSlideBtn" aria-label="이전 쇼케이스">‹</button>
+            <button type="button" class="ms-arrow-btn e29-arrow-btn" id="nextSlideBtn" aria-label="다음 쇼케이스">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="e29-pt-spread" aria-label="브랜드 PT 프레젠테이션">
+      <div>
+        <span class="e29-pt-badge">29CM PT · BRAND PRESENTATION</span>
+        <h2>흙과 유약이 남긴 1mm의 결,<br/>작업실의 시간을 식탁 위로</h2>
+        <p>차콜 잉크(#1F1F1F)와 직각 2px 프레임, 넉넉한 여백이 브랜드의 철학을 한 편의 온라인 전시로 번역합니다. 29CM Special-Order 단독 선공개 셀렉션을 만나보세요.</p>
+        <button type="button" class="e29-pt-cta" id="ptFilterBtn">Special-Order 단독 보기 ›</button>
+      </div>
+      <figure class="e29-pt-visual">
+        <img src="./img/ed-ceramic-craft.jpg" alt="장인이 빚은 무광 세라믹 다기와 공예 테이블웨어" />
+      </figure>
+    </section>
+
+    <section aria-label="에디토리얼 셀렉션">
+      <div class="e29-sec-head">
+        <div>
+          <h2>취향 큐레이션 셀렉션</h2>
+          <span class="e29-sec-sub" id="channelStatus">전체 에디션 6종 · 2px 직각 갤러리 프레임 (예시 데이터)</span>
+        </div>
+      </div>
+      <div class="e29-grid" id="editorialGrid"></div>
+    </section>
+  </main>
+
+  <footer class="e29-footer">
+    <div class="e29-footer-inner">
+      <span>29CM (이구센티미터) · Ruler v2 &amp; Pretendard Variable 감도형 셀렉트샵 레퍼런스 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">Special-Order · Showcase · PT</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const slides = [
+        {
+          kicker: 'SHOWCASE · ISSUE 01',
+          title: '취향의 밀도를 높이는 조형적 라이프 오브제',
+          desc: '단순한 기능 설명을 넘어 공간의 온도와 빛의 방향까지 함께 제안하는 29CM의 Showcase 스토리텔링입니다.',
+          img: './img/discover-editorial.jpg',
+          alt: '오브제와 자연광이 어우러진 29CM 에디토리얼 갤러리',
+          accent: 'linear-gradient(90deg, #99ACFF, #E476FF)'
+        },
+        {
+          kicker: 'SPECIAL-ORDER · EP.48',
+          title: '손끝의 감각이 머무는 백자 테이블웨어 아카이브',
+          desc: '대량 생산 대신 소규모 도예 스튜디오와 협업해 한정 수량으로 선보이는 Special-Order 단독 에디션입니다.',
+          img: './img/ed-ceramic-craft.jpg',
+          alt: '무광 백자 세라믹 그릇과 손수 빚은 도자기 공예품',
+          accent: 'linear-gradient(90deg, #375FFF, #99ACFF)'
+        },
+        {
+          kicker: 'PT · SPACE CURATION',
+          title: '창작자의 로프트에서 찾은 일상의 조용한 균형',
+          desc: '자작나무 가구와 아날로그 음향이 어우러진 작업실의 시선을 29CM PT 매거진 포맷으로 담아냈습니다.',
+          img: './img/neo-creative-loft.jpg',
+          alt: '따뜻한 나무 가구와 디자인 오브제가 놓인 크리에이티브 로프트 공간',
+          accent: 'linear-gradient(90deg, #E476FF, #FF9100)'
+        }
+      ];
+
+      let slideIdx = 0;
+      const slideImg = document.getElementById('slideImg');
+      const slideKicker = document.getElementById('slideKicker');
+      const slideTitle = document.getElementById('slideTitle');
+      const slideDesc = document.getElementById('slideDesc');
+      const slideCounter = document.getElementById('slideCounter');
+      const slideDots = document.getElementById('slideDots');
+      const accentBar = document.getElementById('accentBar');
+
+      function renderSlide() {
+        const s = slides[slideIdx];
+        slideImg.src = s.img;
+        slideImg.alt = s.alt;
+        slideKicker.textContent = s.kicker;
+        slideTitle.textContent = s.title;
+        slideDesc.textContent = s.desc;
+        accentBar.style.background = s.accent;
+        slideCounter.textContent = `${String(slideIdx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        slideDots.innerHTML = slides.map((_, i) => `<button type="button" class="e29-dot ${i === slideIdx ? 'is-active' : ''}" data-dot="${i}" aria-label="${i + 1}번 쇼케이스"></button>`).join('');
+        slideDots.querySelectorAll('[data-dot]').forEach((b) => {
+          b.addEventListener('click', () => {
+            slideIdx = Number(b.getAttribute('data-dot'));
+            renderSlide();
+          });
+        });
+      }
+
+      document.getElementById('prevSlideBtn').addEventListener('click', () => {
+        slideIdx = (slideIdx - 1 + slides.length) % slides.length;
+        renderSlide();
+      });
+      document.getElementById('nextSlideBtn').addEventListener('click', () => {
+        slideIdx = (slideIdx + 1) % slides.length;
+        renderSlide();
+      });
+
+      const items = [
+        { id: 'c1', channel: 'Special-Order', brand: 'SOIL & GLAZE', name: '매트 림 세라믹 티팟 & 2인 찻잔 세트', pct: 12, price: 88000, likes: 1420, img: './img/ed-ceramic-craft.jpg', alt: '매트 림 세라믹 티팟과 2인 찻잔 세트', liked: true },
+        { id: 'c2', channel: 'Showcase', brand: 'ATELIER LOFT', name: '아키텍처럴 플리티드 테이블 램프', pct: 15, price: 164000, likes: 980, img: './img/discover-editorial.jpg', alt: '아키텍처럴 테이블 램프와 에디토리얼 오브제', liked: false },
+        { id: 'c3', channel: 'PT', brand: 'STUDIO WOODS', name: '오크 턴테이블 사이드 콘솔 선반', pct: 8, price: 295000, likes: 640, img: './img/neo-creative-loft.jpg', alt: '크리에이티브 로프트 내 오크 원목 선반', liked: true },
+        { id: 'c4', channel: 'Special-Order', brand: 'DAYLIGHT EDITION', name: '린넨 텍스처 드레이프 워크 재킷', pct: 18, price: 179000, likes: 1150, img: './img/discover-editorial.jpg', alt: '린넨 텍스처 드레이프 워크 재킷 에디토리얼', liked: false },
+        { id: 'c5', channel: 'Showcase', brand: 'KILN ARCHIVE', name: '수작업 브러시드 스톤웨어 샐러드 볼', pct: 10, price: 54000, likes: 830, img: './img/ed-ceramic-craft.jpg', alt: '수작업 브러시드 스톤웨어 샐러드 볼', liked: false },
+        { id: 'c6', channel: 'PT', brand: 'QUIET OBJECT', name: '브라스 페이퍼웨이트 & 데스크 트레이', pct: 14, price: 72000, likes: 512, img: './img/neo-creative-loft.jpg', alt: '데스크 위 조형 오브제와 트레이', liked: false }
+      ];
+
+      let activeChannel = '전체';
+      const gridEl = document.getElementById('editorialGrid');
+      const statusEl = document.getElementById('channelStatus');
+      const likeTotalEl = document.getElementById('likeTotal');
+
+      function renderGrid() {
+        const list = items.filter((it) => activeChannel === '전체' || it.channel === activeChannel);
+        statusEl.textContent = `${activeChannel} 에디션 ${list.length}종 · 2px 직각 갤러리 프레임 (예시 데이터)`;
+        likeTotalEl.textContent = String(items.filter((it) => it.liked).length);
+
+        gridEl.innerHTML = list.map((it) => `
+          <article class="e29-card">
+            <div class="e29-card-media">
+              <a href="./kr-com-29cm-detail.html?item=${it.id}" style="display:block;width:100%;height:100%;">
+                <img src="${it.img}" alt="${it.alt}" loading="lazy" />
+              </a>
+              <span class="e29-card-tag ${it.channel === 'Special-Order' ? 'is-special' : ''}">${it.channel}</span>
+              <button type="button" class="e29-like-btn ${it.liked ? 'is-liked' : ''}" data-like="${it.id}" aria-label="${it.name} 좋아요">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${it.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </button>
+            </div>
+            <span class="e29-card-brand">${it.brand}</span>
+            <a href="./kr-com-29cm-detail.html?item=${it.id}" class="e29-card-name">${it.name}</a>
+            <div class="e29-card-price">
+              <span class="e29-pct tabular">${it.pct}%</span>
+              <span class="e29-val tabular">${it.price.toLocaleString('en-US')}원</span>
+            </div>
+            <div class="e29-card-likes tabular">♥ ${(it.likes + (it.liked ? 1 : 0)).toLocaleString('en-US')}</div>
+          </article>
+        `).join('');
+
+        gridEl.querySelectorAll('[data-like]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = items.find((x) => x.id === btn.getAttribute('data-like'));
+            if (target) {
+              target.liked = !target.liked;
+              renderGrid();
+            }
+          });
+        });
+      }
+
+      document.querySelectorAll('.e29-nav-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeChannel = tab.getAttribute('data-channel');
+          document.querySelectorAll('.e29-nav-tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+          renderGrid();
+        });
+      });
+
+      document.getElementById('ptFilterBtn').addEventListener('click', () => {
+        activeChannel = 'Special-Order';
+        document.querySelectorAll('.e29-nav-tab').forEach((t) => t.setAttribute('aria-pressed', String(t.getAttribute('data-channel') === 'Special-Order')));
+        renderGrid();
+        document.getElementById('editorialGrid').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      renderSlide();
+      renderGrid();
+
+      function syncModeLinks() {
+        const root = document.documentElement;
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

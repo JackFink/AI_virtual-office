@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화해 (Hwahae) — 전성분 데이터 검증 랩 &amp; 어워드 공정성 (kr-hlth-hwahae)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-ledger: #F7F7F7;
+      --surface-soft: #F2F2F2;
+      --surface-teal-tint: #F7FDFD;
+      --surface-teal-soft: #D5F6F6;
+      --ink: #1E1E1E;
+      --ink-body: #353535;
+      --ink-muted: #595959;
+      --hairline: #D8D8D8;
+      --hairline-soft: #E8E8E8;
+      --teal: #00A5AA;
+      --teal-bright: #19D7D2;
+      --teal-ink: #007276;
+      --violet: #6B3DB8;
+      --violet-soft: #EBE1FA;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-card: 8px;
+      --r-sm: 4px;
+      --r-pill: 99999px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #121415;
+      --surface-ledger: #1C1F21;
+      --surface-soft: #24282B;
+      --surface-teal-tint: #132526;
+      --surface-teal-soft: #173638;
+      --ink: #F4F6F6;
+      --ink-body: #DCDFE0;
+      --ink-muted: #A6AEAF;
+      --hairline: #2E3336;
+      --hairline-soft: #282D30;
+      --teal-ink: #46E1DC;
+      --violet: #CBB2FF;
+      --violet-soft: #2C2142;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .hwahae-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline-soft); }
+    .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .teal-drop { width: 24px; height: 24px; border-radius: 50% 50% 50% 4px; background: linear-gradient(135deg, var(--teal-bright), var(--teal)); flex-shrink: 0; }
+    .header-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a { min-height: 44px; padding: 0 12px; border-radius: var(--r-card); font-size: 14px; font-weight: 600; color: var(--ink-body); display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .header-nav a[aria-current="page"] { color: var(--teal-ink); font-weight: 800; border-bottom-color: var(--teal); border-radius: var(--r-card) var(--r-card) 0 0; }
+    .btn-teal-cta { min-height: 44px; padding: 0 18px; border-radius: var(--r-card); background: #00767A; color: #FFFFFF; border: 1px solid #00767A; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    html[data-mode="dark"] .btn-teal-cta { background: var(--teal-bright); color: #0F172A; border-color: var(--teal-bright); }
+
+    .ledger-wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+
+    .mission-box {
+      background: var(--surface-teal-tint);
+      border: 1px solid var(--teal);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+    .mission-copy { padding: 34px 30px; background: var(--canvas); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .mission-copy h1 { font-size: clamp(23px, 2.7vw, 31px); font-weight: 800; line-height: 1.28; letter-spacing: -0.02em; }
+    .mission-media { position: relative; min-height: 280px; border-left: 1px solid var(--hairline); }
+    .mission-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-badge { position: absolute; bottom: 12px; left: 12px; padding: 4px 9px; border-radius: var(--r-sm); background: rgba(18, 20, 21, 0.82); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .space-card { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; display: flex; flex-direction: column; }
+    .space-media { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--hairline); overflow: hidden; }
+    .space-media img { width: 100%; height: 100%; object-fit: cover; }
+    .space-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .space-body h3 { font-size: 17px; font-weight: 800; }
+    .space-body p { font-size: 13.5px; color: var(--ink-muted); }
+
+    .ledger-wrap-table { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 24px; overflow-x: auto; }
+    .ledger-table { width: 100%; border-collapse: collapse; min-width: 560px; margin-top: 12px; }
+    .ledger-table th, .ledger-table td { padding: 13px 14px; border-bottom: 1px solid var(--hairline-soft); text-align: left; font-size: 13.5px; }
+    .ledger-table th { width: 200px; background: var(--surface-ledger); color: var(--ink-muted); font-weight: 700; }
+
+    .hwahae-footer { border-top: 1px solid var(--hairline); background: var(--surface-ledger); padding: 24px; font-size: 13px; color: var(--ink-muted); }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .mission-box, .space-grid { grid-template-columns: 1fr; }
+      .mission-media { border-left: 0; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .header-nav { order: 3; width: 100%; border-top: 1px solid var(--hairline-soft); padding-top: 4px; }
+      .ledger-wrap { padding: 20px 16px 56px; gap: 24px; }
+      .mission-copy { padding: 22px 18px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hwahae-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-hwahae.html" class="brand-logo">
+        <span class="teal-drop" aria-hidden="true"></span>
+        화해 (Hwahae)
+      </a>
+      <nav class="header-nav" aria-label="화해 주요 페이지">
+        <a href="./kr-hlth-hwahae.html">홈 · 성분 원장</a>
+        <a href="./kr-hlth-hwahae-category.html">랭킹 · 카탈로그</a>
+        <a href="./kr-hlth-hwahae-detail.html?item=ampoule">전성분 상세</a>
+        <a href="./kr-hlth-hwahae-company.html" aria-current="page">리뷰 검증 · 소개</a>
+      </nav>
+      <a href="./kr-hlth-hwahae-category.html" class="btn-teal-cta">랭킹 탐색</a>
+    </div>
+  </header>
+
+  <main class="ledger-wrap">
+    <section class="mission-box" aria-label="화해 브랜드 미션">
+      <div class="mission-copy">
+        <span style="font-size:12px;font-weight:700;color:var(--teal-ink);">TRANSPARENT BEAUTY DATA · HWAHAE</span>
+        <h1>광고 없는 전성분 원장과 실사용자 피부타입 데이터 표준</h1>
+        <p style="color:var(--ink-body);">
+          화해(Hwahae)는 화장품의 모든 성분을 EWG 안전 등급과 20가지 주의성분 기준으로 표준화하고, 어뷰징 차단 알고리즘을 거친 실사용자 리뷰로 나와 맞는 제품을 찾도록 돕습니다.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <a href="./kr-hlth-hwahae-category.html" class="btn-teal-cta">급상승 랭킹 보기</a>
+          <a href="./kr-hlth-hwahae-detail.html?item=ampoule" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--hairline);background:var(--surface-ledger);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;">어워드 1위 성분 리포트</a>
+        </div>
+      </div>
+      <figure class="mission-media">
+        <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 보태니컬 스킨케어 전성분 데이터 분석 랩 연출 컷" />
+        <span class="ai-badge">AI 생성 이미지 · 성분 데이터 랩</span>
+      </figure>
+    </section>
+
+    <section aria-label="화해 성분 검증 랩 및 리뷰 엔진 3선">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <h2 style="font-size:21px;font-weight:800;">EWG 전성분 랩 · 패키징 안전성 · 리뷰 검수 엔진</h2>
+        <span style="font-size:12.5px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <div class="space-grid">
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — 스포이드 제형 점도 및 전성분 성분표 정밀 분석" />
+            <span class="ai-badge">AI 생성 이미지</span>
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--teal-ink);">01 · EWG INGREDIENT LAB</span>
+            <h3>전성분 표준화 &amp; 주의성분 필터</h3>
+            <p>AI 생성 이미지 연출 · 수만 개 화장품의 전성분 표기를 화학명 사전에 매핑하고 20가지 주의성분·알레르기 유발성분을 자동 판별합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/prd-storage-case.jpg" alt="클린 뷰티 용기 및 위생 보관 패키징 안전 기준 검수" />
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--teal-ink);">02 · CLEAN PACKAGING AUDIT</span>
+            <h3>리필 · 위생 패키징 안전 검증</h3>
+            <p>성분 변질을 막는 차광·밀폐 용기 및 친환경 리필 구조까지 데이터 기준에 반영해 지속가능한 스킨케어 선택을 돕습니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/ed-ceramic-craft.jpg" alt="백자처럼 투명한 화해 뷰티 어워드 심사 기준을 상징하는 공예 사진" />
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--violet);">03 · BEAUTY AWARD ENGINE</span>
+            <h3>어뷰징 차단 공정 리뷰 · 어워드</h3>
+            <p>블라인드 텍스트 분석과 구매·사용 인증 검수를 거쳐 100% 소비자의 순수 평가만으로 연간 화해 뷰티 어워드를 선정합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ledger-wrap-table" aria-label="성분 데이터 검증 및 어워드 거버넌스">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:19px;font-weight:800;">화해 (Hwahae) 성분 검증 · 어워드 공정성 원장</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="ledger-table tabular">
+        <tbody>
+          <tr><th scope="row">EWG 안전 등급 기준</th><td>미국 EWG Skin Deep 데이터 기반 1~2(안전), 3~6(보통), 7~10(위험) 3단계 표기</td></tr>
+          <tr><th scope="row">20가지 주의성분</th><td>『대한민국 화장품의 비밀』 기준 주의 성분 20종 및 식약처 알레르기 유발 25종 탐지</td></tr>
+          <tr><th scope="row">피부타입 분류 축</th><td>건성 / 지성 / 중성 / 복합성 / 민감성 / 여드름성 6종 맞춤 만족도 집계</td></tr>
+          <tr><th scope="row">어뷰징 필터링</th><td>광고·홍보성 단문·동일 IP 패턴 자동 제외 후 어워드 순위 산정 (예시 데이터)</td></tr>
+          <tr><th scope="row">운영 정보</th><td>주식회사 버드뷰 (화해 Hwahae) · 서울특별시 서초구 (시안 예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="hwahae-footer">
+    <div class="footer-inner">
+      <div><strong>화해 (Hwahae)</strong> · 리뷰 검증 · 브랜드 소개 · 예시 데이터 · Sample dataset</div>
+      <div class="tabular">Pretendard Variable · #00A5AA / #19D7D2 / #6B3DB8</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

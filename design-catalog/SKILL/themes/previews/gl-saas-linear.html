@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linear — Plan and build products</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #08090a;
+      --canvas-deep: #010102;
+      --surface-1: #0f1011;
+      --surface-2: #141516;
+      --surface-3: #18191a;
+      --surface-4: #1c1d1f;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+      --ink: #f7f8f8;
+      --ink-muted: #d0d6e0;
+      --ink-subtle: #8a8f98;
+      --ink-tertiary: #62666d;
+      --accent: #5e6ad2;
+      --accent-hover: #717ce0;
+      --accent-ring: rgba(94, 106, 210, 0.48);
+      --accent-soft: rgba(94, 106, 210, 0.14);
+      --success: #27a644;
+      --warn: #e2a93b;
+      --urgent: #e5484d;
+      --nav-glass: rgba(8, 9, 10, 0.78);
+    }
+
+    html[data-mode="light"] {
+      --canvas: #f8f9fa;
+      --canvas-deep: #ffffff;
+      --surface-1: #ffffff;
+      --surface-2: #f2f4f7;
+      --surface-3: #ebedf0;
+      --surface-4: #e4e7ec;
+      --hairline: rgba(15, 23, 42, 0.09);
+      --hairline-strong: rgba(15, 23, 42, 0.16);
+      --ink: #0f1115;
+      --ink-muted: #343a46;
+      --ink-subtle: #5c6370;
+      --ink-tertiary: #848b98;
+      --accent: #5e6ad2;
+      --accent-hover: #4f5bc2;
+      --accent-ring: rgba(94, 106, 210, 0.35);
+      --accent-soft: rgba(94, 106, 210, 0.1);
+      --nav-glass: rgba(248, 249, 250, 0.85);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Top Navigation */
+    .ln-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: var(--nav-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .ln-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ln-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .ln-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .ln-nav a {
+      font-size: 13.5px;
+      font-weight: 450;
+      color: var(--ink-subtle);
+      transition: color 0.15s ease;
+    }
+
+    .ln-nav a:hover {
+      color: var(--ink);
+    }
+
+    .ln-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ln-btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .ln-btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .ln-btn-primary {
+      background: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ln-btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .ln-btn-primary:focus-visible,
+    .ln-btn-secondary:focus-visible,
+    .ln-cmd-input:focus-visible,
+    .ln-pill:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent-ring);
+    }
+
+    .ln-btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ln-btn-secondary:hover {
+      background: var(--surface-3);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Main Container */
+    .ln-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+    }
+
+    /* Hero */
+    .ln-hero {
+      max-width: 780px;
+      margin-bottom: 44px;
+    }
+
+    .ln-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      margin-bottom: 20px;
+    }
+
+    .ln-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .ln-hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.35rem, 5.2vw, 4.5rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .ln-hero p {
+      margin: 0 0 28px;
+      max-width: 580px;
+      font-size: 18px;
+      line-height: 1.5;
+      letter-spacing: -0.012em;
+      color: var(--ink-subtle);
+    }
+
+    .ln-hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Interactive Workspace Shell */
+    .ln-workspace {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+
+    .ln-ws-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .ln-ws-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ln-ws-crumb {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ln-ws-crumb span.dim {
+      color: var(--ink-tertiary);
+    }
+
+    .ln-sample-tag {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      background: var(--surface-3);
+      border: 1px solid var(--hairline);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Command Search & Filter Bar */
+    .ln-cmd-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 280px;
+      max-width: 390px;
+      min-width: 0;
+    }
+
+    .ln-cmd-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--ink-tertiary);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .ln-cmd-input {
+      width: 100%;
+      height: 34px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 8px;
+      padding: 0 54px 0 32px;
+      color: var(--ink);
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ln-cmd-input::placeholder {
+      color: var(--ink-tertiary);
+    }
+
+    .ln-cmd-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+
+    .ln-kbd {
+      position: absolute;
+      right: 8px;
+      font-size: 11px;
+      color: var(--ink-subtle);
+      background: var(--surface-3);
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      padding: 1px 6px;
+      pointer-events: none;
+    }
+
+    /* Filter Toolbar */
+    .ln-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface-1);
+    }
+
+    .ln-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ln-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--ink-subtle);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.14s ease;
+    }
+
+    .ln-pill:hover {
+      background: var(--surface-2);
+      color: var(--ink-muted);
+    }
+
+    .ln-pill[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: rgba(94, 106, 210, 0.55);
+      color: var(--ink);
+    }
+
+    .ln-prio-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 10px;
+    }
+
+    .ln-prio-bars i {
+      display: block;
+      width: 2.5px;
+      border-radius: 1px;
+      background: var(--ink-tertiary);
+    }
+
+    .ln-prio-bars i.on {
+      background: var(--ink-muted);
+    }
+
+    .ln-prio-bars.p0 i.on {
+      background: var(--urgent);
+    }
+
+    .ln-prio-bars.p1 i.on {
+      background: var(--warn);
+    }
+
+    .ln-prio-bars.p2 i.on {
+      background: var(--accent);
+    }
+
+    /* Workspace Split Grid */
+    .ln-ws-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+
+    .ln-issue-list {
+      min-width: 0;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .ln-issue-row {
+      display: grid;
+      grid-template-columns: 28px 72px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--hairline);
+      background: transparent;
+      transition: background 0.12s ease;
+      cursor: pointer;
+    }
+
+    .ln-issue-row:last-child {
+      border-bottom: none;
+    }
+
+    .ln-issue-row:hover {
+      background: var(--surface-2);
+    }
+
+    .ln-issue-row.is-selected {
+      background: var(--surface-3);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .ln-status-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: var(--ink-subtle);
+    }
+
+    .ln-status-btn:hover {
+      background: var(--surface-4);
+    }
+
+    .ln-issue-id {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+
+    .ln-issue-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .ln-issue-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ln-label-chip {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-subtle);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .ln-assignee {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ln-empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-subtle);
+      font-size: 13px;
+    }
+
+    /* Right Inspector & Cycle Velocity Panel */
+    .ln-inspector {
+      min-width: 0;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: var(--surface-1);
+    }
+
+    .ln-ins-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ln-ins-id {
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(94, 106, 210, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .ln-ins-status {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ln-ins-status .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .ln-ins-status .dot.done {
+      background: var(--success);
+    }
+
+    .ln-ins-status .dot.triage {
+      background: var(--accent);
+    }
+
+    .ln-ins-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .ln-ins-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-subtle);
+      line-height: 1.55;
+    }
+
+    .ln-ins-kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+    }
+
+    .ln-kv-item label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      margin-bottom: 2px;
+    }
+
+    .ln-kv-item span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Cycle Velocity Box */
+    .ln-velocity-box {
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+    }
+
+    .ln-vel-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ln-vel-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .ln-vel-pct {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .ln-vel-chart {
+      width: 100%;
+      height: 76px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .ln-vel-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+    }
+
+    /* Hairline Bento Grid */
+    .ln-bento-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 56px 0 22px;
+    }
+
+    .ln-bento-head h2 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .ln-bento-head p {
+      margin: 0;
+      max-width: 420px;
+      font-size: 14px;
+      color: var(--ink-subtle);
+    }
+
+    .ln-bento {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .ln-bento-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-width: 0;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ln-bento-card:hover {
+      background: var(--surface-2);
+      border-color: var(--hairline-strong);
+    }
+
+    .ln-bento-metric {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .ln-bento-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .ln-bento-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-subtle);
+      line-height: 1.5;
+    }
+
+    /* Dark Studio Photography Showcase */
+    .ln-studio-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .ln-studio-card {
+      margin: 0;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+
+    .ln-studio-card:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    .ln-studio-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .ln-studio-cap {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .ln-studio-kicker {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ln-studio-cap h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .ln-studio-cap p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-subtle);
+      line-height: 1.5;
+    }
+
+    .ln-mobile-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-1);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ln-mobile-drawer {
+      display: none;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px 16px;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .ln-mobile-drawer.open {
+      display: grid;
+      gap: 8px;
+    }
+
+    .ln-mobile-drawer a {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      background: var(--surface-2);
+    }
+
+    .ln-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+    }
+
+    .ln-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .ln-footer-links a:hover {
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .ln-ws-grid {
+        grid-template-columns: 1fr;
+      }
+      .ln-issue-list {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .ln-bento,
+      .ln-studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .ln-nav {
+        display: none;
+      }
+      .ln-mobile-btn {
+        display: inline-flex;
+      }
+      .ln-header-inner {
+        padding: 0 16px;
+      }
+      .ln-main {
+        padding: 36px 16px 72px;
+      }
+      .ln-issue-row {
+        grid-template-columns: 24px 62px minmax(0, 1fr);
+        padding: 12px 14px;
+      }
+      .ln-issue-meta {
+        display: none;
+      }
+      .ln-cmd-wrap {
+        max-width: 100%;
+        flex-basis: 100%;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ln-header">
+    <div class="ln-header-inner">
+      <a href="./gl-saas-linear.html" class="ln-brand" aria-label="Linear home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#5E6AD2" fill-opacity="0.16" stroke="#5E6AD2" stroke-width="1.5"/>
+          <path d="M4.6 13.8L10.2 19.4M3.5 10.6L13.4 20.5M5.8 7.5L16.5 18.2M9.2 5.4L18.6 14.8" stroke="#5E6AD2" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>Linear</span>
+      </a>
+      <nav class="ln-nav" aria-label="Primary navigation">
+        <a href="./gl-saas-linear.html" aria-current="page" style="color:var(--ink);">Overview</a>
+        <a href="./gl-saas-linear-category.html">Modules</a>
+        <a href="./gl-saas-linear-detail.html">Sync &amp; Specs</a>
+        <a href="./gl-saas-linear-company.html">Company</a>
+      </nav>
+      <div class="ln-header-actions">
+        <button type="button" class="ln-btn-ghost" id="cmdFocusTrigger">Search <span class="mono" style="opacity:0.7;">⌘K</span></button>
+        <a href="./gl-saas-linear-detail.html" class="ln-btn-primary">Open app</a>
+        <button type="button" class="ln-mobile-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="ln-mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./gl-saas-linear.html">Overview (Home)</a>
+      <a href="./gl-saas-linear-category.html">Product Modules</a>
+      <a href="./gl-saas-linear-detail.html">Sync &amp; Pricing Specs</a>
+      <a href="./gl-saas-linear-company.html">Company &amp; Craft</a>
+    </nav>
+  </header>
+
+  <main class="ln-main" id="top">
+    <section class="ln-hero">
+      <div class="ln-eyebrow">
+        <span class="ln-eyebrow-dot"></span>
+        <span>Issue Triage &amp; Cycle Velocity · Release 2.9</span>
+      </div>
+      <h1>Linear is a purpose-built tool for planning and building products</h1>
+      <p>Meet the system for modern software development. Streamline issues, projects, and product roadmaps with sub-50ms local sync and LCH monochrome focus.</p>
+      <div class="ln-hero-ctas">
+        <button type="button" class="ln-btn-primary">Start building</button>
+        <button type="button" class="ln-btn-secondary">Explore Cycle 42 <span class="mono" style="color:var(--ink-subtle);margin-left:4px;">→</span></button>
+      </div>
+    </section>
+
+    <section class="ln-workspace" id="workspace" aria-label="Interactive Issue Triage and Cycle Velocity workspace">
+      <div class="ln-ws-topbar">
+        <div class="ln-ws-title-group">
+          <div class="ln-ws-crumb">
+            <span>Core Platform</span>
+            <span class="dim">/</span>
+            <span>Cycle 42 · Nov 24 – Dec 07</span>
+          </div>
+          <span class="ln-sample-tag mono">Sample dataset</span>
+        </div>
+
+        <div class="ln-cmd-wrap">
+          <span class="ln-cmd-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="issueSearchInput"
+            class="ln-cmd-input"
+            placeholder="Filter issues by ID, title, or label..."
+            aria-label="Filter issues"
+          />
+          <span class="ln-kbd mono">⌘K</span>
+        </div>
+      </div>
+
+      <div class="ln-filter-bar">
+        <div class="ln-pill-group" role="group" aria-label="Priority filter">
+          <button type="button" class="ln-pill" data-prio="all" aria-pressed="true">All priorities</button>
+          <button type="button" class="ln-pill" data-prio="P0" aria-pressed="false">
+            <span class="ln-prio-bars p0" aria-hidden="true"><i class="on" style="height:4px"></i><i class="on" style="height:7px"></i><i class="on" style="height:10px"></i></span>
+            <span class="mono">P0</span> Urgent
+          </button>
+          <button type="button" class="ln-pill" data-prio="P1" aria-pressed="false">
+            <span class="ln-prio-bars p1" aria-hidden="true"><i class="on" style="height:4px"></i><i class="on" style="height:7px"></i><i style="height:10px"></i></span>
+            <span class="mono">P1</span> High
+          </button>
+          <button type="button" class="ln-pill" data-prio="P2" aria-pressed="false">
+            <span class="ln-prio-bars p2" aria-hidden="true"><i class="on" style="height:4px"></i><i class="on" style="height:7px"></i><i style="height:10px"></i></span>
+            <span class="mono">P2</span> Medium
+          </button>
+          <button type="button" class="ln-pill" data-prio="P3" aria-pressed="false">
+            <span class="ln-prio-bars" aria-hidden="true"><i class="on" style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i></span>
+            <span class="mono">P3</span> Low
+          </button>
+        </div>
+
+        <div class="mono tabular" id="issueCountBadge" style="font-size:12px;color:var(--ink-subtle);">6 / 6 issues</div>
+      </div>
+
+      <div class="ln-ws-grid">
+        <div class="ln-issue-list" id="issueListContainer" role="listbox" aria-label="Issues"></div>
+
+        <aside class="ln-inspector" aria-label="Issue inspector and Cycle Velocity">
+          <div class="ln-ins-head">
+            <span class="ln-ins-id mono" id="insId">ENG-412</span>
+            <span class="ln-ins-status" id="insStatus">
+              <span class="dot"></span>
+              <span>In Progress</span>
+            </span>
+          </div>
+
+          <div>
+            <h2 class="ln-ins-title" id="insTitle">Reduce IndexedDB delta hydration latency under 18ms</h2>
+            <p class="ln-ins-desc" id="insDesc">Batch workspace snapshots inside the shared worker and skip redundant schema validation on warm boot.</p>
+          </div>
+
+          <div class="ln-ins-kv">
+            <div class="ln-kv-item">
+              <label>Priority</label>
+              <span class="mono" id="insPriority">P0 · Urgent</span>
+            </div>
+            <div class="ln-kv-item">
+              <label>Estimate</label>
+              <span class="tabular" id="insPoints">5 pts · Cycle 42</span>
+            </div>
+            <div class="ln-kv-item">
+              <label>Assignee</label>
+              <span id="insAssignee">Minjun Seo</span>
+            </div>
+            <div class="ln-kv-item">
+              <label>Git Branch</label>
+              <span class="mono" id="insBranch">feat/eng-412-sync</span>
+            </div>
+          </div>
+
+          <div class="ln-velocity-box">
+            <div class="ln-vel-top">
+              <span class="ln-vel-title">Cycle 42 Velocity</span>
+              <span class="ln-vel-pct mono tabular" id="cycleVelocityLabel">74% · 37 / 50 pts</span>
+            </div>
+            <svg class="ln-vel-chart" viewBox="0 0 320 76" fill="none" aria-label="Cycle burnup sparkline">
+              <line x1="0" y1="68" x2="320" y2="68" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <line x1="0" y1="16" x2="320" y2="16" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" stroke-width="1"/>
+              <path d="M0 64 L320 14" stroke="rgba(138,143,152,0.4)" stroke-dasharray="4 4" stroke-width="1.2"/>
+              <path d="M0 66 L44 58 L88 54 L132 45 L176 38 L220 29 L264 25 L264 68 L0 68 Z" fill="rgba(94,106,210,0.16)"/>
+              <path d="M0 66 L44 58 L88 54 L132 45 L176 38 L220 29 L264 25" stroke="#5E6AD2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="264" cy="25" r="3.5" fill="#5E6AD2" stroke="#0f1011" stroke-width="1.5"/>
+            </svg>
+            <div class="ln-vel-stats tabular">
+              <span>Scope: 50 pts</span>
+              <span id="doneIssuesStat">Completed: 2 / 6</span>
+              <span>3d left</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="ln-bento-head" id="architecture">
+      <h2>Made for modern product teams</h2>
+      <p>Linear is shaped by the practices and principles that distinguish world-class engineering teams: relentless focus, fast execution, and craft.</p>
+    </div>
+
+    <section class="ln-bento" aria-label="Architecture highlights">
+      <article class="ln-bento-card">
+        <div class="ln-bento-metric tabular mono">&lt; 50ms</div>
+        <div>
+          <h3>Local-first Sync Engine</h3>
+          <p>Every interaction mutates local GraphQL cache first and streams compressed deltas in the background with zero spinner stalls.</p>
+        </div>
+      </article>
+      <article class="ln-bento-card">
+        <div class="ln-bento-metric tabular mono">⌘K / C</div>
+        <div>
+          <h3>Keyboard-native Triage</h3>
+          <p>Assign priorities, link pull requests, and move issues across cycles without lifting a hand from the home row.</p>
+        </div>
+      </article>
+      <article class="ln-bento-card">
+        <div class="ln-bento-metric tabular mono">99.98%</div>
+        <div>
+          <h3>Automated Cycle Rollover</h3>
+          <p>Track scope creep, burnup trajectory, and unfinished work automatically at the boundary of every two-week sprint.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="ln-studio-grid" aria-label="Engineering studio &amp; hardware telemetry visuals">
+      <figure class="ln-studio-card">
+        <img src="./img/gen-developer-workstation-dark.jpg" alt="Linear 로컬 퍼스트 개발자 워크스테이션 다크 스튜디오 사진 (AI 생성 이미지)" />
+        <figcaption class="ln-studio-cap">
+          <div>
+            <div class="ln-studio-kicker mono">
+              <span>AI 생성 이미지 · WORKBENCH</span>
+              <span>Sample dataset</span>
+            </div>
+            <h3>Sub-50ms Local-First Engineering Desk</h3>
+            <p>IndexedDB 델타 하이드레이션과 키보드 퍼스트 ⌘K 트리아지가 결합된 프로덕트 개발 환경을 확인하세요.</p>
+          </div>
+          <a href="./gl-saas-linear-detail.html?item=sync-engine" class="ln-btn-secondary" style="width:fit-content;">Inspect Sync Engine →</a>
+        </figcaption>
+      </figure>
+
+      <figure class="ln-studio-card">
+        <img src="./img/term-hardware-module.jpg" alt="Linear 멀티 리전 동기화 클러스터 및 하드웨어 모듈" />
+        <figcaption class="ln-studio-cap">
+          <div>
+            <div class="ln-studio-kicker mono">
+              <span>INFRASTRUCTURE · 99.98% SLA</span>
+              <span>Sample dataset</span>
+            </div>
+            <h3>Deterministic GraphQL Delta Cluster</h3>
+            <p>엔터프라이즈 워크스페이스를 위한 무중단 사이클 롤오버와 실시간 GitHub PR 웹훅 파이프라인입니다.</p>
+          </div>
+          <a href="./gl-saas-linear-company.html" class="ln-btn-secondary" style="width:fit-content;">Company &amp; Reliability →</a>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="ln-footer">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span>Linear Systems · Built for precision software craft</span>
+      <span class="mono">· Sample dataset</span>
+    </div>
+    <div class="ln-footer-links">
+      <a href="./gl-saas-linear.html">Overview</a>
+      <a href="./gl-saas-linear-category.html">Modules</a>
+      <a href="./gl-saas-linear-detail.html">Sync &amp; Specs</a>
+      <a href="./gl-saas-linear-company.html">Company</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const issues = [
+        {
+          id: 'ENG-412',
+          title: 'Reduce IndexedDB delta hydration latency under 18ms',
+          desc: 'Batch workspace snapshots inside the shared worker and skip redundant schema validation on warm boot.',
+          priority: 'P0',
+          priorityLabel: 'P0 · Urgent',
+          status: 'In Progress',
+          label: 'Sync Engine',
+          points: 5,
+          assignee: 'Minjun Seo',
+          initials: 'MS',
+          branch: 'feat/eng-412-sync'
+        },
+        {
+          id: 'ENG-414',
+          title: 'Fix focus ring clipping inside scrollable triage command palette',
+          desc: 'Ensure 2px #5E6AD2 focus outline renders cleanly above sticky group headers across 390px viewports.',
+          priority: 'P1',
+          priorityLabel: 'P1 · High',
+          status: 'In Progress',
+          label: 'UI Craft',
+          points: 3,
+          assignee: 'Hannah Park',
+          initials: 'HP',
+          branch: 'fix/eng-414-focus'
+        },
+        {
+          id: 'ENG-415',
+          title: 'Streamline GitHub PR merge webhook to auto-close linked issues',
+          desc: 'Parse Closes/Fixes trailer tokens in squash commits and emit instant cycle velocity recalculation.',
+          priority: 'P1',
+          priorityLabel: 'P1 · High',
+          status: 'Done',
+          label: 'Integrations',
+          points: 8,
+          assignee: 'Daniel Cho',
+          initials: 'DC',
+          branch: 'feat/eng-415-gh'
+        },
+        {
+          id: 'ENG-417',
+          title: 'Add tabular-nums enforcement across cycle burnup axis ticks',
+          desc: 'Prevent horizontal jitter during live point updates by locking monospace figure width on metrics.',
+          priority: 'P2',
+          priorityLabel: 'P2 · Medium',
+          status: 'Triage',
+          label: 'Typography',
+          points: 2,
+          assignee: 'Soyeon Kim',
+          initials: 'SK',
+          branch: 'chore/eng-417-nums'
+        },
+        {
+          id: 'ENG-418',
+          title: 'Compress roadmap timeline SVG nodes for 1,200+ milestone workspaces',
+          desc: 'Virtualize off-screen quarter bars and memoize dependency Bezier paths during horizontal pan.',
+          priority: 'P2',
+          priorityLabel: 'P2 · Medium',
+          status: 'Done',
+          label: 'Roadmaps',
+          points: 5,
+          assignee: 'Minjun Seo',
+          initials: 'MS',
+          branch: 'perf/eng-418-svg'
+        },
+        {
+          id: 'ENG-421',
+          title: 'Expose keyboard shortcut hint for bulk priority assignment (1–4)',
+          desc: 'Show subtle mono keycap badge next to priority selector when two or more issues are active.',
+          priority: 'P3',
+          priorityLabel: 'P3 · Low',
+          status: 'Triage',
+          label: 'Shortcuts',
+          points: 2,
+          assignee: 'Hannah Park',
+          initials: 'HP',
+          branch: 'feat/eng-421-keys'
+        }
+      ];
+
+      let activePrio = 'all';
+      let query = '';
+      let selectedId = 'ENG-412';
+
+      const listEl = document.getElementById('issueListContainer');
+      const searchEl = document.getElementById('issueSearchInput');
+      const countEl = document.getElementById('issueCountBadge');
+      const prioButtons = document.querySelectorAll('.ln-pill[data-prio]');
+
+      function statusIcon(status) {
+        if (status === 'Done') {
+          return '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" fill="#27A644" fill-opacity="0.18" stroke="#27A644" stroke-width="1.4"/><path d="M5.2 8.2l1.9 1.9 3.7-3.8" stroke="#27A644" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+        if (status === 'In Progress') {
+          return '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="#E2A93B" stroke-width="1.4"/><path d="M8 3.8A4.2 4.2 0 0 1 12.2 8H8V3.8Z" fill="#E2A93B"/></svg>';
+        }
+        return '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="#5E6AD2" stroke-width="1.4" stroke-dasharray="2.4 2.2"/></svg>';
+      }
+
+      function cycleStatus(id) {
+        const item = issues.find((i) => i.id === id);
+        if (!item) return;
+        const order = ['Triage', 'In Progress', 'Done'];
+        item.status = order[(order.indexOf(item.status) + 1) % order.length];
+        render();
+      }
+
+      function updateInspector() {
+        const item = issues.find((i) => i.id === selectedId) || issues[0];
+        if (!item) return;
+        document.getElementById('insId').textContent = item.id;
+        document.getElementById('insTitle').textContent = item.title;
+        document.getElementById('insDesc').textContent = item.desc;
+        document.getElementById('insPriority').textContent = item.priorityLabel;
+        document.getElementById('insPoints').textContent = `${item.points} pts · Cycle 42`;
+        document.getElementById('insAssignee').textContent = item.assignee;
+        document.getElementById('insBranch').textContent = item.branch;
+
+        const statusWrap = document.getElementById('insStatus');
+        const dotClass = item.status === 'Done' ? 'dot done' : (item.status === 'Triage' ? 'dot triage' : 'dot');
+        statusWrap.innerHTML = `<span class="${dotClass}"></span><span>${item.status}</span>`;
+
+        const doneItems = issues.filter((i) => i.status === 'Done');
+        const donePts = 24 + doneItems.reduce((s, i) => s + i.points, 0);
+        const totalPts = 50;
+        const pct = Math.min(100, Math.round((donePts / totalPts) * 100));
+        document.getElementById('cycleVelocityLabel').textContent = `${pct}% · ${donePts} / ${totalPts} pts`;
+        document.getElementById('doneIssuesStat').textContent = `Completed: ${doneItems.length} / ${issues.length}`;
+      }
+
+      function render() {
+        const filtered = issues.filter((item) => {
+          const matchPrio = activePrio === 'all' || item.priority === activePrio;
+          const q = query.trim().toLowerCase();
+          const matchQ = !q ||
+            item.id.toLowerCase().includes(q) ||
+            item.title.toLowerCase().includes(q) ||
+            item.label.toLowerCase().includes(q);
+          return matchPrio && matchQ;
+        });
+
+        countEl.textContent = `${filtered.length} / ${issues.length} issues`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="ln-empty-state">No issues match the current filter. Press <span class="mono">Esc</span> or clear search.</div>';
+          updateInspector();
+          return;
+        }
+
+        if (!filtered.some((i) => i.id === selectedId)) {
+          selectedId = filtered[0].id;
+        }
+
+        listEl.innerHTML = filtered.map((item) => {
+          const selClass = item.id === selectedId ? ' is-selected' : '';
+          return `
+            <div class="ln-issue-row${selClass}" role="option" aria-selected="${item.id === selectedId}" data-id="${item.id}">
+              <button type="button" class="ln-status-btn" data-toggle="${item.id}" title="Cycle status (${item.status})" aria-label="Toggle status for ${item.id}">
+                ${statusIcon(item.status)}
+              </button>
+              <span class="ln-issue-id mono">${item.id}</span>
+              <span class="ln-issue-title">${item.title}</span>
+              <span class="ln-issue-meta">
+                <span class="ln-label-chip">${item.priority}</span>
+                <span class="ln-label-chip">${item.label}</span>
+                <span class="ln-assignee" title="${item.assignee}">${item.initials}</span>
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.ln-issue-row').forEach((row) => {
+          row.addEventListener('click', (e) => {
+            const toggleBtn = e.target.closest('[data-toggle]');
+            if (toggleBtn) {
+              e.stopPropagation();
+              selectedId = toggleBtn.getAttribute('data-toggle');
+              cycleStatus(selectedId);
+              return;
+            }
+            selectedId = row.getAttribute('data-id');
+            render();
+          });
+        });
+
+        updateInspector();
+      }
+
+      prioButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePrio = btn.getAttribute('data-prio');
+          prioButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      searchEl.addEventListener('input', (e) => {
+        query = e.target.value;
+        render();
+      });
+
+      document.getElementById('cmdFocusTrigger').addEventListener('click', () => {
+        searchEl.focus();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          searchEl.focus();
+        }
+        if (e.key === 'Escape' && document.activeElement === searchEl) {
+          query = '';
+          searchEl.value = '';
+          searchEl.blur();
+          render();
+        }
+      });
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+      }
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

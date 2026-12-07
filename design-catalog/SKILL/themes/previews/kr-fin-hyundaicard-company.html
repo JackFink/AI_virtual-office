@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIVE &amp; Company — 현대카드 (Hyundai Card DIVE)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --bg-canvas: #000000;
+      --bg-elevated: #141417;
+      --bg-stone: #EDE9E9;
+      --ink-main: #FFFFFF;
+      --ink-mute: #A1A1AA;
+      --ink-on-stone: #000000;
+      --ink-stone-mute: #4A4A52;
+      --line-main: #27272A;
+      --line-stone: #D6D0D0;
+      --r-none: 0px;
+      --r-btn: 2px;
+      --r-card: 4px;
+      --font-display: "Space Grotesk", "Pretendard", -apple-system, sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-mode="light"] {
+      --bg-canvas: #FFFFFF;
+      --bg-elevated: #F4F4F5;
+      --ink-main: #000000;
+      --ink-mute: #52525B;
+      --line-main: #D4D4D8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-canvas); color: var(--ink-main); font-family: var(--font-body);
+      font-size: 15px; line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    .hc-nav { min-height: 68px; border-bottom: 1px solid var(--line-main); background: var(--bg-canvas); position: sticky; top: 0; z-index: 40; }
+    .hc-nav-inner { max-width: 1240px; margin: 0 auto; min-height: 68px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .hc-wordmark { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: -0.04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .hc-plate-mark { width: 14px; height: 22px; border: 1.5px solid var(--ink-main); border-radius: 1px; }
+    .hc-links { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .hc-links::-webkit-scrollbar { display: none; }
+    .hc-links a { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-mute); min-height: 44px; padding: 0 12px; border-radius: var(--r-btn); display: inline-flex; align-items: center; white-space: nowrap; }
+    .hc-links a:hover { color: var(--ink-main); }
+    .hc-links a[aria-current="page"] { background: var(--ink-main); color: var(--bg-canvas); }
+    .hc-badge { font-family: var(--font-display); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border: 1px solid var(--line-main); border-radius: var(--r-btn); color: var(--ink-mute); white-space: nowrap; }
+
+    .hc-main { padding: 48px 0 88px; display: flex; flex-direction: column; gap: 48px; }
+    .hc-code { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); }
+
+    .mission-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; }
+    .mission-hero > * { min-width: 0; }
+    .hero-frame { border: 1px solid var(--line-main); border-radius: var(--r-card); overflow: hidden; background: var(--bg-elevated); }
+    .hero-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .hero-cap { padding: 10px 14px; font-size: 12px; color: var(--ink-mute); border-top: 1px solid var(--line-main); }
+
+    .dive-band {
+      background: var(--bg-stone); color: var(--ink-on-stone); border: 1px solid var(--line-stone); padding: 36px;
+    }
+    .space-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--line-stone); border-left: 1px solid var(--line-stone); margin-top: 24px;
+    }
+    .space-card {
+      border-right: 1px solid var(--line-stone); border-bottom: 1px solid var(--line-stone);
+      background: var(--bg-stone); display: flex; flex-direction: column; min-width: 0;
+    }
+    .space-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--line-stone); }
+    .space-body { padding: 20px; flex: 1; }
+    .space-body p { font-size: 14px; color: var(--ink-stone-mute); margin-top: 6px; }
+
+    .corp-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line-main); margin-top: 16px; }
+    .corp-table th, .corp-table td { padding: 14px 16px; border-bottom: 1px solid var(--line-main); text-align: left; font-size: 14px; }
+    .corp-table th { width: 220px; color: var(--ink-mute); font-weight: 600; background: var(--bg-elevated); }
+
+    .btn-mono-solid {
+      background: var(--ink-main); color: var(--bg-canvas); font-family: var(--font-display);
+      font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 0 22px; min-height: 46px; border-radius: var(--r-btn); display: inline-flex; align-items: center;
+    }
+
+    .hc-footer { padding: 40px 0 88px; background: var(--bg-canvas); border-top: 1px solid var(--line-main); color: var(--ink-mute); font-size: 12px; }
+    .hc-footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .hc-footer-links { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; }
+    .hc-footer-links a:hover { color: var(--ink-main); }
+
+    @media (max-width: 960px) {
+      .mission-hero, .space-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container, .hc-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .dive-band { padding: 22px 18px; }
+      .corp-table th { width: 120px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hc-nav">
+    <div class="hc-nav-inner">
+      <a href="./kr-fin-hyundaicard.html" class="hc-wordmark">
+        <span class="hc-plate-mark" aria-hidden="true"></span>
+        <span>현대카드 · HYUNDAI CARD</span>
+      </a>
+      <nav class="hc-links" aria-label="Primary Navigation">
+        <a href="./kr-fin-hyundaicard.html">Plates</a>
+        <a href="./kr-fin-hyundaicard-category.html">Catalog</a>
+        <a href="./kr-fin-hyundaicard-detail.html?item=m">Spec &amp; Calc</a>
+        <a href="./kr-fin-hyundaicard-company.html" aria-current="page">DIVE &amp; Company</a>
+      </nav>
+      <span class="hc-badge">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container hc-main">
+    <section class="mission-hero" aria-label="현대카드 디자인 아키텍처 철학">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="hc-code">ARCHITECTURAL BRAND IDENTITY · YEOUIDO HQ</div>
+        <h1 style="font-family:var(--font-display);font-size:clamp(30px,4vw,48px);font-weight:700;letter-spacing:-0.03em;line-height:1.1;">
+          Finance Meets<br />Architectural Culture
+        </h1>
+        <p style="color:var(--ink-mute);">
+          현대카드는 신용카드를 단순한 결제 수단이 아닌 하나의 조형 오브제(Object)로 정의합니다.
+          데이터 사이언스 기반의 맞춤형 혜택 설계와 음악·디자인·쿠킹 라이브러리로 이어지는 오프라인 컬처 생태계를 운영합니다.
+        </p>
+        <div style="margin-top:6px;">
+          <a href="./kr-fin-hyundaicard-category.html" class="btn-mono-solid">EXPLORE PLATE CATALOG</a>
+        </div>
+      </div>
+      <figure class="hero-frame">
+        <img src="./img/ed-cover-architecture.jpg" alt="직선적 건축 미학이 반영된 현대카드 본사 및 컬처 파빌리온" />
+        <figcaption class="hero-cap">여의도 본사 및 컬처 아카이브 건축 콘셉트 (예시 데이터)</figcaption>
+      </figure>
+    </section>
+
+    <section class="dive-band" aria-label="현대카드 DIVE 오프라인 공간 및 디지털 랩">
+      <div class="hc-code" style="color:var(--ink-stone-mute);">WARM STONE #EDE9E9 · SPACES &amp; TECH LAB</div>
+      <h2 style="font-family:var(--font-display);font-size:clamp(24px,3vw,34px);margin-top:6px;">Hyundai Card Cultural Spaces &amp; Digital Lab</h2>
+      <div class="space-grid">
+        <figure class="space-card">
+          <img src="./img/ths-listening-room.jpg" alt="한남동 현대카드 뮤직 라이브러리 바이닐 아카이브" />
+          <figcaption class="space-body">
+            <div class="hc-code" style="color:var(--ink-stone-mute);">MUSIC LIBRARY · HANNAM</div>
+            <h3 style="font-size:18px;font-weight:700;margin-top:4px;">바이닐 아카이브 &amp; 언더스테이지</h3>
+            <p>1950년대부터 현재까지 1만여 장의 희귀 LP와 인디·재즈 큐레이션 공연을 경험하는 음악 공간입니다.</p>
+          </figcaption>
+        </figure>
+        <figure class="space-card">
+          <img src="./img/ths-popup-gallery.jpg" alt="북촌 현대카드 디자인 라이브러리 전시 갤러리" />
+          <figcaption class="space-body">
+            <div class="hc-code" style="color:var(--ink-stone-mute);">DESIGN LIBRARY · BUKCHON</div>
+            <h3 style="font-size:18px;font-weight:700;margin-top:4px;">절판 아트북 &amp; 건축 아카이브</h3>
+            <p>전 세계 19,000여 권의 디자인·건축·포토그래피 장서를 한옥과 모던 파빌리온에서 열람합니다.</p>
+          </figcaption>
+        </figure>
+        <figure class="space-card">
+          <img src="./img/gen-developer-workstation-dark.jpg" alt="AI 생성 이미지 — 여의도 현대카드 디지털 데이터 사이언스 워크스테이션" />
+          <figcaption class="space-body">
+            <div class="hc-code" style="color:var(--ink-stone-mute);">DATA SCIENCE LAB · YEOUIDO</div>
+            <h3 style="font-size:18px;font-weight:700;margin-top:4px;">AI 결제 플랫폼 &amp; 보안 랩 (AI 생성 이미지)</h3>
+            <p>PLCC 파트너십 데이터와 초개인화 추천 엔진, Apple Pay 토큰 보안을 설계하는 엔지니어링 허브입니다.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-label="현대카드 연혁 및 기업 지표">
+      <div class="hc-code">CORPORATE ARCHIVE · TABULAR NUMERALS</div>
+      <h2 style="font-family:var(--font-display);font-size:24px;margin-top:6px;">Timeline &amp; Corporate Metrics (예시 데이터)</h2>
+      <table class="corp-table">
+        <tbody>
+          <tr><th scope="row">법인명</th><td>현대카드 주식회사 (Hyundai Card Co., Ltd.)</td></tr>
+          <tr><th scope="row">본사 소재지</th><td>서울특별시 영등포구 의사당대로 3 (여의도)</td></tr>
+          <tr><th scope="row">디자인 · 서체 아카이브</th><td>Youandi 전용 서체 · 1:1.58 세로형 플레이트 · 무채색 건축 그리드</td></tr>
+          <tr><th scope="row">주요 마일스톤</th><td class="num">2003 M카드 출시 → 2013 디자인 라이브러리 개관 → 2019 DIVE 앱 런칭 → 2023 국내 Apple Pay 도입</td></tr>
+          <tr><th scope="row">보안 · 거버넌스</th><td>PCI-DSS · ISMS-P 인증 · 24H FDS 실시간 이상결제 차단 (예시)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="hc-footer">
+    <div class="container hc-footer-inner">
+      <div><strong>현대카드 (Hyundai Card DIVE)</strong> · DIVE &amp; Company · 예시 데이터(Sample dataset)</div>
+      <nav class="hc-footer-links" aria-label="Footer Navigation">
+        <a href="./kr-fin-hyundaicard.html">Plates</a>
+        <a href="./kr-fin-hyundaicard-category.html">Catalog</a>
+        <a href="./kr-fin-hyundaicard-detail.html?item=m">Spec &amp; Calc</a>
+        <a href="./kr-fin-hyundaicard-company.html">DIVE &amp; Company</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const initMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase();
+      if (initMode === 'dark' || initMode === 'light') root.setAttribute('data-mode', initMode);
+      rewriteLinks(root.getAttribute('data-mode') || 'dark');
+
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

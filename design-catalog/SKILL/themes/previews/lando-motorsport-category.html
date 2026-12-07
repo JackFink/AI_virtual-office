@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #111112;
       --bg-subtle: #1B1C1E;
@@ -78,6 +77,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="race-strip disp">
@@ -129,8 +129,10 @@
     </div>
     <aside class="mobile-shell">
       <div class="disp" style="padding:12px 16px;background:#D2FF00;color:#111112;font-weight:800;">ARCHIVE INDEX</div>
+      <img src="./img/bench-lando-helmet.jpg" alt="APEX 04 매트 카본 라임 헬멧 아카이브 대표 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
         <a href="./lando-motorsport-detail.html?id=helmet-01" class="btn btn-primary" style="width:100%;">카본 네온 에디션 ›</a>
+        <a href="./lando-motorsport-detail.html?id=gear-01" class="btn" style="width:100%;">텔레메트리 레이스 기어 ›</a>
         <a href="./lando-motorsport-company.html" class="btn" style="width:100%;">팀·스튜디오 소개 ›</a>
       </div>
     </aside>
@@ -155,22 +157,26 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const ITEMS = [
-        { id: "helmet-01", c: "helmet", tag: "EDITION 01", title: "매트 카본 라임 스페셜", desc: "무광 직조 카본 쉘과 하이볼티지 라임 핀스트라이프 패턴 적용 모델" },
-        { id: "helmet-02", c: "helmet", tag: "EDITION 02", title: "실버스톤 야간 이리듐 에디션", desc: "야간 서킷 조명 반사율을 억제한 다크 이리듐 바이저 사양" },
-        { id: "gear-01", c: "telemetry", tag: "AERO GEAR", title: "모듈형 텔레메트리 레이스 슈트", desc: "초경량 방염 아라미드 직물과 심박·G포스 센서 포켓 일체형 설계" }
+        { id: "helmet-01", c: "helmet", tag: "EDITION 01 // CARBON", title: "매트 카본 라임 스페셜", desc: "무광 직조 카본 쉘과 하이볼티지 라임 핀스트라이프 패턴 적용 모델", img: "./img/bench-lando-helmet.jpg", alt: "매트 카본 라임 에어로 헬멧 스튜디오 컷" },
+        { id: "helmet-02", c: "helmet", tag: "EDITION 02 // NIGHT VISOR", title: "실버스톤 야간 이리듐 에디션", desc: "야간 서킷 조명 반사율을 억제한 다크 이리듐 바이저 사양", img: "./img/gen-endurance-cyclist-dawn.jpg", alt: "AI 생성 이미지 — 새벽 내구 트랙 테스트 및 에어로 헬멧 실루엣" },
+        { id: "helmet-02", c: "telemetry", tag: "AERO CHASSIS", title: "모나코 다운포스 에어로 패키지", desc: "고속 코너링 안정성을 위한 프론트 스플리터·에어로 바디 키트", img: "./img/ev-studio-profile.jpg", alt: "풍동 테스트 완료 에어로 프로파일 차체" },
+        { id: "gear-01", c: "telemetry", tag: "PIT TELEMETRY", title: "실시간 피트월 텔레메트리 콘솔", desc: "330km/h 주행 중 100Hz 간격 브레이크·타이어 온도 동기화 데스크", img: "./img/term-control-room.jpg", alt: "모터스포츠 서킷 피트월 텔레메트리 관제 센터" },
+        { id: "gear-01", c: "telemetry", tag: "AERO GEAR", title: "모듈형 텔레메트리 레이스 슈트", desc: "초경량 방염 아라미드 직물과 심박·G포스 센서 포켓 일체형 설계", img: "./img/gen-technical-outerwear-detail.jpg", alt: "AI 생성 이미지 — 테크니컬 방염 아라미드 레이스 기어 디테일" },
+        { id: "gear-01", c: "telemetry", tag: "COCKPIT INTERFACE", title: "스티어링 휠 카본 텔레메트리 HUD", desc: "DRS·ERS 회생제동 맵을 손끝에서 즉각 전환하는 포뮬러 콕핏 모듈", img: "./img/ev-cockpit-interior.jpg", alt: "카본 레이싱 콕핏 및 드라이버 인터페이스" }
       ];
       let curC = "all", curQ = "", curS = "ready";
       const m = document.getElementById("mount");
+      const qInp = document.getElementById("qInp");
       function render() {
         if (curS === "loading") { m.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="panel"><div class="sk" style="margin-bottom:8px;"></div><div class="sk"></div></div>`).join("")}</div>`; return; }
         if (curS === "error") { m.innerHTML = `<div class="panel"><strong style="color:var(--danger);">아카이브 데이터를 불러오지 못했습니다</strong><div style="margin-top:10px;"><button type="button" class="btn" id="rBtn">다시 시도</button></div></div>`; document.getElementById("rBtn").onclick = () => { curS = "ready"; render(); }; return; }
-        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ)));
-        if (!list.length) { m.innerHTML = `<div class="panel"><strong>조건에 맞는 아카이브가 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; render(); }; return; }
-        m.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;"><div><span class="disp" style="font-size:12px;color:var(--accent-text);">${x.tag}</span><h2 style="font-size:18px;margin-top:4px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./lando-motorsport-detail.html?id=${x.id}" class="btn btn-primary">스펙 보기 ›</a></article>`).join("")}</div>`;
+        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ)));
+        if (!list.length) { m.innerHTML = `<div class="panel"><strong>조건에 맞는 아카이브가 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; qInp.value = ""; render(); }; return; }
+        m.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="panel" style="padding:0;overflow:hidden;display:flex;flex-direction:column;"><img src="${x.img}" alt="${x.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><div style="padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1;"><div><span class="disp" style="font-size:12px;color:var(--accent-text);">${x.tag}</span><h2 style="font-size:18px;margin-top:6px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./lando-motorsport-detail.html?id=${x.id}" class="btn btn-primary">스펙 보기 ›</a></div></article>`).join("")}</div>`;
       }
       document.querySelectorAll(".f-btn").forEach((b) => b.onclick = () => { curC = b.dataset.c; curS = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
       document.querySelectorAll(".st-btn").forEach((b) => b.onclick = () => { curS = b.dataset.s; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
-      document.getElementById("qInp").oninput = (e) => { curQ = e.target.value.trim().toLowerCase(); curS = "ready"; render(); };
+      qInp.oninput = (e) => { curQ = e.target.value.trim().toLowerCase(); curS = "ready"; render(); };
       render();
     })();
   </script>
@@ -262,6 +268,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

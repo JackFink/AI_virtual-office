@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>콜드체인 · 산지 소개 — 컬리 (Kurly) (pdp-food-gourmet)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --cold-surface: #F2F5F8;
+      --soft: #ECEFF3;
+      --purple: #5F0080;
+      --purple-hover: #4B0066;
+      --purple-tint: #F5EFFA;
+      --coral: #D94616;
+      --cyan: #4DBED7;
+      --cyan-text: #0B6E84;
+      --cyan-soft: #D8F1F6;
+      --green: #027A55;
+      --ink: #1E1922;
+      --ink-body: #333333;
+      --ink-muted: #5A626A;
+      --hairline: #DFE4EB;
+      --hairline-mid: #BCC4CC;
+      --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141017;
+      --cold-surface: #1E1923;
+      --soft: #26202D;
+      --purple: #C084FC;
+      --purple-hover: #D8B4FE;
+      --purple-tint: #2D1E3A;
+      --coral: #FF7E55;
+      --cyan: #67E8F9;
+      --cyan-text: #67E8F9;
+      --cyan-soft: #162E35;
+      --green: #34D399;
+      --ink: #FAF7FC;
+      --ink-body: #DDD6E4;
+      --ink-muted: #B6ACC0;
+      --hairline: #352C3D;
+      --hairline-mid: #4B3F56;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p, figure, figcaption { margin: 0; word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .kurly-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .kurly-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--purple);
+      min-height: 44px;
+      white-space: nowrap;
+    }
+    .dawn-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--cyan-soft);
+      color: var(--cyan-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .header-nav a:hover { color: var(--purple); background: var(--purple-tint); }
+    .header-nav a[aria-current="page"] { color: var(--purple); background: var(--purple-tint); font-weight: 700; }
+
+    .cta-top {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 4px;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    html[data-mode="dark"] .cta-top { color: #141017; }
+
+    .company-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .mission-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 32px;
+      align-items: center;
+      background: var(--cold-surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 32px;
+    }
+    .kicker { font-size: 12px; font-weight: 700; color: var(--purple); }
+    .mission-h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; line-height: 1.25; margin-top: 8px; }
+    .hero-frame {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+    }
+    .hero-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .hero-frame figcaption {
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .hub-card {
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .hub-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .hub-body { padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .hub-tag { font-size: 11.5px; font-weight: 700; color: var(--cyan-text); }
+    .hub-h3 { font-size: 16.5px; font-weight: 700; }
+
+    .sla-card {
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--canvas);
+    }
+    .sla-head {
+      padding: 14px 18px;
+      background: var(--cold-surface);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sla-table { width: 100%; border-collapse: collapse; }
+    .sla-table th, .sla-table td {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 13.5px;
+    }
+    .sla-table tr:last-child th, .sla-table tr:last-child td { border-bottom: 0; }
+    .sla-table th { width: 220px; background: var(--cold-surface); color: var(--ink-muted); font-weight: 600; }
+
+    .kurly-footer { border-top: 1px solid var(--hairline); background: var(--cold-surface); padding: 24px; }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .header-inner { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; }
+      .header-inner nav { order: 3; width: 100%; min-width: 0; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .mission-hero, .hub-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .company-shell, .kurly-footer { padding-left: 16px; padding-right: 16px; }
+      .mission-hero { padding: 20px 16px; }
+      .sla-table th { width: 120px; }
+      .sla-table th, .sla-table td { padding: 10px 12px; font-size: 12.5px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kurly-header">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a href="./pdp-food-gourmet.html" class="kurly-brand">컬리 (Kurly)</a>
+        <span class="dawn-pill">샛별배송 · 냉장 0~5℃</span>
+      </div>
+      <nav aria-label="컬리 (Kurly) 페이지 이동">
+        <ul class="header-nav">
+          <li><a href="./pdp-food-gourmet.html">PDP 홈</a></li>
+          <li><a href="./pdp-food-gourmet-category.html">산지 컬렉션</a></li>
+          <li><a href="./pdp-food-gourmet-detail.html">미식 · 영양 상세</a></li>
+          <li><a href="./pdp-food-gourmet-company.html" aria-current="page">콜드체인 소개</a></li>
+        </ul>
+      </nav>
+      <a href="./pdp-food-gourmet-category.html" class="cta-top">산지 컬렉션 보기</a>
+    </div>
+  </header>
+
+  <main class="company-shell">
+    <section class="mission-hero" aria-label="컬리 풀 콜드체인 및 산지 직거래 미션">
+      <div>
+        <span class="kicker">KURLY FULL COLD-CHAIN &amp; ORIGIN</span>
+        <h1 class="mission-h1">산지의 가장 신선한 순간을 내일 아침 7시 문 앞까지</h1>
+        <p style="color:var(--ink-body);margin-top:12px;">
+          컬리(Kurly)는 수확 직후 산지 예냉부터 김포·평택 풀필먼트 자동화 센터, 냉장 탑차 샛별배송까지 전 구간 0~5℃ 온도를 빈틈없이 관리합니다. (예시 데이터 · Sample dataset)
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+          <a href="./pdp-food-gourmet.html" class="cta-top">대표 한라봉 PDP 보기</a>
+          <a href="./pdp-food-gourmet-detail.html" style="min-height:40px;padding:0 14px;border-radius:4px;border:1px solid var(--hairline-mid);background:var(--canvas);display:inline-flex;align-items:center;font-size:13px;font-weight:700;">원산지 · 영양 기준 ›</a>
+        </div>
+      </div>
+      <figure class="hero-frame">
+        <img src="./img/jeju-seongsan.jpg" alt="제주 서귀포 및 성산 산지 직송 계약 재배 환경" />
+        <figcaption>제주 서귀포 GAP 계약 농가 및 산지 직송 거점 (예시 데이터)</figcaption>
+      </figure>
+    </section>
+
+    <section aria-label="풀 콜드체인 물류 거점 및 테이스팅 랩">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+        <h2 style="font-size:21px;font-weight:700;">산지 예냉 · 풀 콜드체인 허브 · 미식 검수 위원회</h2>
+        <span class="num" style="font-size:12px;color:var(--ink-muted);">0~5℃ · -18℃ · 23:00 CUTOFF</span>
+      </div>
+      <div class="hub-grid">
+        <article class="hub-card">
+          <img src="./img/gen-fresh-grocery-morning.jpg" alt="산지 당일 수확 원물 예냉 및 광센서 선별 센터 (AI 생성 이미지)" loading="lazy" />
+          <div class="hub-body">
+            <span class="hub-tag">ORIGIN SORTING · AI 생성 이미지</span>
+            <h3 class="hub-h3">산지 예냉 &amp; 비파괴 당도 선별</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">수확 직후 4시간 내 필드 히트를 제거하는 예냉 처리를 거쳐 당도·중량 기준을 통과한 원물만 출하합니다. (AI 생성 이미지)</p>
+          </div>
+        </article>
+        <article class="hub-card">
+          <img src="./img/gen-artisan-charcuterie-table.jpg" alt="김포·평택 풀 콜드체인 자동화 물류 허브 및 보냉 포장 (AI 생성 이미지)" loading="lazy" />
+          <div class="hub-body">
+            <span class="hub-tag">COLD-CHAIN HUB · AI 생성 이미지</span>
+            <h3 class="hub-h3">전 구간 0~5℃ 자동화 냉장 허브</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">입고부터 피킹, 물 100% 아이스팩 패킹, 배송 상차까지 상온 노출 없이 신선도를 유지합니다. (AI 생성 이미지)</p>
+          </div>
+        </article>
+        <article class="hub-card">
+          <img src="./img/ths-tasty-dessert.jpg" alt="매주 진행되는 컬리 MD 및 셰프 미식 관능 평가 테이블" loading="lazy" />
+          <div class="hub-body">
+            <span class="hub-tag">TASTING COMMITTEE · QUALITY LAB</span>
+            <h3 class="hub-h3">70항목 미식 관능 &amp; 안전성 검수</h3>
+            <p style="font-size:13.5px;color:var(--ink-muted);">원재료·원산지·영양성분·미생물 기준을 통과한 상품만 매주 상품위원회의 블라인드 테이스팅으로 입점합니다. (예시 데이터)</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sla-card" aria-label="샛별배송 SLA 및 콜드체인 운영 지표">
+      <div class="sla-head">
+        <strong style="font-size:16px;">샛별배송 · 풀 콜드체인 운영 지표 (SLA)</strong>
+        <span class="num" style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="sla-table">
+        <tbody>
+          <tr><th>샛별배송 마감 / 도착</th><td class="num">23시 전 주문 시 익일 아침 07시 전 문 앞 도착 (수도권·충청)</td></tr>
+          <tr><th>정시 배송률 (예시)</th><td class="num">99.4% · 0~5℃ 냉장 / -18℃ 냉동 이중 탑차 관제</td></tr>
+          <tr><th>친환경 보냉 패키지</th><td>물 100% 아이스팩 · 재활용 종이 보냉 파우치 퍼플박스</td></tr>
+          <tr><th>신선 보장 환불 정책</th><td>원물 선도 이상 시 수령 당일 사진 1장 첨부 100% 즉시 적립·환불</td></tr>
+          <tr><th>물류 거점 네트워크</th><td>김포 · 평택 · 송파 · 창원 풀 콜드체인 물류센터</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="kurly-footer">
+    <div class="footer-inner">
+      <span>컬리 (Kurly) Cold-Chain &amp; Origin (`pdp-food-gourmet`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-food-gourmet.html">PDP 홈</a>
+        <a href="./pdp-food-gourmet-category.html">산지 컬렉션</a>
+        <a href="./pdp-food-gourmet-detail.html">미식 · 영양 상세</a>
+        <a href="./pdp-food-gourmet-company.html">콜드체인 소개</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

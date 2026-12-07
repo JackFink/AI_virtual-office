@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #0B1120; --bg-subtle: #131C31; --text-main: #F8FAFC; --text-muted: #A3B3C9;
       --border: #26334D; --amber: #F59E0B; --primary-btn: #B45309; --primary-btn-text: #FFFFFF;
@@ -23,6 +22,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.5; min-height: 100vh; overflow-x: hidden; }
     img { display: block; max-width: 100%; }
+    h1, h2, h3, p { word-break: keep-all; }
     button, a, input { font-family: inherit; font-size: inherit; color: inherit; }
     a { text-decoration: none; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -44,15 +44,20 @@
     html[data-view="mobile"] .web-col { display: none; }
     html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
     html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+    html[data-view="split"] .node-grid { grid-template-columns: 1fr; }
 
     .web-col { display: flex; flex-direction: column; gap: 16px; }
     .panel { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
     .tl-input { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-mono); }
 
     .node-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .node-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .node-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .node-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .node-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .node-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .sk { height: 16px; background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 2px; width: 100%; }
     .mobile-shell { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .m-node { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
 
     @media (max-width: 960px) {
       .topbar { position: relative; }
@@ -61,6 +66,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <header class="topbar">
@@ -121,14 +127,42 @@
         <span>STREAM_INDEX</span>
         <span>6 ONLINE</span>
       </div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
-        <div style="padding:12px;background-color:var(--bg-base);border:1px solid var(--border);border-radius:4px;">
-          <span class="mono" style="font-size:11px;color:var(--up);">ONLINE · 184 μs</span>
-          <strong class="mono" style="display:block;font-size:15px;margin-top:4px;">krx-tick-v4</strong>
-          <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">초저지연 호가·체결 멀티캐스트 스트림</p>
-          <a href="./terminal-lab-detail.html?view=mobile&id=krx-tick-v4" class="tl-btn tl-btn-primary" style="width:100%;margin-top:10px;">스펙 열기</a>
-        </div>
-        <a href="./terminal-lab-company.html?view=mobile" class="tl-btn" style="width:100%;">회사소개 이동</a>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <article class="m-node">
+          <img src="./img/term-datacenter-rack.jpg" alt="코로케이션 광케이블 서버 랙 — krx-tick-v4" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span class="mono" style="font-size:11px;color:var(--up);">ONLINE · 184 μs</span>
+            <strong class="mono" style="font-size:15px;">krx-tick-v4</strong>
+            <p style="font-size:12px;color:var(--text-muted);">초저지연 호가·체결 멀티캐스트 스트림</p>
+            <a href="./terminal-lab-detail.html?view=mobile&id=krx-tick-v4" class="tl-btn tl-btn-primary" style="width:100%;margin-top:4px;">스펙 열기</a>
+          </div>
+        </article>
+        <article class="m-node">
+          <img src="./img/term-hardware-module.jpg" alt="FPGA 시각 동기화 타이밍 모듈 — fpga-ptp-09" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span class="mono" style="font-size:11px;color:var(--up);">PTP SYNC · 19 ns</span>
+            <strong class="mono" style="font-size:15px;">fpga-ptp-09</strong>
+            <p style="font-size:12px;color:var(--text-muted);">루비듐 오실레이터 기반 하드웨어 시각 동기화</p>
+            <a href="./terminal-lab-detail.html?view=mobile&id=fpga-ptp-09" class="tl-btn" style="width:100%;margin-top:4px;">장비 제원 ›</a>
+          </div>
+        </article>
+        <article class="m-node">
+          <img src="./img/term-control-room.jpg" alt="실시간 리스크 관제 센터 — risk-var-rt" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span class="mono" style="font-size:11px;color:var(--amber);">RISK ENGINE · 1.12 ms</span>
+            <strong class="mono" style="font-size:15px;">risk-var-rt</strong>
+            <p style="font-size:12px;color:var(--text-muted);">실시간 포트폴리오 VaR · 한도 차단 엔진</p>
+            <a href="./terminal-lab-detail.html?view=mobile&id=risk-var-rt" class="tl-btn" style="width:100%;margin-top:4px;">엔진 상세 ›</a>
+          </div>
+        </article>
+        <article class="m-node">
+          <img src="./img/gen-developer-workstation-dark.jpg" alt="AI 생성 이미지 — 트레이딩 시스템 개발자 다크 워크스테이션" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span class="mono" style="font-size:11px;color:var(--text-muted);">WORKSTATION · AI 생성 이미지</span>
+            <strong style="font-size:15px;">STRATUM R&amp;D 센터</strong>
+            <a href="./terminal-lab-company.html?view=mobile" class="tl-btn" style="width:100%;margin-top:4px;">회사소개 이동</a>
+          </div>
+        </article>
       </div>
     </aside>
   </main>
@@ -154,12 +188,12 @@
       });
 
       const NODES = [
-        { id: "krx-tick-v4", cat: "market", proto: "UDP MULTICAST", lat: "184 μs", title: "국내 파생·현물 L3 체결 피드", desc: "커널 바이패스 NIC 기반 나노초 타임스탬프 원시 패킷 스트림" },
-        { id: "fpga-ptp-09", cat: "infra", proto: "IEEE 1588v2 PTP", lat: "19 ns", title: "FPGA 그랜드마스터 클럭 동기화", desc: "GPS 루비듐 오실레이터 연동 하드웨어 시각 동기화 피드" },
-        { id: "risk-var-rt", cat: "risk", proto: "gRPC STREAM", lat: "1.12 ms", title: "실시간 포트폴리오 VaR 엔진", desc: "틱 변동성 기반 증거금 및 한도 초과 사전 차단 파이프라인" },
-        { id: "krx-tick-v4", cat: "market", proto: "FIX 5.0 SP2", lat: "310 μs", title: "글로벌 선물 오더북 정규화 피드", desc: "도쿄·싱가포르·프랑크푸르트 거래소 통합 스냅샷 스트림" },
-        { id: "fpga-ptp-09", cat: "infra", proto: "SNMP / eBPF", lat: "420 μs", title: "광케이블 트랜시버 감쇠 텔레메트리", desc: "25GbE SFP28 광신호 수신 감도(dBm) 및 온도 실시간 수집" },
-        { id: "risk-var-rt", cat: "risk", proto: "ARROW FLIGHT", lat: "2.40 ms", title: "백테스트 리플레이 스토리지 노드", desc: "일일 18TB 틱 아카이브 무손실 컬럼형 고속 스트리밍" }
+        { id: "krx-tick-v4", cat: "market", proto: "UDP MULTICAST", lat: "184 μs", title: "국내 파생·현물 L3 체결 피드", desc: "커널 바이패스 NIC 기반 나노초 타임스탬프 원시 패킷 스트림", img: "./img/term-datacenter-rack.jpg", cap: "FIG_01 · 여의도 코로케이션 광케이블 서버 랙" },
+        { id: "fpga-ptp-09", cat: "infra", proto: "IEEE 1588v2 PTP", lat: "19 ns", title: "FPGA 그랜드마스터 클럭 동기화", desc: "GPS 루비듐 오실레이터 연동 하드웨어 시각 동기화 피드", img: "./img/term-hardware-module.jpg", cap: "FIG_02 · 아노다이징 알루미늄 FPGA 타이밍 모듈" },
+        { id: "risk-var-rt", cat: "risk", proto: "gRPC STREAM", lat: "1.12 ms", title: "실시간 포트폴리오 VaR 엔진", desc: "틱 변동성 기반 증거금 및 한도 초과 사전 차단 파이프라인", img: "./img/term-control-room.jpg", cap: "FIG_03 · 24시간 엔지니어링 통합 관제 센터" },
+        { id: "krx-tick-v4", cat: "market", proto: "FIX 5.0 SP2", lat: "310 μs", title: "글로벌 선물 오더북 정규화 피드", desc: "도쿄·싱가포르·프랑크푸르트 거래소 통합 스냅샷 스트림", img: "./img/gen-developer-workstation-dark.jpg", cap: "FIG_04 · 멀티스크린 오더북 워크스테이션 (AI 생성 이미지)" },
+        { id: "fpga-ptp-09", cat: "infra", proto: "SNMP / eBPF", lat: "420 μs", title: "광케이블 트랜시버 감쇠 텔레메트리", desc: "25GbE SFP28 광신호 수신 감도(dBm) 및 온도 실시간 수집", img: "./img/term-datacenter-rack.jpg", cap: "FIG_05 · 25GbE SFP28 광트랜시버 패치 패널" },
+        { id: "risk-var-rt", cat: "risk", proto: "ARROW FLIGHT", lat: "2.40 ms", title: "백테스트 리플레이 스토리지 노드", desc: "일일 18TB 틱 아카이브 무손실 컬럼형 고속 스트리밍", img: "./img/gen-developer-workstation-dark.jpg", cap: "FIG_06 · 고밀도 틱 리플레이 분석 터미널 (AI 생성 이미지)" }
       ];
 
       let curCat = "all", curQ = "", curSt = "ready";
@@ -168,7 +202,7 @@
 
       function render() {
         if (curSt === "loading") {
-          mount.innerHTML = `<div class="node-grid">${[1,2,3].map(() => `<div class="node-card"><div class="sk" style="width:45%"></div><div class="sk" style="height:22px;width:80%"></div><div class="sk"></div></div>`).join("")}</div>`;
+          mount.innerHTML = `<div class="node-grid">${[1,2,3].map(() => `<div class="panel" style="display:flex;flex-direction:column;gap:10px;"><div class="sk" style="height:140px;"></div><div class="sk" style="width:45%"></div><div class="sk" style="height:22px;width:80%"></div><div class="sk"></div></div>`).join("")}</div>`;
           return;
         }
         if (curSt === "error") {
@@ -184,15 +218,19 @@
         }
         mount.innerHTML = `<div class="node-grid">${list.map((n) => `
           <article class="node-card">
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;justify-content:space-between;font-size:12px;" class="mono">
-                <span style="color:var(--amber);">${n.id}</span>
-                <span style="color:var(--up);">P99 ${n.lat}</span>
+            <div>
+              <img src="${n.img}" alt="${n.title} — ${n.cap}" class="node-thumb" loading="lazy" />
+              <div class="node-body">
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">${n.cap}</span>
+                <div style="display:flex;justify-content:space-between;font-size:12px;" class="mono">
+                  <span style="color:var(--amber);">${n.id}</span>
+                  <span style="color:var(--up);">P99 ${n.lat}</span>
+                </div>
+                <h2 style="font-size:17px;font-weight:700;">${n.title}</h2>
+                <p style="font-size:13px;color:var(--text-muted);">${n.desc}</p>
               </div>
-              <h2 style="font-size:17px;font-weight:700;">${n.title}</h2>
-              <p style="font-size:13px;color:var(--text-muted);">${n.desc}</p>
             </div>
-            <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div class="node-foot">
               <span class="mono" style="font-size:11px;color:var(--text-muted);">${n.proto}</span>
               <a href="./terminal-lab-detail.html?id=${n.id}" class="tl-btn tl-btn-primary" style="padding:0 12px;">INSPECT ›</a>
             </div>
@@ -315,6 +353,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

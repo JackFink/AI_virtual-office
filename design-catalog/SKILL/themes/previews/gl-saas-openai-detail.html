@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform &amp; Product Specs — OpenAI</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --surface-soft: #F9F9F9;
+      --ink: #0D0D0D;
+      --body: #2E2E2E;
+      --muted: #5D5D5D;
+      --hairline: #E5E5E5;
+      --primary: #0D0D0D;
+      --on-primary: #FFFFFF;
+      --magenta: #8E3660;
+    }
+    html[data-mode="dark"] {
+      --canvas: #0D0D0D;
+      --surface-soft: #171717;
+      --ink: #F3F4F6;
+      --body: #D4D4D8;
+      --muted: #A3A3A3;
+      --hairline: #2A2A2A;
+      --primary: #F3F4F6;
+      --on-primary: #0D0D0D;
+      --magenta: #E598BA;
+    }
+    :root {
+      --font-sans: "Inter", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.55; min-height: 100vh; overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .oai-nav { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .oai-nav-inner { max-width: 1240px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .oai-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; }
+    .oai-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .oai-link { min-height: 44px; padding: 0 14px; border-radius: 9999px; font-size: 14px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; white-space: nowrap; }
+    .oai-link[aria-current="page"] { color: var(--ink); background: var(--surface-soft); }
+    .btn { min-height: 44px; padding: 0 20px; border-radius: 9999px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hairline); background: var(--canvas); color: var(--ink); white-space: nowrap; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+
+    .oai-main { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; display: flex; flex-direction: column; gap: 44px; }
+    .panel { background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 16px; padding: 28px; }
+    .switcher { display: inline-flex; gap: 4px; padding: 4px; background: var(--canvas); border: 1px solid var(--hairline); border-radius: 9999px; flex-wrap: wrap; }
+    .sw-btn { min-height: 44px; padding: 0 18px; border-radius: 9999px; border: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; }
+    .sw-btn[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+
+    .hero-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; margin-top: 22px; }
+    .hero-fig { border-radius: 12px; overflow: hidden; border: 1px solid var(--hairline); background: var(--canvas); }
+    .hero-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 14px; table-layout: fixed; }
+    .spec-table th, .spec-table td { padding: 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; overflow-wrap: anywhere; }
+    .spec-table th { width: 140px; color: var(--muted); font-weight: 500; }
+
+    .alt-block { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 16px; padding: 28px; }
+    .alt-block.is-rev .alt-media { order: 2; }
+    .alt-media { border-radius: 12px; overflow: hidden; border: 1px solid var(--hairline); background: var(--canvas); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .oai-footer { border-top: 1px solid var(--hairline); background: var(--surface-soft); padding: 36px 24px; }
+    .oai-footer-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .hero-2col, .alt-block { grid-template-columns: minmax(0, 1fr); }
+      .alt-block.is-rev .alt-media { order: 0; }
+      .oai-main { padding: 24px 16px 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="oai-nav">
+    <div class="oai-nav-inner">
+      <a href="./gl-saas-openai.html" class="oai-brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span>OpenAI</span>
+      </a>
+      <nav class="oai-links" aria-label="OpenAI primary navigation">
+        <a href="./gl-saas-openai-category.html" class="oai-link">Research</a>
+        <a href="./gl-saas-openai-detail.html?product=business" class="oai-link" id="navBiz">Business</a>
+        <a href="./gl-saas-openai-detail.html?product=api" class="oai-link" id="navDev" aria-current="page">Developers</a>
+        <a href="./gl-saas-openai-company.html" class="oai-link">Company</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+        <a href="./gl-saas-openai-category.html" class="btn btn-primary">Latest research</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="oai-main">
+    <section class="panel" aria-label="Product and API Switcher">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div class="switcher" role="group" aria-label="Select OpenAI platform surface">
+          <button type="button" class="sw-btn" data-product="chatgpt" aria-pressed="true">ChatGPT</button>
+          <button type="button" class="sw-btn" data-product="sora" aria-pressed="false">Sora</button>
+          <button type="button" class="sw-btn" data-product="api" aria-pressed="false">API</button>
+          <button type="button" class="sw-btn" data-product="business" aria-pressed="false">OpenAI for business</button>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">Sample dataset · 예시 데이터</span>
+      </div>
+
+      <div class="hero-2col">
+        <figure class="hero-fig">
+          <img id="pImg" src="./img/gen-startup-glass-prism.jpg" alt="AI 생성 이미지 — OpenAI frontier optical glass prism" />
+          <figcaption id="pCap" style="padding:10px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--hairline);"></figcaption>
+        </figure>
+        <div>
+          <span id="pBadge" style="font-family:var(--font-mono);font-size:12px;color:var(--magenta);"></span>
+          <h1 id="pTitle" style="font-size:clamp(28px,3.6vw,42px);font-weight:500;letter-spacing:-0.025em;margin-top:6px;"></h1>
+          <p id="pDesc" style="color:var(--body);margin-top:10px;"></p>
+          <table class="spec-table tabular">
+            <tbody>
+              <tr><th scope="row">Surface / Endpoint</th><td id="pEnd" style="font-family:var(--font-mono);"></td></tr>
+              <tr><th scope="row">Context / Resolution</th><td id="pCtx"></td></tr>
+              <tr><th scope="row">Core Workflows</th><td id="pWork"></td></tr>
+              <tr><th scope="row">Enterprise Control</th><td id="pSec"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-block" aria-label="Deep Research and Canvas">
+      <figure class="alt-media">
+        <img src="./img/gen-startup-glass-prism.jpg" alt="AI 생성 이미지 — OpenAI reasoning prism visualization" />
+        <figcaption style="padding:10px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--hairline);">AI 생성 이미지 · Get started with ChatGPT</figcaption>
+      </figure>
+      <div>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--magenta);">01 · GET STARTED WITH CHATGPT</span>
+        <h2 style="font-size:28px;font-weight:500;letter-spacing:-0.02em;margin-top:8px;">Canvas, Voice &amp; Deep Research</h2>
+        <p style="color:var(--muted);margin-top:10px;">Synthesize multi-source briefs with verifiable inline citations and iterate on code or prose side-by-side.</p>
+      </div>
+    </section>
+
+    <section class="alt-block is-rev" aria-label="Developers API">
+      <figure class="alt-media">
+        <img src="./img/gen-developer-workstation-dark.jpg" alt="AI 생성 이미지 — OpenAI Developers dark engineering workstation" />
+        <figcaption style="padding:10px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--hairline);">AI 생성 이미지 · Developers Responses API</figcaption>
+      </figure>
+      <div class="alt-copy">
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--magenta);">02 · DEVELOPERS</span>
+        <h2 style="font-size:28px;font-weight:500;letter-spacing:-0.02em;margin-top:8px;">Deterministic tool calling &amp; evals</h2>
+        <p style="color:var(--muted);margin-top:10px;">Stream structured JSON schemas, chain web search and file retrieval tools, and benchmark prompts directly in the dashboard.</p>
+      </div>
+    </section>
+
+    <section class="alt-block" aria-label="Sora Spatial Continuity">
+      <figure class="alt-media">
+        <img src="./img/soft-modular-3d.jpg" alt="Modular 3D geometry representing Sora storyboard generation" />
+        <figcaption style="padding:10px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--hairline);">03 · Sora Spatial World Simulation</figcaption>
+      </figure>
+      <div>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--magenta);">03 · MULTIMODAL SORA</span>
+        <h2 style="font-size:28px;font-weight:500;letter-spacing:-0.02em;margin-top:8px;">Coherent physics across camera cuts</h2>
+        <p style="color:var(--muted);margin-top:10px;">Timeline remixing, character continuity, and high-resolution frame synthesis for creative production pipelines.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="oai-footer">
+    <div class="oai-footer-inner">
+      <span>OpenAI · ChatGPT, Sora &amp; Developers Platform</span>
+      <span class="tabular">Sample dataset · 예시 데이터 (AI 생성 이미지 포함)</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var DATA = {
+        chatgpt: {
+          badge: 'CHATGPT · CONSUMER & TEAM',
+          title: 'Get started with ChatGPT',
+          desc: 'All-in-one workspace for reasoning, coding Canvas, voice dialogue, and Deep Research reports.',
+          img: './img/gen-startup-glass-prism.jpg',
+          cap: 'AI 생성 이미지 — ChatGPT intelligence prism',
+          end: 'chatgpt.com · Web / Desktop / Mobile',
+          ctx: '128K context · Multimodal vision & voice',
+          work: 'Deep Research, Canvas editing, Data analysis',
+          sec: 'Opt-out data controls & MFA protection'
+        },
+        sora: {
+          badge: 'SORA · VIDEO & STORYBOARD',
+          title: 'Sora Video Synthesis',
+          desc: 'Diffusion-transformer world simulator generating physically grounded scenes from text and reference frames.',
+          img: './img/soft-modular-3d.jpg',
+          cap: 'Sora 3D modular geometry preview',
+          end: 'sora.com · Storyboard & Remix',
+          ctx: 'Up to 1080p · Multi-shot timeline',
+          work: 'Keyframe remix, Loop, Aspect presets',
+          sec: 'C2PA provenance metadata embedded'
+        },
+        api: {
+          badge: 'DEVELOPERS · RESPONSES & REALTIME API',
+          title: 'OpenAI Developers Platform',
+          desc: 'Production endpoints for reasoning, tool calling, embeddings, batch processing, and WebRTC voice.',
+          img: './img/gen-developer-workstation-dark.jpg',
+          cap: 'AI 생성 이미지 — Developers dark workstation',
+          end: 'api.openai.com/v1/responses',
+          ctx: 'Structured JSON · Prompt caching',
+          work: 'Responses API, Evals, Realtime WebRTC',
+          sec: 'Zero data retention & regional residency'
+        },
+        business: {
+          badge: 'ENTERPRISE · OPENAI FOR BUSINESS',
+          title: 'OpenAI for business',
+          desc: 'Dedicated high-throughput intelligence for organizations with SAML SSO, admin analytics, and data isolation.',
+          img: './img/gen-modern-hr-collaboration.jpg',
+          cap: 'AI 생성 이미지 — Enterprise collaboration',
+          end: 'ChatGPT Enterprise & API Org Tiers',
+          ctx: 'Unlimited high-speed reasoning seats',
+          work: 'Custom GPTs, Shared workspaces, Connectors',
+          sec: 'SOC 2 Type II · Zero training on biz data'
+        }
+      };
+
+      var btns = document.querySelectorAll('.sw-btn[data-product]');
+      function selectProd(key) {
+        var d = DATA[key] || DATA.chatgpt;
+        document.getElementById('pBadge').textContent = d.badge;
+        document.getElementById('pTitle').textContent = d.title;
+        document.getElementById('pDesc').textContent = d.desc;
+        document.getElementById('pImg').src = d.img;
+        document.getElementById('pCap').textContent = d.cap;
+        document.getElementById('pEnd').textContent = d.end;
+        document.getElementById('pCtx').textContent = d.ctx;
+        document.getElementById('pWork').textContent = d.work;
+        document.getElementById('pSec').textContent = d.sec;
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-product') === key)); });
+      }
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () { selectProd(b.getAttribute('data-product')); });
+      });
+      var init = (new URLSearchParams(window.location.search).get('product') || 'chatgpt').toLowerCase();
+      selectProd(DATA[init] ? init : 'chatgpt');
+
+      function syncModeLinks() {
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+      }
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

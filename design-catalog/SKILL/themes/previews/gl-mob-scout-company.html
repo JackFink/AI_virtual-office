@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scout Motors — Our Story, Community Hub &amp; Newsroom (gl-mob-scout)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #EDE9E8;
+      --surface-soft: #F0F0F0;
+      --surface: #FFFFFF;
+      --navy: #11232F;
+      --ink: #1C1C1A;
+      --muted: #414F59;
+      --border: #DCDCDC;
+      --terra: #FF5432;
+      --terra-safe: #C73201;
+      --terra-on-sand: #B52D00;
+      --btn-text: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141312;
+      --surface-soft: #1A1917;
+      --surface: #1E1D1B;
+      --navy: #11232F;
+      --ink: #F2EFEA;
+      --muted: #B8B3AA;
+      --border: #34322E;
+      --terra: #FF6E4E;
+      --terra-safe: #FF6E4E;
+      --terra-on-sand: #FF6E4E;
+      --btn-text: #0F172A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Inter", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+    img { display: block; max-width: 100%; }
+    .display { font-family: "Space Grotesk", "Archivo", Pretendard, sans-serif; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    .scout-nav { position: sticky; top: 0; z-index: 40; background: var(--surface-soft); border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .scout-mark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: "Space Grotesk", sans-serif; font-size: 19px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; flex-shrink: 0; }
+    .scout-badge { width: 22px; height: 22px; border-radius: 2px; background: var(--navy); color: #FFFFFF; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+    .nav-menu { display: flex; align-items: center; gap: 4px; list-style: none; flex-wrap: wrap; }
+    .nav-menu a { min-height: 44px; padding: 0 12px; border-radius: 2px; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { background: var(--surface); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-terra { min-height: 44px; padding: 0 18px; border-radius: 2px; background: var(--terra-safe); color: var(--btn-text); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .btn-outline { min-height: 44px; padding: 0 16px; border-radius: 2px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 2px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; border-top: 1px solid var(--border); background: var(--surface-soft); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 2px; background: var(--surface); border: 1px solid var(--border); display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; }
+
+    .mission-band { padding: 36px 0 32px; }
+    .mission-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 24px; align-items: stretch; }
+    .mission-copy { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--terra-on-sand); }
+    .kicker-bar { width: 16px; height: 3px; background: var(--terra); display: inline-block; }
+    .hero-h1 { font-size: clamp(32px, 4.2vw, 48px); font-weight: 800; line-height: 1.06; margin: 12px 0; }
+    .hero-lead { font-size: 15.5px; color: var(--muted); max-width: 50ch; }
+    .mission-media { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+    .mission-media img { width: 100%; height: 100%; min-height: 290px; max-height: 360px; object-fit: cover; }
+    .ai-cap { padding: 10px 16px; font-size: 12px; color: var(--muted); background: var(--surface-soft); border-top: 1px solid var(--border); }
+
+    .spaces-band { padding: 16px 0 40px; }
+    .spaces-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .space-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; min-width: 0; }
+    .space-card img { width: 100%; height: 210px; object-fit: cover; }
+    .space-body { padding: 20px; }
+    .space-body h3 { font-size: 19px; font-weight: 800; margin: 8px 0; }
+    .space-body p { font-size: 13.5px; color: var(--muted); }
+
+    .metrics-band { padding: 12px 0 64px; }
+    .table-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
+    .table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--border); border-radius: 2px; }
+    .sc-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .sc-table th, .sc-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+    .sc-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface-soft); }
+
+    .scout-footer { border-top: 1px solid var(--border); padding: 28px 0 48px; font-size: 13px; color: var(--muted); }
+    .footer-flex { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) {
+      .mission-grid, .spaces-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container, .nav-inner { padding-left: 16px; padding-right: 16px; }
+      .nav-menu, .nav-actions .btn-terra { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .mission-copy, .table-panel { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="scout-nav">
+    <div class="nav-inner">
+      <a href="./gl-mob-scout.html" class="scout-mark" aria-label="Scout Motors">
+        <span class="scout-badge" aria-hidden="true">S</span>
+        <span>SCOUT MOTORS</span>
+      </a>
+      <nav aria-label="Scout Motors Navigation">
+        <ul class="nav-menu">
+          <li><a href="./gl-mob-scout.html">Traveler SUV</a></li>
+          <li><a href="./gl-mob-scout-category.html">Terra Truck &amp; Supply</a></li>
+          <li><a href="./gl-mob-scout-detail.html?item=traveler-harvester">Harvester Specs</a></li>
+          <li><a href="./gl-mob-scout-company.html" aria-current="page">Our story · Newsroom</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="./gl-mob-scout-category.html" class="btn-terra">Explore Lineup</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-mob-scout.html">Traveler SUV</a>
+        <a href="./gl-mob-scout-category.html">Terra Truck &amp; Supply</a>
+        <a href="./gl-mob-scout-detail.html?item=traveler-harvester">Harvester Specs</a>
+        <a href="./gl-mob-scout-company.html">Our story · Newsroom</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="mission-band">
+      <div class="container mission-grid">
+        <div class="mission-copy">
+          <div>
+            <span class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Our story · Community hub · Newsroom</span></span>
+            <h1 class="hero-h1 display">Scouts always come back. An off-road icon reborn.</h1>
+            <p class="hero-lead">
+              1961년 오리지널 Scout의 거친 유틸리티 정신을 바탕으로 사우스캐롤라이나 블라이스우드(Blythewood) 생산 센터에서 차세대 Traveler SUV와 Terra Truck을 설계합니다.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="./gl-mob-scout-category.html" class="btn-terra">Traveler &amp; Terra</a>
+            <a href="./gl-mob-scout-detail.html?item=traveler-harvester" class="btn-outline">Harvester Specs →</a>
+          </div>
+        </div>
+        <figure class="mission-media" style="margin:0;">
+          <img src="./img/gen-scout-offroad-terra.jpg" alt="AI 생성 이미지 — 협곡 오프로드 트레일 테스트 중인 Scout Motors 차세대 모델" />
+          <figcaption class="ai-cap">AI 생성 이미지 · Scout Motors Heritage Off-Road Testing · Sample dataset</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="spaces-band" aria-label="Scout Engineering and Manufacturing Centers">
+      <div class="container">
+        <span class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Production &amp; Engineering · Sample dataset / 예시 데이터</span></span>
+        <h2 class="display" style="font-size:26px;font-weight:800;margin-top:8px;">Blythewood Production &amp; Off-Road R&amp;D</h2>
+
+        <div class="spaces-grid">
+          <article class="space-card">
+            <img src="./img/gen-ev-chassis-battery.jpg" alt="AI 생성 이미지 — 사우스캐롤라이나 생산 거점용 보디오프레임 섀시" />
+            <div class="ai-cap">AI 생성 이미지 · Blythewood, South Carolina</div>
+            <div class="space-body">
+              <span class="kicker">01 · PRODUCTION CENTER</span>
+              <h3>South Carolina Assembly Campus</h3>
+              <p>사우스캐롤라이나 블라이스우드에 구축되는 전용 생산 캠퍼스에서 보디오프레임 SUV와 픽업을 양산합니다 (AI 생성 이미지).</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/ev-studio-profile.jpg" alt="클린 헤리티지 비율과 유틸리티 콕핏 스튜디오 연구" />
+            <div class="space-body">
+              <span class="kicker">02 · DESIGN &amp; COCKPIT</span>
+              <h3>Tactile Cockpit Lab</h3>
+              <p>기계식 로커 스위치, 아날로그 공조 다이얼, 선택형 프론트 벤치 시트 등 내구성과 직관성을 중심으로 설계합니다.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/gen-scout-offroad-terra.jpg" alt="AI 생성 이미지 — 35인치 타이어 및 솔리드 액슬 내구 테스트" />
+            <div class="ai-cap">AI 생성 이미지 · Trail &amp; Harvester Validation</div>
+            <div class="space-body">
+              <span class="kicker">03 · COMMUNITY HUB</span>
+              <h3>Harvester &amp; Trail Validation</h3>
+              <p>충전소 없는 오지에서도 800+ km 주행이 가능한 Harvester 레인지 익스텐더와 35인치 타이어 내구 검증을 수행합니다 (AI 생성 이미지).</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-band" aria-label="Scout Motors Heritage Milestones">
+      <div class="container">
+        <div class="table-panel">
+          <span class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Newsroom &amp; Heritage Timeline · Sample dataset</span></span>
+          <h2 class="display" style="font-size:24px;font-weight:800;margin-top:8px;">Scout Motors Milestones</h2>
+          <div class="table-wrap">
+            <table class="sc-table mono">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Milestone</th>
+                  <th>Engineering Highlight</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1961</strong></td>
+                  <td>Original Scout 80 Heritage</td>
+                  <td>Iconic American utility 4x4 spirit established</td>
+                </tr>
+                <tr>
+                  <td><strong>2024</strong></td>
+                  <td>Traveler SUV &amp; Terra Truck Reveal</td>
+                  <td>Body-on-frame EV &amp; Harvester Range Extender announced</td>
+                </tr>
+                <tr>
+                  <td><strong>2025</strong></td>
+                  <td>Blythewood Production Center</td>
+                  <td>Dedicated South Carolina manufacturing campus buildout</td>
+                </tr>
+                <tr>
+                  <td><strong>2027</strong></td>
+                  <td>Target Production Launch</td>
+                  <td>Under $60k entry · 35" tires · Physical toggle cockpit</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="scout-footer">
+    <div class="container footer-flex">
+      <span><strong>SCOUT MOTORS</strong> — Our story &amp; Newsroom (`gl-mob-scout` · Sample dataset)</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-weight:700;color:var(--ink);">
+        <a href="./gl-mob-scout.html">Traveler SUV</a>
+        <a href="./gl-mob-scout-category.html">Terra Truck &amp; Supply</a>
+        <a href="./gl-mob-scout-detail.html?item=traveler-harvester">Harvester Specs</a>
+        <a href="./gl-mob-scout-company.html">Our story · Newsroom</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

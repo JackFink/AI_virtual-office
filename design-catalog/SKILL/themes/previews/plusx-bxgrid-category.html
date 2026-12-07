@@ -1,261 +1,315 @@
 <!DOCTYPE html>
-<html lang="ko" data-mode="light" data-view="web">
+<html lang="ko" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>챕터·케이스 목록 — SYS + X (plusx-bxgrid)</title>
+  <title>BX Archive — 플러스엑스 (Plus X)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root, html[data-mode="light"] {
-      --bg-base: #FFFFFF;
-      --bg-subtle: #F7F7F7;
-      --bg-card: #EDEDED;
-      --text-main: #0A0A0A;
-      --text-muted: #525252;
-      --border: #D4D4D4;
-      --primary: #0A0A0A;
-      --primary-text: #FFFFFF;
-      --danger: #B91C1C;
+      --canvas: #FFFFFF; --subtle: #F5F5F5; --obsidian: #121212;
+      --ink: #121212; --body: #5D5D5D; --muted: #898989;
+      --hairline: #D1D1D1; --hairline-mid: #BDBDBD;
+      --crimson: #DB1010; --focus: #007AFF;
     }
     html[data-mode="dark"] {
-      --bg-base: #0A0A0A;
-      --bg-subtle: #161616;
-      --bg-card: #222222;
-      --text-main: #FAFAFA;
-      --text-muted: #A3A3A3;
-      --border: #2E2E2E;
-      --primary: #FAFAFA;
-      --primary-text: #0A0A0A;
-      --danger: #F87171;
+      --canvas: #121212; --subtle: #1B1B1B; --obsidian: #0A0A0A;
+      --ink: #FFFFFF; --body: #C4C4C4; --muted: #898989;
+      --hairline: #2E2E2E; --hairline-mid: #444444;
+      --crimson: #FF3B3B; --focus: #3898FF;
     }
-    :root { --font-display: "Inter", "Pretendard", sans-serif; --font-mono: "JetBrains Mono", monospace; --font-body: "Pretendard", sans-serif; }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    html, body {
+      background: var(--canvas); color: var(--ink);
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
     img { display: block; max-width: 100%; }
-    h1, h2, h3, p { word-break: keep-all; }
-    button, a, input { font-family: inherit; font-size: inherit; color: inherit; text-decoration: none; }
-    .mono { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    h1, h2, h3, p, span { word-break: keep-all; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
 
-    .topbar { position: relative; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
-    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .logo { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .pxx-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .pxx-header-inner {
+      max-width: 1380px; margin: 0 auto; padding: 8px 24px; min-height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .pxx-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; min-height: 44px; white-space: nowrap; }
+    .crimson-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--crimson); display: inline-block; }
+    .pxx-nav { display: flex; align-items: center; gap: 0; border: 1px solid var(--hairline); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .pxx-nav::-webkit-scrollbar { display: none; }
+    .pxx-nav-link {
+      min-height: 44px; padding: 0 16px; border-right: 1px solid var(--hairline);
+      display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--body); white-space: nowrap;
+    }
+    .pxx-nav-link:last-child { border-right: 0; }
+    .pxx-nav-link[aria-current="page"] { background: var(--ink); color: var(--canvas); }
+    .pill-badge {
+      padding: 4px 12px; border-radius: 9999px; border: 1px solid var(--hairline-mid);
+      font-size: 11px; font-weight: 700; color: var(--body); white-space: nowrap;
+    }
 
-    .grp { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 0; border: 1px solid var(--border); background: var(--bg-subtle); }
-    .pill { min-height: 44px; padding: 0 12px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
-    .pill:last-child { border-right: none; }
-    .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-text); }
-    .btn { min-height: 44px; padding: 0 18px; border-radius: 0; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
-    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .pxx-main { max-width: 1380px; margin: 0 auto; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 24px; }
+    .swiss-frame { border: 1px solid var(--hairline); background: var(--canvas); }
+    .filter-panel { padding: 26px; border-bottom: 1px solid var(--hairline); }
+    .swiss-inp {
+      width: 100%; min-height: 46px; padding: 0 16px; border: 1px solid var(--hairline-mid);
+      background: var(--subtle); color: var(--ink); margin-top: 14px;
+    }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .pill-filter {
+      min-height: 44px; padding: 0 18px; border-radius: 9999px;
+      border: 1px solid var(--hairline-mid); background: transparent; color: var(--body);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .pill-filter[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
 
-    .stage-wrap { max-width: 1400px; margin: 0 auto; padding: 28px 24px 68px; }
-    html[data-view="web"] .mobile-shell { display: none; }
-    html[data-view="mobile"] .web-col { display: none; }
-    html[data-view="mobile"] .stage-wrap { max-width: 430px; padding: 16px 16px 48px; }
-    html[data-view="split"] .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
-    html[data-view="split"] .hero-2col, html[data-view="split"] .grid-3col { grid-template-columns: 1fr; }
+    .archive-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .case-cell {
+      border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+      display: flex; flex-direction: column; background: var(--canvas);
+    }
+    .case-cell:nth-child(3n) { border-right: 0; }
+    .case-media { position: relative; aspect-ratio: 16 / 10; background: var(--subtle); overflow: hidden; border-bottom: 1px solid var(--hairline); }
+    .case-media img { width: 100%; height: 100%; object-fit: cover; }
+    .case-coord {
+      position: absolute; top: 10px; left: 10px; padding: 3px 10px; border-radius: 9999px;
+      background: #121212; color: #FFFFFF; font-size: 11px; font-weight: 600;
+    }
+    .case-body { padding: 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .case-title { font-size: 19px; font-weight: 800; line-height: 1.3; }
+    .case-desc { font-size: 14px; color: var(--body); flex: 1; }
+    .case-foot {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .case-cta {
+      min-height: 44px; padding: 0 16px; border: 1px solid var(--ink);
+      background: var(--ink); color: var(--canvas); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center;
+    }
 
-    .web-col { display: flex; flex-direction: column; gap: 24px; }
-    .bx-frame { border: 1px solid var(--border); background: var(--bg-base); }
-    .hero-2col { display: grid; grid-template-columns: 1fr 1.1fr; }
-    .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .grid-cell { padding: 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .axis-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-muted); }
-    .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
-    .corp-table th { width: 170px; background: var(--bg-subtle); color: var(--text-muted); }
-    .inp { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--border); background: var(--bg-base); color: var(--text-main); }
-    .sk { height: 18px; background: var(--bg-card); width: 100%; }
-    .mobile-shell { background: var(--bg-base); border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; }
+    .pxx-footer { border-top: 1px solid var(--hairline); background: var(--subtle); padding: 24px; font-size: 12px; color: var(--body); }
+    .pxx-footer-inner { max-width: 1380px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
     @media (max-width: 960px) {
-      .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
-      .grid-cell { border-right: none; }
+      .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .case-cell:nth-child(3n) { border-right: 1px solid var(--hairline); }
+      .case-cell:nth-child(2n) { border-right: 0; }
+    }
+    @media (max-width: 640px) {
+      .pxx-header-inner, .pxx-main { padding-left: 16px; padding-right: 16px; }
+      .archive-grid { grid-template-columns: 1fr; }
+      .case-cell { border-right: 0 !important; }
     }
   </style>
-  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <a href="./plusx-bxgrid.html" class="logo">SYS + X</a>
-        <nav class="grp" aria-label="모듈러 BX 그리드 화면 이동">
-          <a href="./plusx-bxgrid.html" class="pill">BX 아카이브</a>
-          <a href="./plusx-bxgrid-category.html" class="pill" aria-current="page">챕터·케이스 목록</a>
-          <a href="./plusx-bxgrid-detail.html?id=ch01" class="pill">방법론 상세</a>
-          <a href="./plusx-bxgrid-company.html" class="pill">에이전시 소개</a>
-        </nav>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div class="grp" role="group" aria-label="화면 보기 모드 전환">
-          <button type="button" class="pill" data-view-target="web" aria-pressed="true">웹 보기</button>
-          <button type="button" class="pill" data-view-target="mobile" aria-pressed="false">모바일 보기</button>
-          <button type="button" class="pill" data-view-target="split" aria-pressed="false">분할 보기</button>
-        </div>
-        <button type="button" class="btn" id="modeToggleBtn">다크 모드</button>
-        <a href="../../../index.html" id="dashBackBtn" class="btn" aria-label="통합 대시보드로 돌아가기">← 대시보드</a>
-      </div>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="pxx-header">
+    <div class="pxx-header-inner">
+      <a href="./plusx-bxgrid.html" class="pxx-brand">
+        <span class="crimson-dot" aria-hidden="true"></span>
+        <span>플러스엑스 (Plus X)</span>
+      </a>
+      <nav class="pxx-nav" aria-label="플러스엑스 BX 그리드 내비게이션">
+        <a href="./plusx-bxgrid.html" class="pxx-nav-link">Overview</a>
+        <a href="./plusx-bxgrid-category.html" class="pxx-nav-link" aria-current="page">BX Archive</a>
+        <a href="./plusx-bxgrid-detail.html" class="pxx-nav-link">Case Detail</a>
+        <a href="./plusx-bxgrid-company.html" class="pxx-nav-link">About Plus X</a>
+      </nav>
+      <span class="pill-badge">예시 데이터 · 06 BX PROJECTS</span>
     </div>
   </header>
-  <main class="stage-wrap">
-    <div class="web-col">
-      <section class="bx-frame" style="padding:24px;display:flex;flex-direction:column;gap:12px;">
-        <h1 style="font-family:var(--font-display);font-size:28px;">CASE CHAPTER INDEX</h1>
-        <input id="qInp" type="search" class="inp" placeholder="챕터 또는 케이스 검색" aria-label="케이스 검색" />
-        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div class="grp">
-            <button type="button" class="pill f-btn" data-c="all" aria-pressed="true">전체</button>
-            <button type="button" class="pill f-btn" data-c="bx" aria-pressed="false">BX 시스템</button>
-            <button type="button" class="pill f-btn" data-c="space" aria-pressed="false">공간·아카이브</button>
+
+  <main class="pxx-main">
+    <section class="swiss-frame" aria-label="플러스엑스 프로젝트 아카이브">
+      <div class="filter-panel">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span class="mono" style="font-size:12px;color:var(--crimson);font-weight:600;">+ BX ARCHIVE · CASE INDEX</span>
+            <h1 style="font-size:30px;font-weight:800;margin-top:4px;">브랜드 경험 · 디자인 시스템 아카이브</h1>
           </div>
-          <div class="grp">
-            <button type="button" class="pill st-btn" data-s="ready" aria-pressed="true">정상</button>
-            <button type="button" class="pill st-btn" data-s="loading" aria-pressed="false">스켈레톤</button>
-            <button type="button" class="pill st-btn" data-s="empty" aria-pressed="false">빈 결과</button>
-            <button type="button" class="pill st-btn" data-s="error" aria-pressed="false">오류</button>
-          </div>
+          <span class="mono" id="archiveCount" style="font-size:12px;color:var(--body);">06 CASES · 예시 데이터</span>
         </div>
-      </section>
-      <section id="mount" aria-live="polite"></section>
-    </div>
-    <aside class="mobile-shell">
-      <div class="mono" style="padding:12px 16px;background:var(--primary);color:var(--primary-text);font-weight:700;">CHAPTER LIST</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <a href="./plusx-bxgrid-detail.html?id=ch01" class="btn btn-primary" style="width:100%;">CH.01 BX 원칙 ›</a>
-        <a href="./plusx-bxgrid-company.html" class="btn" style="width:100%;">에이전시 소개 ›</a>
+        <input type="search" id="archiveSearch" class="swiss-inp" placeholder="프로젝트·클라이언트 검색 (예: Share X, 29CM, 플래그십, 디자인 시스템)" aria-label="BX 아카이브 검색" />
+        <div class="pill-row" role="group" aria-label="디시플린 필터">
+          <button type="button" class="pill-filter" data-cat="all" aria-pressed="true">ALL (06)</button>
+          <button type="button" class="pill-filter" data-cat="bx" aria-pressed="false">BX STRATEGY</button>
+          <button type="button" class="pill-filter" data-cat="system" aria-pressed="false">DESIGN SYSTEM</button>
+          <button type="button" class="pill-filter" data-cat="space" aria-pressed="false">RETAIL &amp; SPACE</button>
+        </div>
       </div>
-    </aside>
+
+      <div class="archive-grid" id="archiveGrid" aria-live="polite"></div>
+    </section>
   </main>
+
+  <footer class="pxx-footer">
+    <div class="pxx-footer-inner">
+      <span>플러스엑스 (Plus X) · BX Case Archive · 예시 데이터</span>
+      <span class="mono">0px Orthogonal Grid · 9999px Filter Tags</span>
+    </div>
+  </footer>
+
   <script>
     (function () {
       const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const vBtns = document.querySelectorAll("[data-view-target]");
-      function setView(v) {
-        const mode = ["web", "mobile", "split"].includes(v) ? v : "web";
-        root.setAttribute("data-view", mode);
-        vBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewTarget === mode)));
-      }
-      if (params.get("view")) setView(params.get("view"));
-      vBtns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.viewTarget)));
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') root.setAttribute('data-mode', qMode);
 
-      const modeBtn = document.getElementById("modeToggleBtn");
-      modeBtn.addEventListener("click", () => {
-        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
-        root.setAttribute("data-mode", next);
-        modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
-      });
-      const ITEMS = [
-        { id: "ch01", c: "bx", tag: "CH.01", title: "브랜드 경험(BX) 통합 디자인 시스템", desc: "타이포·색채·컴포넌트를 하나의 좌표 체계로 정립한 가이드라인" },
-        { id: "ch02", c: "bx", tag: "CH.02", title: "무채색 모듈러 UI 키트", desc: "과잉 장식을 배제하고 데이터 가독성을 극대화한 인터페이스 규칙" },
-        { id: "ch03", c: "space", tag: "CH.03", title: "디지털 전시 아카이브 홀", desc: "웹 스크롤 내러티브와 오프라인 전시장 사이니지 연결 구조" }
-      ];
-      let curC = "all", curQ = "", curS = "ready";
-      const m = document.getElementById("mount");
-      function render() {
-        if (curS === "loading") { m.innerHTML = `<div class="bx-frame grid-3col">${[1,2,3].map(() => `<div class="grid-cell"><div class="sk" style="margin-bottom:8px;"></div><div class="sk"></div></div>`).join("")}</div>`; return; }
-        if (curS === "error") { m.innerHTML = `<div class="bx-frame" style="padding:24px;"><strong style="color:var(--danger);">아카이브 인덱스 로드 실패</strong><div style="margin-top:10px;"><button type="button" class="btn" id="rBtn">다시 시도</button></div></div>`; document.getElementById("rBtn").onclick = () => { curS = "ready"; render(); }; return; }
-        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ)));
-        if (!list.length) { m.innerHTML = `<div class="bx-frame" style="padding:24px;"><strong>일치하는 챕터가 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; render(); }; return; }
-        m.innerHTML = `<div class="bx-frame grid-3col">${list.map((x) => `<article class="grid-cell" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;"><div><span class="mono" style="color:var(--text-muted);">${x.tag}</span><h2 style="font-size:18px;margin-top:4px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./plusx-bxgrid-detail.html?id=${x.id}" class="btn btn-primary">상세 열기 ›</a></article>`).join("")}</div>`;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
       }
-      document.querySelectorAll(".f-btn").forEach((b) => b.onclick = () => { curC = b.dataset.c; curS = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
-      document.querySelectorAll(".st-btn").forEach((b) => b.onclick = () => { curS = b.dataset.s; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
-      document.getElementById("qInp").oninput = (e) => { curQ = e.target.value.trim().toLowerCase(); curS = "ready"; render(); };
+
+      const cases = [
+        {
+          id: 'sharex',
+          cat: 'system',
+          coord: '01 · DESIGN SYSTEM',
+          title: 'Plus X Share X — 디자인 시스템 아카이브',
+          desc: '실무 BX·UX 노하우와 모듈러 그리드 규칙을 체계화해 공개한 디자인 방법론 및 교육 아카이브 플랫폼입니다.',
+          award: 'Awwwards SOTD',
+          img: './img/bench-plusx-hall.jpg',
+          alt: '플러스엑스 Share X 전시 홀과 모노크롬 그리드'
+        },
+        {
+          id: 'editorial-bx',
+          cat: 'bx',
+          coord: '02 · BX STRATEGY',
+          title: '글로벌 엔터테인먼트 · 모듈러 아이덴티티',
+          desc: '아티스트와 팬덤 경험을 관통하는 그래픽 모듈, 패키지, 아카이브 북 시스템을 구축했습니다.',
+          award: 'Red Dot Best',
+          img: './img/ed-cover-architecture.jpg',
+          alt: '에디토리얼 아키텍처와 타이포그래피 북 아카이브'
+        },
+        {
+          id: 'retail-popup',
+          cat: 'space',
+          coord: '03 · RETAIL SPACE',
+          title: '성수 플래그십 · 팝업 공간 경험 BX',
+          desc: '온·오프라인을 잇는 사이니지와 전시 조형물을 직교 그리드 문법으로 통합 설계했습니다.',
+          award: 'iF Design Gold',
+          img: './img/ths-popup-gallery.jpg',
+          alt: '리테일 브랜드 경험 팝업 갤러리 공간'
+        },
+        {
+          id: 'token-lib',
+          cat: 'system',
+          coord: '04 · COMPONENT GRID',
+          title: '글로벌 플랫폼 통합 컴포넌트 라이브러리',
+          desc: '멀티 디바이스 환경에서 1px 보더와 컬러 토큰을 자동 동기화하는 엔터프라이즈 UI 프레임워크입니다.',
+          award: 'GDWEB #1',
+          img: './img/gen-chrome-modular-joinery.jpg',
+          alt: 'AI 생성 이미지 — 정밀한 금속 모듈러 조이너리와 그리드 조형물'
+        },
+        {
+          id: 'brand-hq',
+          cat: 'space',
+          coord: '05 · BRAND HQ',
+          title: '크리에이티브 파트너 스튜디오 공간 리브랜딩',
+          desc: '업무 공간과 아카이브 쇼룸을 하나의 무채색 갤러리 경험으로 재편한 스튜디오 아이덴티티입니다.',
+          award: 'Red Dot Winner',
+          img: './img/unixshop-brand-hq.jpg',
+          alt: '플러스엑스 파트너스 스튜디오 HQ 인테리어'
+        },
+        {
+          id: 'package-bx',
+          cat: 'bx',
+          coord: '06 · IDENTITY KIT',
+          title: '라이프스타일 브랜드 패키지 & 가이드라인',
+          desc: '제품 언박싱 동선과 그래픽 레이아웃을 0px 모듈 규격으로 정렬한 BX 토탈 가이드입니다.',
+          award: 'iF Design Award',
+          img: './img/style-library.jpg',
+          alt: '라이프스타일 브랜드 패키지 및 BX 컬러 라이브러리'
+        }
+      ];
+
+      let curCat = 'all';
+      let q = '';
+      const grid = document.getElementById('archiveGrid');
+      const countEl = document.getElementById('archiveCount');
+
+      function render() {
+        const list = cases.filter((c) => {
+          const okC = curCat === 'all' || c.cat === curCat;
+          const okQ = !q || (c.title + c.desc + c.coord + c.award).toLowerCase().includes(q);
+          return okC && okQ;
+        });
+
+        countEl.textContent = `${String(list.length).padStart(2, '0')} CASES · 예시 데이터`;
+
+        if (!list.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;padding:40px 24px;text-align:center;">
+            <strong style="font-size:18px;">일치하는 BX 프로젝트가 없습니다</strong>
+            <p style="color:var(--body);margin-top:6px;">다른 키워드나 필터 태그를 선택하세요.</p>
+          </div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map((c) => `
+          <article class="case-cell">
+            <div class="case-media">
+              <img src="${c.img}" alt="${c.alt}" loading="lazy" />
+              <span class="case-coord mono">${c.coord}</span>
+            </div>
+            <div class="case-body">
+              <h2 class="case-title">${c.title}</h2>
+              <p class="case-desc">${c.desc}</p>
+              <div class="case-foot">
+                <span class="pill-badge mono">${c.award}</span>
+                <a href="./plusx-bxgrid-detail.html?case=${c.id}" class="case-cta">CASE DETAIL →</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('.pill-filter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('.pill-filter').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      document.getElementById('archiveSearch').addEventListener('input', (e) => {
+        q = (e.target.value || '').trim().toLowerCase();
+        render();
+      });
+
       render();
     })();
   </script>
-  <script id="viewPersistScript">
-    (function () {
-      const root = document.documentElement;
-      const VALID_VIEWS = ["web", "mobile", "split"];
-      const VALID_MODES = ["light", "dark"];
-      const MODE_ATTR = "data-mode";
-      const modeBtn = document.getElementById("modeToggleBtn");
-
-      function syncModeButtonLabel(mode) {
-        if (!modeBtn) return;
-        modeBtn.textContent = mode === "dark" ? "라이트 모드" : "다크 모드";
-      }
-
-      const initParams = new URLSearchParams(window.location.search);
-      const qMode = initParams.get("mode");
-      if (VALID_MODES.includes(qMode)) {
-        root.setAttribute(MODE_ATTR, qMode);
-        syncModeButtonLabel(qMode);
-      }
-
-      function currentView() {
-        const v = root.getAttribute("data-view");
-        return VALID_VIEWS.includes(v) ? v : "web";
-      }
-
-      function currentMode() {
-        const m = root.getAttribute(MODE_ATTR);
-        return VALID_MODES.includes(m) ? m : "light";
-      }
-
-      function rewriteHref(rawHref, viewMode, colorMode) {
-        if (!rawHref || /^(https?:|mailto:|tel:|javascript:|data:|#)/i.test(rawHref)) return rawHref;
-        const hashIdx = rawHref.indexOf("#");
-        const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
-        const noHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
-        const qIdx = noHash.indexOf("?");
-        const basePath = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
-        if (!/\.html$/i.test(basePath) || /(^|\/)index\.html$/i.test(basePath)) return rawHref;
-        const sp = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
-        sp.set("view", viewMode);
-        sp.set("mode", colorMode);
-        const qs = sp.toString();
-        return basePath + (qs ? "?" + qs : "") + hash;
-      }
-
-      function syncAllLinks() {
-        const vMode = currentView();
-        const cMode = currentMode();
-        document.querySelectorAll("a[href]").forEach((a) => {
-          const prev = a.getAttribute("href");
-          const next = rewriteHref(prev, vMode, cMode);
-          if (next !== prev) a.setAttribute("href", next);
-        });
-        try {
-          const url = new URL(window.location.href);
-          if (url.searchParams.get("view") !== vMode || url.searchParams.get("mode") !== cMode) {
-            url.searchParams.set("view", vMode);
-            url.searchParams.set("mode", cMode);
-            window.history.replaceState(null, "", url.toString());
-          }
-        } catch (_) {}
-      }
-
-      syncAllLinks();
-
-      const obs = new MutationObserver((list) => {
-        for (const m of list) {
-          if (m.type === "attributes" && (m.attributeName === "data-view" || m.attributeName === "data-mode")) {
-            syncAllLinks();
-            break;
-          }
-        }
-      });
-      obs.observe(root, { attributes: true, attributeFilter: ["data-view", "data-mode"] });
-
-      function ensureAnchorState(e) {
-        const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a) return;
-        const prev = a.getAttribute("href");
-        const next = rewriteHref(prev, currentView(), currentMode());
-        if (next !== prev) a.setAttribute("href", next);
-      }
-
-      document.addEventListener("pointerdown", ensureAnchorState, true);
-      document.addEventListener("focusin", ensureAnchorState, true);
-      document.addEventListener("click", ensureAnchorState, true);
-    })();
-  </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

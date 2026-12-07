@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모든 결제 서비스 — 토스페이먼츠</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-card: #F2F4F6;
+      --bg-elevated: #FFFFFF;
+      --ink-main: #17171C;
+      --ink-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #1B64DA;
+      --primary-on: #FFFFFF;
+      --toss-blue: #3182F6;
+      --blue-soft: #F2F8FF;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #101013;
+      --bg-card: #17171C;
+      --bg-elevated: #202028;
+      --ink-main: #F9FAFB;
+      --ink-muted: #B3B8C2;
+      --border: #2A2D36;
+      --primary: #60A5FA;
+      --primary-on: #0F172A;
+      --toss-blue: #60A5FA;
+      --blue-soft: rgba(49, 130, 246, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Toss Product Sans", "Pretendard", "Noto Sans KR", -apple-system, sans-serif;
+      font-size: 15px; line-height: 1.58; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .tp-nav { position: sticky; top: 0; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .tp-nav-inner { max-width: 1200px; margin: 0 auto; min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .tp-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .tp-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--toss-blue); }
+    .tp-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .tp-links::-webkit-scrollbar { display: none; }
+    .tp-links a { min-height: 44px; padding: 0 14px; border-radius: 100px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+    .tp-links a:hover { background: var(--bg-card); color: var(--ink-main); }
+    .tp-links a[aria-current="page"] { background: var(--blue-soft); color: var(--primary); font-weight: 700; }
+    .tp-badge { padding: 6px 12px; border-radius: 100px; background: var(--blue-soft); color: var(--primary); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .tp-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 22px; }
+    .filter-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+    .tp-search { width: 100%; min-height: 48px; padding: 0 18px; border-radius: 100px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--ink-main); font-size: 15px; outline: none; }
+    .tp-search:focus { border-color: var(--primary); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-pill { min-height: 44px; padding: 0 18px; border-radius: 100px; border: 1px solid var(--border); background: var(--bg-elevated); font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+    .f-pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    .sol-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .sol-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .sol-cover { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); overflow: hidden; }
+    .sol-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .sol-tag { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 100px; background: #17171C; color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .ai-badge { position: absolute; bottom: 8px; right: 8px; padding: 4px 9px; border-radius: 6px; background: rgba(16, 16, 19, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .sol-body { padding: 20px; background: var(--bg-elevated); display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .sol-kpi { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .sol-foot { padding-top: 12px; margin-top: auto; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .pill-primary { min-height: 44px; padding: 0 18px; border-radius: 100px; background: var(--primary); color: var(--primary-on); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; }
+
+    .tp-footer { background: var(--bg-base); border-top: 1px solid var(--border); padding: 30px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .tp-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .tp-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .tp-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 960px) { .sol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .container, .tp-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .filter-card { padding: 20px; }
+      .sol-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="tp-nav">
+    <div class="tp-nav-inner">
+      <a href="./st-land-tosspayments.html" class="tp-brand">
+        <span class="tp-dot" aria-hidden="true"></span>
+        <span>토스페이먼츠</span>
+      </a>
+      <nav class="tp-links" aria-label="토스페이먼츠 주요 메뉴">
+        <a href="./st-land-tosspayments.html">홈 · 퀵오픈</a>
+        <a href="./st-land-tosspayments-category.html" aria-current="page">모든 결제 서비스</a>
+        <a href="./st-land-tosspayments-detail.html?svc=widget">결제위젯 · 이용요금</a>
+        <a href="./st-land-tosspayments-company.html">이용문의 · 보안</a>
+      </nav>
+      <span class="tp-badge">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container tp-main">
+    <section class="filter-card" aria-label="결제 서비스 필터">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div>
+          <span class="tp-badge">ALL PAYMENT SERVICES</span>
+          <h1 style="font-size:clamp(24px,3vw,32px);font-weight:800;margin-top:8px;">결제위젯 · 브랜드페이 · 퀵오픈 정산</h1>
+        </div>
+        <span class="tabular" id="countLabel" style="font-size:13px;font-weight:700;color:var(--ink-muted);">6 ITEMS (예시)</span>
+      </div>
+
+      <input type="search" id="searchInput" class="tp-search" placeholder="예: 결제위젯, 브랜드페이, 퀵오픈, 정기결제, SDK, 이용요금" aria-label="결제 서비스 검색" />
+
+      <div class="pill-row" role="group" aria-label="결제 서비스 카테고리">
+        <button type="button" class="f-pill" data-cat="all" aria-pressed="true">전체 (6)</button>
+        <button type="button" class="f-pill" data-cat="widget" aria-pressed="false">결제위젯·브랜드페이</button>
+        <button type="button" class="f-pill" data-cat="settle" aria-pressed="false">퀵오픈·정산</button>
+        <button type="button" class="f-pill" data-cat="sdk" aria-pressed="false">개발자 SDK·API</button>
+      </div>
+    </section>
+
+    <section class="sol-grid" id="solGrid" aria-label="결제 서비스 목록"></section>
+  </main>
+
+  <footer class="tp-footer">
+    <div class="container tp-footer-inner">
+      <div><strong>토스페이먼츠 (Toss Payments)</strong> · 모든 결제 서비스 · 예시 데이터(Sample dataset)</div>
+      <nav class="tp-footer-links" aria-label="푸터 이동">
+        <a href="./st-land-tosspayments.html">홈 · 퀵오픈</a>
+        <a href="./st-land-tosspayments-category.html">모든 결제 서비스</a>
+        <a href="./st-land-tosspayments-detail.html?svc=widget">결제위젯 · 이용요금</a>
+        <a href="./st-land-tosspayments-company.html">이용문의 · 보안</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      var ITEMS = [
+        {
+          id: 'widget', cat: 'widget', tag: '결제위젯',
+          kpi: '코드 수정 없는 결제수단 제어',
+          title: '노코드 결제위젯 (PaymentWidget)',
+          desc: '어드민에서 간편결제·카드·가상계좌 순서와 혜택 배지를 즉시 변경해 전환율을 높입니다.',
+          meta: 'React · Vue · Vanilla', img: './img/bench-toss-clean.jpg',
+          alt: '토스페이먼츠 노코드 결제위젯 인터페이스', ai: ''
+        },
+        {
+          id: 'brandpay', cat: 'widget', tag: '브랜드페이',
+          kpi: '1초 원클릭 자체 간편결제',
+          title: '가맹점 맞춤형 브랜드페이',
+          desc: '우리 브랜드 로고 아래 결제수단을 1회 등록하고 다음 구매부터 원클릭 결제를 제공합니다.',
+          meta: '재구매 전환 강화', img: './img/gen-pos-payment-terminal.jpg',
+          alt: 'AI 생성 이미지 — 브랜드페이 간편결제 단말기', ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'quickopen', cat: 'settle', tag: '대기없이 퀵오픈',
+          kpi: '5분 연동 · D+2 빠른 정산 (예시)',
+          title: '대기없이 퀵오픈 & 정산 캘린더',
+          desc: '복잡한 개통 대기 없이 즉시 테스트키를 발급받고 정산 예정일을 투명하게 관리합니다.',
+          meta: '당일 연동 시작', img: './img/gen-pos-payment-terminal.jpg',
+          alt: 'AI 생성 이미지 — 퀵오픈 즉시 결제 개통 터미널', ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'billing', cat: 'sdk', tag: '빌링 · 정기결제',
+          kpi: '99.99% API 가용성 (예시)',
+          title: '정기구독 · 자동결제 빌링 API',
+          desc: '월간 구독과 사용량 기반 과금에 최적화된 빌링키 발급 및 자동 재시도 웹훅을 제공합니다.',
+          meta: 'REST API v1/v2', img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'AI 생성 이미지 — 정기결제 API를 개발하는 워크스테이션', ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'widget', cat: 'sdk', tag: 'PG API SDK',
+          kpi: 'Node · React · Java 공식 SDK',
+          title: '개발자 중심 결제 승인 API & 웹훅',
+          desc: '직관적인 에러 코드와 idempotency key 지원으로 안정적인 서버 결제 승인을 구현합니다.',
+          meta: '샌드박스 즉시 제공', img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'AI 생성 이미지 — PG API SDK 연동 개발 환경', ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'quickopen', cat: 'settle', tag: '이용요금 · 글로벌',
+          kpi: '카드·간편결제·외화 통합 정산',
+          title: '투명한 이용요금 & 다통화 정산',
+          desc: '국내 카드·계좌이체는 물론 해외 카드 결제까지 단일 대시보드에서 정산 내역을 확인합니다.',
+          meta: 'PCI-DSS Level 1', img: './img/bench-toss-clean.jpg',
+          alt: '토스페이먼츠 통합 정산 대시보드', ai: ''
+        }
+      ];
+
+      var curCat = 'all';
+      var curQ = '';
+      var grid = document.getElementById('solGrid');
+      var countLabel = document.getElementById('countLabel');
+      var searchInput = document.getElementById('searchInput');
+
+      function render() {
+        var mode = root.getAttribute('data-mode') || 'light';
+        var list = ITEMS.filter(function (x) {
+          var okCat = curCat === 'all' || x.cat === curCat;
+          var okQ = !curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ) || x.tag.toLowerCase().includes(curQ);
+          return okCat && okQ;
+        });
+        countLabel.textContent = list.length + ' ITEMS (예시 데이터)';
+        if (!list.length) {
+          grid.innerHTML =
+            '<div class="filter-card" style="grid-column:1/-1;text-align:center;align-items:center;">' +
+              '<strong>일치하는 결제 서비스가 없습니다</strong>' +
+              '<button type="button" class="pill-primary" id="resetBtn">전체 보기</button>' +
+            '</div>';
+          document.getElementById('resetBtn').addEventListener('click', function () {
+            curCat = 'all'; curQ = ''; searchInput.value = '';
+            document.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === 'all')); });
+            render();
+          });
+          return;
+        }
+        grid.innerHTML = list.map(function (x) {
+          return (
+            '<article class="sol-card">' +
+              '<div class="sol-cover">' +
+                '<img src="' + x.img + '" alt="' + x.alt + '" />' +
+                '<span class="sol-tag">' + x.tag + '</span>' +
+                (x.ai ? '<span class="ai-badge">' + x.ai + '</span>' : '') +
+              '</div>' +
+              '<div class="sol-body">' +
+                '<span class="sol-kpi tabular">' + x.kpi + '</span>' +
+                '<h2 style="font-size:18px;font-weight:800;">' + x.title + '</h2>' +
+                '<p style="font-size:14px;color:var(--ink-muted);">' + x.desc + '</p>' +
+                '<div class="sol-foot">' +
+                  '<span style="font-size:12px;color:var(--ink-muted);font-weight:700;">' + x.meta + '</span>' +
+                  '<a href="./st-land-tosspayments-detail.html?svc=' + x.id + '&mode=' + mode + '" class="pill-primary">체험 · 요금 ›</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.f-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+      searchInput.addEventListener('input', function (e) { curQ = e.target.value.trim().toLowerCase(); render(); });
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

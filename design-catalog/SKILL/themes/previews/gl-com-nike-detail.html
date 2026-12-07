@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nike — Product Detail &amp; Engineering Specs (gl-com-nike)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --soft-cloud: #f5f5f5;
+      --ink: #111111;
+      --mute: #707072;
+      --hairline: #cacacb;
+      --hairline-soft: #e5e5e5;
+      --sale: #d30005;
+      --success: #007d48;
+      --btn-bg: #111111;
+      --btn-ink: #ffffff;
+    }
+    html[data-mode="dark"] {
+      --canvas: #111111;
+      --soft-cloud: #1d1d20;
+      --ink: #ffffff;
+      --mute: #a1a1aa;
+      --hairline: #333338;
+      --hairline-soft: #26262a;
+      --btn-bg: #ffffff;
+      --btn-ink: #111111;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden; max-width: 100%;
+      background: var(--canvas); color: var(--ink);
+      font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .utility-bar { background: var(--soft-cloud); color: var(--ink); height: 36px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; }
+    .utility-links { display: flex; align-items: center; gap: 14px; }
+    .utility-links span.sep { color: var(--hairline); }
+
+    .primary-nav { position: sticky; top: 0; z-index: 40; background: var(--canvas); color: var(--ink); box-shadow: inset 0 -1px 0 var(--hairline-soft); }
+    .primary-nav-inner { max-width: 1440px; height: 58px; margin: 0 auto; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .swoosh-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-center { display: flex; align-items: center; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .nav-center a { font-size: 16px; font-weight: 500; padding: 16px 0; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .nav-center a[aria-current="page"], .nav-center a:hover { border-bottom-color: var(--ink); }
+    .nav-cluster { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .circle-icon-btn { width: 40px; height: 40px; border-radius: 9999px; border: 0; background: var(--soft-cloud); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; position: relative; padding: 0; }
+    .bag-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9999px; background: var(--ink); color: var(--canvas); font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .mobile-menu-trigger { display: none; }
+    .mobile-nav-drawer { display: none; padding: 12px 20px 20px; border-top: 1px solid var(--hairline-soft); background: var(--canvas); }
+    .mobile-nav-drawer.is-open { display: block; }
+    .mobile-nav-drawer a { display: block; padding: 12px 0; font-size: 16px; font-weight: 500; border-bottom: 1px solid var(--hairline-soft); }
+
+    .pdp-shell { max-width: 1440px; margin: 0 auto; padding: 28px 36px 64px; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--mute); margin-bottom: 24px; }
+    .breadcrumb a { text-decoration: underline; color: var(--ink); }
+
+    .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 48px; align-items: start; }
+    .gallery-col { min-width: 0; }
+    .stage-box { position: relative; background: var(--soft-cloud); aspect-ratio: 1 / 1; overflow: hidden; margin-bottom: 12px; }
+    .stage-box img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.25s ease; }
+    .promo-badge { position: absolute; top: 16px; left: 16px; padding: 5px 12px; border-radius: 30px; background: #ffffff; color: #111111; border: 1px solid #cacacb; font-size: 12px; font-weight: 500; }
+    .stage-cap { font-size: 12px; color: var(--mute); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .thumb-btn { padding: 0; border: 2px solid transparent; background: var(--soft-cloud); height: 96px; overflow: hidden; }
+    .thumb-btn.is-active { border-color: var(--ink); }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .pdp-info { min-width: 0; }
+    .pdp-title { margin: 0 0 6px; font-size: 32px; font-weight: 500; line-height: 1.15; text-transform: uppercase; }
+    .pdp-sub { margin: 0 0 16px; font-size: 16px; color: var(--mute); }
+    .price-line { font-size: 20px; font-weight: 500; margin-bottom: 24px; }
+
+    .opt-label { display: flex; justify-content: space-between; font-size: 15px; font-weight: 500; margin-bottom: 10px; }
+    .color-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .c-pill {
+      min-height: 44px; padding: 8px 14px 8px 10px; border-radius: 30px; border: 1px solid var(--hairline);
+      background: var(--canvas); color: var(--ink); font-size: 13px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .c-pill.is-active { border: 2px solid var(--ink); }
+    .swatch-dot { width: 14px; height: 14px; border-radius: 9999px; border: 1px solid rgba(0,0,0,0.2); }
+
+    .size-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+    .s-btn {
+      height: 48px; border: 1px solid var(--hairline); background: var(--canvas); color: var(--ink);
+      font-size: 14px; font-weight: 500;
+    }
+    .s-btn.is-selected { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+
+    .pill-primary { width: 100%; height: 52px; border-radius: 30px; border: 0; background: var(--btn-bg); color: var(--btn-ink); font-size: 16px; font-weight: 500; margin-bottom: 10px; }
+    .pill-primary:active { transform: scale(0.95); opacity: 0.78; }
+    .pill-secondary { width: 100%; height: 52px; border-radius: 30px; border: 1px solid var(--hairline); background: var(--soft-cloud); color: var(--ink); font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+    .bag-toast { min-height: 22px; font-size: 14px; font-weight: 500; color: var(--success); margin-top: 10px; }
+
+    /* 3 Alternating Editorial Breakdown Bands */
+    .alt-band { max-width: 1440px; margin: 0 auto; padding: 48px 36px; border-top: 1px solid var(--hairline-soft); }
+    .alt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; }
+    .alt-grid.is-rev .alt-media { order: 2; }
+    .alt-media { background: var(--soft-cloud); }
+    .alt-media img { width: 100%; height: 360px; object-fit: cover; }
+    .alt-cap { padding: 10px 14px; font-size: 12px; color: var(--mute); background: var(--soft-cloud); border-top: 1px solid var(--hairline-soft); }
+    .alt-copy h2 { margin: 0 0 12px; font-family: "Bebas Neue", "Inter", sans-serif; font-size: 42px; font-weight: 400; line-height: 0.95; text-transform: uppercase; }
+    .alt-copy p { margin: 0 0 18px; font-size: 16px; line-height: 1.55; color: var(--mute); }
+
+    /* Spec Table */
+    .specs-band { max-width: 1440px; margin: 0 auto; padding: 48px 36px 72px; border-top: 1px solid var(--hairline-soft); }
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 20px; border-top: 1px solid var(--hairline); }
+    .spec-table th, .spec-table td { padding: 16px 14px; border-bottom: 1px solid var(--hairline-soft); text-align: left; font-size: 14px; }
+    .spec-table th { width: 220px; font-weight: 500; color: var(--mute); }
+
+    .nike-footer { border-top: 1px solid var(--hairline); background: var(--canvas); color: var(--mute); padding: 48px 36px 96px; }
+    .footer-inner { max-width: 1440px; margin: 0 auto; }
+    .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 36px; }
+    .footer-cols h4 { margin: 0 0 14px; font-size: 14px; font-weight: 500; color: var(--ink); }
+    .footer-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-cols a { font-size: 14px; color: var(--mute); }
+    .footer-fine { padding-top: 20px; border-top: 1px solid var(--hairline-soft); font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 1023px) {
+      .pdp-grid, .alt-grid { grid-template-columns: 1fr; }
+      .alt-grid.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 960px) {
+      .nav-center { display: none; }
+      .mobile-menu-trigger { display: inline-flex; }
+      .utility-bar, .primary-nav-inner, .pdp-shell, .alt-band, .specs-band, .nike-footer { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 639px) {
+      .utility-bar { display: none; }
+      .size-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .alt-media img { height: 260px; }
+      .spec-table th { width: 130px; }
+      .footer-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <div class="utility-bar">
+    <span>Free Standard Shipping for Members</span>
+    <div class="utility-links">
+      <a href="./gl-com-nike-company.html">Find a Store</a>
+      <span class="sep">|</span>
+      <a href="./gl-com-nike-category.html">Catalog</a>
+      <span class="sep">|</span>
+      <a href="./gl-com-nike.html">Home</a>
+    </div>
+  </div>
+
+  <header class="primary-nav">
+    <div class="primary-nav-inner">
+      <a href="./gl-com-nike.html" class="swoosh-link" aria-label="Nike Home">
+        <svg width="52" height="20" viewBox="0 0 60 22" fill="currentColor" aria-hidden="true">
+          <path d="M58.5 1.1L16.3 19c-4.7 2-8.7 2.4-11.6 1.1-3.1-1.4-4-4.7-2.4-8.8C3.6 8 6.4 4.7 10 1.4c-1.5 3.1-2 6-.7 7.9 1.3 1.9 4.2 2.2 8.1.5L58.5 1.1z" />
+        </svg>
+      </a>
+
+      <ul class="nav-center">
+        <li><a href="./gl-com-nike.html">New &amp; Featured</a></li>
+        <li><a href="./gl-com-nike-category.html">Footwear &amp; Gear</a></li>
+        <li><a href="./gl-com-nike-detail.html?item=vapor-sculpt" aria-current="page">Vapor Sculpt Pro</a></li>
+        <li><a href="./gl-com-nike-company.html">About Nike</a></li>
+      </ul>
+
+      <div class="nav-cluster">
+        <button type="button" class="circle-icon-btn" aria-label="Bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 7h12l1 13H5L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+          <span class="bag-badge tabular" id="bagBadge">0</span>
+        </button>
+
+        <button type="button" class="circle-icon-btn mobile-menu-trigger" id="mobileMenuBtn" aria-expanded="false" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav-drawer" id="mobileDrawer" aria-label="Mobile Menu">
+      <a href="./gl-com-nike.html">New &amp; Featured</a>
+      <a href="./gl-com-nike-category.html">Footwear &amp; Gear</a>
+      <a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a>
+      <a href="./gl-com-nike-company.html">About Nike</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="pdp-shell">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./gl-com-nike.html">Nike</a>
+        <span>/</span>
+        <a href="./gl-com-nike-category.html">Footwear &amp; Gear</a>
+        <span>/</span>
+        <span id="crumbItem">Air Vapor Sculpt Pro</span>
+      </nav>
+
+      <div class="pdp-grid">
+        <div class="gallery-col">
+          <div class="stage-box">
+            <span class="promo-badge" id="pdpBadge">Just In</span>
+            <img id="mainImg" src="./img/gen-sneaker-sculptural.jpg" alt="AI 생성 이미지 — Air Vapor Sculpt Pro racing shoe" />
+          </div>
+          <div class="stage-cap">
+            <span id="stageCap">AI 생성 이미지 · Studio Colorway View</span>
+            <span class="tabular" id="styleCode">Style: FQ8492-001 · Sample dataset</span>
+          </div>
+          <div class="thumb-strip" role="group" aria-label="Product gallery thumbnails">
+            <button type="button" class="thumb-btn is-active" data-t="0"><img id="t0" src="./img/gen-sneaker-sculptural.jpg" alt="AI 생성 이미지 — Primary silhouette" /></button>
+            <button type="button" class="thumb-btn" data-t="1"><img id="t1" src="./img/gen-technical-outerwear-detail.jpg" alt="AI 생성 이미지 — Technical knit material detail" /></button>
+            <button type="button" class="thumb-btn" data-t="2"><img id="t2" src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — Dawn endurance field test" /></button>
+          </div>
+        </div>
+
+        <div class="pdp-info">
+          <h1 class="pdp-title" id="itemTitle">Air Vapor Sculpt Pro</h1>
+          <p class="pdp-sub" id="itemSub">Men's Road &amp; Track Racing Shoes</p>
+          <div class="price-line tabular" id="priceLine">$210.00</div>
+
+          <div class="opt-label">
+            <span>Select Colorway</span>
+            <span id="colorName" style="color:var(--mute);font-weight:400;">Obsidian / Volt</span>
+          </div>
+          <div class="color-row" role="radiogroup" aria-label="Colorway">
+            <button type="button" class="c-pill is-active" data-col="Obsidian / Volt" data-filter="none" data-code="FQ8492-001">
+              <span class="swatch-dot" style="background:#111111;"></span>Obsidian
+            </button>
+            <button type="button" class="c-pill" data-col="ACG Teal / Slate" data-filter="hue-rotate(155deg) saturate(1.1)" data-code="FQ8492-302">
+              <span class="swatch-dot" style="background:#0a7281;"></span>ACG Teal
+            </button>
+            <button type="button" class="c-pill" data-col="Platinum / Ash" data-filter="brightness(1.08) contrast(0.95) saturate(0.8)" data-code="FQ8492-104">
+              <span class="swatch-dot" style="background:#e5e5e5;"></span>Platinum
+            </button>
+          </div>
+
+          <div class="opt-label">
+            <span>Select Size (US / KR mm)</span>
+            <span class="tabular" id="sizeSelLabel" style="color:var(--mute);font-weight:400;">US 9.5 (275 mm)</span>
+          </div>
+          <div class="size-grid" role="radiogroup" aria-label="Size selection">
+            <button type="button" class="s-btn tabular" data-sz="US 8 (260 mm)">US 8</button>
+            <button type="button" class="s-btn tabular" data-sz="US 8.5 (265 mm)">US 8.5</button>
+            <button type="button" class="s-btn tabular" data-sz="US 9 (270 mm)">US 9</button>
+            <button type="button" class="s-btn is-selected tabular" data-sz="US 9.5 (275 mm)">US 9.5</button>
+            <button type="button" class="s-btn tabular" data-sz="US 10 (280 mm)">US 10</button>
+            <button type="button" class="s-btn tabular" data-sz="US 10.5 (285 mm)">US 10.5</button>
+            <button type="button" class="s-btn tabular" data-sz="US 11 (290 mm)">US 11</button>
+            <button type="button" class="s-btn tabular" data-sz="US 12 (300 mm)">US 12</button>
+          </div>
+
+          <button type="button" class="pill-primary" id="addBagBtn">Add to Bag</button>
+          <a href="./gl-com-nike-category.html" class="pill-secondary">Explore Full Footwear &amp; Gear</a>
+          <div class="bag-toast" id="bagToast" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Alternating Visual + Detailed Explanation Sections -->
+    <section class="alt-band" aria-label="Propulsion Architecture">
+      <div class="alt-grid">
+        <div class="alt-media">
+          <img src="./img/gen-sneaker-sculptural.jpg" alt="AI 생성 이미지 — Carbon Flyplate and ZoomX sole sculpting" />
+          <div class="alt-cap">01 · AI 생성 이미지 · Dual ZoomX Cushioning &amp; Full-Length Flyplate</div>
+        </div>
+        <div class="alt-copy">
+          <h2>Carbon-plate energy return at marathon tempo.</h2>
+          <p>
+            Two tuned densities of ZoomX foam sandwich a full-length carbon fiber spoon, delivering snapping toe-off propulsion while stabilizing heel-to-midfoot transitions on wet asphalt.
+          </p>
+          <a href="./gl-com-nike-category.html?cat=footwear" class="pill-secondary" style="width:fit-content;padding:0 24px;">View Running Footwear</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band" aria-label="Technical Membrane & Knit">
+      <div class="alt-grid is-rev">
+        <div class="alt-media">
+          <img src="./img/gen-technical-outerwear-detail.jpg" alt="AI 생성 이미지 — Seam-sealed Storm-FIT ripstop and engineered textile weave" />
+          <div class="alt-cap">02 · AI 생성 이미지 · Breathable Ripstop &amp; Micro-Ventilation Seams</div>
+        </div>
+        <div class="alt-copy">
+          <h2>Weather-sealed weave tested in Oregon rain.</h2>
+          <p>
+            Ultrasonically welded seams and micro-perforated Storm-FIT membranes shed wind and heavy squalls without trapping internal heat during high-output intervals.
+          </p>
+          <a href="./gl-com-nike-category.html?cat=apparel" class="pill-secondary" style="width:fit-content;padding:0 24px;">Shop Technical Outerwear</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band" aria-label="Endurance Dawn Field Testing">
+      <div class="alt-grid">
+        <div class="alt-media">
+          <img src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — Athlete field testing endurance gear at dawn" />
+          <div class="alt-cap">03 · AI 생성 이미지 · Dawn Endurance &amp; Aerodynamic Calibration</div>
+        </div>
+        <div class="alt-copy">
+          <h2>Validated across 4,000+ hours of athlete telemetry.</h2>
+          <p>
+            Built inside the Nike Sport Research Lab using 3D motion capture and wind-tunnel pressure mapping to shave drag across every stride and cadence.
+          </p>
+          <a href="./gl-com-nike-company.html" class="pill-secondary" style="width:fit-content;padding:0 24px;">Inside Nike Research Lab</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="specs-band" aria-label="Product Specifications">
+      <h2 style="margin:0;font-size:24px;font-weight:500;text-transform:uppercase;">Technical Specifications · 예시 데이터</h2>
+      <table class="spec-table tabular">
+        <tbody>
+          <tr><th>Discipline</th><td id="specDisc">Road Marathon &amp; Track Interval Racing</td></tr>
+          <tr><th>Midsole Stack</th><td>Dual-Density ZoomX Foam · 40 mm heel / 32 mm forefoot (8 mm drop)</td></tr>
+          <tr><th>Plate Architecture</th><td>Full-Length Carbon Fiber Flyplate Spoon</td></tr>
+          <tr><th>Weight</th><td>196 g (Men's US 10 / 280 mm)</td></tr>
+          <tr><th>Sustainability</th><td>Contains at least 20% recycled content by weight (Move to Zero)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="nike-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div>
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="./gl-com-nike.html">New &amp; Featured</a></li>
+            <li><a href="./gl-com-nike-category.html">All Gear</a></li>
+            <li><a href="./gl-com-nike-detail.html?item=vapor-sculpt">Vapor Sculpt Pro</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Collections</h4>
+          <ul>
+            <li><a href="./gl-com-nike-category.html?cat=footwear">Running</a></li>
+            <li><a href="./gl-com-nike-category.html?cat=apparel">ACG Outerwear</a></li>
+            <li><a href="./gl-com-nike-category.html?cat=endurance">Endurance</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="./gl-com-nike-company.html">About Nike</a></li>
+            <li><a href="./gl-com-nike-company.html#spaces">Design Labs</a></li>
+            <li><a href="./gl-com-nike-company.html#milestones">Milestones</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Member</h4>
+          <ul>
+            <li><a href="./gl-com-nike-category.html?cat=sale">Member Sale</a></li>
+            <li><a href="./gl-com-nike-company.html">Stores</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-fine">
+        <span>gl-com-nike Design System Preview · Sample dataset / 예시 데이터</span>
+        <span>United States · Terms of Sale · Privacy Policy</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var CATALOG = {
+        'vapor-sculpt': {
+          name: 'Air Vapor Sculpt Pro',
+          sub: "Men's Road & Track Racing Shoes",
+          price: '$210.00',
+          badge: 'Just In',
+          disc: 'Road Marathon & Track Interval Racing',
+          thumbs: [
+            { src: './img/gen-sneaker-sculptural.jpg', alt: 'AI 생성 이미지 — Air Vapor Sculpt Pro racing silhouette', cap: 'AI 생성 이미지 · Studio Colorway View' },
+            { src: './img/gen-technical-outerwear-detail.jpg', alt: 'AI 생성 이미지 — Engineered ripstop mesh detail', cap: 'AI 생성 이미지 · Upper Material Detail' },
+            { src: './img/gen-endurance-cyclist-dawn.jpg', alt: 'AI 생성 이미지 — Dawn endurance field test', cap: 'AI 생성 이미지 · Field Endurance Test' }
+          ]
+        },
+        'storm-shell': {
+          name: 'ACG Storm-FIT Technical Shell',
+          sub: 'All-Weather Seam-Sealed Jacket',
+          price: '$285.00',
+          badge: 'Recycled Materials',
+          disc: 'All Conditions Trail & Alpine Storm Protection',
+          thumbs: [
+            { src: './img/gen-technical-outerwear-detail.jpg', alt: 'AI 생성 이미지 — ACG Storm-FIT technical outerwear seam detail', cap: 'AI 생성 이미지 · Storm-FIT Seam Architecture' },
+            { src: './img/gen-fashion-lookbook.jpg', alt: 'AI 생성 이미지 — Full technical outerwear silhouette', cap: 'AI 생성 이미지 · Studio Lookbook Fit' },
+            { src: './img/gen-sneaker-sculptural.jpg', alt: 'AI 생성 이미지 — Matching trail footwear', cap: 'AI 생성 이미지 · System Pairing' }
+          ]
+        },
+        'aero-cyclist': {
+          name: 'Aero Dawn Endurance Kit',
+          sub: 'Pro Peloton Tempo Jersey & Bib',
+          price: '$132.00',
+          badge: '20% Off',
+          disc: 'Endurance Road Cycling & Tempo Training',
+          thumbs: [
+            { src: './img/gen-endurance-cyclist-dawn.jpg', alt: 'AI 생성 이미지 — Endurance road cyclist at dawn', cap: 'AI 생성 이미지 · Dawn Road Calibration' },
+            { src: './img/gen-technical-outerwear-detail.jpg', alt: 'AI 생성 이미지 — Compressive aero weave detail', cap: 'AI 생성 이미지 · Dri-FIT ADV Weave' },
+            { src: './img/gen-sneaker-sculptural.jpg', alt: 'AI 생성 이미지 — Carbon plate stiffness study', cap: 'AI 생성 이미지 · Carbon Sole Integration' }
+          ]
+        },
+        'urban-track': {
+          name: 'Tech Atelier Oversized Coat',
+          sub: 'Structured Studio Outerwear',
+          price: '$240.00',
+          badge: 'Member Exclusive',
+          disc: 'Urban Transit & Studio Layering',
+          thumbs: [
+            { src: './img/gen-fashion-lookbook.jpg', alt: 'AI 생성 이미지 — Structured studio outerwear lookbook', cap: 'AI 생성 이미지 · Studio Silhouette' },
+            { src: './img/gen-technical-outerwear-detail.jpg', alt: 'AI 생성 이미지 — Articulated thermal knit detail', cap: 'AI 생성 이미지 · Thermal Seam Detail' },
+            { src: './img/gen-sneaker-sculptural.jpg', alt: 'AI 생성 이미지 — Footwear pairing', cap: 'AI 생성 이미지 · Studio Pairing' }
+          ]
+        }
+      };
+
+      var p = new URLSearchParams(window.location.search || '');
+      var key = p.get('item') || 'vapor-sculpt';
+      var item = CATALOG[key] || CATALOG['vapor-sculpt'];
+
+      var state = { t: 0, col: 'Obsidian / Volt', filter: 'none', code: 'FQ8492-001', sz: 'US 9.5 (275 mm)', bag: 0 };
+
+      document.getElementById('crumbItem').textContent = item.name;
+      document.getElementById('itemTitle').textContent = item.name;
+      document.getElementById('itemSub').textContent = item.sub;
+      document.getElementById('priceLine').textContent = item.price;
+      document.getElementById('pdpBadge').textContent = item.badge;
+      document.getElementById('specDisc').textContent = item.disc;
+
+      item.thumbs.forEach(function (th, i) {
+        var el = document.getElementById('t' + i);
+        el.src = th.src;
+        el.alt = th.alt;
+      });
+
+      var mainImg = document.getElementById('mainImg');
+      var stageCap = document.getElementById('stageCap');
+      var styleCode = document.getElementById('styleCode');
+      var colorName = document.getElementById('colorName');
+      var sizeSelLabel = document.getElementById('sizeSelLabel');
+      var bagBadge = document.getElementById('bagBadge');
+      var bagToast = document.getElementById('bagToast');
+
+      function render() {
+        var th = item.thumbs[state.t];
+        mainImg.src = th.src;
+        mainImg.alt = th.alt;
+        mainImg.style.filter = state.filter;
+        stageCap.textContent = th.cap;
+        styleCode.textContent = 'Style: ' + state.code + ' · Sample dataset';
+        colorName.textContent = state.col;
+        sizeSelLabel.textContent = state.sz;
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          state.t = Number(b.dataset.t);
+          render();
+        });
+      });
+
+      document.querySelectorAll('.c-pill').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.c-pill').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          state.col = b.dataset.col;
+          state.filter = b.dataset.filter;
+          state.code = b.dataset.code;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.s-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.s-btn').forEach(function (x) { x.classList.remove('is-selected'); });
+          b.classList.add('is-selected');
+          state.sz = b.dataset.sz;
+          render();
+        });
+      });
+
+      document.getElementById('addBagBtn').addEventListener('click', function () {
+        state.bag += 1;
+        bagBadge.textContent = String(state.bag);
+        bagToast.textContent = 'Added to Bag: ' + item.name + ' (' + state.col + ', ' + state.sz + ') — ' + item.price;
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

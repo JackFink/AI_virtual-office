@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tesla — Sustainable Energy Mission &amp; Gigafactories</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #3E6AE1;
+      --primary-hover: #3457B1;
+      --canvas: #FFFFFF;
+      --surface-soft: #F4F4F4;
+      --ink: #171A20;
+      --body: #393C41;
+      --mute: #5C5E62;
+      --hairline: #D0D1D2;
+      --nav-frost: rgba(255, 255, 255, 0.84);
+      --font-display: "Universal Sans Display", "Inter", -apple-system, Arial, sans-serif;
+      --font-text: "Universal Sans Text", "Inter", -apple-system, Arial, sans-serif;
+      --ease: cubic-bezier(0.5, 0, 0, 0.75);
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #171A20;
+      --surface-soft: #22252A;
+      --ink: #F4F4F4;
+      --body: #D0D1D2;
+      --mute: #9FA2A6;
+      --hairline: #393C41;
+      --nav-frost: rgba(23, 26, 32, 0.86);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-text);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.33s var(--ease), color 0.33s var(--ease);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--nav-frost);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      padding-left: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-center { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 4px 16px;
+      min-height: 32px;
+      white-space: nowrap;
+    }
+    .nav-item:hover,
+    .nav-item[aria-current="page"] { background-color: rgba(128, 128, 128, 0.16); }
+
+    .menu-toggle {
+      display: none;
+      background: rgba(128, 128, 128, 0.14);
+      border: 0;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 14px;
+      min-height: 32px;
+    }
+
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--canvas);
+      color: var(--ink);
+      padding: 20px 24px 32px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .mobile-drawer-link { padding: 14px 8px; font-size: 17px; font-weight: 500; border-radius: 4px; }
+
+    .mission-hero {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 56px 32px 64px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .mission-hero h1 {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(30px, 3.6vw, 44px);
+      font-weight: 500;
+      line-height: 1.16;
+    }
+
+    .mission-hero p { margin: 0 0 22px; color: var(--body); font-size: 15px; line-height: 23px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 24px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .mission-img img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .spaces-band {
+      background: var(--surface-soft);
+      padding: 64px 32px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .spaces-inner { max-width: 1320px; margin: 0 auto; }
+    .spaces-inner h2 {
+      margin: 0 0 28px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 500;
+    }
+
+    .spaces-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .space-card {
+      background: var(--canvas);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .space-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .space-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .space-tag { font-size: 12px; color: var(--mute); }
+    .space-body h3 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 500; }
+    .space-body p { margin: 0; font-size: 13.5px; color: var(--body); }
+
+    .milestones-section {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 64px 32px 84px;
+    }
+    .milestones-section h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 500;
+    }
+
+    .milestone-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--hairline);
+      margin-top: 18px;
+    }
+    .milestone-table th, .milestone-table td {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 14px;
+    }
+    .milestone-table th { width: 110px; font-weight: 500; color: var(--primary); }
+
+    .ts-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 28px 32px 48px;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .ts-footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .mission-hero, .spaces-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .site-header { padding: 0 16px; }
+      .nav-center { display: none; }
+      .menu-toggle { display: inline-flex; align-items: center; }
+      .mission-hero, .spaces-band, .milestones-section, .ts-footer { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="site-header">
+    <a href="./gl-mob-tesla.html" class="brand-wordmark" aria-label="Tesla Home">TESLA</a>
+
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="./gl-mob-tesla.html" class="nav-item">Showroom</a>
+      <a href="./gl-mob-tesla-category.html" class="nav-item">Vehicles</a>
+      <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="nav-item">Model Detail</a>
+      <a href="./gl-mob-tesla-category.html?cat=energy" class="nav-item">Energy</a>
+      <a href="./gl-mob-tesla-company.html" class="nav-item" aria-current="page">Mission</a>
+    </nav>
+
+    <button type="button" class="menu-toggle" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-head">
+      <span class="brand-wordmark">TESLA</span>
+      <button type="button" class="menu-toggle" id="mobileCloseBtn" style="display:inline-flex;">Close</button>
+    </div>
+    <a href="./gl-mob-tesla.html" class="mobile-drawer-link">Showroom</a>
+    <a href="./gl-mob-tesla-category.html" class="mobile-drawer-link">Vehicles &amp; Energy</a>
+    <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="mobile-drawer-link">Model Detail</a>
+    <a href="./gl-mob-tesla-company.html" class="mobile-drawer-link">Mission &amp; Gigafactory</a>
+  </div>
+
+  <main>
+    <section class="mission-hero">
+      <div>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--mute);">Tesla Impact &amp; Manufacturing · Sample dataset · 예시 데이터</p>
+        <h1>Accelerating the World's Transition to Sustainable Energy</h1>
+        <p>Tesla integrates electric vehicles, stationary battery storage, and high-throughput Gigafactories into a unified manufacturing and software ecosystem built on radical engineering simplicity.</p>
+        <a href="./gl-mob-tesla-category.html" class="btn-primary">Explore Vehicles</a>
+      </div>
+      <div class="mission-img">
+        <img src="./img/ev-studio-profile.jpg" alt="Tesla electric performance sedan in studio lighting" />
+      </div>
+    </section>
+
+    <section class="spaces-band" aria-labelledby="spacesTitle">
+      <div class="spaces-inner">
+        <h2 id="spacesTitle">Gigafactories &amp; Compute Campuses</h2>
+        <div class="spaces-grid">
+          <article class="space-card">
+            <img src="./img/gen-ev-chassis-battery.jpg" alt="AI 생성 이미지 — Gigafactory structural casting and 4680 battery cell assembly" />
+            <div class="space-body">
+              <span class="space-tag">AI 생성 이미지 · Gigafactory Texas &amp; Berlin</span>
+              <h3>Mega-Casting &amp; 4680 Cell Lines</h3>
+              <p>High-pressure aluminum die-casting unifies hundreds of stamped sub-parts into single structural front and rear underbodies.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/term-hardware-module.jpg" alt="Megafactory utility power electronics and Megapack assembly" />
+            <div class="space-body">
+              <span class="space-tag">Megafactory · Lathrop &amp; Shanghai</span>
+              <h3>Megapack &amp; V4 Power Hardware</h3>
+              <p>Utility-scale grid storage modules and liquid-cooled SiC inverter cabinets stabilizing renewable solar and wind grids.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/term-datacenter-rack.jpg" alt="Tesla autonomous vision neural network training cluster" />
+            <div class="space-body">
+              <span class="space-tag">AI Compute · Austin &amp; Palo Alto</span>
+              <h3>Vision Neural Training Cluster</h3>
+              <p>High-density liquid-cooled compute clusters training end-to-end fleet vision models from millions of anonymized miles.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="milestones-section" aria-labelledby="mileTitle">
+      <h2 id="mileTitle">Engineering Milestones</h2>
+      <p style="margin:0;color:var(--mute);">Selected company trajectory · Sample dataset · 예시 데이터</p>
+      <table class="milestone-table tabular">
+        <tbody>
+          <tr>
+            <th scope="row">2008</th>
+            <td><strong>Roadster</strong> — First highway-capable lithium-ion production sports car proved long-range EV viability.</td>
+          </tr>
+          <tr>
+            <th scope="row">2012</th>
+            <td><strong>Model S &amp; Supercharger Network</strong> — Introduced ground-up electric sedan architecture and long-distance DC corridor charging.</td>
+          </tr>
+          <tr>
+            <th scope="row">2017</th>
+            <td><strong>Model 3 &amp; Mass EV Scale</strong> — Scaled high-volume automated manufacturing with minimalist single-screen cockpit design.</td>
+          </tr>
+          <tr>
+            <th scope="row">2020</th>
+            <td><strong>4680 Cell &amp; Mega-Casting</strong> — Structural battery architecture reduced chassis complexity across global Gigafactories.</td>
+          </tr>
+          <tr>
+            <th scope="row">2025</th>
+            <td><strong>V4 Supercharging &amp; Megapack 40 GWh+</strong> — Expanded utility energy storage and universal NACS fast-charging infrastructure.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ts-footer">
+    <div class="ts-footer-inner">
+      <span>Tesla © 2026 · Mission &amp; Gigafactory · Sample dataset · 예시 데이터</span>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;">
+        <a href="./gl-mob-tesla.html">Showroom</a>
+        <a href="./gl-mob-tesla-category.html">Vehicles</a>
+        <a href="./gl-mob-tesla-detail.html?item=model-s-plaid">Model Detail</a>
+        <a href="./gl-mob-tesla-company.html">Mission</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      const setDrawer = (open) => {
+        mobileDrawer.classList.toggle('open', open);
+        mobileDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      mobileMenuBtn.addEventListener('click', () => setDrawer(true));
+      mobileCloseBtn.addEventListener('click', () => setDrawer(false));
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

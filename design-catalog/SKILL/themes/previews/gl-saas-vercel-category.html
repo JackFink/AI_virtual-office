@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products &amp; AI Cloud Modules — Vercel</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'light' || m === 'dark') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --canvas-soft: #fafafa;
+      --ink: #000000;
+      --ink-strong: #171717;
+      --body: #4d4d4d;
+      --mute: #666666;
+      --hairline: #ebebeb;
+      --hairline-strong: #d4d4d4;
+      --accent-blue: #0070f3;
+      --accent-violet: #7928ca;
+      --accent-pink: #ff0080;
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+    html[data-mode="dark"] {
+      --canvas: #000000;
+      --canvas-soft: #0a0a0a;
+      --ink: #ffffff;
+      --ink-strong: #ededed;
+      --body: #a1a1a1;
+      --mute: #888888;
+      --hairline: rgba(255, 255, 255, 0.14);
+      --hairline-strong: rgba(255, 255, 255, 0.24);
+      --nav-bg: rgba(0, 0, 0, 0.86);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink-strong);
+      font-family: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .vc-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .vc-header-inner {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .vc-logo { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); flex-shrink: 0; }
+    .vc-nav { display: flex; align-items: center; gap: 6px; }
+    .vc-nav a { font-size: 14px; color: var(--body); padding: 6px 12px; border-radius: 999px; }
+    .vc-nav a:hover, .vc-nav a[aria-current="page"] { color: var(--ink); background: var(--canvas-soft); font-weight: 500; }
+    .vc-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .vc-btn-outline { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--hairline-strong); background: var(--canvas); color: var(--ink-strong); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; }
+    .vc-btn-solid { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; }
+    .vc-mobile-btn { display: none; width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--hairline-strong); background: var(--canvas); color: var(--ink); align-items: center; justify-content: center; }
+    .vc-mobile-drawer { display: none; max-width: 1200px; margin: 0 auto; padding: 12px 24px 16px; border-bottom: 1px solid var(--hairline); background: var(--canvas); }
+    .vc-mobile-drawer.open { display: grid; gap: 8px; }
+    .vc-mobile-drawer a { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--hairline); font-size: 14px; color: var(--ink-strong); background: var(--canvas-soft); }
+
+    .vc-grid-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+    }
+    .vc-hero {
+      position: relative;
+      padding: 56px 40px 44px;
+      border-bottom: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+    .vc-mesh-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(50% 60% at 15% 88%, rgba(0, 112, 243, 0.12), transparent 70%),
+        radial-gradient(48% 58% at 85% 88%, rgba(121, 40, 202, 0.12), transparent 70%);
+      z-index: 0;
+    }
+    .vc-cross { position: absolute; font-family: "Geist Mono", monospace; font-size: 14px; line-height: 1; color: var(--hairline-strong); user-select: none; pointer-events: none; }
+    .vc-cross.bl { bottom: -8px; left: -5px; }
+    .vc-cross.br { bottom: -8px; right: -5px; }
+    .vc-hero-inner { position: relative; z-index: 1; max-width: 740px; }
+    .vc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--body);
+      margin-bottom: 18px;
+    }
+    .vc-hero h1 { margin: 0 0 12px; font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.045em; color: var(--ink); }
+    .vc-hero p { margin: 0; font-size: 17px; color: var(--body); max-width: 580px; }
+
+    .vc-controls {
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--canvas-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .vc-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vc-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--body);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .vc-pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+    .vc-search {
+      width: 100%;
+      max-width: 300px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+    .vc-meta-bar {
+      padding: 14px 32px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--mute);
+    }
+
+    .vc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--hairline);
+    }
+    .vc-card {
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .vc-card:nth-child(3n) { border-right: none; }
+    .vc-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .vc-card-cap {
+      padding: 8px 20px;
+      font-size: 11px;
+      color: var(--mute);
+      background: var(--canvas-soft);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vc-card-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      flex: 1;
+    }
+    .vc-kicker { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-blue); }
+    .vc-card-body h2 { margin: 8px 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); }
+    .vc-card-body p { margin: 0; font-size: 14px; color: var(--body); line-height: 1.55; }
+    .vc-card-foot {
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vc-pill-link {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .vc-footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--mute);
+    }
+
+    @media (max-width: 960px) {
+      .vc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .vc-card:nth-child(3n) { border-right: 1px solid var(--hairline); }
+      .vc-card:nth-child(2n) { border-right: none; }
+    }
+    @media (max-width: 680px) {
+      .vc-nav, .vc-header-actions .vc-btn-outline { display: none; }
+      .vc-mobile-btn { display: inline-flex; }
+      .vc-hero { padding: 36px 18px 30px; }
+      .vc-controls, .vc-meta-bar { padding: 14px 18px; }
+      .vc-grid { grid-template-columns: 1fr; }
+      .vc-card { border-right: none !important; }
+      .vc-search { max-width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="vc-header">
+    <div class="vc-header-inner">
+      <a href="./gl-saas-vercel.html" class="vc-logo" aria-label="Vercel home">
+        <svg width="20" height="18" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+          <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+        </svg>
+        <span>Vercel</span>
+      </a>
+      <nav class="vc-nav" aria-label="Primary navigation">
+        <a href="./gl-saas-vercel.html">Overview</a>
+        <a href="./gl-saas-vercel-category.html" aria-current="page">Products</a>
+        <a href="./gl-saas-vercel-detail.html">Edge &amp; Pricing</a>
+        <a href="./gl-saas-vercel-company.html">Company</a>
+      </nav>
+      <div class="vc-header-actions">
+        <a href="./gl-saas-vercel-company.html" class="vc-btn-outline">Trust</a>
+        <a href="./gl-saas-vercel-detail.html" class="vc-btn-solid">Deploy</a>
+        <button type="button" class="vc-mobile-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="vc-mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./gl-saas-vercel.html">Overview (Home)</a>
+      <a href="./gl-saas-vercel-category.html">Products &amp; Templates</a>
+      <a href="./gl-saas-vercel-detail.html">Edge Compute &amp; Specs</a>
+      <a href="./gl-saas-vercel-company.html">Company &amp; Network</a>
+    </nav>
+  </header>
+
+  <main class="vc-grid-shell">
+    <section class="vc-hero">
+      <div class="vc-mesh-backdrop" aria-hidden="true"></div>
+      <span class="vc-cross bl">+</span>
+      <span class="vc-cross br">+</span>
+      <div class="vc-hero-inner">
+        <div class="vc-badge mono">
+          <span style="color:var(--accent-blue);">AI Cloud Stack</span>
+          <span>·</span>
+          <span>18 Global Edge Regions · Sample dataset</span>
+        </div>
+        <h1>Composable infrastructure from local commit to global edge</h1>
+        <p>Fluid Compute 런타임, AI SDK 4.2 게이트웨이, 분산 Remote Cache, L7 방화벽까지 단일 Vercel 플랫폼에서 구성하세요.</p>
+      </div>
+    </section>
+
+    <section class="vc-controls">
+      <div class="vc-pills" role="group" aria-label="Filter Vercel modules">
+        <button type="button" class="vc-pill" data-cat="all" aria-pressed="true">All (6)</button>
+        <button type="button" class="vc-pill" data-cat="compute" aria-pressed="false">Compute &amp; Edge</button>
+        <button type="button" class="vc-pill" data-cat="ai" aria-pressed="false">AI Cloud</button>
+        <button type="button" class="vc-pill" data-cat="security" aria-pressed="false">Security &amp; DX</button>
+      </div>
+      <input type="search" id="vcSearch" class="vc-search" placeholder="Search Fluid Compute, AI SDK, Firewall..." aria-label="Search Vercel modules" />
+    </section>
+
+    <div class="vc-meta-bar mono">
+      <span id="vcCount">Showing 6 of 6 Vercel Cloud modules</span>
+      <span>Sample dataset · 예시 데이터</span>
+    </div>
+
+    <section class="vc-grid" id="vcGrid" aria-label="Vercel product modules"></section>
+  </main>
+
+  <footer class="vc-footer">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <svg width="16" height="14" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+        <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+      </svg>
+      <span>© 2026 Vercel Inc. · Sample dataset (예시 데이터)</span>
+    </div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+      <a href="./gl-saas-vercel.html">Overview</a>
+      <a href="./gl-saas-vercel-category.html">Products</a>
+      <a href="./gl-saas-vercel-detail.html">Edge &amp; Pricing</a>
+      <a href="./gl-saas-vercel-company.html">Company</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+
+      const MODULES = [
+        {
+          id: 'fluid-compute',
+          cat: 'compute',
+          kicker: 'Compute · 18 POPs',
+          title: 'Fluid Compute Runtime',
+          desc: '콜드 스타트를 제거한 동시성 최적화 서버리스 런타임으로 iad1 기준 14ms TTFB를 달성합니다.',
+          metric: '14 ms TTFB',
+          img: './img/term-datacenter-rack.jpg',
+          alt: 'Vercel Fluid Compute 글로벌 엣지 POP 데이터센터 서버 랙',
+          cap: 'Edge Network · iad1 / icn1 / fra1'
+        },
+        {
+          id: 'ai-sdk',
+          cat: 'ai',
+          kicker: 'AI Cloud · SDK 4.2',
+          title: 'AI SDK & Gateway',
+          desc: 'OpenAI, Anthropic, Gemini 모델을 단일 스트리밍 인터페이스로 라우팅하고 폴백을 자동 처리합니다.',
+          metric: '148 tok/s',
+          img: './img/gen-startup-glass-prism.jpg',
+          alt: 'Vercel AI SDK 멀티 프로바이더 라우팅 프리즘 스튜디오 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · Streaming Gateway'
+        },
+        {
+          id: 'preview',
+          cat: 'security',
+          kicker: 'DX · Branch URLs',
+          title: 'Preview Deployments',
+          desc: '모든 Git Pull Request마다 격리된 프리뷰 URL과 인라인 시각 코멘트 툴바를 자동 생성합니다.',
+          metric: 'Zero-config',
+          img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'Vercel 프리뷰 배포 및 개발자 워크스테이션 환경 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · PR Visual Review'
+        },
+        {
+          id: 'firewall',
+          cat: 'security',
+          kicker: 'Edge Security',
+          title: 'Vercel Firewall & WAF',
+          desc: 'L7 DDoS 완화, 봇 관리, IP/국가 기반 맞춤 규칙을 글로벌 엣지 레이어에서 지연 없이 차단합니다.',
+          metric: 'Sub-second',
+          img: './img/gen-crypto-security-hardware.jpg',
+          alt: 'Vercel Firewall 암호화 보안 및 엣지 방화벽 하드웨어 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · L7 DDoS Mitigation'
+        },
+        {
+          id: 'turbopack',
+          cat: 'compute',
+          kicker: 'Build Engine',
+          title: 'Turbopack & Remote Cache',
+          desc: '증분 번들링과 팀 간 공유 원격 빌드 캐시로 모노레포 CI/CD 빌드 시간을 최대 85% 단축합니다.',
+          metric: '99.4% Cache',
+          img: './img/term-hardware-module.jpg',
+          alt: 'Vercel Turbopack 분산 원격 캐시 빌드 클러스터 하드웨어',
+          cap: 'Incremental Build Cluster'
+        },
+        {
+          id: 'observability',
+          cat: 'ai',
+          kicker: 'Telemetry',
+          title: 'Speed Insights & Logs',
+          desc: '실사용자 Core Web Vitals와 AI 토큰 스트리밍 로그를 POP 단위로 실시간 추적합니다.',
+          metric: 'P95 29ms',
+          img: './img/term-control-room.jpg',
+          alt: 'Vercel Speed Insights 실시간 엣지 텔레메트리 관제실',
+          cap: 'Real-Time Edge Observability'
+        }
+      ];
+
+      let curCat = 'all';
+      const grid = document.getElementById('vcGrid');
+      const countEl = document.getElementById('vcCount');
+      const searchEl = document.getElementById('vcSearch');
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const rows = MODULES.filter((m) => {
+          if (curCat !== 'all' && m.cat !== curCat) return false;
+          if (q && !m.title.toLowerCase().includes(q) && !m.desc.toLowerCase().includes(q) && !m.kicker.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        countEl.textContent = `Showing ${rows.length} of ${MODULES.length} Vercel Cloud modules`;
+        if (!rows.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;padding:48px 24px;text-align:center;color:var(--mute);">No Vercel modules match your filter.</div>`;
+          return;
+        }
+        grid.innerHTML = rows.map((m) => `
+          <article class="vc-card">
+            <img src="${m.img}" alt="${m.alt}" />
+            <div class="vc-card-cap mono">
+              <span>${m.cap}</span>
+              <span>Sample dataset</span>
+            </div>
+            <div class="vc-card-body">
+              <div>
+                <div class="vc-kicker mono">${m.kicker}</div>
+                <h2>${m.title}</h2>
+                <p>${m.desc}</p>
+              </div>
+              <div class="vc-card-foot">
+                <span class="mono tabular" style="font-size:13px;font-weight:500;color:var(--ink);">${m.metric}</span>
+                <a href="./gl-saas-vercel-detail.html?item=${m.id}" class="vc-pill-link">Configure →</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('.vc-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.vc-pill').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+      searchEl.addEventListener('input', render);
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

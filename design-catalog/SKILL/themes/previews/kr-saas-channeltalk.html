@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>채널톡 (Channel.io) — AI 상담 에이전트 ALF · CRM 인박스 (kr-saas-channeltalk)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #F7F6F3;
+      --canvas-linen: #F7F5F2;
+      --surface: #FFFFFF;
+      --surface-grey: #EFEFF0;
+      --surface-soft: #F7F7F8;
+      --ink: #242428;
+      --ink-deep: #111115;
+      --ink-muted: #5C5B59;
+      --border: #E4E4E5;
+      --border-strong: #C9C9CC;
+      --alf: #5E56F0;
+      --alf-deep: #4E40C9;
+      --cobalt: #329BE7;
+      --teal: #0FB3A3;
+      --teal-text: #0A7B70;
+      --green: #31A552;
+      --orange: #F4800B;
+      --orange-text: #B85A00;
+      --red: #E94E58;
+      --font-sans: "Inter", "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #111115;
+      --canvas-linen: #17171C;
+      --surface: #1D1D22;
+      --surface-grey: #26262E;
+      --surface-soft: #222229;
+      --ink: #F7F6F3;
+      --ink-deep: #FFFFFF;
+      --ink-muted: #B4B4BA;
+      --border: #2E2E36;
+      --border-strong: #43434F;
+      --alf: #8079F7;
+      --alf-deep: #6D65F3;
+      --teal-text: #34D399;
+      --orange-text: #FBBF24;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    h1, h2, h3, p {
+      word-break: keep-all;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Frosted Top Nav */
+    .ch-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    html[data-mode="dark"] .ch-header {
+      background: rgba(17, 17, 21, 0.9);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .ch-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    .ch-bubble-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-menu a {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 0;
+      white-space: nowrap;
+      color: var(--ink-muted);
+    }
+
+    .nav-menu a:hover,
+    .nav-menu a.is-active {
+      color: var(--ink);
+    }
+
+    .header-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .pill-btn-alf {
+      background: var(--alf-deep);
+      color: #FFFFFF;
+    }
+
+    .pill-btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 16px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 28px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Hero Bubble Card (35px) */
+    .hero-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 35px;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .alf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(94, 86, 240, 0.12);
+      color: var(--alf-deep);
+      font-size: 12px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    html[data-mode="dark"] .alf-badge {
+      color: #C7C3FF;
+      background: rgba(128, 121, 247, 0.18);
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 3.6vw, 44px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin: 16px 0;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--ink-muted);
+      margin: 0 0 24px;
+      max-width: 50ch;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--alf-deep);
+    }
+
+    html[data-mode="dark"] .hero-stat strong {
+      color: #A5A0FF;
+    }
+
+    .hero-stat span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .hero-media {
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+    }
+
+    .media-foot {
+      padding: 10px 18px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive OS Switcher & 3-Pane CRM Workspace */
+    .os-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .os-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .switcher-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--surface-grey);
+      border: 1px solid var(--border);
+    }
+
+    .switch-tab {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .switch-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .workspace-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 280px 1fr 290px;
+      min-height: 520px;
+    }
+
+    .pane-queue {
+      border-right: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pane-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .queue-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .queue-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .queue-item.is-active {
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .q-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 179, 163, 0.14);
+      color: var(--teal-text);
+    }
+
+    .q-tag.is-orange {
+      background: rgba(244, 128, 11, 0.16);
+      color: var(--orange-text);
+    }
+
+    .q-preview {
+      font-size: 12px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Center Chat Stream */
+    .pane-chat {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--canvas-linen);
+    }
+
+    .chat-stream {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 82%;
+    }
+
+    .msg-row.is-right {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      line-height: 1.55;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .bubble.is-alf {
+      background: var(--alf-deep);
+      color: #FFFFFF;
+      border-color: var(--alf-deep);
+    }
+
+    .bubble.is-agent {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .bubble.is-internal {
+      background: #FEF7E0;
+      color: #3A3530;
+      border-color: #EDBC40;
+    }
+
+    .chat-composer {
+      padding: 14px 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .composer-input {
+      flex: 1;
+      min-width: 180px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-size: 13px;
+      outline: none;
+    }
+
+    /* Right CRM Context */
+    .pane-crm {
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .crm-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .crm-kv {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .kv-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .kv-line span:first-child {
+      color: var(--ink-muted);
+    }
+
+    /* Results & Proof Section (35px & Dark Slate Card) */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .result-card.is-slate {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .result-metric {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .ch-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px;
+    }
+
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1080px) {
+      .nav-menu {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .hero-bubble {
+        grid-template-columns: 1fr;
+      }
+      .workspace-shell {
+        grid-template-columns: 1fr;
+      }
+      .pane-queue {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .pane-crm {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner,
+      .main-wrap,
+      .ch-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .hero-bubble {
+        padding: 24px 18px;
+        border-radius: 24px;
+      }
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+      .header-cta .pill-btn-outline {
+        display: none;
+      }
+      .switcher-pills {
+        border-radius: 16px;
+        width: 100%;
+      }
+      .switch-tab {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ch-header">
+    <div class="header-inner">
+      <a href="./kr-saas-channeltalk.html" class="ch-logo">
+        <span class="ch-bubble-icon" aria-hidden="true">C</span>
+        <span>채널톡</span>
+      </a>
+
+      <nav aria-label="채널톡 주요 메뉴">
+        <ul class="nav-menu">
+          <li><a href="./kr-saas-channeltalk.html" class="is-active" aria-current="page">홈 · 인박스</a></li>
+          <li><a href="./kr-saas-channeltalk-category.html">제품 · 모듈</a></li>
+          <li><a href="./kr-saas-channeltalk-detail.html">ALF AI 상세</a></li>
+          <li><a href="./kr-saas-channeltalk-company.html">팀 · 회사 소개</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-cta">
+        <a href="./kr-saas-channeltalk-category.html" class="pill-btn pill-btn-outline">모듈 보기</a>
+        <a href="./kr-saas-channeltalk-detail.html" class="pill-btn">ALF 요금 계산</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-channeltalk.html" aria-current="page">홈 · 인박스</a>
+      <a href="./kr-saas-channeltalk-category.html">제품 · 모듈 카탈로그</a>
+      <a href="./kr-saas-channeltalk-detail.html">ALF AI 에이전트 상세</a>
+      <a href="./kr-saas-channeltalk-company.html">팀 · 회사 소개</a>
+    </div>
+  </header>
+
+  <main class="main-wrap" id="top">
+    <!-- Hero Bubble -->
+    <section class="hero-bubble" aria-label="채널톡 AI 비즈니스 OS 소개">
+      <div>
+        <span class="alf-badge">ALF AI Agent · 예시 데이터</span>
+        <h1 class="hero-title">상담은 채널톡, 업무는 채널웍스에서 시작하세요</h1>
+        <p class="hero-sub">
+          고객 상담부터 CRM 데이터 분석, 마케팅 자동화, 팀 협업까지 비즈니스의 중심에 고객을 연결하는 AI 비즈니스 OS입니다.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="#workspace" class="pill-btn pill-btn-alf">ALF AI 인박스 체험하기 →</a>
+          <a href="#results" class="pill-btn pill-btn-outline">AI 상담 절감 결과 보기</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong class="tabular">64.8%</strong>
+            <span>ALF 단순 문의 자동 해결 (예시)</span>
+          </div>
+          <div class="hero-stat">
+            <strong class="tabular">1.4초</strong>
+            <span>AI 첫 응답 평균 대기시간</span>
+          </div>
+          <div class="hero-stat">
+            <strong class="tabular">180,000+</strong>
+            <span>글로벌 브랜드 도입 워크스페이스</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <img
+          src="./img/soft-workspace-hero.jpg"
+          alt="채널톡 고객경험팀과 AI 상담 워크스페이스를 운영하는 밝은 협업 공간"
+        />
+        <div class="media-foot">
+          <span>Channel.io &amp; ChannelWorks OS</span>
+          <span>예시 데이터 (Sample dataset)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive ALF AI Agent + CRM Chat + Team Messenger Switcher -->
+    <section class="os-section" id="workspace" aria-label="인터랙티브 워크스페이스 스위처">
+      <div class="os-header">
+        <div>
+          <span style="font-size:12px;font-weight:700;color:var(--alf-deep);">OMNICHANNEL OS WORKSPACE</span>
+          <h2 style="font-size:clamp(24px,2.8vw,30px);font-weight:800;margin:6px 0 0;">하나의 스레드에서 AI 응대와 팀 협업을 전환하세요</h2>
+        </div>
+
+        <div class="switcher-pills" role="tablist" aria-label="워크스페이스 모드 전환">
+          <button type="button" class="switch-tab" role="tab" aria-selected="true" data-os="alf">ALF AI 에이전트</button>
+          <button type="button" class="switch-tab" role="tab" aria-selected="false" data-os="crm">CRM 상담 인박스</button>
+          <button type="button" class="switch-tab" role="tab" aria-selected="false" data-os="team">팀 메신저 (채널웍스)</button>
+        </div>
+      </div>
+
+      <div class="workspace-shell">
+        <!-- Left Queue -->
+        <aside class="pane-queue" aria-label="상담 및 채널 대기열">
+          <div class="pane-head">
+            <span id="queueHeaderTitle">ALF 자동 응대 큐</span>
+            <span class="tabular" style="font-size:11px;color:var(--ink-muted);">3건 · 예시 데이터</span>
+          </div>
+          <div class="queue-list" id="queueList"></div>
+        </aside>
+
+        <!-- Center Stream -->
+        <div class="pane-chat">
+          <div class="pane-head" style="background:var(--surface);">
+            <span id="chatThreadTitle">VIP 멤버십 고객 · 주문 #CH-8492</span>
+            <span class="q-tag" id="chatStatusTag">ALF 자동 해결 중</span>
+          </div>
+
+          <div class="chat-stream" id="chatStream"></div>
+
+          <form class="chat-composer" id="chatForm">
+            <label for="replyInput" style="position:absolute;width:1px;height:1px;overflow:hidden;">메시지 입력</label>
+            <input type="text" id="replyInput" class="composer-input" placeholder="응대 메시지 또는 /ALF 요약 명령을 입력하세요..." />
+            <button type="button" class="pill-btn pill-btn-alf" id="aiDraftBtn">ALF 초안 전송</button>
+            <button type="submit" class="pill-btn">전송</button>
+          </form>
+        </div>
+
+        <!-- Right CRM Context -->
+        <aside class="pane-crm" aria-label="고객 CRM 프로필">
+          <div class="pane-head">
+            <span>CRM 컨텍스트</span>
+            <span style="font-size:11px;color:var(--ink-muted);">실시간 연동</span>
+          </div>
+          <div class="crm-body" id="crmBody"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Proof / Results (channeltalk telemetry heading) -->
+    <section id="results" aria-label="AI 도입 성과 사례">
+      <div style="margin-bottom:20px;">
+        <span style="font-size:12px;font-weight:700;color:var(--ink-muted);">VERIFIED IMPACT · 예시 데이터</span>
+        <h2 style="font-size:clamp(24px,2.8vw,34px);font-weight:800;margin:6px 0 0;">이미 AI로 상담을 줄인 기업들의 진짜 결과가 있습니다</h2>
+      </div>
+
+      <div class="results-grid">
+        <article class="result-card is-slate">
+          <div>
+            <span style="font-size:12px;opacity:0.78;">패션 커머스 플랫폼 · 예시 데이터</span>
+            <div class="result-metric tabular" style="margin:12px 0;">-64%</div>
+            <p style="margin:0;opacity:0.88;">배송 조회·교환·사이즈 문의를 ALF가 24시간 자동 처리해 CX팀이 VIP 케어에 집중했습니다.</p>
+          </div>
+          <span class="tabular" style="font-size:12px;opacity:0.78;">월간 자동 해결 상담 14,200건</span>
+        </article>
+
+        <article class="result-card">
+          <div>
+            <span style="font-size:12px;color:var(--ink-muted);">B2B SaaS 엔터프라이즈 · 예시 데이터</span>
+            <div class="result-metric tabular" style="margin:12px 0;color:var(--alf-deep);">3.2x</div>
+            <p style="margin:0;color:var(--ink-muted);">상담 인박스 내 고객 플랜 데이터와 팀 메신저가 즉시 연결되어 리드 전환 속도가 빨라졌습니다.</p>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--ink-muted);">첫 응대 시간 18분 → 4분 단축</span>
+        </article>
+
+        <article class="result-card">
+          <div>
+            <span style="font-size:12px;color:var(--ink-muted);">라이프스타일 D2C 브랜드 · 예시 데이터</span>
+            <div class="result-metric tabular" style="margin:12px 0;color:var(--teal-text);">94.5%</div>
+            <p style="margin:0;color:var(--ink-muted);">주문·결제 상태와 연동된 선제적 CRM 메시지로 장바구니 이탈 고객의 재구매율을 높였습니다.</p>
+          </div>
+          <span class="tabular" style="font-size:12px;color:var(--ink-muted);">상담 만족도(CSAT) 4.9 / 5.0</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ch-footer" id="footer">
+    <div class="footer-inner">
+      <span>© 채널톡 (Channel.io) Design Reference (kr-saas-channeltalk) · 예시 데이터 (Sample dataset)</span>
+      <span class="tabular">#F7F6F3 Warm Off-White · #242428 Deep Slate · #5E56F0 ALF Indigo · 999px/35px/8px</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileMenuBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      var WORKSPACES = {
+        alf: {
+          queueTitle: 'ALF 자동 응대 큐',
+          threads: [
+            {
+              title: 'VIP 멤버십 고객 · 주문 #CH-8492',
+              tag: 'ALF 자동 해결',
+              urgent: false,
+              preview: '배송지 변경 가능 여부 확인 요청드립니다.',
+              draft: '주문 #CH-8492의 출고 전 배송지 변경이 완료되었습니다. 알림톡으로 변경된 주소를 전송해 드렸습니다.',
+              messages: [
+                { role: 'customer', sender: 'VIP 멤버십 고객', text: '방금 결제한 주문(#CH-8492) 배송지를 회사 주소로 바꿀 수 있나요?' },
+                { role: 'alf', sender: 'ALF AI 에이전트 · 주문 연동', text: '현재 상품이 [결제 완료 · 출고 대기] 상태입니다. 새 주소를 입력해 주시면 즉시 반영해 드릴게요.' },
+                { role: 'customer', sender: 'VIP 멤버십 고객', text: '서울시 강남구 테헤란로 415 8층으로 변경 부탁드립니다.' }
+              ],
+              crm: { tier: 'VIP Platinum', orders: '14회', spent: '₩2,480,000', channel: '웹 채팅 · 카카오싱크', intent: '배송지 변경 (자동화 가능)' }
+            },
+            {
+              title: '신규 구매 고객 · 환불 문의',
+              tag: '반품 규칙 매칭',
+              urgent: false,
+              preview: '미개봉 상품 수거 일정이 궁금합니다.',
+              draft: '미개봉 상품은 수령 후 7일 이내 무료 수거가 가능합니다. 내일 오전 방문 택배 접수를 도와드릴까요?',
+              messages: [
+                { role: 'customer', sender: '신규 구매 고객', text: '어제 받은 제품 사이즈가 맞지 않아 반품하고 싶습니다.' },
+                { role: 'alf', sender: 'ALF AI 에이전트 · 정책 RAG', text: '배송 완료 1일 차(무료 반품 대상)로 확인되었습니다. 택배 수거 접수를 바로 진행할 수 있습니다.' }
+              ],
+              crm: { tier: 'Standard', orders: '2회', spent: '₩189,000', channel: '모바일 앱 SDK', intent: '교환·반품 접수' }
+            },
+            {
+              title: '엔터프라이즈 바이어 · 세금계산서',
+              tag: '담당자 연결',
+              urgent: true,
+              preview: '법인카드 결제 후 영수증 재발행 요청',
+              draft: '법인 세금계산서 및 거래명세서를 등록된 재무팀 이메일로 즉시 재발송했습니다.',
+              messages: [
+                { role: 'customer', sender: '엔터프라이즈 바이어', text: '지난달 연간 구독 결제 건 거래명세서와 사업자 증빙을 다시 받고 싶습니다.' },
+                { role: 'alf', sender: 'ALF AI 에이전트', text: 'B2B 정산 담당자 연결과 함께 최근 결제 내역(#INV-2026-11)을 자동 첨부했습니다.' }
+              ],
+              crm: { tier: 'Enterprise B2B', orders: '연간 계약', spent: '₩14,400,000', channel: '이메일 · 웹 인박스', intent: '정산/증빙 발행' }
+            }
+          ]
+        },
+        crm: {
+          queueTitle: 'CRM 상담 인박스',
+          threads: [
+            {
+              title: '리텐션 대상 고객 · 장바구니 이탈',
+              tag: 'CRM 캠페인 유입',
+              urgent: false,
+              preview: '웰컴 쿠폰 적용 오류가 발생했어요.',
+              draft: '계정 내 15% 웰컴 쿠폰(WELCOME15)을 즉시 재발급했습니다. 장바구니에서 바로 적용해 보실 수 있습니다.',
+              messages: [
+                { role: 'customer', sender: '리텐션 대상 고객', text: '마케팅 메시지로 받은 15% 쿠폰 코드가 결제창에서 적용되지 않네요.' },
+                { role: 'agent', sender: 'CX 매니저 · 인박스', text: '확인해 보니 최소 주문 금액 조건이 5만원 이상으로 설정되어 있었습니다. 장바구니 전용 쿠폰으로 교체해 드릴까요?' }
+              ],
+              crm: { tier: 'Silver Member', orders: '5회', spent: '₩640,000', channel: 'CRM 마케팅 톡', intent: '프로모션 전환 지원' }
+            },
+            {
+              title: '정기구독 고객 · 플랜 업그레이드',
+              tag: '우선 응대',
+              urgent: true,
+              preview: '팀 시트 20석 추가 견적 문의',
+              draft: '20석 추가 시 연간 약정 20% 할인이 적용된 견적서를 인박스로 전달해 드렸습니다.',
+              messages: [
+                { role: 'customer', sender: '정기구독 고객', text: '다음 주부터 CS 인원 20명이 늘어나는데 시트 추가 비용을 알고 싶습니다.' }
+              ],
+              crm: { tier: 'Growth Plan', orders: '18개월 구독', spent: '₩9,800,000', channel: '웹 채팅', intent: '업셀링 기회' }
+            }
+          ]
+        },
+        team: {
+          queueTitle: '채널웍스 팀 채널',
+          threads: [
+            {
+              title: '#cx-물류-긴급공유 · 오배송 모니터링',
+              tag: '내부 스레드',
+              urgent: true,
+              preview: '수도권 2센터 송장 연동 지연 해소',
+              draft: '물류 API 재동기화가 완료되어 대기 중이던 32건의 송장 번호가 고객에게 정상 안내되었습니다.',
+              messages: [
+                { role: 'internal', sender: 'CX 운영 리드 · 내부 메모', text: '@물류운영팀 오늘 오전 10시 출고분 중 32건 송장 업데이트가 15분 지연 중입니다. ALF 안내 멘트를 임시 공지로 전환할까요?' },
+                { role: 'agent', sender: '물류 연동 봇', text: '[자동 알림] API 재시도 성공 — 32건 송장 번호 동기화 완료 (지연 0ms).' }
+              ],
+              crm: { tier: 'Internal Channel', orders: '연동 스레드 12건', spent: 'SLA 99.98%', channel: '채널웍스 메신저', intent: '실시간 장애 대응' }
+            },
+            {
+              title: '#product-고객의소리 · AI 태그 요약',
+              tag: '주간 리포트',
+              urgent: false,
+              preview: '이번 주 ALF 자동 태그 Top 3 리포트',
+              draft: '이번 주 고객 피드백 요약 노트를 노션과 채널웍스 공지에 자동 게시했습니다.',
+              messages: [
+                { role: 'alf', sender: 'ALF 주간 요약 봇', text: '이번 주 전체 상담 4,120건 중 [모바일 결제 간소화 요청] 태그가 전주 대비 28% 증가했습니다.' }
+              ],
+              crm: { tier: 'Product Ops', orders: '자동 리포트', spent: 'Tag #VOC-42', channel: '채널웍스 워크플로우', intent: '제품 개선 인사이트' }
+            }
+          ]
+        }
+      };
+
+      var state = { mode: 'alf', idx: 0 };
+
+      var queueHeaderTitle = document.getElementById('queueHeaderTitle');
+      var queueList = document.getElementById('queueList');
+      var chatThreadTitle = document.getElementById('chatThreadTitle');
+      var chatStatusTag = document.getElementById('chatStatusTag');
+      var chatStream = document.getElementById('chatStream');
+      var crmBody = document.getElementById('crmBody');
+      var replyInput = document.getElementById('replyInput');
+
+      function renderWorkspace() {
+        var ws = WORKSPACES[state.mode];
+        if (state.idx >= ws.threads.length) state.idx = 0;
+        var thread = ws.threads[state.idx];
+
+        queueHeaderTitle.textContent = ws.queueTitle;
+        queueList.innerHTML = ws.threads.map(function (t, i) {
+          return (
+            '<button type="button" class="queue-item' + (i === state.idx ? ' is-active' : '') + '" data-qidx="' + i + '">' +
+              '<div class="q-top">' +
+                '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + t.title + '</span>' +
+                '<span class="q-tag' + (t.urgent ? ' is-orange' : '') + '">' + t.tag + '</span>' +
+              '</div>' +
+              '<div class="q-preview">' + t.preview + '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        queueList.querySelectorAll('.queue-item').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.idx = Number(btn.getAttribute('data-qidx'));
+            renderWorkspace();
+          });
+        });
+
+        chatThreadTitle.textContent = thread.title;
+        chatStatusTag.textContent = thread.tag;
+        chatStatusTag.className = 'q-tag' + (thread.urgent ? ' is-orange' : '');
+
+        chatStream.innerHTML = thread.messages.map(function (m) {
+          var isRight = m.role === 'alf' || m.role === 'agent';
+          var cls = 'bubble';
+          if (m.role === 'alf') cls += ' is-alf';
+          else if (m.role === 'agent') cls += ' is-agent';
+          else if (m.role === 'internal') cls += ' is-internal';
+
+          return (
+            '<div class="msg-row' + (isRight ? ' is-right' : '') + '">' +
+              '<span class="msg-sender">' + m.sender + '</span>' +
+              '<div class="' + cls + '">' + m.text + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var c = thread.crm;
+        crmBody.innerHTML =
+          '<div class="crm-kv">' +
+            '<div class="kv-line"><span>등급 / 채널</span><strong>' + c.tier + '</strong></div>' +
+            '<div class="kv-line"><span>누적 이력</span><strong class="tabular">' + c.orders + '</strong></div>' +
+            '<div class="kv-line"><span>거래/지표 규모</span><strong class="tabular">' + c.spent + '</strong></div>' +
+            '<div class="kv-line"><span>유입 접점</span><span>' + c.channel + '</span></div>' +
+          '</div>' +
+          '<div class="crm-kv">' +
+            '<span style="font-size:11px;font-weight:700;color:var(--alf-deep);">ALF 의도 분류</span>' +
+            '<strong style="font-size:13px;">' + c.intent + '</strong>' +
+            '<span style="font-size:11px;color:var(--ink-muted);">예시 데이터 기반 실시간 시뮬레이션</span>' +
+          '</div>';
+      }
+
+      document.querySelectorAll('.switch-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.mode = tab.getAttribute('data-os');
+          state.idx = 0;
+          document.querySelectorAll('.switch-tab').forEach(function (t) {
+            t.setAttribute('aria-selected', t.getAttribute('data-os') === state.mode ? 'true' : 'false');
+          });
+          renderWorkspace();
+        });
+      });
+
+      document.getElementById('aiDraftBtn').addEventListener('click', function () {
+        var thread = WORKSPACES[state.mode].threads[state.idx];
+        thread.messages.push({
+          role: 'alf',
+          sender: 'ALF AI 에이전트 · 추천 전송',
+          text: thread.draft
+        });
+        renderWorkspace();
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = replyInput.value.trim();
+        if (!val) return;
+        WORKSPACES[state.mode].threads[state.idx].messages.push({
+          role: 'agent',
+          sender: '상담 매니저',
+          text: val
+        });
+        replyInput.value = '';
+        renderWorkspace();
+      });
+
+      renderWorkspace();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

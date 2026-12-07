@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #141820;
       --bg-subtle: #1E2430;
@@ -73,6 +72,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <header class="topbar">
@@ -99,9 +99,21 @@
   </header>
   <main class="stage-wrap">
     <div class="web-col">
+      <section class="card hero-2col" aria-label="스페이셜 아카이브 비전">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <span class="mono" style="color:var(--text-muted);">SPATIAL ARCHIVE // GLACIER.00 LAB</span>
+          <h1 style="font-family:var(--font-display);font-size:28px;line-height:1.22;">극지 지형 데이터와 실시간 3D 광학 셰이더를 결합한 스페이셜 랩</h1>
+          <p style="color:var(--text-muted);">글래시어 제로제로 스페이셜 랩(시안용 가상 기관)은 저중력 결정체 지오메트리, IOR 1.309 기반 GLSL 굴절 시뮬레이션, 공간 음향 인터페이스를 연구·전시합니다.</p>
+        </div>
+        <figure style="border:1px solid var(--border);border-radius:2px;overflow:hidden;">
+          <img src="./img/bench-igloo-ice.jpg" alt="GLACIER.00 스페이셜 랩 대표 결정질 빙하 모놀리스 아키텍처" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <figcaption class="mono" style="padding:8px 12px;color:var(--text-muted);background:var(--bg-base);">STAGING 00 // 성수 스페이셜 아카이브 메인 모놀리스</figcaption>
+        </figure>
+      </section>
+
       <section class="card">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;">
-          <h1 style="font-family:var(--font-display);font-size:28px;">GLACIER.00 SPATIAL ARCHIVE</h1>
+          <h2 style="font-family:var(--font-display);font-size:22px;">GLACIER.00 SPATIAL ARCHIVE · 기본 정보</h2>
           <span style="font-size:12px;color:var(--text-muted);">디자인 테마 시연용 가상 기관 예시 데이터</span>
         </div>
         <table class="corp-table">
@@ -114,9 +126,31 @@
           </tbody>
         </table>
       </section>
+
+      <section class="card" aria-label="스페이셜 랩 및 제작 워크숍 현장">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:16px;">
+          <h2 style="font-family:var(--font-display);font-size:20px;">LAB SPACES &amp; SHADER WORKSHOPS</h2>
+          <span class="mono" style="color:var(--text-muted);">성수 스페이셜 랩 · WebGL 셰이더 · 광학 스튜디오</span>
+        </div>
+        <div class="grid-3col">
+          <figure style="border:1px solid var(--border);border-radius:2px;overflow:hidden;background:var(--bg-base);">
+            <img src="./img/soft-modular-3d.jpg" alt="3D 지오메트리 및 GLSL 프로스트 셰이더 실험실" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">3D 지오메트리 &amp; 셰이더 랩</strong>로우폴리 다면체 파셋 및 볼류메트릭 포그 튜닝</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:2px;overflow:hidden;background:var(--bg-base);">
+            <img src="./img/term-hardware-module.jpg" alt="스페이셜 엣지 컴퓨팅 및 실시간 인터랙션 프로토타이핑 유닛" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">스페이셜 프로토타이핑 유닛</strong>GPU 인스턴싱 60FPS 부하 검증 및 센서 동기화</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:2px;overflow:hidden;background:var(--bg-base);">
+            <img src="./img/gen-startup-glass-prism.jpg" alt="AI 생성 이미지 — 아크틱 광학 굴절 연구 스튜디오 프리즘" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">광학 굴절 스튜디오 (AI 생성 이미지)</strong>IOR 1.309 얼음 색수차 및 표면 산란 테스트 베드</figcaption>
+          </figure>
+        </div>
+      </section>
     </div>
     <aside class="mobile-shell">
       <div class="mono" style="padding:12px 16px;background:var(--bg-base);border-bottom:1px solid var(--border);">ARCHIVE PROFILE</div>
+      <img src="./img/bench-igloo-ice.jpg" alt="GLACIER.00 모바일 아카이브 대표 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
         <strong>GLACIER.00 스페이셜 랩 (시안 예시)</strong>
         <p style="font-size:13px;color:var(--text-muted);">서울 성동구 연무장길 00<br/>space@glacier00-demo.kr</p>
@@ -229,6 +263,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

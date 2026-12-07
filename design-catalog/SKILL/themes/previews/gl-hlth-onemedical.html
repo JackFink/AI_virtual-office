@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Medical — Exceptional Primary Care &amp; 24/7 Virtual Care (gl-hlth-onemedical)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal-deep: #005450;
+      --teal-darker: #004D49;
+      --clinical-green: #068466;
+      --jade-bright: #09AD87;
+      --lime: #ABCC76;
+      --lime-soft: #BCDE85;
+      --dandelion: #FFC776;
+      --dandelion-wash: #FFF7EB;
+      --mint-wash: #EEF6F4;
+      --bg-canvas: #FFFFFF;
+      --bg-stone: #F4F4F4;
+      --bg-cream: #F7F6F2;
+      --hairline: #E2E0DE;
+      --ink: #141414;
+      --charcoal: #2A2927;
+      --muted: #606161;
+      --stone-muted: #736F6C;
+      --card-bg: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #081C1B;
+      --bg-stone: #0E2927;
+      --bg-cream: #133330;
+      --hairline: #224B47;
+      --ink: #F4F7F6;
+      --charcoal: #E4ECEA;
+      --muted: #B4C9C6;
+      --stone-muted: #9EB8B4;
+      --card-bg: #0E2927;
+      --mint-wash: rgba(6, 132, 102, 0.24);
+      --dandelion-wash: rgba(255, 199, 118, 0.14);
+      --clinical-green: #10B981;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Ginto", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .gt-serif {
+      font-family: "GT Super Display", "Fraunces", "Times New Roman", serif;
+      font-weight: 400;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p, figcaption { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; padding: 0; }
+
+    /* Top Nav */
+    .om-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--teal-darker);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .om-header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .om-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .om-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 36px;
+      background: var(--lime);
+      color: #004D49;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .om-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .om-nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      padding: 6px 0;
+      border-bottom: 2px solid transparent;
+    }
+
+    .om-nav a:hover {
+      color: var(--dandelion);
+      border-bottom-color: var(--dandelion);
+    }
+
+    .om-auth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 36px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: transform 160ms ease, opacity 160ms ease, background 160ms ease;
+    }
+
+    .btn-pill-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      color: #FFFFFF;
+    }
+
+    .btn-pill-dandelion {
+      background: var(--dandelion);
+      color: #141414;
+    }
+
+    .btn-pill-dandelion:hover { background: #FFD594; }
+
+    .btn-pill-green {
+      background: var(--clinical-green);
+      color: #FFFFFF;
+    }
+
+    html[data-mode="dark"] .btn-pill-green { color: #051A14; }
+    .btn-pill-green:hover { opacity: 0.92; }
+
+    .mobile-menu-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 16px 18px;
+      background: var(--teal-darker);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Botanical Teal Hero Band */
+    .hero-band {
+      background: var(--teal-deep);
+      color: #FFFFFF;
+      padding: 48px 28px 64px;
+    }
+
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .hero-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 36px;
+      background: rgba(171, 204, 118, 0.18);
+      color: var(--lime-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .hero-h1 {
+      font-size: clamp(34px, 4.2vw, 56px);
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      margin-top: 16px;
+      color: #FFFFFF;
+    }
+
+    .hero-lead {
+      font-size: 17px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 16px;
+      max-width: 48ch;
+    }
+
+    .clinic-figure {
+      margin-top: 26px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--teal-darker);
+    }
+
+    .clinic-figure img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .clinic-figure figcaption {
+      padding: 12px 18px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.82);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive Care Scheduler Card */
+    .scheduler-card {
+      background: var(--card-bg);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 28px;
+      border: 1px solid var(--hairline);
+    }
+
+    .scheduler-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--clinical-green);
+    }
+
+    .scheduler-title {
+      font-size: 26px;
+      line-height: 1.22;
+      margin-top: 6px;
+    }
+
+    .mode-switch {
+      margin-top: 18px;
+      padding: 5px;
+      border-radius: 36px;
+      background: var(--bg-stone);
+      border: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-tab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 36px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .mode-tab.is-active {
+      background: var(--teal-deep);
+      color: #FFFFFF;
+    }
+
+    .provider-strip {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--mint-wash);
+      border: 1px solid rgba(6, 132, 102, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .provider-strip strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    .provider-strip span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .eta-pill {
+      padding: 5px 12px;
+      border-radius: 36px;
+      background: var(--card-bg);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--clinical-green);
+      white-space: nowrap;
+    }
+
+    .field-label {
+      display: block;
+      margin-top: 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .reason-chips {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .reason-chip {
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 36px;
+      background: var(--bg-stone);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+
+    .reason-chip.is-active {
+      background: var(--dandelion-wash);
+      border-color: var(--dandelion);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .slot-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .slot-btn {
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: 36px;
+      background: var(--bg-stone);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .slot-btn.is-active {
+      background: var(--clinical-green);
+      border-color: var(--clinical-green);
+      color: #FFFFFF;
+    }
+
+    html[data-mode="dark"] .slot-btn.is-active { color: #051A14; }
+
+    .booking-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .confirm-receipt {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--dandelion-wash);
+      border: 1px solid var(--dandelion);
+      font-size: 13px;
+      color: var(--ink);
+      display: none;
+    }
+
+    .confirm-receipt.is-visible { display: block; }
+
+    /* Care Tracks Band */
+    .stone-band {
+      background: var(--bg-stone);
+      padding: 64px 28px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .band-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .band-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .band-title {
+      font-size: clamp(28px, 3vw, 38px);
+      line-height: 1.15;
+    }
+
+    .tracks-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .track-card {
+      background: var(--card-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .track-badge {
+      align-self: flex-start;
+      padding: 5px 12px;
+      border-radius: 36px;
+      background: var(--mint-wash);
+      color: var(--clinical-green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .track-card h3 {
+      font-size: 23px;
+      line-height: 1.25;
+    }
+
+    .track-card p {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .track-stat {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--clinical-green);
+    }
+
+    /* App Features Band */
+    .app-band {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 64px 28px;
+    }
+
+    .app-grid {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .app-tile {
+      padding: 24px;
+      border-radius: 24px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-cream);
+    }
+
+    .app-tile strong {
+      display: block;
+      font-size: 17px;
+      margin-top: 10px;
+    }
+
+    .app-tile p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Footer */
+    .om-footer {
+      background: var(--teal-darker);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 40px 28px 56px;
+    }
+
+    .om-footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1020px) {
+      .hero-inner, .tracks-grid, .app-grid { grid-template-columns: 1fr; }
+      .om-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+    }
+
+    @media (max-width: 640px) {
+      .om-header-inner { padding: 0 16px; }
+      .om-auth .btn-pill-ghost { display: none; }
+      .hero-band, .stone-band, .app-band { padding-left: 16px; padding-right: 16px; }
+      .scheduler-card { padding: 20px; }
+      .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="om-header">
+    <div class="om-header-inner">
+      <a href="./gl-hlth-onemedical.html" class="om-brand">
+        <span class="om-mark" aria-hidden="true">+</span>
+        One Medical
+      </a>
+      <nav class="om-nav" aria-label="One Medical primary navigation">
+        <a href="./gl-hlth-onemedical.html" aria-current="page">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+      </nav>
+      <div class="om-auth">
+        <a href="./gl-hlth-onemedical-category.html" class="btn-pill btn-pill-ghost">Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary" class="btn-pill btn-pill-dandelion">Sign up</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-onemedical.html">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-band" id="scheduler" aria-label="Primary care hero and interactive scheduler">
+      <div class="hero-inner">
+        <div>
+          <span class="hero-pill-tag num">Employee Benefit at 11,600+ Companies · Sample dataset</span>
+          <h1 class="hero-h1 gt-serif">Primary care designed for you.</h1>
+          <p class="hero-lead">Fall in love with your doctor’s office. Enjoy same-day or next-day in-person appointments, unhurried visits, and 24/7 on-demand virtual care in one calm membership.</p>
+          <figure class="clinic-figure">
+            <img src="./img/med-diagnostic-suite.jpg" alt="Calm modern One Medical clinical exam suite with warm lighting" />
+            <figcaption>
+              <span>Calm neighborhood offices built for on-time appointments</span>
+              <span class="num">200+ Offices · 24/7 Virtual</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="scheduler-card" aria-label="Interactive Same-Day Clinic vs 24/7 Video Chat Scheduler">
+          <span class="scheduler-kicker">BOOK CARE NOW · SAMPLE DATASET / 예시 데이터</span>
+          <h2 class="scheduler-title gt-serif">Choose how you want to be seen today</h2>
+
+          <div class="mode-switch" role="tablist" aria-label="Care delivery mode">
+            <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-care-mode="clinic">Same-Day Clinic</button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-care-mode="video">24/7 Video Chat</button>
+          </div>
+
+          <div class="provider-strip">
+            <div>
+              <strong id="providerTitle">SoMa Flagship Office · Dr. Maya Lin, MD</strong>
+              <span id="providerMeta">445 Bush St · In-person 30-min visit · Accepts most insurance</span>
+            </div>
+            <span class="eta-pill num" id="providerEta">Next slot: 10:30 AM</span>
+          </div>
+
+          <span class="field-label">1. Select visit reason</span>
+          <div class="reason-chips" role="group" aria-label="Visit reason">
+            <button type="button" class="reason-chip is-active" data-reason="Annual Physical">Annual Physical</button>
+            <button type="button" class="reason-chip" data-reason="Urgent Cough / Fever">Urgent Cough / Fever</button>
+            <button type="button" class="reason-chip" data-reason="Rx Refill">Rx Refill</button>
+            <button type="button" class="reason-chip" data-reason="Mental Health">Mental Health</button>
+          </div>
+
+          <span class="field-label">2. Pick an available time</span>
+          <div class="slot-grid" id="slotGrid" role="group" aria-label="Available appointment times">
+            <button type="button" class="slot-btn num is-active" data-slot="Today · 10:30 AM">10:30 AM</button>
+            <button type="button" class="slot-btn num" data-slot="Today · 1:15 PM">1:15 PM</button>
+            <button type="button" class="slot-btn num" data-slot="Today · 3:40 PM">3:40 PM</button>
+          </div>
+
+          <div class="booking-footer">
+            <div style="font-size:13px;color:var(--muted);">
+              Selected: <strong id="summaryLine" class="num" style="color:var(--ink);">Same-Day Clinic · Annual Physical · Today · 10:30 AM</strong>
+            </div>
+            <button type="button" class="btn-pill btn-pill-green" id="confirmVisitBtn">Request Visit</button>
+          </div>
+
+          <div class="confirm-receipt" id="confirmReceipt" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stone-band" id="membership" aria-label="Life stage care tracks">
+      <div class="band-inner">
+        <div class="band-head">
+          <div>
+            <span class="scheduler-kicker">MEMBERSHIP FOR EVERY STAGE</span>
+            <h2 class="band-title gt-serif">See what makes One Medical different</h2>
+          </div>
+          <a href="#scheduler" class="btn-pill btn-pill-green">Explore Membership ($199/yr)</a>
+        </div>
+
+        <div class="tracks-grid">
+          <article class="track-card">
+            <span class="track-badge">Adults under 65</span>
+            <h3 class="gt-serif">Primary care built for busy schedules</h3>
+            <p>Drop in for labs, get preventive screenings, and message your care team anytime without phone trees or waiting room delays.</p>
+            <div class="track-stat"><span>Most PPO / HMO plans accepted</span><span class="num">24/7 Care</span></div>
+          </article>
+
+          <article class="track-card">
+            <span class="track-badge" style="background:var(--dandelion-wash);color:#8A5700;">Adults 65+</span>
+            <h3 class="gt-serif">Dedicated One Medical Seniors care</h3>
+            <p>Longer appointments, proactive chronic condition coordination, and Medicare-friendly clinics designed for comfort and clarity.</p>
+            <div class="track-stat"><span>Medicare Advantage &amp; Original</span><span class="num">40-min visits</span></div>
+          </article>
+
+          <article class="track-card">
+            <span class="track-badge">Kids &amp; Family</span>
+            <h3 class="gt-serif">Gentle pediatric &amp; family care</h3>
+            <p>Same-day sick visits, school physicals, and round-the-clock pediatric video advice when little fevers spike overnight.</p>
+            <div class="track-stat"><span>Same-day family scheduling</span><span class="num">~4 min video</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-band" aria-label="With the One Medical app you can">
+      <span class="scheduler-kicker">WITH THE ONE MEDICAL APP YOU CAN</span>
+      <h2 class="band-title gt-serif" style="margin-top:6px;">Healthcare in your pocket, 24/7</h2>
+      <div class="app-grid">
+        <div class="app-tile">
+          <span class="track-badge">Treat Me Now</span>
+          <strong>Fast digital diagnosis for common issues</strong>
+          <p>Get rapid treatment plans for UTIs, cold sores, seasonal allergies, or skin rashes right from the app.</p>
+        </div>
+        <div class="app-tile">
+          <span class="track-badge">On-Site Labs</span>
+          <strong>Walk-in blood draws with clear results</strong>
+          <p>View lab trends in plain language with clinician notes attached—no decoding dense medical PDFs.</p>
+        </div>
+        <div class="app-tile">
+          <span class="track-badge">Rx Renewals</span>
+          <strong>One-tap prescription refills &amp; pharmacy routing</strong>
+          <p>Renew maintenance medications and send scripts directly to your preferred neighborhood or delivery pharmacy.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="om-footer">
+    <div class="om-footer-inner">
+      <div>
+        <strong style="color:#FFFFFF;font-size:15px;">One Medical · Primary Care Design System (gl-hlth-onemedical)</strong>
+        <p style="margin-top:6px;">Grounded in live telemetry: #005450 / #004D49 botanical teal, #068466 clinical green, #FFC776 dandelion, GT Super Display + Ginto, 36px pill system.</p>
+      </div>
+      <div class="num" style="text-align:right;">
+        <div style="display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:6px;">
+          <a href="./gl-hlth-onemedical.html">Overview</a>
+          <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+          <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+          <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+        </div>
+        <div>Sample dataset / 예시 데이터 · Slots &amp; wait times are simulated</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var state = {
+        careMode: 'clinic',
+        reason: 'Annual Physical',
+        slot: 'Today · 10:30 AM'
+      };
+
+      var modeData = {
+        clinic: {
+          label: 'Same-Day Clinic',
+          provider: 'SoMa Flagship Office · Dr. Maya Lin, MD',
+          meta: '445 Bush St · In-person 30-min visit · Accepts most insurance',
+          eta: 'Next slot: 10:30 AM',
+          slots: [
+            { label: '10:30 AM', full: 'Today · 10:30 AM' },
+            { label: '1:15 PM', full: 'Today · 1:15 PM' },
+            { label: '3:40 PM', full: 'Today · 3:40 PM' }
+          ]
+        },
+        video: {
+          label: '24/7 Video Chat',
+          provider: '24/7 Virtual Medical Team · Encrypted HD Video',
+          meta: 'Included with Membership · Rx sent directly to your pharmacy',
+          eta: 'Wait time: ~4 min',
+          slots: [
+            { label: 'Now (~4 min)', full: 'Instant Video · ~4 min wait' },
+            { label: 'Today 2:00 PM', full: 'Video · Today 2:00 PM' },
+            { label: 'Today 6:30 PM', full: 'Video · Today 6:30 PM' }
+          ]
+        }
+      };
+
+      function updateSummary() {
+        document.getElementById('summaryLine').textContent =
+          modeData[state.careMode].label + ' · ' + state.reason + ' · ' + state.slot;
+      }
+
+      function renderSlots() {
+        var grid = document.getElementById('slotGrid');
+        var slots = modeData[state.careMode].slots;
+        state.slot = slots[0].full;
+        grid.innerHTML = slots.map(function (s, idx) {
+          return '<button type="button" class="slot-btn num' + (idx === 0 ? ' is-active' : '') + '" data-slot="' + s.full + '">' + s.label + '</button>';
+        }).join('');
+        grid.querySelectorAll('.slot-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            grid.querySelectorAll('.slot-btn').forEach(function (b) { b.classList.remove('is-active'); });
+            btn.classList.add('is-active');
+            state.slot = btn.dataset.slot;
+            updateSummary();
+          });
+        });
+        updateSummary();
+      }
+
+      document.querySelectorAll('.mode-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.mode-tab').forEach(function (t) {
+            t.classList.remove('is-active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('is-active');
+          tab.setAttribute('aria-selected', 'true');
+          state.careMode = tab.dataset.careMode;
+          var info = modeData[state.careMode];
+          document.getElementById('providerTitle').textContent = info.provider;
+          document.getElementById('providerMeta').textContent = info.meta;
+          document.getElementById('providerEta').textContent = info.eta;
+          document.getElementById('confirmReceipt').classList.remove('is-visible');
+          renderSlots();
+        });
+      });
+
+      document.querySelectorAll('.reason-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          document.querySelectorAll('.reason-chip').forEach(function (c) { c.classList.remove('is-active'); });
+          chip.classList.add('is-active');
+          state.reason = chip.dataset.reason;
+          updateSummary();
+        });
+      });
+
+      document.getElementById('confirmVisitBtn').addEventListener('click', function () {
+        var receipt = document.getElementById('confirmReceipt');
+        receipt.innerHTML = '<strong>Visit request queued (Sample):</strong> ' + modeData[state.careMode].label + ' for <em>' + state.reason + '</em> at <span class="num">' + state.slot + '</span>.';
+        receipt.classList.add('is-visible');
+      });
+
+      renderSlots();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

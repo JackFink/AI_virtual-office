@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tesla — Radical Subtraction EV Showroom</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #3E6AE1;
+      --primary-hover: #3457B1;
+      --on-primary: #FFFFFF;
+      --canvas: #FFFFFF;
+      --surface-soft: #F4F4F4;
+      --ink: #171A20;
+      --body: #393C41;
+      --mute: #5C5E62;
+      --fog: #8E8E8E;
+      --hairline: #D0D1D2;
+      --cloud: #EEEEEE;
+      --nav-frost: rgba(255, 255, 255, 0.78);
+      --hero-ink: #FFFFFF;
+      --hero-sub: rgba(255, 255, 255, 0.92);
+      --hero-scrim: rgba(23, 26, 32, 0.28);
+      --font-display: "Universal Sans Display", "Inter", -apple-system, Arial, sans-serif;
+      --font-text: "Universal Sans Text", "Inter", -apple-system, Arial, sans-serif;
+      --ease: cubic-bezier(0.5, 0, 0, 0.75);
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #171A20;
+      --surface-soft: #22252A;
+      --ink: #F4F4F4;
+      --body: #D0D1D2;
+      --mute: #9FA2A6;
+      --hairline: #393C41;
+      --cloud: #2B2E34;
+      --nav-frost: rgba(23, 26, 32, 0.82);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-text);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.33s var(--ease), color 0.33s var(--ease);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Floating Top Navigation */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 56px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--hero-ink);
+      background-color: transparent;
+      transition: background-color 0.33s var(--ease), color 0.33s var(--ease);
+    }
+
+    .site-header.scrolled {
+      background-color: var(--nav-frost);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+    }
+
+    .brand-wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      padding-left: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.8px;
+      padding: 4px 16px;
+      min-height: 32px;
+      white-space: nowrap;
+      transition: background-color 0.33s var(--ease), color 0.33s var(--ease);
+    }
+
+    .nav-item:hover,
+    .nav-item[aria-current="page"],
+    .nav-item[aria-expanded="true"] {
+      background-color: rgba(128, 128, 128, 0.16);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.33s var(--ease);
+    }
+
+    .icon-btn:hover {
+      background-color: rgba(128, 128, 128, 0.16);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: rgba(128, 128, 128, 0.18);
+      border: 0;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 14px;
+      min-height: 32px;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--canvas);
+      color: var(--ink);
+      padding: 20px 24px 32px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .mobile-drawer-link {
+      padding: 14px 8px;
+      font-size: 17px;
+      font-weight: 500;
+      border-radius: 4px;
+    }
+
+    .mobile-drawer-link:hover {
+      background-color: var(--surface-soft);
+    }
+
+    /* Full-Bleed Hero Showcase */
+    .hero-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 104px 24px 96px;
+      overflow: hidden;
+      background-color: #171A20;
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 58%;
+      display: block;
+      z-index: 0;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background-color: var(--hero-scrim);
+      z-index: 1;
+    }
+
+    .hero-header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 48px;
+      letter-spacing: normal;
+      color: var(--hero-ink);
+    }
+
+    .hero-promo {
+      margin: 8px 0 0;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--hero-sub);
+    }
+
+    .hero-specs-strip {
+      margin: 14px auto 0;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 18px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      background-color: rgba(23, 26, 32, 0.54);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .hero-specs-tag {
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 400;
+      font-size: 12px;
+    }
+
+    .hero-actions {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Interactive Trim Selector */
+    .trim-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 4px;
+      background-color: rgba(23, 26, 32, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .trim-btn {
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 16px;
+      min-height: 36px;
+      transition: background-color 0.33s var(--ease), color 0.33s var(--ease);
+    }
+
+    .trim-btn[aria-pressed="true"] {
+      background-color: #FFFFFF;
+      color: #171A20;
+    }
+
+    .cta-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 200px;
+      min-height: 40px;
+      padding: 4px 16px;
+      border: 3px solid transparent;
+      border-radius: 4px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.8px;
+      transition: background-color 0.33s var(--ease), border-color 0.33s var(--ease);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 200px;
+      min-height: 40px;
+      padding: 4px 16px;
+      border: 3px solid transparent;
+      border-radius: 4px;
+      background-color: #FFFFFF;
+      color: #393C41;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.8px;
+      transition: background-color 0.33s var(--ease), color 0.33s var(--ease);
+    }
+
+    .btn-secondary:hover {
+      background-color: #F4F4F4;
+      color: #171A20;
+    }
+
+    /* Configurator Specification Band */
+    .config-band {
+      width: 100%;
+      background-color: var(--canvas);
+      padding: 72px 32px;
+    }
+
+    .config-inner {
+      max-width: 1383px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .config-visual {
+      width: 100%;
+      min-width: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: var(--surface-soft);
+    }
+
+    .config-visual img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+    }
+
+    .config-panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .config-heading {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 38px;
+      color: var(--ink);
+    }
+
+    .config-copy {
+      margin: 8px 0 0;
+      color: var(--body);
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .trim-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trim-row {
+      width: 100%;
+      text-align: left;
+      padding: 16px 20px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background-color: var(--canvas);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.33s var(--ease), background-color 0.33s var(--ease);
+    }
+
+    .trim-row[aria-pressed="true"] {
+      border-color: var(--primary);
+      background-color: var(--surface-soft);
+    }
+
+    .trim-row-name {
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+
+    .trim-row-meta {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--mute);
+    }
+
+    .trim-row-price {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding: 20px;
+      border-radius: 8px;
+      background-color: var(--surface-soft);
+    }
+
+    .telemetry-val {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 28px;
+      color: var(--ink);
+    }
+
+    .telemetry-label {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--mute);
+    }
+
+    .sample-caption {
+      font-size: 12px;
+      color: var(--mute);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Second Full-Bleed Showcase: Cockpit Interior */
+    .cockpit-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 96px 24px 88px;
+      overflow: hidden;
+      background-color: #171A20;
+    }
+
+    /* Category Cards (2-up horizontal, 12px radius, top-left white label, no shadow) */
+    .category-band {
+      width: 100%;
+      background-color: var(--canvas);
+      padding: 56px 32px 112px;
+    }
+
+    .category-grid {
+      max-width: 1383px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .category-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 2 / 1;
+      background-color: #171A20;
+      display: block;
+    }
+
+    .category-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .category-label {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #FFFFFF;
+    }
+
+    .category-sub {
+      position: absolute;
+      bottom: 20px;
+      left: 24px;
+      display: flex;
+      gap: 16px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .category-sub span {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Persistent Bottom Ask Bar */
+    .ask-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background-color: var(--canvas);
+      border-top: 1px solid var(--cloud);
+      padding: 10px 24px;
+      transition: background-color 0.33s var(--ease);
+    }
+
+    .ask-dock-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ask-form {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background-color: var(--canvas);
+    }
+
+    .ask-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .ask-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-text);
+      font-size: 14px;
+    }
+
+    .ask-input::placeholder {
+      color: var(--fog);
+    }
+
+    .ask-send {
+      border: 0;
+      background: transparent;
+      color: var(--mute);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .ask-send:hover {
+      color: var(--ink);
+    }
+
+    .schedule-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      min-height: 36px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.33s var(--ease);
+    }
+
+    .schedule-btn:hover {
+      background-color: var(--surface-soft);
+    }
+
+    .ask-reply-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 68px;
+      z-index: 45;
+      max-width: 360px;
+      padding: 14px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 20px;
+      display: none;
+    }
+
+    .ask-reply-toast.visible {
+      display: block;
+    }
+
+    @media (max-width: 1024px) {
+      .config-inner {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .category-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .site-header {
+        padding: 0 16px;
+      }
+      .nav-center,
+      .nav-right {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hero-viewport {
+        padding: 92px 20px 88px;
+      }
+      .hero-title {
+        font-size: 28px;
+        line-height: 34px;
+      }
+      .hero-promo {
+        font-size: 17px;
+      }
+      .cta-pair {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+        max-width: 320px;
+      }
+      .trim-switcher {
+        width: 100%;
+        max-width: 342px;
+        justify-content: space-between;
+      }
+      .trim-btn {
+        flex: 1;
+        padding: 8px 6px;
+        font-size: 13px;
+      }
+      .config-band {
+        padding: 48px 20px;
+      }
+      .telemetry-strip {
+        grid-template-columns: 1fr;
+      }
+      .category-band {
+        padding: 32px 20px 128px;
+      }
+      .category-card {
+        aspect-ratio: 16 / 10;
+      }
+      .ask-dock {
+        padding: 10px 16px;
+      }
+      .ask-dock-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .ask-label {
+        display: none;
+      }
+      .schedule-btn {
+        justify-content: center;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="site-header" id="siteHeader">
+    <a href="./gl-mob-tesla.html" class="brand-wordmark" aria-label="Tesla Home">TESLA</a>
+
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="./gl-mob-tesla.html" class="nav-item" aria-current="page">Showroom</a>
+      <a href="./gl-mob-tesla-category.html" class="nav-item">Vehicles</a>
+      <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="nav-item">Model Detail</a>
+      <a href="./gl-mob-tesla-category.html?cat=energy" class="nav-item">Energy</a>
+      <a href="./gl-mob-tesla-company.html" class="nav-item">Mission</a>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="icon-btn" id="helpQuickBtn" aria-label="Support">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.8.45-1.2 1-1.2 1.8"/><circle cx="12" cy="16.5" r=".7" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Region">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>
+      </button>
+    </div>
+
+    <button type="button" class="menu-toggle" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-head">
+      <span class="brand-wordmark">TESLA</span>
+      <button type="button" class="icon-btn" id="mobileCloseBtn" aria-label="Close menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <a href="./gl-mob-tesla.html" class="mobile-drawer-link">Showroom</a>
+    <a href="./gl-mob-tesla-category.html" class="mobile-drawer-link">Vehicles &amp; Energy</a>
+    <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="mobile-drawer-link">Model Detail</a>
+    <a href="./gl-mob-tesla-company.html" class="mobile-drawer-link">Mission &amp; Gigafactory</a>
+  </div>
+
+  <main id="top">
+    <!-- Section 1: Full-Bleed Vehicle Hero -->
+    <section class="hero-viewport" id="hero-showroom" aria-label="Model S Showcase">
+      <img src="./img/ev-studio-profile.jpg" alt="Studio side profile of an electric performance sedan" class="hero-media" />
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-header">
+        <h1 class="hero-title" id="heroModelTitle">Model S Plaid</h1>
+        <p class="hero-promo" id="heroPromoLine">0% APR Available</p>
+        <div class="hero-specs-strip tabular" id="heroSpecsStrip">
+          <span id="heroSpecText">550 km Range · 2.1s 0-100 · AWD Dual Motor</span>
+          <span class="hero-specs-tag">Sample dataset</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <div class="trim-switcher" role="group" aria-label="Vehicle trim configurator">
+          <button type="button" class="trim-btn" data-trim="rwd" aria-pressed="false">RWD</button>
+          <button type="button" class="trim-btn" data-trim="long-range" aria-pressed="false">Long Range</button>
+          <button type="button" class="trim-btn" data-trim="performance" aria-pressed="true">Performance</button>
+        </div>
+
+        <div class="cta-pair">
+          <a href="#configurator" class="btn-primary" id="heroOrderBtn">Order Now</a>
+          <a href="#cockpit" class="btn-secondary" id="heroDemoBtn">Demo Drive</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Trim Configurator Detail -->
+    <section class="config-band" id="configurator" aria-label="Interactive Trim Configurator">
+      <div class="config-inner">
+        <div class="config-visual">
+          <img src="./img/ev-studio-profile.jpg" alt="Electric sedan profile in studio lighting" />
+        </div>
+
+        <div class="config-panel">
+          <div>
+            <h2 class="config-heading" id="cfgTitle">Performance</h2>
+            <p class="config-copy" id="cfgSummary">Tri-zone thermal architecture paired with continuous torque vectoring for sustained track and highway efficiency.</p>
+          </div>
+
+          <div class="trim-options" role="group" aria-label="Select vehicle trim">
+            <button type="button" class="trim-row" data-trim="rwd" aria-pressed="false">
+              <div>
+                <div class="trim-row-name">RWD</div>
+                <div class="trim-row-meta tabular">435 km Range · 5.8s 0-100</div>
+              </div>
+              <div class="trim-row-price tabular">$42,990</div>
+            </button>
+
+            <button type="button" class="trim-row" data-trim="long-range" aria-pressed="false">
+              <div>
+                <div class="trim-row-name">Long Range</div>
+                <div class="trim-row-meta tabular">610 km Range · 3.2s 0-100</div>
+              </div>
+              <div class="trim-row-price tabular">$52,990</div>
+            </button>
+
+            <button type="button" class="trim-row" data-trim="performance" aria-pressed="true">
+              <div>
+                <div class="trim-row-name">Performance</div>
+                <div class="trim-row-meta tabular">550 km Range · 2.1s 0-100</div>
+              </div>
+              <div class="trim-row-price tabular">$64,990</div>
+            </button>
+          </div>
+
+          <div class="telemetry-strip tabular">
+            <div>
+              <div class="telemetry-val" id="telRange">550 km</div>
+              <div class="telemetry-label">WLTP Range</div>
+            </div>
+            <div>
+              <div class="telemetry-val" id="telAccel">2.1s</div>
+              <div class="telemetry-label">0-100 km/h</div>
+            </div>
+            <div>
+              <div class="telemetry-val" id="telDrive">AWD Dual Motor</div>
+              <div class="telemetry-label">Drivetrain</div>
+            </div>
+          </div>
+
+          <div class="sample-caption">
+            <span>Est. delivery: 2–4 weeks · Sample dataset</span>
+            <span class="tabular" id="cfgEstPrice">Est. Price: $64,990</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+            <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="btn-primary" style="width:auto;padding:0 24px;">Configure Full Specs</a>
+            <a href="./gl-mob-tesla-category.html" class="btn-secondary" style="width:auto;padding:0 24px;border:1px solid var(--hairline);">Browse All Models</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Full-Bleed Minimalist Cockpit Showcase -->
+    <section class="cockpit-viewport" id="cockpit" aria-label="Minimalist Interior Cockpit">
+      <img src="./img/ev-cockpit-interior.jpg" alt="Minimalist electric vehicle cockpit interior with center display" class="hero-media" />
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-header">
+        <h2 class="hero-title">Designed Around Focus</h2>
+        <p class="hero-promo">17-inch cinematic display and zero clutter</p>
+      </div>
+
+      <div class="hero-actions">
+        <div class="cta-pair">
+          <a href="#configurator" class="btn-primary">Order Now</a>
+          <a href="#categories" class="btn-secondary">Demo Drive</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Category Cards -->
+    <section class="category-band" id="categories" aria-label="Vehicle Categories">
+      <div class="category-grid">
+        <a href="./gl-mob-tesla-detail.html?item=model-s-plaid" class="category-card">
+          <img src="./img/ev-studio-profile.jpg" alt="Sport Sedan studio profile" />
+          <span class="category-label">Sport Sedan</span>
+          <div class="category-sub">
+            <span>Learn</span>
+            <span>Order</span>
+          </div>
+        </a>
+
+        <a href="./gl-mob-tesla-detail.html?item=model-3-highland" class="category-card">
+          <img src="./img/ev-cockpit-interior.jpg" alt="Driver cockpit cabin view" />
+          <span class="category-label">Cabin Architecture</span>
+          <div class="category-sub">
+            <span>Learn</span>
+            <span>Experience</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="ask-reply-toast" id="askToast" role="status" aria-live="polite"></div>
+
+  <footer class="ask-dock" aria-label="Quick question bar">
+    <div class="ask-dock-inner">
+      <form class="ask-form" id="askForm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="ask-label">Ask a Question</span>
+        <input type="text" class="ask-input" id="askInput" placeholder="What's Dog Mode?" aria-label="Ask a Question" />
+        <button type="submit" class="ask-send" aria-label="Send question">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+      </form>
+
+      <button type="button" class="schedule-btn" id="scheduleBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3E6AE1" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Schedule a Drive Today</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const urlMode = (params.get('mode') || '').toLowerCase();
+      if (urlMode === 'dark' || urlMode === 'light') {
+        root.setAttribute('data-mode', urlMode);
+      }
+
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      modeToggleBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+
+      const siteHeader = document.getElementById('siteHeader');
+      const syncHeader = () => {
+        if (window.scrollY > 40) {
+          siteHeader.classList.add('scrolled');
+        } else {
+          siteHeader.classList.remove('scrolled');
+        }
+      };
+      window.addEventListener('scroll', syncHeader, { passive: true });
+      syncHeader();
+
+      document.querySelectorAll('.nav-item[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.querySelector(btn.getAttribute('data-jump'));
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      const setDrawer = (open) => {
+        mobileDrawer.classList.toggle('open', open);
+        mobileDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      mobileMenuBtn.addEventListener('click', () => setDrawer(true));
+      mobileCloseBtn.addEventListener('click', () => setDrawer(false));
+      mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+
+      const TRIMS = {
+        rwd: {
+          title: 'Model S RWD',
+          cfgName: 'RWD',
+          promo: '0% APR Available · Rear-Wheel Drive',
+          range: '435 km',
+          accel: '5.8s',
+          drive: 'Rear-Wheel Drive',
+          price: '$42,990',
+          summary: 'Single permanent-magnet rear motor tuned for daily efficiency, balanced weight distribution, and minimal maintenance.'
+        },
+        'long-range': {
+          title: 'Model S Long Range',
+          cfgName: 'Long Range',
+          promo: '0% APR Available · Maximum Efficiency',
+          range: '610 km',
+          accel: '3.2s',
+          drive: 'Dual Motor AWD',
+          price: '$52,990',
+          summary: 'High-density battery pack with dual independent motors delivering 610 km range and all-weather traction.'
+        },
+        performance: {
+          title: 'Model S Plaid',
+          cfgName: 'Performance',
+          promo: '0% APR Available',
+          range: '550 km',
+          accel: '2.1s',
+          drive: 'AWD Dual Motor',
+          price: '$64,990',
+          summary: 'Tri-zone thermal architecture paired with continuous torque vectoring for sustained track and highway efficiency.'
+        }
+      };
+
+      const applyTrim = (key) => {
+        const t = TRIMS[key];
+        if (!t) return;
+        document.getElementById('heroModelTitle').textContent = t.title;
+        document.getElementById('heroPromoLine').textContent = t.promo;
+        document.getElementById('heroSpecText').textContent = `${t.range} Range · ${t.accel} 0-100 · ${t.drive}`;
+        document.getElementById('cfgTitle').textContent = t.cfgName;
+        document.getElementById('cfgSummary').textContent = t.summary;
+        document.getElementById('telRange').textContent = t.range;
+        document.getElementById('telAccel').textContent = t.accel;
+        document.getElementById('telDrive').textContent = t.drive;
+        document.getElementById('cfgEstPrice').textContent = `Est. Price: ${t.price}`;
+
+        document.querySelectorAll('[data-trim]').forEach((el) => {
+          el.setAttribute('aria-pressed', el.getAttribute('data-trim') === key ? 'true' : 'false');
+        });
+      };
+
+      document.querySelectorAll('[data-trim]').forEach((btn) => {
+        btn.addEventListener('click', () => applyTrim(btn.getAttribute('data-trim')));
+      });
+
+      const toast = document.getElementById('askToast');
+      let toastTimer = null;
+      const showToast = (msg) => {
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 4200);
+      };
+
+      document.getElementById('askForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('askInput');
+        const q = input.value.trim() || "What's Dog Mode?";
+        showToast(`"${q}" — Dog Mode maintains cabin climate control and displays your pet's status on the center screen. (Sample dataset)`);
+        input.value = '';
+      });
+
+      document.getElementById('scheduleBtn').addEventListener('click', () => {
+        showToast('Demo Drive slot reserved for today at 16:30 — bring a valid driver license. (Sample dataset)');
+      });
+
+      document.getElementById('helpQuickBtn').addEventListener('click', () => {
+        showToast('24/7 Showroom Concierge & Roadside Assistance available in your region.');
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

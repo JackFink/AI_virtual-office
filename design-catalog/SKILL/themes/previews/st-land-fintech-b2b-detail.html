@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한도·IT구독 상세 시뮬레이터 — 고위드</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #FFFFFF;
+      --bg-card: #F2F4F6;
+      --bg-elevated: #FFFFFF;
+      --ink-main: #191F28;
+      --ink-muted: #4E5968;
+      --border: #E5E8EB;
+      --primary: #22733C;
+      --primary-on: #FFFFFF;
+      --green: #329451;
+      --green-tint: #F0FAF2;
+      --green-border: #BCE3C9;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0E1310;
+      --bg-card: #161E19;
+      --bg-elevated: #1D2821;
+      --ink-main: #F4F7F5;
+      --ink-muted: #A8B8AF;
+      --border: #243329;
+      --primary: #4ADE80;
+      --primary-on: #0F172A;
+      --green: #4ADE80;
+      --green-tint: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.34);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+      font-size: 15px; line-height: 1.58; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .gw-nav { position: sticky; top: 0; z-index: 40; background: var(--bg-base); border-bottom: 1px solid var(--border); }
+    .gw-nav-inner { max-width: 1200px; margin: 0 auto; min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .gw-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.025em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .gw-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--green); color: #0F172A; display: grid; place-items: center; font-size: 14px; font-weight: 900; }
+    .gw-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .gw-links::-webkit-scrollbar { display: none; }
+    .gw-links a { min-height: 44px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+    .gw-links a:hover { background: var(--bg-card); color: var(--ink-main); }
+    .gw-links a[aria-current="page"] { background: var(--green-tint); color: var(--primary); font-weight: 700; }
+    .gw-badge { padding: 6px 12px; border-radius: 100px; background: var(--green-tint); color: var(--primary); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .gw-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 22px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-pill { min-height: 42px; padding: 0 16px; border-radius: 100px; border: 1px solid var(--border); background: var(--bg-card); font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+    .f-pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    .bento-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+    .detail-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+    .detail-hero > *, .alt-row > * { min-width: 0; }
+
+    .stage-figure { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-elevated); }
+    .stage-figure img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-badge { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 6px; background: rgba(14, 19, 16, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .cap { padding: 10px 14px; font-size: 12.5px; color: var(--ink-muted); border-top: 1px solid var(--border); background: var(--bg-elevated); }
+
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .thumb-btn { border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: var(--bg-elevated); min-height: 44px; padding: 0; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .calc-panel { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .calc-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; gap: 8px; }
+    input[type="range"] { width: 100%; accent-color: #22733C; height: 8px; cursor: pointer; }
+    .res-tint { background: var(--green-tint); border: 1px solid var(--green-border); border-radius: 10px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .btn-primary { min-height: 44px; padding: 0 20px; border-radius: 10px; background: var(--primary); color: var(--primary-on); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; }
+    .btn-soft { min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; }
+
+    .alt-row { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 26px; align-items: center; }
+    .alt-media { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-elevated); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 12px; background: var(--bg-elevated); border-radius: 10px; overflow: hidden; }
+    .spec-table th, .spec-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+    .spec-table th { width: 190px; color: var(--ink-muted); background: var(--bg-card); font-weight: 600; }
+
+    .gw-footer { background: var(--bg-base); border-top: 1px solid var(--border); padding: 30px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .gw-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .gw-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .gw-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 920px) { .detail-hero, .alt-row { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container, .gw-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .bento-box { padding: 20px; }
+      .spec-table th { width: 115px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="gw-nav">
+    <div class="gw-nav-inner">
+      <a href="./st-land-fintech-b2b.html" class="gw-brand">
+        <span class="gw-mark">G</span>
+        <span>고위드 Gowid</span>
+      </a>
+      <nav class="gw-links" aria-label="고위드 주요 메뉴">
+        <a href="./st-land-fintech-b2b.html">법인금융 홈</a>
+        <a href="./st-land-fintech-b2b-category.html">지출·IT구독 비교</a>
+        <a href="./st-land-fintech-b2b-detail.html?item=card" aria-current="page">한도·구독 시뮬레이터</a>
+        <a href="./st-land-fintech-b2b-company.html">기업 소개</a>
+      </nav>
+      <span class="gw-badge">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container gw-main">
+    <div class="pill-row" role="group" aria-label="고위드 상세 모듈 선택">
+      <button type="button" class="f-pill" data-item="card" aria-pressed="true">법인카드 한도</button>
+      <button type="button" class="f-pill" data-item="it" aria-pressed="false">IT장비 구독</button>
+      <button type="button" class="f-pill" data-item="expense" aria-pressed="false">지출관리 SaaS</button>
+      <button type="button" class="f-pill" data-item="runway" aria-pressed="false">SaaS 트래커</button>
+    </div>
+
+    <section class="bento-box detail-hero" aria-label="고위드 상세 계산기">
+      <div>
+        <div class="stage-figure">
+          <img id="mainPhoto" src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 고위드 메탈 법인카드" />
+          <span class="ai-badge" id="mainAiBadge">AI 생성 이미지</span>
+          <div class="cap" id="mainCap">AI 생성 이미지 — 실시간 잔고·런웨이 기반 고위드 법인카드</div>
+        </div>
+        <div class="thumb-strip" role="group" aria-label="참고 이미지 전환">
+          <button type="button" class="thumb-btn" data-src="./img/gen-fintech-metal-card.jpg" data-cap="AI 생성 이미지 — 실시간 잔고·런웨이 기반 고위드 법인카드" data-ai="1" aria-pressed="true">
+            <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 법인카드 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/soft-workspace-hero.jpg" data-cap="IT장비 구독이 적용된 스타트업 개발 오피스" data-ai="0" aria-pressed="false">
+            <img src="./img/soft-workspace-hero.jpg" alt="워크스페이스 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/fin-private-lounge.jpg" data-cap="스타트업 CFO · 재무팀 온보딩 라운지" data-ai="0" aria-pressed="false">
+            <img src="./img/fin-private-lounge.jpg" alt="라운지 썸네일" />
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <span class="gw-badge" id="itemTag">GOWID · CORPORATE CARD</span>
+        <h1 id="itemTitle" style="font-size:clamp(24px,3vw,32px);font-weight:800;">법인카드 한도 &amp; 페이백 계산기</h1>
+        <p id="itemDesc" style="color:var(--ink-muted);">
+          보유 현금 잔고와 월 지출 규모에 따른 예상 법인카드 한도 및 연간 페이백 금액을 계산합니다.
+        </p>
+
+        <div class="calc-panel">
+          <div class="calc-row">
+            <label for="r1" id="s1Label">보유 현금 잔고 (억원)</label>
+            <span class="tabular" id="s1Val" style="color:var(--primary);">15억원</span>
+          </div>
+          <input type="range" id="r1" min="1" max="50" step="1" value="15" />
+
+          <div class="calc-row">
+            <label for="r2" id="s2Label">월평균 운영 지출 (만원)</label>
+            <span class="tabular" id="s2Val" style="color:var(--primary);">6,000만원</span>
+          </div>
+          <input type="range" id="r2" min="1000" max="30000" step="500" value="6000" />
+
+          <div class="res-tint">
+            <div>
+              <div id="resLabel" style="font-size:12px;color:var(--ink-muted);font-weight:700;">예상 법인 한도 (예시 데이터)</div>
+              <strong id="resMain" class="tabular" style="font-size:28px;font-weight:800;color:var(--primary);">4.1억원</strong>
+            </div>
+            <span id="resSub" class="tabular" style="font-size:13px;font-weight:700;color:var(--ink-muted);">연간 페이백 360만원</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="./st-land-fintech-b2b.html#limit-sim" class="btn-primary">통합 시뮬레이터로</a>
+          <a href="./st-land-fintech-b2b-category.html" class="btn-soft">전체 솔루션 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bento-box alt-row" aria-label="솔루션 도입 명세">
+      <div class="alt-media">
+        <img src="./img/soft-workspace-hero.jpg" alt="고위드 법인카드·IT장비 구독을 도입한 스타트업 오피스" />
+      </div>
+      <div>
+        <span class="gw-badge">3,500+ INNOVATIVE COMPANIES</span>
+        <h2 style="font-size:22px;font-weight:800;margin:8px 0;">도입 조건 · 정산 및 구독 스펙</h2>
+        <p style="color:var(--ink-muted);">실시간 데이터 스크래핑 연동만으로 서류 제출을 최소화한 비대면 프로세스를 제공합니다.</p>
+        <table class="spec-table">
+          <tbody id="specRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gw-footer">
+    <div class="container gw-footer-inner">
+      <div><strong>고위드 (Gowid)</strong> · 법인카드 한도 · IT구독 상세 시뮬레이터 · 예시 데이터(Sample dataset)</div>
+      <nav class="gw-footer-links" aria-label="푸터 이동">
+        <a href="./st-land-fintech-b2b.html">법인금융 홈</a>
+        <a href="./st-land-fintech-b2b-category.html">지출·IT구독 비교</a>
+        <a href="./st-land-fintech-b2b-detail.html?item=card">한도·구독 시뮬레이터</a>
+        <a href="./st-land-fintech-b2b-company.html">기업 소개</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          document.getElementById('mainPhoto').src = btn.dataset.src;
+          document.getElementById('mainCap').textContent = btn.dataset.cap;
+          document.getElementById('mainAiBadge').style.display = btn.dataset.ai === '1' ? 'inline-block' : 'none';
+        });
+      });
+
+      var ITEMS = {
+        card: {
+          tag: 'GOWID · CORPORATE CARD',
+          title: '법인카드 한도 & 페이백 계산기',
+          desc: '보유 현금 잔고와 월 지출 규모에 따른 예상 법인카드 한도 및 연간 0.5% 페이백을 계산합니다.',
+          s1Label: '보유 현금 잔고 (억원)', s1Min: 1, s1Max: 50, s1Step: 1, s1Val: 15,
+          s2Label: '월평균 운영 지출 (만원)', s2Min: 1000, s2Max: 30000, s2Step: 500, s2Val: 6000,
+          mode: 'card',
+          rows: [
+            ['심사 기준', '실시간 예금 잔고 · 런웨이 · 매출 성장성'],
+            ['질권 · 보증금', '무담보 · 무질권 원칙 (예시)'],
+            ['페이백 혜택', '전월 이용 실적 연동 최대 0.5%'],
+            ['카드 발급', '물리 카드 + 온라인 결제용 버추얼 카드 즉시 발급']
+          ]
+        },
+        it: {
+          tag: 'GOWID · IT SUBSCRIPTION',
+          title: 'IT장비 구독 vs 일시불 현금 보존 계산',
+          desc: '임직원 수와 1인당 장비 단가를 입력해 일시불 구매 대비 초기 현금 유동성 보존 효과를 확인하세요.',
+          s1Label: '도입 임직원 수 (명)', s1Min: 5, s1Max: 150, s1Step: 5, s1Val: 30,
+          s2Label: '1인당 장비 구성가 (만원)', s2Min: 150, s2Max: 600, s2Step: 50, s2Val: 350,
+          mode: 'it',
+          rows: [
+            ['지원 기기', 'Apple MacBook Pro · iMac · 4K 모니터 · 윈도우 워크스테이션'],
+            ['구독 기간', '24개월 / 36개월 선택 (만기 반납·연장·인수)'],
+            ['자산 관리', 'MDM 사전 세팅 및 퇴사자 장비 회수 대행'],
+            ['회계 처리', '매월 비용 처리로 초기 CapEx 부담 제거']
+          ]
+        },
+        expense: {
+          tag: 'GOWID · EXPENSE SAAS',
+          title: '지출관리 SaaS 업무 절감 계산',
+          desc: '카드 사용자 수와 월평균 영수증 건수를 입력해 경비정산 자동화 절감 시간을 계산합니다.',
+          s1Label: '법인카드 사용 임직원 (명)', s1Min: 5, s1Max: 200, s1Step: 5, s1Val: 45,
+          s2Label: '1인당 월 영수증 건수', s2Min: 5, s2Max: 40, s2Step: 1, s2Val: 14,
+          mode: 'expense',
+          rows: [
+            ['자동 수집', '법인카드 승인 내역 및 전자세금계산서 실시간 매칭'],
+            ['정책 통제', '식대·교통·야근·출장 한도 규칙 자동 검증'],
+            ['ERP 연동', '더존 · 영림원 · 자체 회계 시트 전표 자동 생성'],
+            ['이용 요금', '고위드 법인카드 고객사 기본 기능 무료']
+          ]
+        },
+        runway: {
+          tag: 'GOWID · SAAS TRACKER',
+          title: '전사 SaaS 구독 절감 효과 계산',
+          desc: '월간 SaaS 총 지출과 미사용 계정 정리율에 따른 연간 구독료 절감 금액을 계산합니다.',
+          s1Label: '월간 SaaS 총 지출 (만원)', s1Min: 200, s1Max: 10000, s1Step: 100, s1Val: 1800,
+          s2Label: '중복·미사용 절감률 (%)', s2Min: 5, s2Max: 35, s2Step: 1, s2Val: 18,
+          mode: 'runway',
+          rows: [
+            ['자동 탐지', '해외 SaaS · 클라우드 반복 결제 패턴 자동 분류'],
+            ['갱신 알림', '연간 자동 갱신 30일 전 담당자 슬랙·이메일 경고'],
+            ['부서 배분', '개발 · 마케팅 · 디자인 팀별 구독 비용 집계'],
+            ['런웨이 연동', '절감된 고정비를 기업 런웨이 예측 대시보드에 즉시 반영']
+          ]
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search || '');
+      var raw = (params.get('item') || 'card').toLowerCase();
+      var curKey = ITEMS[raw] ? raw : 'card';
+      var r1 = document.getElementById('r1');
+      var r2 = document.getElementById('r2');
+
+      function calc() {
+        var v1 = Number(r1.value);
+        var v2 = Number(r2.value);
+        if (curKey === 'card') {
+          var est = Math.max(0.5, v1 * 0.22 + (v2 / 10000) * 1.4);
+          var pay = Math.round(v2 * 12 * 0.005);
+          document.getElementById('s1Val').textContent = v1 + '억원';
+          document.getElementById('s2Val').textContent = v2.toLocaleString('ko-KR') + '만원';
+          document.getElementById('resLabel').textContent = '예상 법인 한도 (예시 데이터)';
+          document.getElementById('resMain').textContent = est.toFixed(1) + '억원';
+          document.getElementById('resSub').textContent = '연간 페이백 ' + pay.toLocaleString('ko-KR') + '만원';
+        } else if (curKey === 'it') {
+          var capex = v1 * v2;
+          var monthly = Math.round(capex / 30);
+          var savedCash = capex - monthly * 3;
+          document.getElementById('s1Val').textContent = v1 + '명';
+          document.getElementById('s2Val').textContent = v2 + '만원';
+          document.getElementById('resLabel').textContent = '초기 3개월 현금 유동성 보존 (예시)';
+          document.getElementById('resMain').textContent = savedCash.toLocaleString('ko-KR') + '만원';
+          document.getElementById('resSub').textContent = '월 구독료 약 ' + monthly.toLocaleString('ko-KR') + '만원';
+        } else if (curKey === 'expense') {
+          var receipts = v1 * v2;
+          var hrs = Math.round(receipts * 0.06);
+          document.getElementById('s1Val').textContent = v1 + '명';
+          document.getElementById('s2Val').textContent = v2 + '건';
+          document.getElementById('resLabel').textContent = '월간 경비정산 절감 시간 (예시)';
+          document.getElementById('resMain').textContent = '월 ' + hrs + '시간';
+          document.getElementById('resSub').textContent = '자동 처리 영수증 ' + receipts.toLocaleString('ko-KR') + '건';
+        } else {
+          var annualSave = Math.round(v1 * 12 * (v2 / 100));
+          document.getElementById('s1Val').textContent = v1.toLocaleString('ko-KR') + '만원';
+          document.getElementById('s2Val').textContent = v2 + '%';
+          document.getElementById('resLabel').textContent = '연간 SaaS 구독료 절감 (예시)';
+          document.getElementById('resMain').textContent = annualSave.toLocaleString('ko-KR') + '만원';
+          document.getElementById('resSub').textContent = '월 ' + Math.round(annualSave / 12).toLocaleString('ko-KR') + '만원 절감';
+        }
+      }
+
+      function apply(key) {
+        curKey = key;
+        var d = ITEMS[key];
+        document.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.item === key)); });
+        document.getElementById('itemTag').textContent = d.tag;
+        document.getElementById('itemTitle').textContent = d.title;
+        document.getElementById('itemDesc').textContent = d.desc;
+        document.getElementById('s1Label').textContent = d.s1Label;
+        document.getElementById('s2Label').textContent = d.s2Label;
+        r1.min = d.s1Min; r1.max = d.s1Max; r1.step = d.s1Step; r1.value = d.s1Val;
+        r2.min = d.s2Min; r2.max = d.s2Max; r2.step = d.s2Step; r2.value = d.s2Val;
+        document.getElementById('specRows').innerHTML = d.rows.map(function (r) {
+          return '<tr><th scope="row">' + r[0] + '</th><td class="tabular">' + r[1] + '</td></tr>';
+        }).join('');
+        calc();
+      }
+
+      document.querySelectorAll('.f-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () { apply(btn.dataset.item); });
+      });
+      r1.addEventListener('input', calc);
+      r2.addEventListener('input', calc);
+      apply(curKey);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

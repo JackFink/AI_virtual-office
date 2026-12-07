@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화해 (Hwahae) — 화장품 전성분 데이터 리뷰 (kr-hlth-hwahae)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-ledger: #F7F7F7;
+      --surface-soft: #F2F2F2;
+      --surface-teal-tint: #F7FDFD;
+      --surface-teal-soft: #D5F6F6;
+      --ink: #1E1E1E;
+      --ink-body: #353535;
+      --ink-muted: #595959;
+      --hairline: #D8D8D8;
+      --hairline-soft: #E8E8E8;
+      --teal: #00A5AA;
+      --teal-bright: #19D7D2;
+      --teal-ink: #007276;
+      --violet: #6B3DB8;
+      --violet-soft: #EBE1FA;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-card: 8px;
+      --r-sm: 4px;
+      --r-pill: 99999px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #121415;
+      --surface-ledger: #1C1F21;
+      --surface-soft: #24282B;
+      --surface-teal-tint: #132526;
+      --surface-teal-soft: #173638;
+      --ink: #F4F6F6;
+      --ink-body: #DCDFE0;
+      --ink-muted: #A6AEAF;
+      --hairline: #2E3336;
+      --hairline-soft: #282D30;
+      --teal-ink: #46E1DC;
+      --violet: #CBB2FF;
+      --violet-soft: #2C2142;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, figcaption { word-break: keep-all; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .hwahae-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .teal-drop {
+      width: 24px;
+      height: 24px;
+      border-radius: 50% 50% 50% 4px;
+      background: linear-gradient(135deg, var(--teal-bright), var(--teal));
+      flex-shrink: 0;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .header-nav::-webkit-scrollbar { display: none; }
+
+    .header-nav a {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--r-card);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-body);
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+
+    .header-nav a:hover {
+      background: var(--surface-ledger);
+      color: var(--ink);
+    }
+
+    .header-nav a[aria-current="page"] {
+      color: var(--teal-ink);
+      font-weight: 800;
+      border-bottom-color: var(--teal);
+      border-radius: var(--r-card) var(--r-card) 0 0;
+    }
+
+    .btn-teal-cta {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--r-card);
+      background: #00767A;
+      color: #FFFFFF;
+      border: 1px solid #00767A;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    html[data-mode="dark"] .btn-teal-cta {
+      background: var(--teal-bright);
+      color: #0F172A;
+      border-color: var(--teal-bright);
+    }
+
+    /* Main Ledger Container */
+    .ledger-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    /* Product Hero */
+    .product-hero {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .product-photo-card {
+      background: var(--surface-ledger);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-photo-card img {
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      object-fit: cover;
+    }
+
+    .product-photo-card figcaption {
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--canvas);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .product-summary-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .award-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 10px;
+      border-radius: var(--r-sm);
+      background: var(--violet-soft);
+      color: var(--violet);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .product-summary-card h1 {
+      font-size: clamp(22px, 2.6vw, 30px);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin-top: 10px;
+    }
+
+    .rating-strip {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .rating-score {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .safety-banner {
+      background: var(--surface-teal-tint);
+      border: 1px solid var(--teal);
+      border-radius: var(--r-card);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .safety-banner-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .safety-banner-head strong {
+      font-size: 15px;
+      color: var(--teal-ink);
+    }
+
+    .safety-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-safe {
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      background: var(--surface-teal-soft);
+      color: var(--teal-ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Interactive Ingredient Safety + Skin Type Filter Console */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(20px, 2.4vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .skin-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .skin-pill {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--r-pill);
+      background: var(--surface-ledger);
+      border: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-body);
+      display: inline-flex;
+      align-items: center;
+      transition: all 140ms ease;
+    }
+
+    .skin-pill[aria-pressed="true"] {
+      background: var(--teal-bright);
+      border-color: var(--teal);
+      color: #0D2222;
+      font-weight: 700;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .ledger-card {
+      background: var(--surface-ledger);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ewg-meter-bar {
+      height: 12px;
+      border-radius: var(--r-pill);
+      overflow: hidden;
+      display: flex;
+      background: var(--hairline-soft);
+    }
+
+    .ewg-seg-safe { width: 92%; background: var(--teal); }
+    .ewg-seg-mid { width: 8%; background: #B8C0C0; }
+
+    .skin-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 14px;
+    }
+
+    .metric-box span {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .metric-box strong {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--teal-ink);
+    }
+
+    .review-quote-box {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 16px;
+      font-size: 14px;
+      color: var(--ink-body);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Ingredient Ledger Table Card */
+    .ing-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ing-filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ing-tab {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--hairline);
+      background: var(--surface-ledger);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .ing-tab[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--canvas);
+    }
+
+    .ing-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ing-row {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--hairline-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ing-row:last-child { border-bottom: 0; }
+
+    .ing-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ewg-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--surface-teal-soft);
+      color: var(--teal-ink);
+      border: 1px solid var(--teal);
+    }
+
+    .ewg-dot.is-mid {
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border-color: var(--hairline);
+    }
+
+    .ing-name strong {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .ing-name span {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .ing-purpose {
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: var(--surface-ledger);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Rising Ranking 3-Col */
+    .ranking-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rank-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .rank-card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--surface-ledger);
+      border-bottom: 1px solid var(--hairline-soft);
+      overflow: hidden;
+    }
+    .rank-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .rank-ai-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: var(--r-sm);
+      background: rgba(18, 20, 21, 0.84);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .rank-card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--teal-ink);
+    }
+
+    .rank-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .rank-card p {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .hwahae-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface-ledger);
+      padding: 24px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .product-hero,
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+      .ranking-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+      }
+      .header-nav {
+        order: 3;
+        width: 100%;
+        border-top: 1px solid var(--hairline-soft);
+        padding-top: 4px;
+      }
+      .ledger-wrap {
+        padding: 24px 16px 56px;
+        gap: 32px;
+      }
+      .product-summary-card,
+      .ledger-card,
+      .ing-card {
+        padding: 18px;
+      }
+      .skin-metrics,
+      .ranking-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="hwahae-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-hwahae.html" class="brand-logo">
+        <span class="teal-drop" aria-hidden="true"></span>
+        화해 (Hwahae)
+      </a>
+      <nav class="header-nav" aria-label="화해 주요 페이지">
+        <a href="./kr-hlth-hwahae.html" aria-current="page">홈 · 성분 원장</a>
+        <a href="./kr-hlth-hwahae-category.html">랭킹 · 카탈로그</a>
+        <a href="./kr-hlth-hwahae-detail.html?item=ampoule">전성분 상세</a>
+        <a href="./kr-hlth-hwahae-company.html">리뷰 검증 · 소개</a>
+      </nav>
+      <a href="./kr-hlth-hwahae-category.html" class="btn-teal-cta">랭킹 · 성분 검색</a>
+    </div>
+  </header>
+
+  <main id="top" class="ledger-wrap">
+    <section class="product-hero" aria-labelledby="prod-title">
+      <figure class="product-photo-card">
+        <img
+          src="./img/gen-botanical-skincare.jpg"
+          alt="AI 생성 이미지 — 미니멀 스킨케어 앰플 및 보태니컬 성분 연출 스튜디오 컷"
+        />
+        <figcaption>
+          <span>스킨케어 에디토리얼 컷 · AI 생성 이미지</span>
+          <span style="font-weight:700;color:var(--teal-ink);">예시 데이터 (Sample dataset)</span>
+        </figcaption>
+      </figure>
+
+      <div class="product-summary-card">
+        <div>
+          <span class="award-tag">2026 화해 뷰티 어워드 · 에센스/앰플 1위</span>
+          <h1 id="prod-title">저분자 히알루론 수분 진정 앰플 50ml</h1>
+          <div class="rating-strip">
+            <strong class="rating-score tabular">4.82</strong>
+            <span class="tabular" style="font-size:14px;color:var(--ink-muted);">리뷰 14,820건 · 정가 28,000원</span>
+          </div>
+          <p style="color:var(--ink-muted);margin-top:10px;">
+            실사용자 피부타입별 리뷰와 전성분 26종 데이터를 교차 검증한 수분 장벽 앰플 리포트입니다.
+          </p>
+        </div>
+
+        <div class="safety-banner">
+          <div class="safety-banner-head">
+            <strong>EWG 1~2 안전 / 20가지 주의성분 0개</strong>
+            <span class="tabular" style="font-size:12.5px;font-weight:700;color:var(--teal-ink);">총 26개 전성분 검증 완료</span>
+          </div>
+          <div class="safety-chips">
+            <span class="pill-safe">20가지 주의성분 0개</span>
+            <span class="pill-safe">알레르기 유발성분 0개</span>
+            <span class="pill-safe">인공향료·색소 무첨가</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ingredient-console" aria-labelledby="ing-heading">
+      <div class="section-head">
+        <div>
+          <p style="font-size:12px;font-weight:700;color:var(--teal-ink);margin-bottom:4px;">SKIN TYPE &amp; INGREDIENT SAFETY LEDGER</p>
+          <h2 id="ing-heading">내 피부에 꼭 맞는 성분 안전도 &amp; 리뷰 필터</h2>
+        </div>
+        <span style="font-size:12.5px;color:var(--ink-muted);">표시된 성분·만족도 수치는 예시 데이터(Sample dataset)입니다.</span>
+      </div>
+
+      <div class="skin-pills" role="group" aria-label="피부타입 필터">
+        <button type="button" class="skin-pill" data-skin="all" aria-pressed="true">전체 피부</button>
+        <button type="button" class="skin-pill" data-skin="dry" aria-pressed="false">건성</button>
+        <button type="button" class="skin-pill" data-skin="oily" aria-pressed="false">지성</button>
+        <button type="button" class="skin-pill" data-skin="sensitive" aria-pressed="false">민감성</button>
+        <button type="button" class="skin-pill" data-skin="combo" aria-pressed="false">복합성</button>
+      </div>
+
+      <div class="analysis-grid">
+        <div class="ledger-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:15px;">EWG 등급 구성비</strong>
+              <span class="tabular" style="font-size:13px;font-weight:700;color:var(--teal-ink);">1~2등급 안전 24개 · 3~6등급 2개</span>
+            </div>
+            <div class="ewg-meter-bar" role="img" aria-label="EWG 1~2등급 92%, 3~6등급 8%, 위험 0%">
+              <div class="ewg-seg-safe"></div>
+              <div class="ewg-seg-mid"></div>
+            </div>
+          </div>
+
+          <div class="skin-metrics">
+            <div class="metric-box">
+              <span>피부타입 만족도</span>
+              <strong class="tabular" id="skinMatchScore">94%</strong>
+            </div>
+            <div class="metric-box">
+              <span>자극 없음 응답</span>
+              <strong class="tabular" id="skinNoIrritation">97%</strong>
+            </div>
+            <div class="metric-box">
+              <span>재구매 의사</span>
+              <strong class="tabular" id="skinRepurchase">81%</strong>
+            </div>
+          </div>
+
+          <div class="review-quote-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong id="skinAdviceTitle" style="font-size:14px;color:var(--teal-ink);">전체 피부타입 성분 요약</strong>
+              <span class="pill-safe" id="skinRiskCount">유의성분 0개</span>
+            </div>
+            <p id="skinReviewExcerpt">
+              "끈적임 없이 빠르게 흡수되고 20가지 주의성분이 없어 사계절 데일리 수분 앰플로 부담이 없습니다." (예시 데이터)
+            </p>
+          </div>
+        </div>
+
+        <div class="ing-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong style="font-size:16px;">전성분 안전도 원장</strong>
+            <div class="ing-filter-row" role="group" aria-label="성분 효능 필터">
+              <button type="button" class="ing-tab" data-ing-filter="all" aria-pressed="true">전체 (6)</button>
+              <button type="button" class="ing-tab" data-ing-filter="moisture" aria-pressed="false">수분/보습</button>
+              <button type="button" class="ing-tab" data-ing-filter="soothing" aria-pressed="false">진정/장벽</button>
+            </div>
+          </div>
+
+          <ul class="ing-list" id="ingredientList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="ranking-section" aria-labelledby="rank-title">
+      <div class="section-head">
+        <div>
+          <p style="font-size:12px;font-weight:700;color:var(--teal-ink);margin-bottom:4px;">RISING RANKING &amp; AGE PICK · 요즘 뜨는 브랜드</p>
+          <h2 id="rank-title">화해 고객들이 직접 선택한 급상승 랭킹 · 나이대별 추천</h2>
+        </div>
+        <a href="./kr-hlth-hwahae-category.html" style="font-size:13.5px;font-weight:700;color:var(--teal-ink);">내 피부에 꼭 맞는 제품 랭킹 전체 보기 ›</a>
+      </div>
+      <div class="ranking-grid">
+        <a href="./kr-hlth-hwahae-detail.html?item=ampoule" class="rank-card">
+          <div class="rank-card-media">
+            <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — 스포이드 제형 저분자 히알루론 수분 앰플 매크로 컷" />
+            <span class="rank-ai-badge">AI 생성 이미지</span>
+          </div>
+          <div class="rank-card-body">
+            <span class="rank-num tabular">급상승 랭킹 01 · ★ 4.82</span>
+            <h3>저분자 히알루론 수분 앰플</h3>
+            <p>EWG 1~2등급 92% · 20가지 주의성분 0개 · 20대·민감성 추천</p>
+          </div>
+        </a>
+        <a href="./kr-hlth-hwahae-detail.html?item=cream" class="rank-card">
+          <div class="rank-card-media">
+            <img src="./img/style-library.jpg" alt="정돈된 스킨케어 진열 아카이브 및 판테놀 5% 베리어 크림 대표 컷" />
+          </div>
+          <div class="rank-card-body">
+            <span class="rank-num tabular">나이대별 추천 02 · ★ 4.74</span>
+            <h3>판테놀 5% 베리어 크림</h3>
+            <p>30대·건성 피부 보습 만족도 95% · 알레르기 유발성분 0개</p>
+          </div>
+        </a>
+        <a href="./kr-hlth-hwahae-detail.html?item=toner" class="rank-card">
+          <div class="rank-card-media">
+            <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 요즘 뜨는 브랜드 시카 마데카소사이드 토너 패드" />
+            <span class="rank-ai-badge">AI 생성 이미지</span>
+          </div>
+          <div class="rank-card-body">
+            <span class="rank-num tabular">요즘 뜨는 브랜드 03 · ★ 4.69</span>
+            <h3>시카 마데카소사이드 토너 패드</h3>
+            <p>지성·복합성 피지 진정 91% · 약산성 pH 5.5 밸런스</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hwahae-footer">
+    <div class="footer-inner">
+      <div><strong>화해 (Hwahae)</strong> · `hwahae.co.kr` 실측 뷰티 원장 &amp; 틸 토큰 벤치마크</div>
+      <div>모든 제품명·평점·성분 수치는 예시 데이터(Sample dataset)이며 실제 제품 분석 리포트가 아닙니다.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const SKIN_PROFILES = {
+        all: {
+          match: '94%',
+          noIrritation: '97%',
+          repurchase: '81%',
+          title: '전체 피부타입 성분 요약',
+          risk: '유의성분 0개',
+          excerpt: '"끈적임 없이 빠르게 흡수되고 20가지 주의성분이 없어 사계절 데일리 수분 앰플로 부담이 없습니다." (예시 데이터)'
+        },
+        dry: {
+          match: '91%',
+          noIrritation: '98%',
+          repurchase: '84%',
+          title: '건성 피부 · 수분 유지 적합도',
+          risk: '건조 유발 알코올 0개',
+          excerpt: '"저분자 히알루론산과 글리세린 배합 덕분에 크림 전 단계에 레이어링하면 속당김이 크게 줄어듭니다." (예시 데이터)'
+        },
+        oily: {
+          match: '95%',
+          noIrritation: '96%',
+          repurchase: '83%',
+          title: '지성 피부 · 산뜻한 흡수력',
+          risk: '모공 막힘 성분 0개',
+          excerpt: '"유분기 없는 워터리 텍스처라 번들거림이 적고, 판테놀 진정 효과가 있어 피지 밸런스에 좋습니다." (예시 데이터)'
+        },
+        sensitive: {
+          match: '96%',
+          noIrritation: '99%',
+          repurchase: '88%',
+          title: '민감성 피부 · 자극 성분 제로 검증',
+          risk: '알레르기 성분 0개',
+          excerpt: '"인공향료와 에센셜 오일이 전혀 들어있지 않아 피부가 예민해진 날에도 따가움 없이 사용했습니다." (예시 데이터)'
+        },
+        combo: {
+          match: '93%',
+          noIrritation: '97%',
+          repurchase: '79%',
+          title: '복합성 피부 · 유수분 밸런스',
+          risk: '주의성분 0개',
+          excerpt: '"T존은 산뜻하고 U존은 촉촉하게 잡아주어 계절이 바뀔 때마다 꾸준히 찾는 제품입니다." (예시 데이터)'
+        }
+      };
+
+      const INGREDIENTS = [
+        { grade: '1', mid: false, name: '정제수 (Water)', en: 'Purified Water', tag: '용제 · 기본 수분 베이스', cat: 'moisture' },
+        { grade: '1', mid: false, name: '부틸렌글라이콜', en: 'Butylene Glycol', tag: '수분/보습', cat: 'moisture' },
+        { grade: '1', mid: false, name: '소듐하이알루로네이트', en: 'Sodium Hyaluronate', tag: '저분자 수분 자석', cat: 'moisture' },
+        { grade: '1~2', mid: false, name: '판테놀', en: 'Panthenol (Vitamin B5)', tag: '진정/장벽', cat: 'soothing' },
+        { grade: '1', mid: false, name: '마데카소사이드', en: 'Madecassoside', tag: '진정/장벽', cat: 'soothing' },
+        { grade: '3', mid: true, name: '1,2-헥산다이올', en: '1,2-Hexanediol', tag: '보습 보조 · 안정화', cat: 'moisture' }
+      ];
+
+      let activeSkin = 'all';
+      let activeIngFilter = 'all';
+
+      function renderSkin() {
+        const p = SKIN_PROFILES[activeSkin];
+        document.querySelectorAll('[data-skin]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.skin === activeSkin));
+        });
+        document.getElementById('skinMatchScore').textContent = p.match;
+        document.getElementById('skinNoIrritation').textContent = p.noIrritation;
+        document.getElementById('skinRepurchase').textContent = p.repurchase;
+        document.getElementById('skinAdviceTitle').textContent = p.title;
+        document.getElementById('skinRiskCount').textContent = p.risk;
+        document.getElementById('skinReviewExcerpt').textContent = p.excerpt;
+      }
+
+      function renderIngredients() {
+        document.querySelectorAll('[data-ing-filter]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.ingFilter === activeIngFilter));
+        });
+        const items = activeIngFilter === 'all'
+          ? INGREDIENTS
+          : INGREDIENTS.filter((item) => item.cat === activeIngFilter);
+
+        document.getElementById('ingredientList').innerHTML = items.map((item) => `
+          <li class="ing-row">
+            <div class="ing-left">
+              <span class="ewg-dot tabular ${item.mid ? 'is-mid' : ''}">${item.grade}</span>
+              <div class="ing-name">
+                <strong>${item.name}</strong>
+                <span>${item.en}</span>
+              </div>
+            </div>
+            <span class="ing-purpose">${item.tag}</span>
+          </li>
+        `).join('');
+      }
+
+      document.querySelectorAll('[data-skin]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSkin = btn.dataset.skin;
+          renderSkin();
+        });
+      });
+
+      document.querySelectorAll('[data-ing-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeIngFilter = btn.dataset.ingFilter;
+          renderIngredients();
+        });
+      });
+
+      renderSkin();
+      renderIngredients();
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

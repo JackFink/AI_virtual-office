@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resend — Email for developers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #fcfdff;
+      --primary-on: #000000;
+      --surface-light: #f1f7fe;
+      --canvas: #000000;
+      --surface-card: #0a0a0c;
+      --surface-elevated: #101012;
+      --surface-deep: #06060a;
+      --ink: #fcfdff;
+      --body: rgba(252, 253, 255, 0.86);
+      --charcoal: rgba(252, 253, 255, 0.7);
+      --mute: #a1a4a5;
+      --ash: #888e90;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+      --accent-green: #11ff99;
+      --accent-blue: #3b9eff;
+      --accent-orange: #ff801f;
+      --accent-yellow: #ffc53d;
+      --spotlight: radial-gradient(65% 48% at 50% 0%, rgba(252, 253, 255, 0.085) 0%, rgba(59, 158, 255, 0.055) 38%, rgba(0, 0, 0, 0) 75%);
+      --font-serif: "Domaine Display", "Instrument Serif", Georgia, serif;
+      --font-sans: "ABC Favorit", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+
+    html[data-mode="light"] {
+      --primary: #000000;
+      --primary-on: #fcfdff;
+      --canvas: #f8fafc;
+      --surface-card: #ffffff;
+      --surface-elevated: #f1f5f9;
+      --surface-deep: #0a0a0c;
+      --ink: #0a0a0c;
+      --body: rgba(10, 10, 12, 0.84);
+      --charcoal: rgba(10, 10, 12, 0.68);
+      --mute: #525866;
+      --ash: #64748b;
+      --hairline: rgba(10, 10, 12, 0.09);
+      --hairline-strong: rgba(10, 10, 12, 0.16);
+      --spotlight: radial-gradient(65% 48% at 50% 0%, rgba(59, 158, 255, 0.08) 0%, rgba(0, 0, 0, 0) 72%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .spotlight-backdrop {
+      position: relative;
+      background-image: var(--spotlight);
+      background-repeat: no-repeat;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    .top-nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--charcoal);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background-color: var(--primary);
+      color: var(--primary-on);
+      font-size: 14px;
+      font-weight: 500;
+      transition: opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface-elevated);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--mute);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 0 64px;
+      text-align: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--hairline-strong);
+      font-size: 12px;
+      color: var(--body);
+      margin-bottom: 24px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    .hero-serif {
+      margin: 0 auto;
+      max-width: 820px;
+      font-family: var(--font-serif);
+      font-size: 88px;
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero-subtitle {
+      margin: 22px auto 0;
+      max-width: 560px;
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--charcoal);
+    }
+
+    .hero-actions {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive SDK & Test Email Console */
+    .sdk-section {
+      padding: 24px 0 72px;
+    }
+
+    .sdk-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .code-window {
+      background-color: var(--surface-deep);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      color: rgba(252, 253, 255, 0.88);
+    }
+
+    .code-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: rgba(255, 255, 255, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .sdk-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .code-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #a1a4a5;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .code-tab[aria-selected="true"] {
+      background-color: #101012;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #fcfdff;
+    }
+
+    .code-body {
+      padding: 20px;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .code-body pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre;
+    }
+
+    .code-footer {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background-color: rgba(255, 255, 255, 0.015);
+    }
+
+    /* Send Test Email Panel */
+    .dispatch-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .dispatch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dispatch-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .badge-sample {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline-strong);
+      color: var(--mute);
+      white-space: nowrap;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 38px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface-elevated);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .json-response {
+      background-color: var(--surface-deep);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 14px;
+      color: rgba(252, 253, 255, 0.88);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .json-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #a1a4a5;
+    }
+
+    .http-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-green);
+    }
+
+    /* Hairline Glass Feature Cards */
+    .section-band {
+      padding: 64px 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .section-band.glow-blue {
+      background-image: radial-gradient(50% 60% at 50% 0%, rgba(0, 117, 255, 0.12) 0%, rgba(0, 0, 0, 0) 75%);
+    }
+
+    .band-header {
+      margin-bottom: 32px;
+    }
+
+    .band-serif {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 52px;
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+    }
+
+    .band-copy {
+      margin: 12px 0 0;
+      max-width: 560px;
+      color: var(--charcoal);
+      font-size: 16px;
+    }
+
+    .glass-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .glass-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .glass-card h3 {
+      margin: 14px 0 8px;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .glass-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--mute);
+      line-height: 1.55;
+    }
+
+    /* Print Inset Email Mockup + Webhook Feed */
+    .deliverability-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .email-inset {
+      background-color: #ffffff;
+      color: #000000;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--hairline-strong);
+      min-width: 0;
+    }
+
+    .email-inset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(0, 0, 51, 0.08);
+      font-size: 12px;
+      color: rgba(0, 0, 51, 0.65);
+    }
+
+    .email-inset-body {
+      padding-top: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(0, 0, 51, 0.82);
+    }
+
+    .webhook-stream {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .webhook-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-elevated);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0 56px;
+      font-size: 13px;
+      color: var(--ash);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Dark Studio Visuals */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .studio-card {
+      margin: 0;
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .studio-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .studio-cap {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .studio-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--mute);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .studio-cap h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .studio-cap p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--mute);
+      line-height: 1.5;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface-elevated);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 0 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .mobile-drawer.open {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mobile-drawer a {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-card);
+      font-size: 14px;
+      color: var(--body);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-serif {
+        font-size: 64px;
+      }
+      .sdk-grid,
+      .deliverability-split,
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .glass-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .hero {
+        padding: 56px 0 40px;
+      }
+      .hero-serif {
+        font-size: 48px;
+      }
+      .band-serif {
+        font-size: 38px;
+      }
+      .hero-subtitle {
+        font-size: 16px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body class="spotlight-backdrop">
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="container top-nav">
+    <a href="./st-land-dev-api.html" class="brand-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19V5h8a5 5 0 0 1 0 10H5"/><path d="m13 15 6 4"/></svg>
+      <span>Resend</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./st-land-dev-api.html" aria-current="page" style="color:var(--ink);">Overview</a>
+      <a href="./st-land-dev-api-category.html">API &amp; SDKs</a>
+      <a href="./st-land-dev-api-detail.html">Deliverability</a>
+      <a href="./st-land-dev-api-company.html">Company</a>
+    </nav>
+
+    <div class="nav-cta-row">
+      <a href="./st-land-dev-api-company.html" class="btn-ghost">Status</a>
+      <a href="./st-land-dev-api-detail.html" class="btn-primary">Get Started</a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+    </div>
+  </header>
+  <nav class="container mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="./st-land-dev-api.html">Overview (Home)</a>
+    <a href="./st-land-dev-api-category.html">API &amp; SDK Modules</a>
+    <a href="./st-land-dev-api-detail.html">Deliverability &amp; Pricing</a>
+    <a href="./st-land-dev-api-company.html">Company &amp; Trust</a>
+  </nav>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>99.99% API Uptime · Sample dataset</span>
+      </div>
+
+      <h1 class="hero-serif">Email for developers</h1>
+
+      <p class="hero-subtitle">
+        The best way to reach humans instead of spam folders. Build, test, and deliver transactional emails at scale with a clean SDK.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#sdk" class="btn-primary">Get Started</a>
+        <a href="#deliverability" class="btn-ghost">Documentation</a>
+      </div>
+    </section>
+
+    <!-- Interactive SDK Tabs + Test Email Dispatcher -->
+    <section class="sdk-section" id="sdk" aria-label="Interactive Email API SDK">
+      <div class="sdk-grid">
+        <div class="code-window">
+          <div class="code-header">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+
+            <div class="sdk-tabs" role="tablist" aria-label="SDK Languages">
+              <button type="button" class="code-tab" role="tab" data-sdk="node" aria-selected="true">Node.js</button>
+              <button type="button" class="code-tab" role="tab" data-sdk="nextjs" aria-selected="false">Next.js</button>
+              <button type="button" class="code-tab" role="tab" data-sdk="python" aria-selected="false">Python</button>
+              <button type="button" class="code-tab" role="tab" data-sdk="go" aria-selected="false">Go</button>
+            </div>
+          </div>
+
+          <div class="code-body">
+            <pre id="sdkCodePre"></pre>
+          </div>
+
+          <div class="code-footer">
+            <span class="tabular" id="sdkFileName" style="font-family: var(--font-mono); font-size: 12px; color: #a1a4a5;">index.ts · @resend/node</span>
+            <button type="button" class="code-tab" id="copySdkBtn" style="border-color: rgba(255,255,255,0.14); color: #fcfdff;">Copy snippet</button>
+          </div>
+        </div>
+
+        <div class="dispatch-card">
+          <div>
+            <div class="dispatch-head">
+              <h2 class="dispatch-title">Send Simulated Test Email</h2>
+              <span class="badge-sample">Sample dataset</span>
+            </div>
+
+            <div class="field-stack" style="margin-top: 14px;">
+              <div>
+                <label class="field-label" for="testRecipient">To</label>
+                <input class="text-input" id="testRecipient" type="email" value="delivered@resend.dev" />
+              </div>
+              <div>
+                <label class="field-label" for="testSubject">Subject</label>
+                <input class="text-input" id="testSubject" type="text" value="Welcome to Acme API" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn-primary" id="sendTestBtn">Send Test Email</button>
+            <span class="tabular" id="sendCounter" style="font-size: 12px; color: var(--mute);">1 request simulated</span>
+          </div>
+
+          <div class="json-response">
+            <div class="json-meta tabular">
+              <span class="http-ok"><span class="status-dot"></span>200 OK</span>
+              <span id="respLatency">142 ms · us-east-1</span>
+            </div>
+            <pre id="jsonOutput" style="margin: 0; white-space: pre-wrap;">{
+  "id": "re_89f4c2a1e",
+  "status": "delivered",
+  "sdk": "Node.js",
+  "to": "delivered@resend.dev"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deliverability & Feature Bento -->
+    <section class="section-band glow-blue" id="features">
+      <div class="band-header">
+        <h2 class="band-serif">First-class developer experience</h2>
+        <p class="band-copy">We are a team of engineers who love building tools for other engineers. Every endpoint is predictable, typed, and observable.</p>
+      </div>
+
+      <div class="glass-grid">
+        <article class="glass-card">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="1.8" aria-hidden="true"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4"/></svg>
+          <h3>Test Mode</h3>
+          <p>Simulate delivered, bounced, and complained events safely in local development without hitting real inboxes.</p>
+        </article>
+
+        <article class="glass-card">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b9eff" stroke-width="1.8" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+          <h3>Modular Webhooks</h3>
+          <p>Receive signed real-time notifications directly to your endpoint whenever an email is sent, opened, or clicked.</p>
+        </article>
+
+        <article class="glass-card">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#11ff99" stroke-width="1.8" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          <h3>Proactive DKIM & SPF</h3>
+          <p>Automatic domain verification and dedicated IP warming protect sender reputation from day one.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Print Inset Email Mockup + Webhook Feed -->
+    <section class="section-band" id="deliverability">
+      <div class="band-header">
+        <h2 class="band-serif">Reach humans, not spam folders</h2>
+        <p class="band-copy">Render React Email templates directly into dark-canvas previews and trace every delivery hop.</p>
+      </div>
+
+      <div class="deliverability-split">
+        <div class="email-inset">
+          <div class="email-inset-top">
+            <span>From: onboarding@resend.dev</span>
+            <span class="tabular">DKIM · SPF · DMARC Pass</span>
+          </div>
+          <div class="email-inset-body">
+            <strong style="display: block; font-size: 16px; margin-bottom: 8px; color: #000;">Welcome to Acme API</strong>
+            Your workspace key is provisioned and ready for production traffic. Run your first request using the interactive SDK console above.
+          </div>
+        </div>
+
+        <div class="webhook-stream" aria-label="Simulated webhook events">
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--mute);">
+            <span>Live Webhook Log</span>
+            <span>Sample dataset</span>
+          </div>
+          <div id="webhookLogList" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="webhook-row">
+              <span><span class="status-dot" style="display: inline-block; margin-right: 8px;"></span>email.delivered</span>
+              <span class="tabular" style="color: var(--mute);">re_89f4c2a1e · 142ms</span>
+            </div>
+            <div class="webhook-row">
+              <span><span class="status-dot" style="display: inline-block; margin-right: 8px; background: var(--accent-blue);"></span>email.sent</span>
+              <span class="tabular" style="color: var(--mute);">re_89f4c2a1e · 24ms</span>
+            </div>
+            <div class="webhook-row">
+              <span><span class="status-dot" style="display: inline-block; margin-right: 8px; background: var(--accent-orange);"></span>domain.verified</span>
+              <span class="tabular" style="color: var(--mute);">dkim_2048 · active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-grid" aria-label="Hardware signing and security telemetry">
+        <figure class="studio-card">
+          <img src="./img/term-hardware-module.jpg" alt="Resend 전용 IP 및 DKIM 하드웨어 서명 인프라 모듈" />
+          <figcaption class="studio-cap">
+            <div>
+              <div class="studio-kicker">
+                <span>DEDICATED IP · DKIM 2048</span>
+                <span>Sample dataset</span>
+              </div>
+              <h3>Automated IP Warming &amp; Reputation Guard</h3>
+              <p>발신 도메인 평판을 실시간 모니터링하고 99.99% API 가용성 SLA로 트랜잭션 메일을 전달합니다.</p>
+            </div>
+            <a href="./st-land-dev-api-detail.html?item=dedicated-ip" class="btn-ghost" style="width:fit-content;">Configure Deliverability →</a>
+          </figcaption>
+        </figure>
+
+        <figure class="studio-card">
+          <img src="./img/gen-crypto-security-hardware.jpg" alt="Resend 웹훅 암호화 서명 검증 보안 하드웨어 스튜디오 (AI 생성 이미지)" />
+          <figcaption class="studio-cap">
+            <div>
+              <div class="studio-kicker">
+                <span>AI 생성 이미지 · SIGNED WEBHOOKS</span>
+                <span>Sample dataset</span>
+              </div>
+              <h3>Cryptographic Webhook Verification</h3>
+              <p>모든 sent·delivered·bounced 이벤트를 HMAC-SHA256 서명과 함께 개발자 엔드포인트로 스트리밍합니다.</p>
+            </div>
+            <a href="./st-land-dev-api-company.html" class="btn-ghost" style="width:fit-content;">Infrastructure &amp; Trust →</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Resend Design System Preview · Developer Email API</span>
+        <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+          <a href="./st-land-dev-api.html">Overview</a>
+          <a href="./st-land-dev-api-category.html">API &amp; SDKs</a>
+          <a href="./st-land-dev-api-detail.html">Deliverability</a>
+          <a href="./st-land-dev-api-company.html">Company</a>
+        </nav>
+        <span>All API responses and webhook events are Sample dataset simulations</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const urlMode = (params.get('mode') || '').toLowerCase();
+      if (urlMode === 'dark' || urlMode === 'light') {
+        root.setAttribute('data-mode', urlMode);
+      }
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+
+      const SDK_SNIPPETS = {
+        node: {
+          label: 'Node.js',
+          file: 'index.ts · resend',
+          code: `import { Resend } from 'resend';
+
+const resend = new Resend('re_123456789');
+
+const { data, error } = await resend.emails.send({
+  from: 'Acme <onboarding@resend.dev>',
+  to: ['{{TO}}'],
+  subject: '{{SUBJECT}}',
+  html: '<strong>It works!</strong>',
+});`
+        },
+        nextjs: {
+          label: 'Next.js',
+          file: 'app/api/send/route.ts · Next.js App Router',
+          code: `import { EmailTemplate } from '@/components/email-template';
+import { Resend } from 'resend';
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+export async function POST() {
+  const { data, error } = await resend.emails.send({
+    from: 'Acme <onboarding@resend.dev>',
+    to: ['{{TO}}'],
+    subject: '{{SUBJECT}}',
+    react: EmailTemplate({ firstName: 'Developer' }),
+  });
+  return Response.json(data);
+}`
+        },
+        python: {
+          label: 'Python',
+          file: 'send_email.py · resend-python',
+          code: `import resend
+
+resend.api_key = "re_123456789"
+
+email = resend.Emails.send({
+    "from": "Acme <onboarding@resend.dev>",
+    "to": ["{{TO}}"],
+    "subject": "{{SUBJECT}}",
+    "html": "<strong>It works!</strong>"
+})`
+        },
+        go: {
+          label: 'Go',
+          file: 'main.go · resend-go/v2',
+          code: `client := resend.NewClient("re_123456789")
+
+params := &resend.SendEmailRequest{
+    From:    "Acme <onboarding@resend.dev>",
+    To:      []string{"{{TO}}"},
+    Subject: "{{SUBJECT}}",
+    Html:    "<strong>It works!</strong>",
+}
+
+sent, _ := client.Emails.Send(params)`
+        }
+      };
+
+      let activeSdk = 'node';
+      let requestCount = 1;
+
+      const sdkCodePre = document.getElementById('sdkCodePre');
+      const sdkFileName = document.getElementById('sdkFileName');
+      const testRecipient = document.getElementById('testRecipient');
+      const testSubject = document.getElementById('testSubject');
+      const jsonOutput = document.getElementById('jsonOutput');
+      const respLatency = document.getElementById('respLatency');
+      const sendCounter = document.getElementById('sendCounter');
+      const webhookLogList = document.getElementById('webhookLogList');
+
+      const renderCode = () => {
+        const s = SDK_SNIPPETS[activeSdk];
+        const toVal = testRecipient.value.trim() || 'delivered@resend.dev';
+        const subVal = testSubject.value.trim() || 'Welcome to Acme API';
+        sdkCodePre.textContent = s.code.replace('{{TO}}', toVal).replace('{{SUBJECT}}', subVal);
+        sdkFileName.textContent = s.file;
+      };
+
+      document.querySelectorAll('[data-sdk]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeSdk = tab.getAttribute('data-sdk');
+          document.querySelectorAll('[data-sdk]').forEach((t) => {
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
+          renderCode();
+        });
+      });
+
+      testRecipient.addEventListener('input', renderCode);
+      testSubject.addEventListener('input', renderCode);
+
+      document.getElementById('sendTestBtn').addEventListener('click', () => {
+        requestCount += 1;
+        const hex = Math.random().toString(16).slice(2, 9);
+        const id = `re_89f${hex}`;
+        const ms = Math.floor(96 + Math.random() * 78);
+        const toVal = testRecipient.value.trim() || 'delivered@resend.dev';
+        const payload = {
+          id,
+          status: 'delivered',
+          sdk: SDK_SNIPPETS[activeSdk].label,
+          to: toVal
+        };
+        jsonOutput.textContent = JSON.stringify(payload, null, 2);
+        respLatency.textContent = `${ms} ms · us-east-1`;
+        sendCounter.textContent = `${requestCount} requests simulated`;
+
+        const row = document.createElement('div');
+        row.className = 'webhook-row';
+        row.innerHTML = `<span><span class="status-dot" style="display: inline-block; margin-right: 8px;"></span>email.delivered</span><span class="tabular" style="color: var(--mute);">${id} · ${ms}ms</span>`;
+        webhookLogList.prepend(row);
+        if (webhookLogList.children.length > 4) {
+          webhookLogList.lastElementChild.remove();
+        }
+      });
+
+      const copyBtn = document.getElementById('copySdkBtn');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(sdkCodePre.textContent);
+          copyBtn.textContent = 'Copied';
+        } catch {
+          copyBtn.textContent = 'Copied';
+        }
+        setTimeout(() => { copyBtn.textContent = 'Copy snippet'; }, 1400);
+      });
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+      }
+
+      renderCode();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company, Reliability &amp; Infrastructure — Stripe</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #635bff;
+      --primary-deep: #533afd;
+      --brand-dark-900: #1c1e54;
+      --ink: #0a2540;
+      --ink-secondary: #273951;
+      --ink-mute: #64748d;
+      --canvas: #ffffff;
+      --canvas-soft: #f6f9fc;
+      --hairline: #e3e8ee;
+      --ruby: #ea2261;
+      --on-primary: #ffffff;
+      --shadow-1: rgba(0, 55, 112, 0.08) 0 1px 3px;
+      --shadow-2: rgba(0, 55, 112, 0.1) 0 14px 34px, rgba(0, 55, 112, 0.05) 0 4px 10px;
+    }
+    html[data-mode="dark"] {
+      --canvas: #071426;
+      --canvas-soft: #0c1d35;
+      --ink: #f4f7fb;
+      --ink-secondary: #cbd6e6;
+      --ink-mute: #8fa3bd;
+      --hairline: rgba(255, 255, 255, 0.1);
+      --shadow-1: rgba(0, 0, 0, 0.35) 0 2px 6px;
+      --shadow-2: rgba(0, 0, 0, 0.5) 0 18px 40px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      font-feature-settings: "ss01" 1;
+      font-weight: 300;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "ss01" 1; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .hero-wrapper { position: relative; overflow: hidden; padding-bottom: 64px; background: var(--canvas); }
+    .mesh-backdrop {
+      position: absolute;
+      inset: -120px -10% auto -10%;
+      height: 540px;
+      z-index: 0;
+      transform: skewY(-6deg);
+      transform-origin: top left;
+      background:
+        radial-gradient(60% 80% at 15% 20%, rgba(255, 122, 89, 0.65), transparent 65%),
+        radial-gradient(55% 75% at 50% 10%, rgba(99, 91, 255, 0.72), transparent 65%),
+        radial-gradient(50% 70% at 85% 25%, rgba(0, 212, 255, 0.62), transparent 65%),
+        linear-gradient(135deg, #fff5eb 0%, #f1edff 48%, #dff8ff 100%);
+      pointer-events: none;
+    }
+    html[data-mode="dark"] .mesh-backdrop { opacity: 0.34; }
+
+    .site-nav {
+      position: relative;
+      z-index: 20;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 32px; min-width: 0; }
+    .brand-mark {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .brand-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--primary); display: inline-block; }
+    .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { font-size: 14px; font-weight: 400; color: var(--ink); opacity: 0.88; white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { opacity: 1; color: var(--primary-deep); font-weight: 500; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .btn-ghost {
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(10, 37, 64, 0.08);
+      white-space: nowrap;
+    }
+    html[data-mode="dark"] .btn-ghost { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      border-radius: 9999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      position: relative;
+      z-index: 25;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 8px 0 16px;
+      box-shadow: var(--shadow-2);
+    }
+    .mobile-drawer.open { display: grid; gap: 10px; }
+
+    .mission-grid {
+      position: relative;
+      z-index: 10;
+      padding-top: 44px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(99, 91, 255, 0.2);
+      font-size: 12px;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    html[data-mode="dark"] .eyebrow-pill { background: rgba(16, 36, 64, 0.72); border-color: rgba(122, 115, 255, 0.35); }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--ruby); }
+    h1.display-xl {
+      margin: 0 0 16px;
+      font-size: clamp(34px, 4.4vw, 54px);
+      font-weight: 300;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+    }
+    .hero-lead { margin: 0; font-size: 17px; color: var(--ink-secondary); max-width: 52ch; }
+    .mission-fig {
+      margin: 0;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-2);
+    }
+    .mission-fig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .mission-fig figcaption {
+      padding: 10px 18px;
+      font-size: 12px;
+      color: var(--ink-mute);
+      background: var(--canvas-soft);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-4 {
+      position: relative;
+      z-index: 10;
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-1);
+    }
+    .kpi-val { font-size: 28px; font-weight: 400; letter-spacing: -0.02em; }
+    .kpi-lbl { font-size: 12px; color: var(--ink-mute); margin-top: 4px; }
+
+    .band-soft {
+      background: var(--canvas-soft);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 72px 0;
+    }
+    .gallery-3 {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .craft-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-1);
+      display: flex;
+      flex-direction: column;
+    }
+    .craft-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--hairline); }
+    .craft-body { padding: 20px 22px; display: grid; gap: 6px; }
+    .craft-cap { font-size: 11px; font-weight: 500; color: var(--primary); }
+    .craft-body h3 { margin: 0; font-size: 19px; font-weight: 400; }
+    .craft-body p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
+
+    .ledger-card {
+      margin-top: 48px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: var(--shadow-1);
+      overflow-x: auto;
+    }
+    .ledger-table { width: 100%; border-collapse: collapse; min-width: 580px; margin-top: 12px; }
+    .ledger-table th, .ledger-table td { padding: 13px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .ledger-table th { color: var(--ink-mute); font-weight: 500; width: 220px; }
+    .ledger-table tr:last-child th, .ledger-table tr:last-child td { border-bottom: none; }
+
+    .site-footer {
+      padding: 40px 0 56px;
+      font-size: 13px;
+      color: var(--ink-mute);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .mission-grid, .gallery-3 { grid-template-columns: 1fr; }
+      .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .nav-links, .nav-actions .btn-ghost { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <section class="hero-wrapper">
+    <div class="mesh-backdrop" aria-hidden="true"></div>
+    <div class="container">
+      <header class="site-nav">
+        <div class="nav-left">
+          <a href="./gl-fin-stripe.html" class="brand-mark"><span class="brand-dot"></span>stripe</a>
+          <ul class="nav-links" aria-label="Primary Navigation">
+            <li><a href="./gl-fin-stripe.html">홈</a></li>
+            <li><a href="./gl-fin-stripe-category.html">상품·서비스</a></li>
+            <li><a href="./gl-fin-stripe-detail.html">상세·요금</a></li>
+            <li><a href="./gl-fin-stripe-company.html" aria-current="page">회사·신뢰</a></li>
+          </ul>
+        </div>
+        <div class="nav-actions">
+          <a href="./gl-fin-stripe-category.html" class="btn-ghost">Products</a>
+          <a href="./gl-fin-stripe-detail.html" class="btn-pill">Start now &rarr;</a>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+        </div>
+      </header>
+
+      <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+        <a href="./gl-fin-stripe.html">홈 (Overview)</a>
+        <a href="./gl-fin-stripe-category.html">상품·서비스 목록</a>
+        <a href="./gl-fin-stripe-detail.html">상세·요금 계산</a>
+        <a href="./gl-fin-stripe-company.html">회사·신뢰 소개</a>
+      </nav>
+
+      <div class="mission-grid">
+        <div>
+          <div class="eyebrow-pill"><span class="eyebrow-dot"></span><span>Increase the GDP of the internet</span></div>
+          <h1 class="display-xl">Financial infrastructure engineered for trust at scale</h1>
+          <p class="hero-lead">
+            사우스 샌프란시스코와 더블린 듀얼 본사를 중심으로 99.999% API 가용성, PCI-DSS Level 1 보안, 그리고 엔지니어링 중심의 출판물(Stripe Press) 문화를 운영합니다. (Sample dataset)
+          </p>
+        </div>
+        <figure class="mission-fig">
+          <img src="./img/gen-startup-glass-prism.jpg" alt="Stripe 글로벌 본사 유리 프리즘 아키텍처 콘셉트 (AI 생성 이미지)" />
+          <figcaption>
+            <span>AI 생성 이미지 · South San Francisco Campus Concept</span>
+            <span>Sample dataset</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="kpi-4 tnum">
+        <div class="kpi-card">
+          <div class="kpi-val mono">99.999%</div>
+          <div class="kpi-lbl">Historical API uptime SLA (예시 지표)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val mono">135+</div>
+          <div class="kpi-lbl">Currencies across global card rails</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val mono">250 ms</div>
+          <div class="kpi-lbl">Median payment authorization latency</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val mono">PCI L1</div>
+          <div class="kpi-lbl">Highest payment security certification</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="band-soft">
+    <div class="container">
+      <h2 style="margin:0 0 8px;font-size:clamp(26px,3.2vw,38px);font-weight:300;letter-spacing:-0.02em;">Campus, Security &amp; Engineering Craft</h2>
+      <p style="margin:0;font-size:16px;color:var(--ink-secondary);max-width:58ch;">
+        전 세계 상거래 트래픽을 지탱하는 물리 데이터센터, 결제 보안 표준, 그리고 엔지니어링 팀의 품질 기준을 확인하세요.
+      </p>
+
+      <div class="gallery-3">
+        <article class="craft-card">
+          <img src="./img/bench-ai-venture-campus.jpg" alt="Stripe 듀얼 HQ 글로벌 엔지니어링 캠퍼스 전경" />
+          <div class="craft-body">
+            <span class="craft-cap">Dual HQ · San Francisco &amp; Dublin</span>
+            <h3>Global engineering hubs</h3>
+            <p>북미·유럽·아시아태평양 현지 매입 네트워크를 설계하는 분산 엔지니어링 조직입니다.</p>
+          </div>
+        </article>
+
+        <article class="craft-card">
+          <img src="./img/term-datacenter-rack.jpg" alt="Stripe 99.999% 고가용성 결제 클러스터 서버 랙" />
+          <div class="craft-body">
+            <span class="craft-cap">Zero-Downtime Ledger</span>
+            <h3>Redundant multi-region racks</h3>
+            <p>블랙프라이데이 피크 트래픽에도 초당 수십만 건의 PaymentIntent를 무중단 처리합니다.</p>
+          </div>
+        </article>
+
+        <article class="craft-card">
+          <img src="./img/gen-modern-hr-collaboration.jpg" alt="Stripe 프로덕트 및 API 디자인 리뷰 협업 스튜디오 (AI 생성 이미지)" />
+          <div class="craft-body">
+            <span class="craft-cap">AI 생성 이미지 · Craft &amp; Documentation</span>
+            <h3>Typography &amp; API precision</h3>
+            <p>코드 한 줄과 숫자 한 자리의 표기(tabular-nums)까지 일관된 엔지니어링 장인정신을 유지합니다.</p>
+          </div>
+        </article>
+      </div>
+
+      <section class="ledger-card" aria-label="Reliability and trust ledger">
+        <h2 style="margin:0 0 6px;font-size:24px;font-weight:300;">Security &amp; Compliance Ledger (Sample dataset · 예시 데이터)</h2>
+        <table class="ledger-table tnum">
+          <tbody>
+            <tr><th scope="row">Dual Headquarters</th><td>South San Francisco, CA &amp; Dublin, Ireland</td></tr>
+            <tr><th scope="row">Payment Security</th><td class="mono">PCI-DSS Service Provider Level 1 · AES-256 Vault</td></tr>
+            <tr><th scope="row">Privacy &amp; Audit</th><td class="mono">SOC 1 Type II · SOC 2 Type II · ISO/IEC 27001</td></tr>
+            <tr><th scope="row">API Versioning Policy</th><td>Backward-compatible versioned headers &amp; automated changelog</td></tr>
+            <tr><th scope="row">Climate Commitment</th><td>Frontier carbon removal coalition member (예시 정보)</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <div>&copy; Stripe Theme Preview &middot; Designed for Design Catalog Benchmark</div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+      <a href="./gl-fin-stripe.html">홈 (Home)</a>
+      <a href="./gl-fin-stripe-category.html">상품·서비스</a>
+      <a href="./gl-fin-stripe-detail.html">상세·요금</a>
+      <a href="./gl-fin-stripe-company.html">회사·신뢰</a>
+    </nav>
+    <div>All metrics and API payloads shown are Sample dataset (예시 데이터)</div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

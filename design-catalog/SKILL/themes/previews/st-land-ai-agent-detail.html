@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Postgres Compute &amp; pgvector Configurator — Supabase</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'light' || m === 'dark') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #3ecf8e;
+      --primary-deep: #24b47e;
+      --primary-soft: #4ade80;
+      --on-primary: #171717;
+      --canvas: #121212;
+      --surface-card: #171717;
+      --surface-elevated: #202020;
+      --ink: #fcfcfc;
+      --ink-secondary: #d4d4d4;
+      --ink-mute: #9a9a9a;
+      --hairline: rgba(255, 255, 255, 0.1);
+      --hairline-strong: rgba(255, 255, 255, 0.18);
+      --font-sans: "Circular", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+    html[data-mode="light"] {
+      --canvas: #ffffff;
+      --surface-card: #fafafa;
+      --surface-elevated: #f3f3f3;
+      --ink: #171717;
+      --ink-secondary: #212121;
+      --ink-mute: #707070;
+      --hairline: #dfdfdf;
+      --hairline-strong: #c7c7c7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; overflow-x: hidden;
+      background-color: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .top-nav {
+      position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--hairline);
+      background-color: color-mix(in srgb, var(--canvas) 88%, transparent);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .top-nav-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; font-weight: 500; color: var(--ink-mute); }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-emerald { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; min-height: 34px; border: 1px solid var(--primary-deep); border-radius: 6px; background-color: var(--primary); color: var(--on-primary); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; min-height: 34px; border: 1px solid var(--hairline-strong); border-radius: 6px; background-color: var(--surface-card); color: var(--ink); font-size: 13.5px; font-weight: 500; }
+    .mobile-menu-btn { display: none; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--hairline-strong); background-color: var(--surface-card); color: var(--ink); align-items: center; justify-content: center; }
+    .mobile-drawer { display: none; padding: 12px 24px 16px; border-top: 1px solid var(--hairline); background-color: var(--canvas); }
+    .mobile-drawer.open { display: grid; gap: 8px; }
+    .mobile-drawer a { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--hairline); background-color: var(--surface-card); font-size: 14px; color: var(--ink-secondary); }
+
+    .crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--ink-mute); margin: 24px 0 18px; }
+    .hero-2col { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 24px; align-items: start; margin-bottom: 48px; }
+    .gallery-card { background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; min-width: 0; }
+    .gallery-card img#mainImg { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .gallery-cap { padding: 10px 16px; font-size: 12px; color: var(--ink-mute); background-color: var(--surface-elevated); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); display: flex; justify-content: space-between; gap: 8px; }
+    .thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+    .thumb-btn { border: 2px solid transparent; border-radius: 8px; overflow: hidden; padding: 0; background-color: var(--surface-elevated); cursor: pointer; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+
+    .config-card { background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; padding: 26px; display: grid; gap: 18px; min-width: 0; }
+    .pill-tag { display: inline-flex; width: fit-content; padding: 3px 10px; border-radius: 9999px; border: 1px solid var(--hairline); font-size: 12px; color: var(--primary); }
+    .config-card h1 { margin: 0; font-size: clamp(1.7rem, 3.2vw, 2.4rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.72px; }
+    .config-sub { margin: 0; font-size: 14.5px; color: var(--ink-mute); }
+    .tier-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tier-btn { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--hairline); background-color: var(--surface-elevated); color: var(--ink-secondary); font-size: 13px; cursor: pointer; }
+    .tier-btn[aria-pressed="true"] { background-color: var(--primary); border-color: var(--primary-deep); color: var(--on-primary); font-weight: 500; }
+    .calc-box { background-color: var(--surface-elevated); border: 1px solid var(--hairline); border-radius: 8px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .calc-k { font-size: 12px; color: var(--ink-mute); }
+    .calc-v { font-size: 22px; font-weight: 500; color: var(--ink); margin-top: 2px; }
+
+    .alt-stack { display: grid; gap: 24px; margin-bottom: 40px; }
+    .alt-row { background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; min-width: 0; }
+    .alt-row.is-rev .alt-media { order: 2; }
+    .alt-media { border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden; background-color: var(--surface-elevated); min-width: 0; }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .alt-cap { padding: 8px 14px; font-size: 11.5px; color: var(--ink-mute); border-top: 1px solid var(--hairline); }
+    .alt-copy h2 { margin: 10px 0 8px; font-size: 23px; font-weight: 500; letter-spacing: -0.4px; }
+    .alt-copy p { margin: 0 0 12px; font-size: 14.5px; color: var(--ink-mute); }
+    .alt-list { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-secondary); display: grid; gap: 6px; }
+
+    .spec-card { background-color: var(--surface-card); border: 1px solid var(--hairline); border-radius: 12px; padding: 24px; overflow-x: auto; margin-bottom: 48px; }
+    .spec-table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    .spec-table th, .spec-table td { padding: 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .spec-table th { color: var(--ink-mute); font-weight: 500; width: 220px; }
+    .spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: none; }
+
+    .site-footer { border-top: 1px solid var(--hairline); padding: 36px 0 56px; color: var(--ink-mute); font-size: 13px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .hero-2col, .alt-row { grid-template-columns: 1fr; }
+      .alt-row.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-actions .btn-outline { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .calc-box { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <a href="./st-land-ai-agent.html" class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M13.3 21.3c-.5.6-1.5.2-1.5-.6V14h7.1c1.2 0 1.8 1.4 1 2.3l-6.6 5Z" fill="#24b47e"/>
+          <path d="M10.7 2.7c.5-.6 1.5-.2 1.5.6V10H5.1c-1.2 0-1.8-1.4-1-2.3l6.6-5Z" fill="#3ecf8e"/>
+        </svg>
+        <span>supabase</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./st-land-ai-agent.html">Overview</a>
+        <a href="./st-land-ai-agent-category.html">Products</a>
+        <a href="./st-land-ai-agent-detail.html" aria-current="page">Compute &amp; Vector</a>
+        <a href="./st-land-ai-agent-company.html">Company</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="./st-land-ai-agent-category.html" class="btn-outline">All Products</a>
+        <a href="./st-land-ai-agent-company.html" class="btn-emerald">Security</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="mobile-drawer container" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./st-land-ai-agent.html">Overview (Home)</a>
+      <a href="./st-land-ai-agent-category.html">Products &amp; Modules</a>
+      <a href="./st-land-ai-agent-detail.html">Postgres &amp; Vector Specs</a>
+      <a href="./st-land-ai-agent-company.html">Company &amp; Open Source</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <nav class="crumb mono" aria-label="Breadcrumb">
+      <a href="./st-land-ai-agent.html">supabase</a>
+      <span>/</span>
+      <a href="./st-land-ai-agent-category.html">Products</a>
+      <span>/</span>
+      <strong id="crumbTitle" style="color:var(--ink);">pgvector AI Embeddings</strong>
+    </nav>
+
+    <section class="hero-2col">
+      <div class="gallery-card">
+        <img id="mainImg" src="./img/gen-developer-workstation-dark.jpg" alt="Supabase SQL Studio 및 pgvector 개발자 워크스테이션 (AI 생성 이미지)" />
+        <div class="gallery-cap mono">
+          <span id="mainCap">AI 생성 이미지 · Postgres 16 + pgvector 0.7 Studio</span>
+          <span>Sample dataset</span>
+        </div>
+        <div class="thumbs" role="group" aria-label="Product gallery thumbnails">
+          <button type="button" class="thumb-btn" data-idx="0" aria-pressed="true">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="썸네일 1: Supabase SQL Studio 워크스테이션 (AI 생성 이미지)" />
+          </button>
+          <button type="button" class="thumb-btn" data-idx="1" aria-pressed="false">
+            <img src="./img/term-control-room.jpg" alt="썸네일 2: HNSW 인덱스 성능 모니터링 관제실" />
+          </button>
+          <button type="button" class="thumb-btn" data-idx="2" aria-pressed="false">
+            <img src="./img/term-datacenter-rack.jpg" alt="썸네일 3: 전용 Postgres 컴퓨트 서버 랙" />
+          </button>
+        </div>
+      </div>
+
+      <div class="config-card">
+        <span class="pill-tag mono" id="detEyebrow">Postgres 16 · pgvector 0.7</span>
+        <h1 id="detTitle">pgvector AI Embeddings</h1>
+        <p class="config-sub" id="detDesc">
+          컴퓨트 플랜과 1536차원 임베딩 벡터 행 수를 선택하면 예상 월간 요금과 HNSW 인덱스 조회 지연 시간을 시뮬레이션합니다.
+        </p>
+
+        <div>
+          <div style="font-size:12px;color:var(--ink-mute);margin-bottom:8px;">Compute &amp; Plan Tier</div>
+          <div class="tier-row" role="group" aria-label="Select compute tier">
+            <button type="button" class="tier-btn" data-plan="free" aria-pressed="false">Free ($0 base)</button>
+            <button type="button" class="tier-btn" data-plan="pro" aria-pressed="true">Pro + Medium ($25+)</button>
+            <button type="button" class="tier-btn" data-plan="team" aria-pressed="false">Team + XL ($599+)</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+            <span style="color:var(--ink-mute);">Indexed Vector Rows (1536-dim)</span>
+            <strong id="rowsLbl" class="mono tabular">1.0M vectors</strong>
+          </div>
+          <input type="range" id="rowsSlider" min="100" max="5000" step="100" value="1000" aria-label="Indexed vector rows in thousands" style="width:100%;accent-color:var(--primary);" />
+        </div>
+
+        <div class="calc-box tabular">
+          <div>
+            <div class="calc-k">Est. Monthly Compute</div>
+            <div class="calc-v mono" id="estCost">$85 / mo</div>
+          </div>
+          <div>
+            <div class="calc-k">HNSW P50 Query Latency</div>
+            <div class="calc-v mono" id="estLat">11.4 ms</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-emerald" id="provisionBtn" style="height:42px;width:100%;">Generate Project Spec</button>
+        <div id="provisionMsg" class="mono" style="font-size:12px;color:var(--primary);min-height:18px;">Sample dataset · 예시 데이터 시뮬레이션</div>
+      </div>
+    </section>
+
+    <section class="alt-stack" aria-label="Architecture deep dive">
+      <article class="alt-row">
+        <div class="alt-media">
+          <img src="./img/gen-developer-workstation-dark.jpg" alt="Supabase SQL 에디터 및 HNSW 인덱스 튜닝 환경 (AI 생성 이미지)" />
+          <div class="alt-cap mono">AI 생성 이미지 · 01 · Hybrid SQL + Vector Search</div>
+        </div>
+        <div class="alt-copy">
+          <span class="pill-tag mono">01 · PGVECTOR 0.7</span>
+          <h2>Combine cosine similarity with SQL WHERE filters</h2>
+          <p>별도의 벡터 전용 DB를 동기화할 필요 없이 단일 Postgres 트랜잭션 안에서 HNSW 코사인 유사도와 관계형 메타데이터 조인을 실행합니다.</p>
+          <ul class="alt-list tabular">
+            <li>`halfvec` 양자화로 인덱스 메모리 점유율 최대 50% 절감</li>
+            <li>`supabase-js` RPC 및 SQL 네이티브 쿼리 동시 지원</li>
+            <li>평균 8.9ms ~ 11.4ms HNSW 검색 지연 (예시 지표)</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="alt-row is-rev">
+        <div class="alt-media">
+          <img src="./img/term-hardware-module.jpg" alt="Supabase 29개 리전 Deno Edge Functions 실행 노드" />
+          <div class="alt-cap mono">02 · Deno Edge Functions across 29 Regions</div>
+        </div>
+        <div class="alt-copy">
+          <span class="pill-tag mono">02 · EDGE FUNCTIONS</span>
+          <h2>Low-latency inference &amp; RAG streaming at the edge</h2>
+          <p>사용자 위치에서 가장 가까운 29개 Deno 아이솔레이트에서 임베딩 생성과 LLM 스트리밍 응답을 18ms 콜드 스타트로 실행합니다.</p>
+          <ul class="alt-list tabular">
+            <li>Supavisor 트랜잭션 풀러와 직결되는 경량 커넥션</li>
+            <li>Stripe 웹훅, PDF 청킹, RAG 스트리밍 즉시 배포</li>
+            <li>로컬 CLI 테스트 및 GitHub Actions 자동 배포</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="alt-row">
+        <div class="alt-media">
+          <img src="./img/gen-crypto-security-hardware.jpg" alt="Supabase Row Level Security JWT 정책 보안 하드웨어 (AI 생성 이미지)" />
+          <div class="alt-cap mono">AI 생성 이미지 · 03 · Row Level Security &amp; Auth</div>
+        </div>
+        <div class="alt-copy">
+          <span class="pill-tag mono">03 · ROW LEVEL SECURITY</span>
+          <h2>Database-enforced multi-tenant AI isolation</h2>
+          <p>벡터 문서 테이블에도 `auth.uid()` RLS 정책을 적용해 테넌트 간 RAG 컨텍스트 유출을 데이터베이스 엔진 수준에서 차단합니다.</p>
+          <ul class="alt-list tabular">
+            <li>JWT 클레임 기반 Postgres 정책 자동 평가</li>
+            <li>SOC 2 Type II 및 HIPAA 엔터프라이즈 보안 지원</li>
+            <li>Point-in-Time Recovery(PITR) 초 단위 복구</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="spec-card" aria-label="Technical specifications">
+      <h2 style="margin:0 0 12px;font-size:20px;font-weight:500;">Postgres &amp; Vector Specifications (Sample dataset · 예시 데이터)</h2>
+      <table class="spec-table tabular">
+        <tbody>
+          <tr><th scope="row">Database Engine</th><td class="mono">Dedicated PostgreSQL 16 + pgvector 0.7</td></tr>
+          <tr><th scope="row">Vector Indexing</th><td class="mono">HNSW (m=16, ef_construction=64) · halfvec support</td></tr>
+          <tr><th scope="row">Edge Runtime</th><td class="mono">Deno V8 Isolates · 29 Global Regions · 18 ms cold start</td></tr>
+          <tr><th scope="row">Security &amp; Isolation</th><td class="mono">Postgres RLS · SOC 2 Type II · AES-256 Encryption</td></tr>
+          <tr><th scope="row">Backup &amp; Recovery</th><td class="mono">Daily Snapshots + Point-in-Time Recovery (PITR)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Supabase Design System Preview · Open Source Postgres Platform</span>
+        <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+          <a href="./st-land-ai-agent.html">Overview</a>
+          <a href="./st-land-ai-agent-category.html">Products</a>
+          <a href="./st-land-ai-agent-detail.html">Compute &amp; Vector</a>
+          <a href="./st-land-ai-agent-company.html">Company</a>
+        </nav>
+        <span>All metrics and query results shown are Sample dataset simulations</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+
+      const GALLERY = [
+        { src: './img/gen-developer-workstation-dark.jpg', alt: 'Supabase SQL Studio 및 pgvector 개발자 워크스테이션 (AI 생성 이미지)', cap: 'AI 생성 이미지 · Postgres 16 + pgvector 0.7 Studio' },
+        { src: './img/term-control-room.jpg', alt: 'Supabase HNSW 인덱스 성능 모니터링 관제실', cap: 'HNSW Similarity & Telemetry Console' },
+        { src: './img/term-datacenter-rack.jpg', alt: 'Supabase 전용 Postgres 컴퓨트 서버 랙', cap: 'Dedicated Compute & Read Replicas' }
+      ];
+
+      document.querySelectorAll('.thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const g = GALLERY[Number(btn.dataset.idx)] || GALLERY[0];
+          const mainImg = document.getElementById('mainImg');
+          mainImg.src = g.src;
+          mainImg.alt = g.alt;
+          document.getElementById('mainCap').textContent = g.cap;
+          document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      const ITEMS = {
+        postgres: { title: 'Dedicated Postgres Database', eye: 'Postgres 16 · Supavisor Pooler', plan: 'pro' },
+        pgvector: { title: 'pgvector AI Embeddings', eye: 'Vector Search · HNSW Index', plan: 'pro' },
+        auth: { title: 'Supabase Auth & RLS', eye: 'Security · JWT & Passkeys', plan: 'pro' },
+        'edge-functions': { title: 'Edge Functions Runtime', eye: 'Deno · 29 Global Regions', plan: 'pro' },
+        realtime: { title: 'Realtime Presence & Sync', eye: 'Postgres CDC · WebSockets', plan: 'team' },
+        storage: { title: 'S3 Object Storage & Transform', eye: 'Global CDN · RLS Buckets', plan: 'free' }
+      };
+
+      const PLANS = {
+        free: { base: 0, per100k: 0, lat: '18.2 ms' },
+        pro: { base: 25, per100k: 6, lat: '11.4 ms' },
+        team: { base: 599, per100k: 4, lat: '8.9 ms' }
+      };
+
+      let curPlan = 'pro';
+      const slider = document.getElementById('rowsSlider');
+
+      function updateCalc() {
+        const k = Number(slider.value);
+        const p = PLANS[curPlan] || PLANS.pro;
+        const cost = curPlan === 'free' ? 0 : Math.round(p.base + (k / 100) * p.per100k);
+        const label = k >= 1000 ? `${(k / 1000).toFixed(1)}M vectors` : `${k}K vectors`;
+        document.getElementById('rowsLbl').textContent = label;
+        document.getElementById('estCost').textContent = `$${cost.toLocaleString('en-US')} / mo`;
+        document.getElementById('estLat').textContent = p.lat;
+      }
+
+      function selectPlan(plan) {
+        curPlan = PLANS[plan] ? plan : 'pro';
+        document.querySelectorAll('[data-plan]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plan === curPlan)));
+        updateCalc();
+      }
+
+      const qItem = new URLSearchParams(window.location.search).get('item');
+      if (qItem && ITEMS[qItem]) {
+        document.getElementById('detTitle').textContent = ITEMS[qItem].title;
+        document.getElementById('crumbTitle').textContent = ITEMS[qItem].title;
+        document.getElementById('detEyebrow').textContent = ITEMS[qItem].eye;
+        selectPlan(ITEMS[qItem].plan);
+      } else {
+        updateCalc();
+      }
+
+      document.querySelectorAll('[data-plan]').forEach((btn) => {
+        btn.addEventListener('click', () => selectPlan(btn.dataset.plan));
+      });
+      slider.addEventListener('input', updateCalc);
+      document.getElementById('provisionBtn').addEventListener('click', () => {
+        document.getElementById('provisionMsg').textContent =
+          `Project sb_proj_${curPlan}_${slider.value}k ready · ${document.getElementById('estCost').textContent} (Sample dataset)`;
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

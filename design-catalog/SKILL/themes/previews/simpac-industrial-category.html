@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>사업부·설비 목록 — MONOLITH HEAVY (simpac-industrial)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+  <title>Business · 사업부·설비 목록 — SIMPAC</title>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #111317;
       --bg-subtle: #1A1E24;
@@ -19,6 +17,7 @@
       --primary: #E2E8F0;
       --primary-text: #111317;
       --safety: #C2410C;
+      --safety-text: #FB923C;
       --danger: #F87171;
     }
     html[data-mode="light"] {
@@ -31,9 +30,10 @@
       --primary: #1E293B;
       --primary-text: #FFFFFF;
       --safety: #C2410C;
+      --safety-text: #9A3412;
       --danger: #B91C1C;
     }
-    :root { --font-display: "Archivo", "Pretendard", sans-serif; --font-body: "Pretendard", sans-serif; }
+    :root { --font-display: "Archivo", "Pretendard Variable", "Pretendard", sans-serif; --font-body: "Pretendard Variable", "Pretendard", sans-serif; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-body); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
     img { display: block; max-width: 100%; }
@@ -60,6 +60,11 @@
 
     .web-col { display: flex; flex-direction: column; gap: 22px; }
     .card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
+    .media-card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .card-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .card-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
     .hero-2col { display: grid; grid-template-columns: 1fr 1.1fr; gap: 24px; align-items: center; }
     .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
@@ -68,27 +73,27 @@
     .inp { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--border); border-radius: 2px; background: var(--bg-base); color: var(--text-main); }
     .sk { height: 18px; background: var(--bg-card); border-radius: 2px; width: 100%; }
     .mobile-shell { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+    .m-card { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--bg-base); display: flex; flex-direction: column; }
 
     @media (max-width: 960px) {
       .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
     }
   </style>
-  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
 </head>
 <body>
   <div class="safety-bar">
-    <span>INDUSTRIAL PRECISION SYSTEM · SIMPAC (DFY®) AWWWARDS BENCHMARK</span>
-    <span>시안용 가상 B2B 중공업 엔터프라이즈 예시</span>
+    <span>SIMPAC · SYNERGY FOR IMPACT · PRESS &amp; ALLOY SYSTEM</span>
+    <span>시안용 B2B 중공업 엔터프라이즈 예시</span>
   </div>
   <header class="topbar">
     <div class="topbar-inner">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <a href="./simpac-industrial.html" class="logo">MONOLITH HEAVY</a>
-        <nav class="grp" aria-label="하이엔드 인더스트리얼 화면 이동">
-          <a href="./simpac-industrial.html" class="pill">엔터프라이즈 홈</a>
-          <a href="./simpac-industrial-category.html" class="pill" aria-current="page">사업부·설비 목록</a>
-          <a href="./simpac-industrial-detail.html?id=press-01" class="pill">설비·공정 상세</a>
-          <a href="./simpac-industrial-company.html" class="pill">기업 소개</a>
+        <a href="./simpac-industrial.html" class="logo">SIMPAC</a>
+        <nav class="grp" aria-label="SIMPAC 주요 화면 이동">
+          <a href="./simpac-industrial-company.html" class="pill">Company</a>
+          <a href="./simpac-industrial-category.html" class="pill" aria-current="page">Business</a>
+          <a href="./simpac-industrial-detail.html?id=press-01" class="pill">Highlights</a>
+          <a href="./simpac-industrial.html" class="pill">Simpac Story</a>
         </nav>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -105,15 +110,19 @@
   <main class="stage-wrap">
     <div class="web-col">
       <section class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <h1 style="font-family:var(--font-display);font-size:28px;">INDUSTRIAL DIVISIONS &amp; SYSTEMS</h1>
-        <input id="qInp" type="search" class="inp" placeholder="설비 또는 사업부 검색" aria-label="설비 검색" />
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h1 style="font-family:var(--font-display);font-size:28px;">INDUSTRIAL DIVISIONS &amp; SYSTEMS</h1>
+          <span style="font-size:12px;color:var(--text-muted);">6 CORE EQUIPMENT LINES · B2B PRECISION ARCHIVE</span>
+        </div>
+        <input id="qInp" type="search" class="inp" placeholder="설비 또는 사업부 검색 (예: 서보, 탠덤, 배터리, 합금, 관제)" aria-label="설비 검색" />
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div class="grp">
+          <div class="grp" role="group" aria-label="사업부 필터">
             <button type="button" class="pill f-btn" data-c="all" aria-pressed="true">전체</button>
             <button type="button" class="pill f-btn" data-c="press" aria-pressed="false">프레스 기계</button>
-            <button type="button" class="pill f-btn" data-c="metal" aria-pressed="false">합금·자동화</button>
+            <button type="button" class="pill f-btn" data-c="metal" aria-pressed="false">합금·부품</button>
+            <button type="button" class="pill f-btn" data-c="auto" aria-pressed="false">스마트 자동화</button>
           </div>
-          <div class="grp">
+          <div class="grp" role="group" aria-label="4가지 UI 상태 점검">
             <button type="button" class="pill st-btn" data-s="ready" aria-pressed="true">정상</button>
             <button type="button" class="pill st-btn" data-s="loading" aria-pressed="false">스켈레톤</button>
             <button type="button" class="pill st-btn" data-s="empty" aria-pressed="false">빈 결과</button>
@@ -123,11 +132,44 @@
       </section>
       <section id="mount" aria-live="polite"></section>
     </div>
-    <aside class="mobile-shell">
-      <div style="padding:12px 16px;background:#C2410C;color:#FFFFFF;font-weight:700;">DIVISIONS</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <a href="./simpac-industrial-detail.html?id=press-01" class="btn btn-primary" style="width:100%;">초고속 서보 프레스 ›</a>
-        <a href="./simpac-industrial-company.html" class="btn" style="width:100%;">기업 소개 ›</a>
+    <aside class="mobile-shell" aria-label="모바일 사업부·설비 목록">
+      <div style="padding:12px 16px;background:#C2410C;color:#FFFFFF;font-weight:700;display:flex;justify-content:space-between;">
+        <span>DIVISIONS &amp; SYSTEMS</span>
+        <span style="font-size:11px;">4 LINES</span>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <article class="m-card">
+          <img src="./img/bench-simpac-steel.jpg" alt="초고속 서보 트랜스퍼 프레스 정밀 메탈 로터" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;font-weight:700;color:var(--safety-text);">PRESS LINE · 2,500T</span>
+            <strong>초고속 서보 트랜스퍼 프레스</strong>
+            <a href="./simpac-industrial-detail.html?id=press-01" class="btn btn-primary" style="width:100%;margin-top:4px;">제원 열기 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/gen-ev-chassis-battery.jpg" alt="AI 생성 이미지 — EV 차체 및 배터리 케이스 탠덤 프레스 라인" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--text-muted);">EV CHASSIS LINE (AI 생성 이미지)</span>
+            <strong>차체·배터리 탠덤 프레스</strong>
+            <a href="./simpac-industrial-detail.html?id=press-02" class="btn" style="width:100%;margin-top:4px;">라인 상세 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/term-hardware-module.jpg" alt="직결 서보 모터 정밀 메카트로닉스 모듈" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--text-muted);">ALLOY &amp; SERVO MODULE</span>
+            <strong>고순도 합금 · 구동 모듈</strong>
+            <a href="./simpac-industrial-detail.html?id=metal-01" class="btn" style="width:100%;margin-top:4px;">모듈 제원 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/term-control-room.jpg" alt="무인 이송 로봇 스마트 팩토리 관제실" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--text-muted);">SMART AUTOMATION</span>
+            <strong>통합 공정 관제 · 기업 소개</strong>
+            <a href="./simpac-industrial-company.html" class="btn" style="width:100%;margin-top:4px;">기업 소개 ›</a>
+          </div>
+        </article>
       </div>
     </aside>
   </main>
@@ -151,18 +193,36 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const ITEMS = [
-        { id: "press-01", c: "press", tag: "PRESS LINE", title: "초고속 서보 트랜스퍼 프레스", desc: "가변 속도 제어로 성형 정밀도와 에너지 효율을 동시에 높인 주력 설비" },
-        { id: "press-02", c: "press", tag: "TANDEM", title: "자동차 외판 탠덤 프레스 라인", desc: "대형 알루미늄·초고장력강 차체 양산에 최적화된 연속 성형 라인" },
-        { id: "metal-01", c: "metal", tag: "ALLOY", title: "고순도 합금철 · 자원 순환 시스템", desc: "저탄소 전기로 공정을 지원하는 제강용 합금 및 리사이클링 라인" }
+        { id: "press-01", c: "press", tag: "PRESS LINE · 2,500T", title: "초고속 서보 트랜스퍼 프레스", desc: "가변 속도 제어로 성형 정밀도와 에너지 효율을 동시에 높인 주력 설비", spec: "1,600~2,500 Ton", img: "./img/bench-simpac-steel.jpg", cap: "CNC 절삭 가공 정밀 메탈 로터 및 성형 프레스 비주얼" },
+        { id: "press-02", c: "press", tag: "EV CHASSIS TANDEM", title: "자동차 외판 · EV 배터리 탠덤 프레스", desc: "대형 알루미늄·초고장력강 차체와 배터리 하우징 양산에 최적화된 연속 성형 라인", spec: "18 SPM · 6-Axis", img: "./img/gen-ev-chassis-battery.jpg", cap: "EV 배터리 팩·경량 섀시 스탬핑 공정 (AI 생성 이미지)" },
+        { id: "metal-01", c: "metal", tag: "ALLOY & PRECISION", title: "고순도 합금철 · 서보 구동 모듈", desc: "저탄소 전기로 공정을 지원하는 제강용 합금 및 직결 서보 액추에이터 모듈", spec: "±0.005 mm 공차", img: "./img/term-hardware-module.jpg", cap: "밀폐형 아노다이징 메카트로닉스 제어 모듈" },
+        { id: "press-01", c: "auto", tag: "SMART FACTORY NOC", title: "무인 이송 로봇 · 공정 통합 관제실", desc: "열화상·진동 센서 텔레메트리와 로봇 동기화 모션을 24시간 실시간 모니터링", spec: "24/7 Edge Telemetry", img: "./img/term-control-room.jpg", cap: "스마트 팩토리 통합 프레스 라인 관제실" },
+        { id: "press-02", c: "press", tag: "HYDRAULIC CUSHION", title: "다중 포인트 유압 다이 쿠션 시스템", desc: "박판 드로잉 시 주름과 파단을 억제하는 능동 압력 분포 제어 유닛", spec: "400 Ton Cushion", img: "./img/term-hardware-module.jpg", cap: "능동 유압 밸브 및 고정밀 센서 어셈블리" },
+        { id: "metal-01", c: "metal", tag: "CIRCULAR METALLURGY", title: "알루미늄 스크랩 자원 순환 프레스", desc: "프레스 성형 후 잔여 스크랩을 고밀도 브리켓으로 압축 재용해하는 친환경 라인", spec: "94% Recovery", img: "./img/gen-ev-chassis-battery.jpg", cap: "경량 알루미늄 차체 스크랩 순환 공정 (AI 생성 이미지)" }
       ];
       let curC = "all", curQ = "", curS = "ready";
       const m = document.getElementById("mount");
       function render() {
-        if (curS === "loading") { m.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="card"><div class="sk" style="margin-bottom:8px;"></div><div class="sk"></div></div>`).join("")}</div>`; return; }
+        if (curS === "loading") { m.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="card"><div class="sk" style="height:145px;margin-bottom:12px;"></div><div class="sk" style="margin-bottom:8px;"></div><div class="sk"></div></div>`).join("")}</div>`; return; }
         if (curS === "error") { m.innerHTML = `<div class="card"><strong style="color:var(--danger);">설비 데이터베이스 연결 실패</strong><div style="margin-top:10px;"><button type="button" class="btn" id="rBtn">다시 시도</button></div></div>`; document.getElementById("rBtn").onclick = () => { curS = "ready"; render(); }; return; }
-        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ)));
-        if (!list.length) { m.innerHTML = `<div class="card"><strong>일치하는 설비 항목이 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; render(); }; return; }
-        m.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;"><div><span style="font-size:11px;font-weight:700;color:var(--text-muted);">${x.tag}</span><h2 style="font-size:18px;margin-top:4px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./simpac-industrial-detail.html?id=${x.id}" class="btn btn-primary">제원 열기 ›</a></article>`).join("")}</div>`;
+        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ) || x.tag.toLowerCase().includes(curQ)));
+        if (!list.length) { m.innerHTML = `<div class="card"><strong>일치하는 설비 항목이 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; document.getElementById("qInp").value = ""; render(); }; return; }
+        m.innerHTML = `<div class="grid-3col">${list.map((x) => `
+          <article class="media-card">
+            <div>
+              <img src="${x.img}" alt="${x.title} — ${x.cap}" class="card-thumb" loading="lazy" />
+              <div class="card-body">
+                <span style="font-size:11px;color:var(--text-muted);">${x.cap}</span>
+                <span style="font-size:11px;font-weight:700;color:var(--safety-text);">${x.tag}</span>
+                <h2 style="font-size:18px;font-weight:700;">${x.title}</h2>
+                <p style="font-size:13px;color:var(--text-muted);">${x.desc}</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${x.spec}</span>
+              <a href="./simpac-industrial-detail.html?id=${x.id}" class="btn btn-primary" style="padding:0 14px;">제원 열기 ›</a>
+            </div>
+          </article>`).join("")}</div>`;
       }
       document.querySelectorAll(".f-btn").forEach((b) => b.onclick = () => { curC = b.dataset.c; curS = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
       document.querySelectorAll(".st-btn").forEach((b) => b.onclick = () => { curS = b.dataset.s; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
@@ -258,6 +318,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

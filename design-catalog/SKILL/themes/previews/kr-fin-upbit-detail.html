@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>호가 · 주문 시뮬레이터 — 업비트 UPbit</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --bg-base: #F4F5F8;
+      --bg-card: #FFFFFF;
+      --bg-alt: #F9FAFC;
+      --ink-main: #0D131A;
+      --ink-muted: #52606F;
+      --border: #D6D8DB;
+      --header-bg: #093687;
+      --primary: #0062DF;
+      --primary-on: #FFFFFF;
+      --bid-red: #DD3C44;
+      --teal: #0F7659;
+      --teal-soft: #E6F7F2;
+    }
+    html[data-mode="dark"] {
+      --bg-base: #0D131A;
+      --bg-card: #161E2B;
+      --bg-alt: #1C2636;
+      --ink-main: #F9FAFC;
+      --ink-muted: #A7B5C2;
+      --border: #263245;
+      --header-bg: #111927;
+      --primary: #60A5FA;
+      --primary-on: #0F172A;
+      --bid-red: #F87171;
+      --teal: #34D399;
+      --teal-soft: rgba(52, 211, 153, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-base); color: var(--ink-main);
+      font-family: "Pretendard", "Roboto", -apple-system, sans-serif;
+      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, th, td { word-break: keep-all; }
+    .num { font-family: "Roboto Condensed", "Pretendard", sans-serif; font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    .up-header { position: sticky; top: 0; z-index: 40; background: var(--header-bg); color: #FFFFFF; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+    .up-header-inner { max-width: 1240px; margin: 0 auto; min-height: 60px; padding: 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .up-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .up-mark { width: 26px; height: 26px; border-radius: 3px; background: #FFFFFF; color: #093687; display: grid; place-items: center; font-size: 14px; font-weight: 900; }
+    .up-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .up-nav::-webkit-scrollbar { display: none; }
+    .up-nav a { min-height: 40px; padding: 0 13px; border-radius: 3px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.78); white-space: nowrap; }
+    .up-nav a:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+    .up-nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-weight: 700; }
+    .up-badge { padding: 5px 10px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .up-main { padding: 24px 0 72px; display: flex; flex-direction: column; gap: 18px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-pill { min-height: 40px; padding: 0 16px; border-radius: 3px; border: 1px solid var(--border); background: var(--bg-card); font-size: 13.5px; font-weight: 700; color: var(--ink-muted); }
+    .f-pill[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+
+    .up-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
+    .detail-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .detail-hero > *, .alt-row > * { min-width: 0; }
+
+    .stage-box { position: relative; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-alt); }
+    .stage-box img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-badge { position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 2px; background: rgba(13, 19, 26, 0.88); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+    .cap { padding: 10px 14px; font-size: 12.5px; color: var(--ink-muted); background: var(--bg-alt); border-top: 1px solid var(--border); }
+
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .thumb-btn { border-radius: 3px; overflow: hidden; border: 2px solid transparent; background: var(--bg-alt); min-height: 44px; padding: 0; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .calc-box { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 4px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .calc-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; gap: 8px; }
+    input[type="range"] { width: 100%; accent-color: #0062DF; height: 8px; cursor: pointer; }
+    .res-strip { background: var(--bg-card); border: 1px solid var(--border); border-radius: 3px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .btn-primary { min-height: 44px; padding: 0 18px; border-radius: 3px; background: var(--primary); color: var(--primary-on); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; }
+    .btn-soft { min-height: 44px; padding: 0 18px; border-radius: 3px; background: var(--bg-alt); border: 1px solid var(--border); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; }
+
+    .alt-row { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 24px; align-items: center; }
+    .alt-media { position: relative; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-alt); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13.5px; }
+    .spec-table th { width: 180px; color: var(--ink-muted); background: var(--bg-alt); font-weight: 700; }
+
+    .up-footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 28px 0 88px; font-size: 13px; color: var(--ink-muted); }
+    .up-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .up-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .up-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 920px) { .detail-hero, .alt-row { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container, .up-header-inner { padding-left: 16px; padding-right: 16px; }
+      .up-panel { padding: 18px; }
+      .spec-table th { width: 115px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="up-header">
+    <div class="up-header-inner">
+      <a href="./kr-fin-upbit.html" class="up-brand">
+        <span class="up-mark">U</span>
+        <span>업비트 UPbit</span>
+      </a>
+      <nav class="up-nav" aria-label="업비트 주요 메뉴">
+        <a href="./kr-fin-upbit.html">거래소 · KRW 마켓</a>
+        <a href="./kr-fin-upbit-category.html">마켓 · 스테이킹 목록</a>
+        <a href="./kr-fin-upbit-detail.html?coin=btc" aria-current="page">호가 · 주문 시뮬레이터</a>
+        <a href="./kr-fin-upbit-company.html">보안 · 콜드월렛</a>
+      </nav>
+      <span class="up-badge">예시 데이터 · Sample market</span>
+    </div>
+  </header>
+
+  <main class="container up-main">
+    <div class="pill-row" role="group" aria-label="종목 선택">
+      <button type="button" class="f-pill" data-coin="btc" aria-pressed="true">BTC/KRW 비트코인</button>
+      <button type="button" class="f-pill" data-coin="eth" aria-pressed="false">ETH/KRW 이더리움</button>
+      <button type="button" class="f-pill" data-coin="sol" aria-pressed="false">SOL/KRW 솔라나</button>
+      <button type="button" class="f-pill" data-coin="xrp" aria-pressed="false">XRP/KRW 리플</button>
+    </div>
+
+    <section class="up-panel detail-hero" aria-label="종목 상세 및 손익 시뮬레이터">
+      <div>
+        <div class="stage-box">
+          <img id="mainPhoto" src="./img/gen-crypto-security-hardware.jpg" alt="AI 생성 이미지 — 디지털 자산 다중서명 콜드월렛 하드웨어" />
+          <span class="ai-badge" id="mainAiBadge">AI 생성 이미지</span>
+          <div class="cap" id="mainCaption">AI 생성 이미지 — 멀티시그 오프라인 콜드월렛 분리 보관 인프라</div>
+        </div>
+        <div class="thumb-strip" role="group" aria-label="인프라 이미지 전환">
+          <button type="button" class="thumb-btn" data-src="./img/gen-crypto-security-hardware.jpg" data-cap="AI 생성 이미지 — 멀티시그 오프라인 콜드월렛 분리 보관 인프라" data-ai="1" aria-pressed="true">
+            <img src="./img/gen-crypto-security-hardware.jpg" alt="AI 생성 이미지 — 콜드월렛 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/term-control-room.jpg" data-cap="24시간 거래소 체결 및 FDS 이상거래 관제 센터" data-ai="0" aria-pressed="false">
+            <img src="./img/term-control-room.jpg" alt="FDS 관제센터 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/term-datacenter-rack.jpg" data-cap="이중화 원장 데이터베이스 · 고집적 서버 랙" data-ai="0" aria-pressed="false">
+            <img src="./img/term-datacenter-rack.jpg" alt="데이터센터 썸네일" />
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <span style="font-size:12px;font-weight:700;color:var(--teal);" id="coinTag">KRW MARKET · BTC/KRW</span>
+        <h1 id="coinTitle" style="font-size:clamp(22px,2.8vw,30px);font-weight:800;">비트코인 (BTC/KRW) 모의 주문 계산기</h1>
+        <p id="coinDesc" style="color:var(--ink-muted);">
+          매수/매도 원화 주문 금액과 목표 가격 변동률을 설정하여 왕복 거래 수수료(0.10%) 차감 후 예상 손익을 시뮬레이션합니다.
+        </p>
+
+        <div class="calc-box">
+          <div class="calc-row">
+            <label for="amtRange">주문 원금 (만원)</label>
+            <span class="num" id="amtVal">2,500만원</span>
+          </div>
+          <input type="range" id="amtRange" min="100" max="10000" step="100" value="2500" />
+
+          <div class="calc-row">
+            <label for="chgRange">예상 시세 변동률 (%)</label>
+            <span class="num" id="chgVal">+5.0%</span>
+          </div>
+          <input type="range" id="chgRange" min="-150" max="200" step="5" value="50" />
+
+          <div class="res-strip">
+            <div>
+              <div style="font-size:12px;color:var(--ink-muted);font-weight:700;">왕복 수수료(0.10%) 차감 예상 손익 (예시)</div>
+              <strong id="pnlMain" class="num" style="font-size:24px;font-weight:800;color:var(--bid-red);">+1,225,000 KRW</strong>
+            </div>
+            <span id="pnlFee" class="num" style="font-size:12.5px;color:var(--ink-muted);font-weight:700;">왕복 수수료 25,000 KRW</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <a href="./kr-fin-upbit.html" class="btn-primary">실시간 호가창으로</a>
+          <a href="./kr-fin-upbit-category.html" class="btn-soft">전체 KRW 마켓</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="up-panel alt-row" aria-label="종목 네트워크 및 보안 명세">
+      <div class="alt-media">
+        <img src="./img/term-datacenter-rack.jpg" alt="업비트 이중화 원장 및 지갑 검증 서버 랙" />
+      </div>
+      <div>
+        <span style="font-size:12px;font-weight:700;color:var(--teal);">EXCHANGE TELEMETRY &amp; CUSTODY</span>
+        <h2 style="font-size:20px;font-weight:800;margin:6px 0 8px;">종목별 호가 단위 · 네트워크 보안 명세</h2>
+        <p style="color:var(--ink-muted);">원화 마켓 호가 틱 사이즈와 최소 주문 금액, 입출금 컨펌 기준을 확인하세요.</p>
+        <table class="spec-table">
+          <tbody id="specRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="up-footer">
+    <div class="container up-footer-inner">
+      <div><strong>업비트 (Upbit)</strong> · 호가 · 모의 주문 시뮬레이터 · 예시 데이터(Sample dataset)</div>
+      <nav class="up-footer-links" aria-label="푸터 이동">
+        <a href="./kr-fin-upbit.html">거래소 · KRW 마켓</a>
+        <a href="./kr-fin-upbit-category.html">마켓 · 스테이킹 목록</a>
+        <a href="./kr-fin-upbit-detail.html?coin=btc">호가 · 주문 시뮬레이터</a>
+        <a href="./kr-fin-upbit-company.html">보안 · 콜드월렛</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var bq = parts[0].split('?');
+          if (!/\.html$/i.test(bq[0])) return;
+          var sp = new URLSearchParams(bq[1] || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', bq[0] + '?' + sp.toString() + (parts[1] ? '#' + parts[1] : ''));
+        });
+      }
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          rewriteLinks(next);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('mode', next);
+            window.history.replaceState({}, '', u.toString());
+          } catch (_) {}
+        });
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          document.getElementById('mainPhoto').src = btn.dataset.src;
+          document.getElementById('mainCaption').textContent = btn.dataset.cap;
+          document.getElementById('mainAiBadge').style.display = btn.dataset.ai === '1' ? 'inline-block' : 'none';
+        });
+      });
+
+      var COINS = {
+        btc: {
+          tag: 'KRW MARKET · BTC/KRW',
+          title: '비트코인 (BTC/KRW) 모의 주문 계산기',
+          rows: [
+            ['기준 현재가 (예시)', '134,820,000 KRW (+2.41%)'],
+            ['호가 단위', '1,000 KRW'],
+            ['거래 수수료 (KRW)', '일반 주문 0.05% · 최소 주문 5,000 KRW'],
+            ['콜드월렛 보관', '다중서명 오프라인 분리 보관 (80%+)']
+          ]
+        },
+        eth: {
+          tag: 'KRW MARKET · ETH/KRW',
+          title: '이더리움 (ETH/KRW) 모의 주문 계산기',
+          rows: [
+            ['기준 현재가 (예시)', '4,615,000 KRW (-0.84%)'],
+            ['호가 단위', '1,000 KRW'],
+            ['거래 수수료 (KRW)', '일반 주문 0.05% · 최소 주문 5,000 KRW'],
+            ['스테이킹 지원', 'ETH 온체인 검증인 스테이킹 연계']
+          ]
+        },
+        sol: {
+          tag: 'KRW MARKET · SOL/KRW',
+          title: '솔라나 (SOL/KRW) 모의 주문 계산기',
+          rows: [
+            ['기준 현재가 (예시)', '284,500 KRW (+4.18%)'],
+            ['호가 단위', '100 KRW'],
+            ['거래 수수료 (KRW)', '일반 주문 0.05% · 최소 주문 5,000 KRW'],
+            ['네트워크 특성', '고속 파이프라인 · 온체인 스테이킹 연 6.1% (예시)']
+          ]
+        },
+        xrp: {
+          tag: 'KRW MARKET · XRP/KRW',
+          title: '리플 (XRP/KRW) 모의 주문 계산기',
+          rows: [
+            ['기준 현재가 (예시)', '3,140 KRW (+1.62%)'],
+            ['호가 단위', '1 KRW'],
+            ['거래 수수료 (KRW)', '일반 주문 0.05% · 최소 주문 5,000 KRW'],
+            ['입출금 확인', '데스티네이션 태그 검증 필수']
+          ]
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search || '');
+      var raw = (params.get('coin') || 'btc').toLowerCase();
+      var curCoin = COINS[raw] ? raw : 'btc';
+
+      function calc() {
+        var krw = Number(document.getElementById('amtRange').value) * 10000;
+        var pct = Number(document.getElementById('chgRange').value) / 10;
+        var fee = Math.round(krw * 0.0005 * 2);
+        var net = Math.round(krw * (pct / 100) - fee);
+        document.getElementById('amtVal').textContent = krw.toLocaleString('ko-KR') + ' KRW';
+        document.getElementById('chgVal').textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+        var el = document.getElementById('pnlMain');
+        el.textContent = (net >= 0 ? '+' : '') + net.toLocaleString('ko-KR') + ' KRW';
+        el.style.color = net >= 0 ? 'var(--bid-red)' : 'var(--primary)';
+        document.getElementById('pnlFee').textContent = '왕복 수수료 ' + fee.toLocaleString('ko-KR') + ' KRW';
+      }
+
+      function apply(key) {
+        curCoin = key;
+        var c = COINS[key];
+        document.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.coin === key)); });
+        document.getElementById('coinTag').textContent = c.tag;
+        document.getElementById('coinTitle').textContent = c.title;
+        document.getElementById('specRows').innerHTML = c.rows.map(function (r) {
+          return '<tr><th scope="row">' + r[0] + '</th><td class="num">' + r[1] + '</td></tr>';
+        }).join('');
+        calc();
+      }
+
+      document.querySelectorAll('.f-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () { apply(btn.dataset.coin); });
+      });
+      document.getElementById('amtRange').addEventListener('input', calc);
+      document.getElementById('chgRange').addEventListener('input', calc);
+      apply(curCoin);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

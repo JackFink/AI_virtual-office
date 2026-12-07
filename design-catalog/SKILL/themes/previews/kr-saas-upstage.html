@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upstage AI · DocParse &amp; Solar LLM Workbench</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --canvas: #FAFAFA;
+      --surface-1: #FFFFFF;
+      --surface-2: #F9FAFB;
+      --surface-3: #EFF0F6;
+      --ink: #0A0D14;
+      --ink-muted: #475467;
+      --ink-subtle: #525866;
+      --hairline: #E2E4E9;
+      --hairline-strong: #D2D5DB;
+      --primary: #5B52FF;
+      --primary-ink: #5B52FF;
+      --primary-hover: #4840E0;
+      --primary-soft: #ECF0FF;
+      --cyan: #3898EC;
+      --cyan-ink: #0F67B5;
+      --cyan-soft: #F3F7FF;
+      --lime: #D2FF95;
+      --terminal-bg: #0A0D14;
+      --terminal-border: #252A38;
+      --terminal-ink: #FAFAFA;
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --font-sans: "Geist", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0A0D14;
+      --surface-1: #121622;
+      --surface-2: #191722;
+      --surface-3: #222638;
+      --ink: #FAFAFA;
+      --ink-muted: #CDD0D5;
+      --ink-subtle: #9CA3AF;
+      --hairline: #272E3F;
+      --hairline-strong: #374151;
+      --primary: #5B52FF;
+      --primary-ink: #A5A0FF;
+      --primary-hover: #726AFF;
+      --primary-soft: rgba(91, 82, 255, 0.16);
+      --cyan: #3898EC;
+      --cyan-ink: #64B5FF;
+      --cyan-soft: rgba(56, 152, 236, 0.14);
+      --terminal-bg: #07090E;
+      --terminal-border: #272E3F;
+      --terminal-ink: #F8FAFC;
+      --nav-bg: rgba(10, 13, 20, 0.88);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .up-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .up-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .up-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+
+    .up-brand-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #5B52FF 0%, #3898EC 100%);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .up-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .up-nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: color 0.15s ease;
+    }
+
+    .up-nav a:hover,
+    .up-nav a.is-active {
+      color: var(--primary-ink);
+    }
+
+    .up-nav a.is-active {
+      font-weight: 600;
+    }
+
+    .up-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-1);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .up-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+
+    .up-mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .up-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .up-mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    .up-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .up-btn-primary {
+      background: var(--primary);
+      border: 1px solid transparent;
+      color: #FFFFFF;
+    }
+
+    .up-btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .up-btn-secondary {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .up-btn-secondary:hover {
+      background: var(--surface-3);
+    }
+
+    .up-btn:focus-visible,
+    .up-doc-tab:focus-visible,
+    .up-bbox:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--primary);
+    }
+
+    /* Main Container */
+    .up-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    .up-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .up-lime-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: var(--lime);
+      color: #0A0D14;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .up-hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4.2vw, 3.25rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 720px;
+    }
+
+    .up-hero p {
+      margin: 0;
+      font-size: 17px;
+      color: var(--ink-muted);
+      max-width: 620px;
+    }
+
+    .up-hero-metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .up-stat-box {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 14px 18px;
+      min-width: 148px;
+    }
+
+    .up-stat-box span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+
+    .up-stat-box strong {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* Document Switcher Bar */
+    .up-toolbar {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .up-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .up-doc-tab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .up-doc-tab[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Split OCR Workbench */
+    .up-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .up-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .up-card-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+    }
+
+    .up-card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Interactive Document Canvas */
+    .up-doc-stage {
+      padding: 20px;
+      background: var(--surface-3);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .up-doc-paper {
+      background: #FFFFFF;
+      color: #0A0D14;
+      border: 1px solid #D2D5DB;
+      border-radius: 6px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(20, 20, 43, 0.06);
+    }
+
+    .up-bbox {
+      width: 100%;
+      text-align: left;
+      background: #FAFAFA;
+      border: 1.5px solid #D2D5DB;
+      border-radius: 4px;
+      padding: 12px 14px;
+      position: relative;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .up-bbox:hover {
+      border-color: var(--cyan);
+      background: #F3F7FF;
+    }
+
+    .up-bbox.is-active {
+      border-color: #5B52FF;
+      background: #ECF0FF;
+    }
+
+    .up-bbox-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #0A0D14;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .up-bbox.is-active .up-bbox-badge {
+      background: #5B52FF;
+    }
+
+    .up-bbox-content {
+      font-size: 13px;
+      color: #0A0D14;
+      line-height: 1.5;
+    }
+
+    /* Right Dark Terminal Panel */
+    .up-terminal {
+      background: var(--terminal-bg);
+      color: var(--terminal-ink);
+      border: 1px solid var(--terminal-border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .up-term-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--terminal-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .up-term-tab {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #9CA3AF;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .up-term-tab[aria-selected="true"] {
+      background: rgba(91, 82, 255, 0.22);
+      border-color: #5B52FF;
+      color: #FFFFFF;
+    }
+
+    .up-term-body {
+      padding: 18px;
+      flex: 1;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .up-json-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      color: #E2E4E9;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .up-parsed-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .up-parsed-table th,
+    .up-parsed-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--terminal-border);
+      text-align: left;
+    }
+
+    .up-parsed-table th {
+      color: #9CA3AF;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .up-term-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--terminal-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+
+    /* Bottom ROI & Infrastructure Grid */
+    .up-bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .up-roi-box {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .up-roi-box h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .up-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .up-slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #5B52FF;
+      min-height: 44px;
+    }
+
+    .up-roi-nums {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .up-roi-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .up-roi-tile span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    .up-roi-tile strong {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--primary-ink);
+    }
+
+    .up-infra-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .up-infra-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .up-infra-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .up-infra-body h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .up-infra-body p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .up-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    @media (max-width: 1024px) {
+      .up-nav {
+        display: none;
+      }
+      .up-mobile-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .up-workbench,
+      .up-bottom-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .up-header-inner {
+        padding: 0 16px;
+      }
+      .up-wrap {
+        padding: 24px 16px 40px;
+      }
+      .up-roi-nums {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .up-footer {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="up-header">
+    <div class="up-header-inner">
+      <a href="./kr-saas-upstage.html" class="up-brand">
+        <span class="up-brand-badge" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        </span>
+        <span>Upstage · DocParse</span>
+      </a>
+
+      <nav class="up-nav" aria-label="Upstage primary navigation">
+        <a href="./kr-saas-upstage.html" class="is-active" aria-current="page">Workbench</a>
+        <a href="./kr-saas-upstage-category.html">Models &amp; APIs</a>
+        <a href="./kr-saas-upstage-detail.html">DocParse &amp; Solar</a>
+        <a href="./kr-saas-upstage-company.html">Enterprise &amp; Lab</a>
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="./kr-saas-upstage-category.html" class="up-btn up-btn-secondary">Catalog</a>
+        <a href="./kr-saas-upstage-detail.html" class="up-btn up-btn-primary">Solar API Spec</a>
+        <button type="button" class="up-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="up-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-upstage.html" aria-current="page">Workbench 홈</a>
+      <a href="./kr-saas-upstage-category.html">Models &amp; APIs 카탈로그</a>
+      <a href="./kr-saas-upstage-detail.html">DocParse &amp; Solar 상세</a>
+      <a href="./kr-saas-upstage-company.html">Enterprise &amp; Lab 소개</a>
+    </div>
+  </header>
+
+  <main class="up-wrap" id="top">
+    <section class="up-hero">
+      <div>
+        <div class="up-lime-pill mono">DOCUMENT PARSE + SOLAR PRO · 99.4% ACCURACY</div>
+        <h1>Supercharge Insurance, Healthcare &amp; Manufacturing with AI.</h1>
+        <p>복잡한 표·병합 셀·직인 스캔 문서를 LLM이 즉시 이해하는 구조화 HTML 및 JSON 스키마로 변환합니다.</p>
+      </div>
+
+      <div class="up-hero-metrics" aria-label="모델 벤치마크 지표">
+        <div class="up-stat-box">
+          <span>Layout Parse Speed</span>
+          <strong class="tabular" id="heroSpeed">0.64s / p</strong>
+        </div>
+        <div class="up-stat-box">
+          <span>Table F1 Score</span>
+          <strong class="tabular" style="color: var(--cyan-ink);" id="heroScore">98.7%</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="ocrWorkbench" aria-label="Document Parse and Solar LLM Extractor">
+      <div class="up-toolbar">
+        <div class="up-tabs" role="tablist" aria-label="산업별 샘플 문서 선택">
+          <button type="button" class="up-doc-tab" data-doc="insurance" role="tab" aria-selected="true">Insurance · 자동차 보험 청구서</button>
+          <button type="button" class="up-doc-tab" data-doc="healthcare" role="tab" aria-selected="false">Healthcare · 진료비 세부산정내역</button>
+          <button type="button" class="up-doc-tab" data-doc="manufacturing" role="tab" aria-selected="false">Manufacturing · 웨이퍼 품질 성적서</button>
+        </div>
+        <span class="mono" style="font-size:12px;color:var(--ink-subtle);">Click bounding box to inspect field</span>
+      </div>
+
+      <div class="up-workbench">
+        <!-- Left: Source Document & Bounding Boxes -->
+        <div class="up-card">
+          <div class="up-card-head">
+            <div class="up-card-title">
+              <span>Scanned Source Document</span>
+              <span class="mono" style="font-size:12px;color:var(--ink-subtle);" id="docFileName">claim_auto_2026.pdf</span>
+            </div>
+            <span class="mono" style="font-size:12px;color: var(--primary-ink);" id="bboxCountLabel">3 Regions Detected</span>
+          </div>
+
+          <div class="up-doc-stage" id="bboxContainer"></div>
+        </div>
+
+        <!-- Right: Solar LLM OCR Extractor Output -->
+        <div class="up-terminal">
+          <div class="up-term-head">
+            <div class="up-tabs" role="tablist" aria-label="출력 포맷 전환">
+              <button type="button" class="up-term-tab" data-view="json" role="tab" aria-selected="true">Structured JSON</button>
+              <button type="button" class="up-term-tab" data-view="table" role="tab" aria-selected="false">Parsed HTML Table</button>
+              <button type="button" class="up-term-tab" data-view="summary" role="tab" aria-selected="false">Solar Pro Summary</button>
+            </div>
+            <span class="mono" style="font-size:12px;color:#3898EC;" id="activeFieldBadge">Region: HEADER</span>
+          </div>
+
+          <div class="up-term-body" id="terminalOutput"></div>
+
+          <div class="up-term-foot mono">
+            <span id="ocrConfidenceFoot">Confidence: 99.4% · 312 tokens</span>
+            <span>예시 데이터 · Sample dataset</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="up-bottom-grid" id="roiCalc" aria-label="ROI Calculator and Enterprise Deployment">
+      <div class="up-card up-roi-box">
+        <div>
+          <span class="mono" style="font-size:12px;color: var(--primary-ink);font-weight:600;">INTERACTIVE ROI CALCULATOR</span>
+          <h2>월간 문서 처리량 기반 ROI 시뮬레이터</h2>
+          <p style="margin:0;font-size:14px;color:var(--ink-muted);">수기 검수 대비 Document Parse + Solar Pro 자동 검증 도입 효과를 계산합니다.</p>
+        </div>
+
+        <div class="up-slider-row">
+          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;">
+            <label for="pageSlider">월간 문서 페이지 수</label>
+            <span class="mono tabular" id="sliderValueLabel">80,000 pages / mo</span>
+          </div>
+          <input type="range" id="pageSlider" min="10000" max="500000" step="10000" value="80000" />
+        </div>
+
+        <div class="up-roi-nums tabular">
+          <div class="up-roi-tile">
+            <span>월간 절감 검수 시간</span>
+            <strong id="roiHours">1,280 hrs</strong>
+          </div>
+          <div class="up-roi-tile">
+            <span>연간 예상 비용 절감</span>
+            <strong id="roiSavings">₩ 249.6M</strong>
+          </div>
+        </div>
+      </div>
+
+      <article class="up-card up-infra-card">
+        <div style="position:relative;">
+          <img src="./img/term-datacenter-rack.jpg" alt="고성능 온프레미스 AI 추론 데이터센터 랙 및 문서 처리 클러스터" class="up-infra-img" />
+        </div>
+        <div class="up-infra-body">
+          <span class="mono" style="font-size:12px;color: var(--cyan-ink);font-weight:600;">FLEXIBLE DEPLOYMENT</span>
+          <h3>On-Premises &amp; Air-Gapped VPC 지원</h3>
+          <p>금융(Financial Services)·의료(Healthcare)·보험(Insurance)·제조(Manufacturing) 규제 산업을 위해 외부망 차단 환경에서도 Solar LLM과 Document Parse 컨테이너를 단일 클러스터로 배포할 수 있습니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="benchmarks" class="up-card" style="padding:24px;margin-top:24px;" aria-label="Solar Pro 벤치마크 비교 및 AI 인프라">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <span class="mono" style="font-size:12px;color: var(--primary-ink);font-weight:600;">BENCHMARKS · CUSTOMERS · BLOG</span>
+          <h2 style="margin:4px 0 0;font-size:20px;font-weight:600;">Solar Pro 2 &amp; Document Parse 벤치마크 비교표</h2>
+        </div>
+        <span class="mono" style="font-size:12px;color:var(--ink-subtle);">예시 데이터 · Sample dataset</span>
+      </div>
+
+      <div style="overflow-x:auto;margin-bottom:20px;">
+        <table class="up-parsed-table tabular" style="width:100%;border-collapse:collapse;min-width:560px;font-size:14px;">
+          <thead>
+            <tr>
+              <th style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">모델 · 엔진</th>
+              <th style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">문서 표 복원 (TEDS)</th>
+              <th style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">한국어 MMLU</th>
+              <th style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">처리 지연 (p95)</th>
+              <th style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">배포 옵션</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border-bottom:1px solid var(--hairline);"><strong>Document Parse + Solar Pro 2</strong></td>
+              <td class="mono" style="color: var(--primary-ink);font-weight:700;border-bottom:1px solid var(--hairline);">98.7%</td>
+              <td class="mono" style="border-bottom:1px solid var(--hairline);">89.4%</td>
+              <td class="mono" style="border-bottom:1px solid var(--hairline);">0.64s / page</td>
+              <td style="border-bottom:1px solid var(--hairline);">Cloud API · Air-Gapped VPC</td>
+            </tr>
+            <tr>
+              <td style="border-bottom:1px solid var(--hairline);">Solar Mini (High-Throughput)</td>
+              <td class="mono" style="border-bottom:1px solid var(--hairline);">96.2%</td>
+              <td class="mono" style="border-bottom:1px solid var(--hairline);">84.1%</td>
+              <td class="mono" style="border-bottom:1px solid var(--hairline);">0.29s / page</td>
+              <td style="border-bottom:1px solid var(--hairline);">Single GPU · Dedicated VPC</td>
+            </tr>
+            <tr>
+              <td style="border-bottom:1px solid var(--hairline);">범용 OCR + 외부 대형 모델</td>
+              <td class="mono" style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">88.5%</td>
+              <td class="mono" style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">81.0%</td>
+              <td class="mono" style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">2.40s / page</td>
+              <td style="color:var(--ink-muted);border-bottom:1px solid var(--hairline);">Public Cloud Only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="up-bottom-grid">
+        <article class="up-card" style="overflow:hidden;">
+          <div style="position:relative;">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="AI 생성 이미지 — Solar Pro JSON 스키마 디버깅 개발자 워크스테이션" style="width:100%;height:180px;object-fit:cover;display:block;" />
+            <span class="mono" style="position:absolute;bottom:10px;left:10px;padding:4px 8px;border-radius:4px;background:rgba(10,13,20,0.86);color:#FFFFFF;font-size:11px;font-weight:600;">AI 생성 이미지</span>
+          </div>
+          <div style="padding:16px 18px;">
+            <h3 style="margin:0 0 6px;font-size:16px;font-weight:600;">Solar Pro 2 Developer Workbench</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-muted);">보험·금융 약관 파싱 후 Structured Outputs JSON 스키마를 즉시 검증하는 개발자 환경입니다.</p>
+          </div>
+        </article>
+        <article class="up-card" style="overflow:hidden;">
+          <img src="./img/term-hardware-module.jpg" alt="업스테이지 온프레미스 Solar AI 추론 하드웨어 모듈" style="width:100%;height:180px;object-fit:cover;display:block;" />
+          <div style="padding:16px 18px;">
+            <h3 style="margin:0 0 6px;font-size:16px;font-weight:600;">Dedicated Inference Hardware Module</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-muted);">단일 H100·L40S 노드에서 Document Parse와 Solar Pro 2를 동시 구동하는 고집적 추론 모듈입니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="up-footer">
+    <span>DocParse Studio · Upstage AI Benchmark (`kr-saas-upstage`)</span>
+    <span class="mono">예시 데이터 · Sample dataset · #5B52FF &amp; #3898EC</span>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const qMode = (params.get('mode') || '').toLowerCase();
+      if (qMode === 'light' || qMode === 'dark') {
+        document.documentElement.setAttribute('data-mode', qMode);
+      }
+
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const docs = {
+        insurance: {
+          file: 'claim_auto_2026.pdf',
+          speed: '0.64s / p',
+          score: '98.7%',
+          confidence: 'Confidence: 99.4% · 312 tokens',
+          regions: [
+            {
+              id: 'HEADER',
+              label: 'HEADER · 접수 기본정보',
+              text: '사고접수번호: 2026-KR-44910 | 피보험자: 강민재 | 보장담보: 자기차량손해 (면책금 200,000원)',
+              json: {
+                claim_id: '2026-KR-44910',
+                insured_name: '강민재',
+                coverage: '자기차량손해',
+                deductible_krw: 200000
+              }
+            },
+            {
+              id: 'TABLE',
+              label: 'TABLE · 수리비 산정 명세',
+              text: '1) 프론트 범퍼 교환: ₩1,420,000  |  2) ADAS 레이더 캘리브레이션: ₩380,000  |  합계: ₩1,800,000',
+              json: {
+                line_items: [
+                  { part: '프론트 범퍼 교환', amount_krw: 1420000 },
+                  { part: 'ADAS 레이더 캘리브레이션', amount_krw: 380000 }
+                ],
+                total_claim_krw: 1800000
+              }
+            },
+            {
+              id: 'SIGNATURE',
+              label: 'STAMP · 정비공장 검증 인감',
+              text: '검수 확인: 서울 강남 직영 서비스센터 · 전자직인 일치 (신뢰도 99.8%)',
+              json: {
+                facility: '서울 강남 직영 서비스센터',
+                seal_verified: true,
+                confidence: 0.998
+              }
+            }
+          ],
+          tableRows: [
+            ['프론트 범퍼 교환', '부품 + 도장', '₩ 1,420,000', '99.5%'],
+            ['ADAS 레이더 캘리브레이션', '센서 보정', '₩ 380,000', '99.1%'],
+            ['자기부담금 공제', '약관 자동 적용', '- ₩ 200,000', '99.9%']
+          ],
+          summary: 'Solar Pro 심사 요약: 접수번호 2026-KR-44910 건은 정비공장 직인이 정상 검증되었으며, 총 청구액 ₩1,800,000 중 면책금 ₩200,000 공제 후 ₩1,600,000 자동 지급 승인 대상입니다.'
+        },
+        healthcare: {
+          file: 'medical_receipt_812.png',
+          speed: '0.71s / p',
+          score: '99.1%',
+          confidence: 'Confidence: 99.1% · 284 tokens',
+          regions: [
+            {
+              id: 'HEADER',
+              label: 'HEADER · 의료기관 및 환자 코드',
+              text: '요양기관: 한빛대학병원 | 진료과: 정형외과 | 급여유형: 건강보험 + 비급여 병행',
+              json: {
+                hospital: '한빛대학병원',
+                department: '정형외과',
+                insurance_type: '건강보험 + 비급여'
+              }
+            },
+            {
+              id: 'TABLE',
+              label: 'TABLE · 급여/비급여 합산 표',
+              text: '진찰료(급여): ₩24,500  |  MRI 촬영(비급여): ₩490,000  |  본인부담 총액: ₩514,500',
+              json: {
+                covered_krw: 24500,
+                uncovered_krw: 490000,
+                patient_payable_krw: 514500
+              }
+            },
+            {
+              id: 'SIGNATURE',
+              label: 'BARCODE · 국세청 현금영수증 식별',
+              text: '승인번호: 891024-KR · OCR 바코드 체크섬 통과',
+              json: {
+                receipt_auth: '891024-KR',
+                checksum_valid: true
+              }
+            }
+          ],
+          tableRows: [
+            ['외래 진찰료', '급여 (본인부담)', '₩ 24,500', '99.6%'],
+            ['관절 MRI 판독', '비급여 항목', '₩ 490,000', '98.9%'],
+            ['총 납부 금액', '청구 검증 완료', '₩ 514,500', '99.4%']
+          ],
+          summary: 'Solar Pro 의료 요약: 급여 항목(₩24,500)과 비급여 MRI 촬영(₩490,000)이 실손 특약 기준에 맞게 분리 파싱되었으며 영수증 승인번호 체크섬이 일치합니다.'
+        },
+        manufacturing: {
+          file: 'wafer_coa_lot94.pdf',
+          speed: '0.58s / p',
+          score: '99.5%',
+          confidence: 'Confidence: 99.6% · 340 tokens',
+          regions: [
+            {
+              id: 'HEADER',
+              label: 'HEADER · LOT & 스펙 규격',
+              text: 'Lot No: WF-2026-Q4-094 | Spec: 300mm Prime Si | 판정: PASS',
+              json: {
+                lot_no: 'WF-2026-Q4-094',
+                spec: '300mm Prime Si',
+                inspection_result: 'PASS'
+              }
+            },
+            {
+              id: 'TABLE',
+              label: 'TABLE · 물리적 공차 측정치',
+              text: 'Bow: 12.4 µm (≤ 25)  |  Warp: 14.1 µm (≤ 30)  |  Particles (≥0.1µm): 8 ea',
+              json: {
+                bow_um: 12.4,
+                warp_um: 14.1,
+                particle_count: 8
+              }
+            },
+            {
+              id: 'SIGNATURE',
+              label: 'QA · 품질보증 책임자 전자서명',
+              text: 'QA Lead Signed · ISO-9001 CoA Verified',
+              json: {
+                standard: 'ISO-9001',
+                qa_signed: true
+              }
+            }
+          ],
+          tableRows: [
+            ['Bow 공차', '≤ 25.0 µm', '12.4 µm (PASS)', '99.7%'],
+            ['Warp 공차', '≤ 30.0 µm', '14.1 µm (PASS)', '99.5%'],
+            ['미세 파티클 수', '≤ 15 ea', '8 ea (PASS)', '99.6%']
+          ],
+          summary: 'Solar Pro 품질 요약: Lot WF-2026-Q4-094의 Bow(12.4µm)·Warp(14.1µm)·파티클 수(8개) 모두 출하 상한 공차 이내로 확인되어 자동 입고 승인되었습니다.'
+        }
+      };
+
+      let activeDoc = 'insurance';
+      let activeRegionIdx = 0;
+      let activeView = 'json';
+
+      const bboxContainer = document.getElementById('bboxContainer');
+      const terminalOutput = document.getElementById('terminalOutput');
+      const docFileName = document.getElementById('docFileName');
+      const activeFieldBadge = document.getElementById('activeFieldBadge');
+      const ocrConfidenceFoot = document.getElementById('ocrConfidenceFoot');
+      const heroSpeed = document.getElementById('heroSpeed');
+      const heroScore = document.getElementById('heroScore');
+
+      function render() {
+        const d = docs[activeDoc];
+        docFileName.textContent = d.file;
+        heroSpeed.textContent = d.speed;
+        heroScore.textContent = d.score;
+        ocrConfidenceFoot.textContent = d.confidence;
+
+        bboxContainer.innerHTML = `
+          <div class="up-doc-paper">
+            ${d.regions.map((r, idx) => `
+              <button type="button" class="up-bbox ${idx === activeRegionIdx ? 'is-active' : ''}" data-region="${idx}">
+                <span class="up-bbox-badge mono">${r.label}</span>
+                <div class="up-bbox-content">${r.text}</div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        const selectedRegion = d.regions[activeRegionIdx] || d.regions[0];
+        activeFieldBadge.textContent = `Region: ${selectedRegion.id}`;
+
+        if (activeView === 'json') {
+          const payload = {
+            model: 'document-parse-2604 + solar-pro',
+            file: d.file,
+            focused_region: selectedRegion.id,
+            extracted_fields: selectedRegion.json
+          };
+          terminalOutput.innerHTML = `<pre class="up-json-pre">${JSON.stringify(payload, null, 2)}</pre>`;
+        } else if (activeView === 'table') {
+          terminalOutput.innerHTML = `
+            <table class="up-parsed-table tabular">
+              <thead>
+                <tr>
+                  <th>추출 항목</th>
+                  <th>규격 / 분류</th>
+                  <th>파싱 값</th>
+                  <th>신뢰도</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.tableRows.map((row) => `
+                  <tr>
+                    <td>${row[0]}</td>
+                    <td style="color:#9CA3AF;">${row[1]}</td>
+                    <td class="mono" style="color:#D2FF95;">${row[2]}</td>
+                    <td class="mono" style="color:#3898EC;">${row[3]}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          terminalOutput.innerHTML = `
+            <div style="background:rgba(91,82,255,0.12);border:1px solid #5B52FF;border-radius:8px;padding:16px;line-height:1.7;">
+              <div class="mono" style="font-size:12px;color:#D2FF95;margin-bottom:8px;">SOLAR PRO EXECUTIVE BRIEF</div>
+              <p style="margin:0;color:#FAFAFA;">${d.summary}</p>
+            </div>
+          `;
+        }
+
+        bboxContainer.querySelectorAll('[data-region]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeRegionIdx = Number(btn.getAttribute('data-region'));
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-doc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeDoc = btn.getAttribute('data-doc');
+          activeRegionIdx = 0;
+          document.querySelectorAll('[data-doc]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const target = link.getAttribute('data-jump');
+          const matchBtn = document.querySelector(`[data-doc="${target}"]`);
+          if (matchBtn) matchBtn.click();
+        });
+      });
+
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeView = btn.getAttribute('data-view');
+          document.querySelectorAll('[data-view]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      const slider = document.getElementById('pageSlider');
+      const sliderLabel = document.getElementById('sliderValueLabel');
+      const roiHours = document.getElementById('roiHours');
+      const roiSavings = document.getElementById('roiSavings');
+
+      function updateRoi() {
+        const pages = Number(slider.value);
+        const hours = Math.round(pages * 0.016);
+        const annualM = ((pages * 12 * 260) / 1000000).toFixed(1);
+        sliderLabel.textContent = `${pages.toLocaleString()} pages / mo`;
+        roiHours.textContent = `${hours.toLocaleString()} hrs`;
+        roiSavings.textContent = `₩ ${annualM}M`;
+      }
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => {
+          const open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      slider.addEventListener('input', updateRoi);
+      updateRoi();
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

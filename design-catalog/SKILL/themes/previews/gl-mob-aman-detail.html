@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMAN — Sanctuary Pavilion Detail &amp; Reservation</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+KR:wght@400;500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+    :root {
+      --canvas: #F3EEE7;
+      --surface-linen: #E6E2DB;
+      --surface-ivory: #FCFAF7;
+      --ink: #313131;
+      --ink-body: #404040;
+      --ink-muted: #585858;
+      --hairline: #DAD9D7;
+      --font-serif: "Lyon Display Web", "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+      --font-sans: "Source Sans 3", "Pretendard", -apple-system, sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #1A1C1E;
+      --surface-linen: #242628;
+      --surface-ivory: #2B2E30;
+      --ink: #F3EEE7;
+      --ink-body: #DED9D0;
+      --ink-muted: #B2ADA4;
+      --hairline: #3A3D40;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; border-radius: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    .aman-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 40px;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .aman-wordmark {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      padding-left: 4px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .aman-nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .aman-nav a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-body);
+      border-bottom: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .aman-nav a:hover,
+    .aman-nav a[aria-current="page"] { border-bottom-color: var(--ink); color: var(--ink); }
+
+    .aman-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 40px 72px;
+    }
+
+    .breadcrumb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .breadcrumb a { color: var(--ink); }
+
+    .item-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .item-tab {
+      padding: 8px 14px;
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: transparent;
+    }
+    .item-tab[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--canvas);
+      border-color: var(--ink);
+    }
+
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .gallery-frame {
+      border: 1px solid var(--hairline);
+      background: var(--surface-linen);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .hero-photo { aspect-ratio: 16 / 10; overflow: hidden; margin-bottom: 10px; }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .stage-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .thumb-btn {
+      padding: 0;
+      border: 1px solid var(--hairline);
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      opacity: 0.7;
+    }
+    .thumb-btn[aria-pressed="true"] {
+      border: 2px solid var(--ink);
+      opacity: 1;
+    }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .reserve-panel {
+      background: var(--surface-ivory);
+      border: 1px solid var(--hairline);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .reserve-panel h1 {
+      font-family: var(--font-serif);
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .opt-label {
+      display: block;
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .opt-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink-body);
+    }
+    .opt-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--surface-linen);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--hairline);
+    }
+    .ledger-table th, .ledger-table td {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+    }
+    .ledger-table th { text-align: left; font-weight: 400; color: var(--ink-muted); }
+    .ledger-table td { text-align: right; font-weight: 500; }
+
+    .btn-sharp {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 26px;
+      border-radius: 0;
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .explain-band {
+      border-top: 1px solid var(--hairline);
+      padding: 72px 40px;
+    }
+    .explain-band.is-linen { background: var(--surface-linen); }
+
+    .explain-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+      align-items: center;
+    }
+    .explain-grid.is-reversed .explain-media { order: 2; }
+    .explain-media { min-width: 0; }
+    .explain-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--hairline); }
+    .explain-cap { font-size: 12px; color: var(--ink-muted); margin-top: 10px; letter-spacing: 0.04em; }
+    .explain-copy h2 {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.24;
+      margin: 8px 0 14px;
+    }
+    .explain-copy p { color: var(--ink-body); font-size: 15.5px; margin-bottom: 12px; }
+
+    .spec-section {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 72px 40px 88px;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--hairline);
+      margin-top: 20px;
+    }
+    .spec-table th, .spec-table td {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 14.5px;
+    }
+    .spec-table th { width: 230px; color: var(--ink-muted); font-weight: 400; }
+
+    .aman-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface-linen);
+      padding: 32px 40px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .pdp-grid, .explain-grid { grid-template-columns: 1fr; }
+      .explain-grid.is-reversed .explain-media { order: 0; }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner { padding: 12px 20px; }
+      .aman-nav { gap: 14px; }
+      .aman-shell, .explain-band, .spec-section, .aman-footer { padding-left: 20px; padding-right: 20px; }
+      .opt-grid { grid-template-columns: 1fr; }
+      .spec-table th { width: 130px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="aman-header">
+    <div class="header-inner">
+      <a href="./gl-mob-aman.html" class="aman-wordmark">AMAN</a>
+      <nav class="aman-nav" aria-label="Aman Navigation">
+        <a href="./gl-mob-aman.html">Aman resorts</a>
+        <a href="./gl-mob-aman-category.html">Destinations</a>
+        <a href="./gl-mob-aman-detail.html?item=amanemu" aria-current="page">Sanctuary Detail</a>
+        <a href="./gl-mob-aman-company.html">World of Aman</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="aman-shell">
+      <div class="breadcrumb-row">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./gl-mob-aman.html">AMAN</a>
+          <span>/</span>
+          <a href="./gl-mob-aman-category.html">Destinations</a>
+          <span>/</span>
+          <span id="crumbName">Amanemu, Ise-Shima</span>
+        </nav>
+
+        <div class="item-tabs" role="group" aria-label="Select Sanctuary">
+          <button type="button" class="item-tab" data-item="amanemu" aria-pressed="true">Amanemu</button>
+          <button type="button" class="item-tab" data-item="aman-kyoto" aria-pressed="false">Aman Kyoto</button>
+          <button type="button" class="item-tab" data-item="aman-kaiseki" aria-pressed="false">Kaiseki Villa</button>
+          <button type="button" class="item-tab" data-item="amangiri" aria-pressed="false">Amangiri</button>
+        </div>
+      </div>
+
+      <div class="pdp-grid">
+        <div class="gallery-frame">
+          <div class="hero-photo">
+            <img id="heroImg" src="./img/stay-cliff-pool.jpg" alt="바위 절벽 위 수평선이 이어지는 아만네무 인피니티 풀" />
+          </div>
+          <div class="stage-caption">
+            <span id="stageCap">Amanemu · Ago Bay Infinity Terrace · Sample dataset · 예시 데이터</span>
+            <span class="tabular" id="stageCounter">1 / 3</span>
+          </div>
+          <div class="thumb-strip" role="group" aria-label="Sanctuary gallery thumbnails">
+            <button type="button" class="thumb-btn" data-thumb="0" aria-pressed="true"><img id="thumb0" src="./img/stay-cliff-pool.jpg" alt="Coastal infinity terrace" /></button>
+            <button type="button" class="thumb-btn" data-thumb="1" aria-pressed="false"><img id="thumb1" src="./img/ed-tea-pavilion.jpg" alt="Timber tea pavilion" /></button>
+            <button type="button" class="thumb-btn" data-thumb="2" aria-pressed="false"><img id="thumb2" src="./img/stay-kaiseki-dining.jpg" alt="Seasonal kaiseki table" /></button>
+          </div>
+        </div>
+
+        <aside class="reserve-panel" aria-label="Sanctuary stay calculator">
+          <div>
+            <span class="kicker" id="sanRegion">Ise-Shima · Mie Prefecture, Japan</span>
+            <h1 id="sanTitle">Amanemu, Ise-Shima</h1>
+          </div>
+
+          <p id="sanDesc" style="color:var(--ink-body);font-size:15px;">
+            Set amid forested Ago Bay, Amanemu pairs mineral onsen tradition with limestone minimalism and quiet horizon views.
+          </p>
+
+          <div>
+            <span class="opt-label">Pavilion Category</span>
+            <div class="opt-grid" role="group" aria-label="Pavilion category">
+              <button type="button" class="opt-btn" data-tier="suite" aria-pressed="false">Suite 99 ㎡</button>
+              <button type="button" class="opt-btn" data-tier="pavilion" aria-pressed="true">Pavilion 142 ㎡</button>
+              <button type="button" class="opt-btn" data-tier="villa" aria-pressed="false">Villa 210 ㎡</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="opt-label">Length of Stay</span>
+            <div class="opt-grid" role="group" aria-label="Nights selector">
+              <button type="button" class="opt-btn" data-nights="3" aria-pressed="false">3 Nights</button>
+              <button type="button" class="opt-btn" data-nights="5" aria-pressed="true">5 Nights</button>
+              <button type="button" class="opt-btn" data-nights="7" aria-pressed="false">7 Nights</button>
+            </div>
+          </div>
+
+          <table class="ledger-table tabular">
+            <tbody>
+              <tr><th scope="row">Nightly Pavilion Tariff</th><td id="rateNight">$1,850</td></tr>
+              <tr><th scope="row">Private Onsen &amp; Ritual</th><td id="rateRitual">Included</td></tr>
+              <tr><th scope="row">Estimated Stay Total (Sample)</th><td id="rateTotal" style="font-size:18px;">$9,250</td></tr>
+            </tbody>
+          </table>
+
+          <button type="button" class="btn-sharp" id="reserveBtn">Request Private Stay</button>
+          <div id="reserveStatus" style="font-size:12.5px;color:var(--ink-muted);text-align:center;min-height:18px;" role="status" aria-live="polite">Sample dataset · 예시 데이터</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="explain-band is-linen">
+      <div class="explain-grid">
+        <div class="explain-media">
+          <img src="./img/stay-cliff-pool.jpg" alt="바위 절벽 위 수평선과 이어진 아만 인피니티 풀 전경" />
+          <div class="explain-cap">Horizon Architecture · Limestone deck &amp; natural mineral spring balance</div>
+        </div>
+        <div class="explain-copy">
+          <span class="kicker">Architecture 01 · Horizon &amp; Stone</span>
+          <h2>Quiet architectural lines dissolved into landscape</h2>
+          <p>Inspired by traditional ryokan craftsmanship, low-slung roof overhangs and untreated cedar timbers frame ocean and forest horizons without visual ornamentation.</p>
+          <p class="tabular">142 ㎡ Pavilion Footprint · Private Thermal Spring</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-band">
+      <div class="explain-grid is-reversed">
+        <div class="explain-media">
+          <img src="./img/ed-tea-pavilion.jpg" alt="이끼 정원과 어우러진 아만 목재 티 파빌리온" />
+          <div class="explain-cap">Sanctuary Ritual · Guided chado tea ceremony &amp; silent moss walkways</div>
+        </div>
+        <div class="explain-copy">
+          <span class="kicker">Sanctuary 02 · Tea Pavilion &amp; Garden</span>
+          <h2>Filtered afternoon light across moss and hinoki</h2>
+          <p>Shaded pathways weave between ancient granite lanterns and moss beds toward the open-air tea salon, offering unhurried space for morning contemplation.</p>
+          <p class="tabular">Private Chado Ritual · 80-Acre Forest Preserve</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-band is-linen">
+      <div class="explain-grid">
+        <div class="explain-media">
+          <img src="./img/stay-kaiseki-dining.jpg" alt="정갈한 목재 테이블에 준비된 계절 카이세키 상차림" />
+          <div class="explain-cap">Culinary Craft · Hand-thrown ceramic vessels &amp; coastal seasonal harvests</div>
+        </div>
+        <div class="explain-copy">
+          <span class="kicker">Hospitality 03 · Seasonal Kaiseki</span>
+          <h2>Intimate four-table dining shaped by local tides</h2>
+          <p>Menus change daily with abalone, sea bream, and mountain botanicals prepared in earthen hearths and served on bespoke regional stoneware.</p>
+          <p class="tabular">7-Course Seasonal Kaiseki · Private Cellar Pairing</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="specTitle">
+      <h2 id="specTitle" style="font-family:var(--font-serif);font-size:30px;font-weight:400;">Architectural &amp; Sanctuary Specifications (Sample dataset)</h2>
+      <table class="spec-table tabular" id="specTable"></table>
+    </section>
+  </main>
+
+  <footer class="aman-footer">
+    <div class="footer-inner">
+      <div><strong>AMAN</strong> · Sanctuary Detail · Sample dataset · 예시 데이터</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;text-transform:uppercase;letter-spacing:0.06em;font-size:12px;">
+        <a href="./gl-mob-aman.html">Aman resorts</a>
+        <a href="./gl-mob-aman-category.html">Destinations</a>
+        <a href="./gl-mob-aman-detail.html?item=amanemu">Sanctuary Detail</a>
+        <a href="./gl-mob-aman-company.html">World of Aman</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const ITEMS = {
+        amanemu: {
+          title: 'Amanemu, Ise-Shima',
+          region: 'Ise-Shima · Mie Prefecture, Japan',
+          desc: 'Set amid forested Ago Bay, Amanemu pairs mineral onsen tradition with limestone minimalism and quiet horizon views.',
+          baseRate: 1850,
+          gallery: [
+            { src: './img/stay-cliff-pool.jpg', alt: '바위 절벽 위 수평선 풀과 석재 데크', cap: 'Amanemu · Ago Bay Infinity Terrace' },
+            { src: './img/ed-tea-pavilion.jpg', alt: '목재 티 파빌리온과 이끼 정원', cap: 'Amanemu · Cedar & Paper Screen Lounge' },
+            { src: './img/stay-kaiseki-dining.jpg', alt: '정갈한 계절 카이세키 상차림', cap: 'Amanemu · Coastal Kaiseki Salon' }
+          ],
+          specs: [
+            ['Sanctuary Footprint', '24 Suites · 4 Two-Bedroom Villas'],
+            ['Mineral Spring Temp', '41.5°C private natural onsen in every suite'],
+            ['Architecture Studio', 'Kerry Hill Architects · Charred hinoki & limestone'],
+            ['Private Transfer', '25 min helicopter from Nagoya · Private rail meet']
+          ]
+        },
+        'aman-kyoto': {
+          title: 'Aman Kyoto',
+          region: 'Takagamine · Kyoto, Japan',
+          desc: 'Secluded moss gardens and cedar pavilions hidden in the quiet Takagamine foothills of northern Kyoto.',
+          baseRate: 2100,
+          gallery: [
+            { src: './img/ed-tea-pavilion.jpg', alt: '교토 다카가미네 숲속 목재 티 파빌리온', cap: 'Aman Kyoto · Takagamine Tea Pavilion' },
+            { src: './img/ths-waterfall-garden.jpg', alt: '폭포 정원과 돌담 산책로', cap: 'Aman Kyoto · Moss & Spring Water Courtyard' },
+            { src: './img/stay-kaiseki-dining.jpg', alt: '교토 계절 카이세키 테이블', cap: 'Aman Kyoto · Taka-an Kaiseki' }
+          ],
+          specs: [
+            ['Sanctuary Footprint', '24 Suites · 2 Two-Bedroom Pavilions · 80 Acres'],
+            ['Spring Water Bath', 'Private natural mountain spring onsen'],
+            ['Garden Craft', 'Moss terraces & centuries-old granite pathways'],
+            ['Cultural Access', 'Private after-hours temple & craft studio visits']
+          ]
+        },
+        'aman-kaiseki': {
+          title: 'Arva & Nama Kaiseki Villa',
+          region: 'Ise-Shima & Kyoto · Culinary Stay',
+          desc: 'Dedicated culinary sanctuary pairing seasonal coastal harvests with private hearth dining and mineral baths.',
+          baseRate: 2950,
+          gallery: [
+            { src: './img/stay-kaiseki-dining.jpg', alt: '계절 카이세키 다이닝 테이블', cap: 'Private Hearth Kaiseki Experience' },
+            { src: './img/stay-cliff-pool.jpg', alt: '절벽 인피니티 풀 테라스', cap: 'Ocean Horizon Pavilion Terrace' },
+            { src: './img/ed-tea-pavilion.jpg', alt: '프라이빗 티 파빌리온', cap: 'Morning Matcha & Stoneware Salon' }
+          ],
+          specs: [
+            ['Villa Layout', '210 ㎡ Two-Bedroom Pavilion + Private Dining Room'],
+            ['Culinary Ritual', 'Daily 7-course seasonal kaiseki & vintage sake'],
+            ['Tableware Craft', 'Hand-thrown Shigaraki & Iga stoneware'],
+            ['Concierge Service', 'Dedicated chef & private host throughout stay']
+          ]
+        },
+        amangiri: {
+          title: 'Amangiri Monolith Pavilion',
+          region: 'Canyon Point · Utah, USA',
+          desc: 'Architectural limestone concrete sanctuaries tucked into dramatic desert canyons under dark star-filled skies.',
+          baseRate: 3400,
+          gallery: [
+            { src: './img/ed-cover-architecture.jpg', alt: '직선미가 강조된 석재·콘크리트 파빌리온 건축', cap: 'Amangiri · Monolithic Canyon Architecture' },
+            { src: './img/stay-cliff-pool.jpg', alt: '암벽과 어우러진 인피니티 풀', cap: 'Amangiri · Canyon Escarpment Pool' },
+            { src: './img/ths-waterfall-garden.jpg', alt: '정온한 석재 워터 코트야드', cap: 'Amangiri · Water Pavilion Spa Courtyard' }
+          ],
+          specs: [
+            ['Sanctuary Footprint', '34 Suites · 600-Acre Private Canyon Reserve'],
+            ['Spa Pavilion', '2,322 ㎡ Water & Floatation Spa'],
+            ['Sky Deck', 'Private heated plunge & stargazing roof terrace'],
+            ['Expeditions', 'Guided slot canyon climbs & private aviation']
+          ]
+        }
+      };
+
+      const TIER_MULT = { suite: 0.85, pavilion: 1.0, villa: 1.55 };
+
+      const params = new URLSearchParams(window.location.search || '');
+      let curItem = ITEMS[params.get('item')] ? params.get('item') : 'amanemu';
+      let curThumb = 0;
+      let curTier = 'pavilion';
+      let nights = 5;
+
+      function fmtUSD(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+
+      function render() {
+        const s = ITEMS[curItem];
+        const g = s.gallery[curThumb] || s.gallery[0];
+        const nightly = Math.round(s.baseRate * TIER_MULT[curTier]);
+        const total = nightly * nights;
+
+        document.getElementById('crumbName').textContent = s.title;
+        document.getElementById('sanRegion').textContent = s.region;
+        document.getElementById('sanTitle').textContent = s.title;
+        document.getElementById('sanDesc').textContent = s.desc;
+        document.getElementById('rateNight').textContent = fmtUSD(nightly) + ' / night';
+        document.getElementById('rateTotal').textContent = fmtUSD(total);
+
+        const heroImg = document.getElementById('heroImg');
+        heroImg.src = g.src;
+        heroImg.alt = g.alt;
+        document.getElementById('stageCap').textContent = `${g.cap} · Sample dataset · 예시 데이터`;
+        document.getElementById('stageCounter').textContent = `${curThumb + 1} / 3`;
+
+        s.gallery.forEach((it, idx) => {
+          const t = document.getElementById('thumb' + idx);
+          if (t) { t.src = it.src; t.alt = it.alt; }
+        });
+
+        document.querySelectorAll('.item-tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.item === curItem)));
+        document.querySelectorAll('.thumb-btn').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.thumb) === curThumb)));
+        document.querySelectorAll('[data-tier]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tier === curTier)));
+        document.querySelectorAll('[data-nights]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.nights) === nights)));
+
+        document.getElementById('specTable').innerHTML = `<tbody>${s.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody>`;
+      }
+
+      document.querySelectorAll('.item-tab').forEach((b) => b.addEventListener('click', () => { curItem = b.dataset.item; curThumb = 0; render(); }));
+      document.querySelectorAll('.thumb-btn').forEach((b) => b.addEventListener('click', () => { curThumb = Number(b.dataset.thumb); render(); }));
+      document.querySelectorAll('[data-tier]').forEach((b) => b.addEventListener('click', () => { curTier = b.dataset.tier; render(); }));
+      document.querySelectorAll('[data-nights]').forEach((b) => b.addEventListener('click', () => { nights = Number(b.dataset.nights); render(); }));
+      document.getElementById('reserveBtn').addEventListener('click', () => {
+        const s = ITEMS[curItem];
+        const total = document.getElementById('rateTotal').textContent;
+        document.getElementById('reserveStatus').textContent = `Private concierge inquiry prepared: ${s.title} (${nights} nights · ${total})`;
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

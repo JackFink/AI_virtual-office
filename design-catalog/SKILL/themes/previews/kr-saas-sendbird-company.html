@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Infrastructure &amp; Company — Sendbird PulseChat (kr-saas-sendbird)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #0D0D0D;
+      --surface-1: #16161A;
+      --surface-2: #1E1F26;
+      --ink: #FFFFFF;
+      --ink-muted: #E0E0E0;
+      --ink-subtle: #A6A6A6;
+      --hairline: #2B2C34;
+      --hairline-strong: #424242;
+      --primary: #6210CC;
+      --primary-hover: #7B39FE;
+      --primary-text: #B175FF;
+      --mint: #62EEAB;
+      --contrast-bg: #F7F7F7;
+      --contrast-surface: #FFFFFF;
+      --contrast-ink: #0D0D0D;
+      --contrast-muted: #424242;
+      --contrast-border: #E0E0E0;
+      --nav-bg: rgba(13, 13, 13, 0.86);
+      --font-display: "Gellix", "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      --font-body: "Helvetica Now Text", "Inter", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #F7F7F7;
+      --surface-1: #FFFFFF;
+      --surface-2: #F2F3F7;
+      --ink: #0D0D0D;
+      --ink-muted: #2B2B2B;
+      --ink-subtle: #424242;
+      --hairline: #E0E0E0;
+      --hairline-strong: #C6C9D4;
+      --primary-hover: #4F0BA8;
+      --primary-text: #6210CC;
+      --mint: #0B7A4B;
+      --contrast-bg: #0D0D0D;
+      --contrast-surface: #16161A;
+      --contrast-ink: #FFFFFF;
+      --contrast-muted: #D5D8E5;
+      --contrast-border: #2B2C34;
+      --nav-bg: rgba(247, 247, 247, 0.9);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .sb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .sb-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .sb-brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+    .sb-nav { display: flex; align-items: center; gap: 24px; }
+    .sb-nav a { font-size: 14px; font-weight: 500; color: var(--ink-subtle); }
+    .sb-nav a:hover, .sb-nav a.is-active { color: var(--ink); }
+    .sb-nav a.is-active { color: var(--primary-text); font-weight: 600; }
+
+    .sb-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .sb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sb-btn-secondary { background: var(--surface-1); border: 1px solid var(--hairline-strong); color: var(--ink); }
+    .sb-btn-primary { background: var(--primary); border: 1px solid transparent; color: #FFFFFF; }
+    .sb-btn-primary:hover { background: var(--primary-hover); }
+
+    .sb-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-1);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sb-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+    .sb-mobile-drawer.is-open { display: flex; }
+    .sb-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .sb-mobile-drawer a:last-child { border-bottom: none; }
+
+    .sb-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .mission-hero {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 34px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .sb-eyebrow {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(98, 16, 204, 0.18);
+      border: 1px solid rgba(177, 117, 255, 0.32);
+      color: var(--primary-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mission-hero h1 {
+      margin: 14px 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+    }
+    .mission-media {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+    }
+    .mission-media img { width: 100%; height: 300px; object-fit: cover; }
+    .media-cap {
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--ink-subtle);
+      background: var(--surface-2);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .lab-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .lab-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .lab-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lab-body h3 { margin: 4px 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+    .lab-body p { margin: 0; font-size: 13.5px; color: var(--ink-subtle); }
+
+    .sb-contrast-band {
+      background: var(--contrast-bg);
+      color: var(--contrast-ink);
+      border-top: 1px solid var(--contrast-border);
+      border-bottom: 1px solid var(--contrast-border);
+      padding: 56px 24px;
+    }
+    .sb-contrast-inner { max-width: 1240px; margin: 0 auto; overflow-x: auto; }
+    .trust-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      background: var(--contrast-surface);
+      border: 1px solid var(--contrast-border);
+      border-radius: 8px;
+    }
+    .trust-table th, .trust-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--contrast-border);
+      text-align: left;
+      font-size: 13.5px;
+    }
+    .trust-table th { font-size: 12px; color: var(--contrast-muted); font-weight: 600; }
+
+    .sb-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    @media (max-width: 1024px) {
+      .mission-hero, .lab-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .sb-nav, .sb-actions .sb-btn-secondary { display: none; }
+      .sb-mobile-btn { display: inline-flex; align-items: center; }
+      .sb-header-inner { padding: 0 16px; }
+      .sb-wrap { padding: 24px 16px 40px; }
+      .mission-hero { padding: 20px 16px; }
+      .sb-contrast-band { padding: 40px 16px; }
+      .sb-footer { padding: 20px 16px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="sb-header">
+    <div class="sb-header-inner">
+      <a href="./kr-saas-sendbird.html" class="sb-brand">
+        <span class="sb-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <span>Sendbird · PulseChat</span>
+      </a>
+
+      <nav class="sb-nav" aria-label="Primary navigation">
+        <a href="./kr-saas-sendbird.html">Overview</a>
+        <a href="./kr-saas-sendbird-category.html">APIs &amp; SDKs</a>
+        <a href="./kr-saas-sendbird-detail.html">delight.ai Spec</a>
+        <a href="./kr-saas-sendbird-company.html" class="is-active" aria-current="page">Infrastructure</a>
+      </nav>
+
+      <div class="sb-actions">
+        <a href="./kr-saas-sendbird-category.html" class="sb-btn sb-btn-secondary">Explore APIs</a>
+        <a href="./kr-saas-sendbird-detail.html" class="sb-btn sb-btn-primary">Pricing Calc</a>
+        <button type="button" class="sb-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="sb-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-sendbird.html">Overview Console</a>
+      <a href="./kr-saas-sendbird-category.html">APIs &amp; SDK Catalog</a>
+      <a href="./kr-saas-sendbird-detail.html">delight.ai &amp; Chat Spec</a>
+      <a href="./kr-saas-sendbird-company.html" aria-current="page">Global Infrastructure</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="sb-wrap">
+      <section class="mission-hero" aria-label="Sendbird Global Infrastructure Mission">
+        <div>
+          <span class="sb-eyebrow mono">KR → GLOBAL COMMUNICATIONS INFRA · 예시 데이터</span>
+          <h1>서울에서 실리콘밸리까지, 엔터프라이즈 인앱 대화의 표준</h1>
+          <p style="margin:0 0 22px;color:var(--ink-subtle);">
+            센드버드(Sendbird)는 수억 명의 글로벌 앱 사용자가 매일 주고받는 채팅·음성·AI 고객 경험 인프라를 99.999% SLA로 운영하는 글로벌 B2B API 플랫폼입니다.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="./kr-saas-sendbird-category.html" class="sb-btn sb-btn-primary">Explore API Catalog →</a>
+            <a href="./kr-saas-sendbird.html#console" class="sb-btn sb-btn-secondary">Open Workbench</a>
+          </div>
+        </div>
+
+        <div class="mission-media">
+          <img src="./img/term-datacenter-rack.jpg" alt="센드버드 글로벌 멀티 리전 메시징 릴레이 서버 랙" />
+          <div class="media-cap mono">
+            <span>Global Multi-Region Edge Cluster</span>
+            <span>예시 데이터 · Sample dataset</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Engineering Labs and NOC Hubs">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <h2 style="margin:0;font-family:var(--font-display);font-size:24px;font-weight:600;">Global R&amp;D Labs &amp; Reliability Operations</h2>
+          <span class="mono" style="font-size:12px;color:var(--ink-subtle);">예시 데이터 · Sample dataset</span>
+        </div>
+
+        <div class="lab-grid">
+          <article class="lab-card">
+            <img src="./img/gen-developer-workstation-dark.jpg" alt="서울 및 산마테오 코어 SDK 엔지니어링 랩 (AI 생성 이미지)" />
+            <div class="media-cap mono">
+              <span>AI 생성 이미지 · SDK Engineering</span>
+              <span>Seoul &amp; San Mateo</span>
+            </div>
+            <div class="lab-body">
+              <span class="sb-eyebrow mono" style="width:fit-content;">CORE SDK LAB</span>
+              <h3>Seoul · San Mateo R&amp;D Hub</h3>
+              <p>TypeScript, React UIKit, Swift, Kotlin SDK와 delight.ai 추론 라우터를 설계하는 글로벌 코어 엔지니어링 조직입니다.</p>
+            </div>
+          </article>
+
+          <article class="lab-card">
+            <img src="./img/term-control-room.jpg" alt="24시간 글로벌 웹소켓 트래픽 및 지연 시간 NOC 관제 센터" />
+            <div class="media-cap mono">
+              <span>Global NOC Control</span>
+              <span>18 ms P95 RTT</span>
+            </div>
+            <div class="lab-body">
+              <span class="sb-eyebrow mono" style="width:fit-content;">24/7 SRE &amp; NOC</span>
+              <h3>Multi-Region Edge NOC</h3>
+              <p>서울·도쿄·프랑크푸르트·버지니아 등 주요 리전의 웹소켓 연결 상태와 트래픽 스파이크를 실시간으로 자동 페일오버합니다.</p>
+            </div>
+          </article>
+
+          <article class="lab-card">
+            <img src="./img/gen-crypto-security-hardware.jpg" alt="엔터프라이즈 메시지 암호화 및 SOC2 감사 보안 연구소 (AI 생성 이미지)" />
+            <div class="media-cap mono">
+              <span>AI 생성 이미지 · Security Vault</span>
+              <span>SOC2 · HIPAA</span>
+            </div>
+            <div class="lab-body">
+              <span class="sb-eyebrow mono" style="width:fit-content;">TRUST &amp; COMPLIANCE</span>
+              <h3>Security &amp; Audit Lab</h3>
+              <p>금융·커머스·헬스케어 규제 준수를 위해 E2E 암호화 키 관리와 7년 불변 감사 아카이빙 체계를 검증합니다.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section class="sb-contrast-band" aria-label="Enterprise Security and Scale Metrics">
+      <div class="sb-contrast-inner">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+          <h2 style="margin:0;font-family:var(--font-display);font-size:24px;font-weight:600;">Enterprise Scale &amp; Compliance Ledger</h2>
+          <span class="mono" style="font-size:12px;color:var(--contrast-muted);">예시 데이터 · Sample dataset</span>
+        </div>
+
+        <table class="trust-table tabular">
+          <thead>
+            <tr>
+              <th>Metric / Compliance</th>
+              <th>Verified Standard</th>
+              <th>Coverage</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Global Active Connections</td>
+              <td class="mono">1.42M+ Concurrent CCU</td>
+              <td>Retail, Fintech, Healthcare, On-demand</td>
+              <td class="mono">99.999% SLA</td>
+            </tr>
+            <tr>
+              <td>Peak Message Fan-Out</td>
+              <td class="mono">180,000+ msg/sec</td>
+              <td>Multi-region active-active relay</td>
+              <td class="mono">18 ms P95 RTT</td>
+            </tr>
+            <tr>
+              <td>Security Certifications</td>
+              <td class="mono">SOC2 Type II · ISO 27001 · HIPAA</td>
+              <td>Platform API, Chat DB, delight.ai</td>
+              <td>Audited Annually</td>
+            </tr>
+            <tr>
+              <td>Data Residency Options</td>
+              <td class="mono">Seoul · Tokyo · Frankfurt · US-East</td>
+              <td>Isolated regional clusters</td>
+              <td>Strict Residency</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sb-footer">
+    <span>Sendbird Global Infrastructure (`kr-saas-sendbird`)</span>
+    <span class="mono">예시 데이터 · Sample dataset · #0D0D0D &amp; #6210CC</span>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

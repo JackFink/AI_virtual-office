@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Medical — Our Clinics &amp; Clinical Model (gl-hlth-onemedical)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal-deep: #005450;
+      --teal-darker: #004D49;
+      --clinical-green: #068466;
+      --lime: #ABCC76;
+      --lime-soft: #BCDE85;
+      --dandelion: #FFC776;
+      --mint-wash: #EEF6F4;
+      --bg-canvas: #FFFFFF;
+      --bg-stone: #F4F4F4;
+      --bg-cream: #F7F6F2;
+      --hairline: #E2E0DE;
+      --ink: #141414;
+      --muted: #606161;
+      --card-bg: #FFFFFF;
+    }
+    html[data-mode="dark"] {
+      --bg-canvas: #081C1B;
+      --bg-stone: #0E2927;
+      --bg-cream: #133330;
+      --hairline: #224B47;
+      --ink: #F4F7F6;
+      --muted: #B4C9C6;
+      --card-bg: #0E2927;
+      --mint-wash: rgba(6, 132, 102, 0.24);
+      --clinical-green: #10B981;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg-canvas); color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Ginto", Helvetica, Arial, sans-serif;
+      font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .gt-serif { font-family: "GT Super Display", "Fraunces", "Times New Roman", serif; font-weight: 400; }
+    .num { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+
+    .om-header { position: sticky; top: 0; z-index: 40; background: var(--teal-darker); color: #FFFFFF; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+    .om-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 28px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .om-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; white-space: nowrap; flex-shrink: 0; min-height: 44px; }
+    .om-mark { width: 28px; height: 28px; border-radius: 36px; background: var(--lime); color: #004D49; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+    .om-nav { display: flex; align-items: center; gap: 22px; }
+    .om-nav a { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.9); white-space: nowrap; padding: 6px 0; border-bottom: 2px solid transparent; }
+    .om-nav a:hover, .om-nav a[aria-current="page"] { color: var(--dandelion); border-bottom-color: var(--dandelion); }
+    .om-auth { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-pill { min-height: 46px; padding: 0 22px; border-radius: 36px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+    .btn-pill-dandelion { background: var(--dandelion); color: #141414; }
+    .btn-pill-green { background: var(--clinical-green); color: #FFFFFF; }
+    html[data-mode="dark"] .btn-pill-green { color: #051A14; }
+    .btn-pill-ghost { border: 1px solid rgba(255, 255, 255, 0.36); color: #FFFFFF; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 14px; border-radius: 36px; border: 1px solid rgba(255, 255, 255, 0.35); color: #FFFFFF; font-size: 13px; font-weight: 600; }
+    .mobile-drawer { display: none; padding: 12px 16px 18px; background: var(--teal-darker); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 14px; border-radius: 36px; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    /* Mission Hero */
+    .mission-band { background: var(--teal-deep); color: #FFFFFF; padding: 56px 28px 68px; }
+    .mission-inner { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; align-items: center; }
+    .hero-pill-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 36px; background: rgba(171, 204, 118, 0.18); color: var(--lime-soft); font-size: 12.5px; font-weight: 700; }
+    .mission-h1 { font-size: clamp(32px, 4vw, 50px); line-height: 1.08; margin-top: 14px; }
+    .mission-lead { font-size: 17px; color: rgba(255, 255, 255, 0.88); margin-top: 14px; max-width: 48ch; }
+    .hero-frame { border-radius: 24px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.18); background: var(--teal-darker); }
+    .hero-frame img { width: 100%; height: 390px; object-fit: cover; }
+    .hero-cap { padding: 12px 18px; font-size: 12.5px; color: rgba(255, 255, 255, 0.82); }
+
+    /* 3 Clinic & Telehealth Spaces */
+    .spaces-band { background: var(--bg-stone); padding: 68px 28px; border-bottom: 1px solid var(--hairline); }
+    .inner { max-width: 1320px; margin: 0 auto; }
+    .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--clinical-green); }
+    .spaces-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .space-card { background: var(--card-bg); border: 1px solid var(--hairline); border-radius: 24px; overflow: hidden; min-width: 0; }
+    .space-card img { width: 100%; height: 220px; object-fit: cover; }
+    .ai-cap { padding: 7px 16px; font-size: 11.5px; color: var(--muted); background: var(--bg-cream); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+    .space-body { padding: 22px 24px; }
+    .space-body h3 { font-size: 22px; line-height: 1.25; margin: 8px 0; }
+    .space-body p { font-size: 14px; color: var(--muted); }
+
+    /* Metrics Table */
+    .metrics-band { padding: 68px 28px; }
+    .table-wrap { overflow-x: auto; margin-top: 22px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--card-bg); }
+    .om-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    .om-table th, .om-table td { padding: 15px 18px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .om-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--bg-stone); }
+
+    .om-footer { background: var(--teal-darker); color: rgba(255, 255, 255, 0.85); padding: 44px 28px 56px; }
+    .om-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13.5px; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+
+    @media (max-width: 1020px) {
+      .om-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .mission-inner, .spaces-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .om-header-inner, .mission-band, .spaces-band, .metrics-band, .om-footer { padding-left: 16px; padding-right: 16px; }
+      .hero-frame img { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="om-header">
+    <div class="om-header-inner">
+      <a href="./gl-hlth-onemedical.html" class="om-brand">
+        <span class="om-mark" aria-hidden="true">+</span>
+        One Medical
+      </a>
+      <nav class="om-nav" aria-label="One Medical primary navigation">
+        <a href="./gl-hlth-onemedical.html">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html" aria-current="page">Our Clinics</a>
+      </nav>
+      <div class="om-auth">
+        <a href="./gl-hlth-onemedical-category.html" class="btn-pill btn-pill-dandelion">Explore Care</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-onemedical.html">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="mission-band">
+      <div class="mission-inner">
+        <div>
+          <span class="hero-pill-tag num">Human-Centered Primary Care · Sample dataset / 예시 데이터</span>
+          <h1 class="mission-h1 gt-serif">Fall in love with your doctor’s office.</h1>
+          <p class="mission-lead">
+            Founded to transform fragmented primary care, One Medical unites warm neighborhood clinics, integrated electronic health records, and 24/7 digital clinicians under one seamless membership.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;">
+            <a href="./gl-hlth-onemedical-category.html" class="btn-pill btn-pill-dandelion">View Care Programs</a>
+            <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary" class="btn-pill btn-pill-ghost">Schedule a Visit →</a>
+          </div>
+        </div>
+        <div class="hero-frame">
+          <img src="./img/med-clinic-lobby.jpg" alt="One Medical flagship clinic reception lounge with calm lighting and oak millwork" />
+          <div class="hero-cap">Neighborhood Clinic Architecture · 200+ Offices Nationwide</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spaces-band" aria-label="One Medical Clinical and Workplace Spaces">
+      <div class="inner">
+        <span class="kicker">Care Infrastructure · Sample dataset / 예시 데이터</span>
+        <h2 class="gt-serif" style="font-size:clamp(26px,3vw,38px);margin-top:6px;">Three Pillars of Modern Primary Care</h2>
+
+        <div class="spaces-grid">
+          <article class="space-card">
+            <img src="./img/med-diagnostic-suite.jpg" alt="Modern One Medical clinical exam and phlebotomy suite" />
+            <div class="space-body">
+              <span class="kicker">01 · Neighborhood Offices</span>
+              <h3 class="gt-serif">Exam &amp; On-Site Lab Suites</h3>
+              <p>Sound-insulated exam rooms and walk-in phlebotomy bays engineered for punctual, 30-to-40 minute clinician conversations.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — 24/7 Virtual Care Command clinicians on tablet" />
+            <div class="ai-cap">AI 생성 이미지 · 24/7 Virtual Care Studio</div>
+            <div class="space-body">
+              <span class="kicker">02 · Virtual Care</span>
+              <h3 class="gt-serif">24/7 Video &amp; Treat Me Now</h3>
+              <p>Dedicated virtual clinicians answer urgent video calls in ~4 minutes and coordinate prescriptions directly with local pharmacies (AI 생성 이미지).</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/gen-modern-hr-collaboration.jpg" alt="AI 생성 이미지 — Enterprise employer benefits team supporting employee care" />
+            <div class="ai-cap">AI 생성 이미지 · 11,600+ Employer Partners</div>
+            <div class="space-body">
+              <span class="kicker">03 · Employer Network</span>
+              <h3 class="gt-serif">Workplace Health Partnerships</h3>
+              <p>Over 11,600 employers sponsor One Medical memberships to give distributed teams fast preventive and mental health access (AI 생성 이미지).</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-band" aria-label="Clinical Access and Outcome Benchmarks">
+      <div class="inner">
+        <span class="kicker">Clinical Benchmarks · Sample dataset / 예시 데이터</span>
+        <h2 class="gt-serif" style="font-size:clamp(26px,3vw,36px);margin-top:6px;">Access &amp; Continuity Metrics</h2>
+        <div class="table-wrap">
+          <table class="om-table num">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Benchmark Value</th>
+                <th>Care Scope</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Employer Network</strong></td>
+                <td>11,600+ Companies</td>
+                <td>Sponsored Benefit</td>
+                <td>Observed corporate partner footprint</td>
+              </tr>
+              <tr>
+                <td><strong>24/7 Video Wait Time</strong></td>
+                <td>~4 minutes</td>
+                <td>Virtual Urgent Care</td>
+                <td>Sample dataset · Encrypted HD video</td>
+              </tr>
+              <tr>
+                <td><strong>Clinic Appointment Length</strong></td>
+                <td>30–40 minutes</td>
+                <td>In-Person Primary &amp; Seniors</td>
+                <td>Dedicated time without waiting room delays</td>
+              </tr>
+              <tr>
+                <td><strong>Same/Next-Day Availability</strong></td>
+                <td>94% slots</td>
+                <td>200+ Offices</td>
+                <td>Sample dataset · Cross-clinic routing</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="om-footer">
+    <div class="om-footer-inner">
+      <div>
+        <strong style="color:#FFFFFF;">One Medical · Our Clinics &amp; Model (gl-hlth-onemedical)</strong>
+        <p style="margin-top:4px;">Sample dataset / 예시 데이터 · Simulated access benchmarks.</p>
+      </div>
+      <div class="footer-links">
+        <a href="./gl-hlth-onemedical.html">Overview</a>
+        <a href="./gl-hlth-onemedical-category.html">Care Programs</a>
+        <a href="./gl-hlth-onemedical-detail.html?item=same-day-primary">Visit Plan</a>
+        <a href="./gl-hlth-onemedical-company.html">Our Clinics</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

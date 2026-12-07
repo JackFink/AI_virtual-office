@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4대 금융 상품 · 서비스 — 모니모 (monimo)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --primary: #0068FF;
+      --primary-bright: #0080FF;
+      --primary-tint: #EDF4FF;
+      --bg-cool: #F7F8F9;
+      --bg-ice: #F4F6FB;
+      --bg-card: #FFFFFF;
+      --ink-main: #0B0D0F;
+      --ink-body: #5A5B63;
+      --ink-mute: #727780;
+      --line-main: #E2E5EB;
+      --line-cool: #D2D6E3;
+      --accent-coral: #FF4744;
+      --accent-violet: #8235FF;
+      --r-card: 20px;
+      --r-btn: 10px;
+      --r-pill: 23px;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg-cool: #0B0D0F;
+      --bg-ice: #11161E;
+      --bg-card: #151921;
+      --ink-main: #F9FAFC;
+      --ink-body: #CBD5E1;
+      --ink-mute: #9095A1;
+      --line-main: #252B37;
+      --line-cool: #2E3748;
+      --primary: #2090FF;
+      --primary-tint: rgba(32, 144, 255, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-cool); color: var(--ink-main); font-family: var(--font-sans);
+      font-size: 15px; line-height: 1.53; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    .mn-header { min-height: 68px; background: var(--bg-card); border-bottom: 1px solid var(--line-main); position: sticky; top: 0; z-index: 40; }
+    .mn-header-inner { max-width: 1180px; margin: 0 auto; min-height: 68px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .mn-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .mn-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); }
+    .mn-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .mn-nav::-webkit-scrollbar { display: none; }
+    .mn-nav a { padding: 10px 14px; border-radius: var(--r-btn); font-size: 14px; font-weight: 600; color: var(--ink-body); min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .mn-nav a:hover { background: var(--bg-cool); color: var(--ink-main); }
+    .mn-nav a[aria-current="page"] { background: var(--primary-tint); color: var(--primary); font-weight: 700; }
+    .mn-sample { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: var(--r-pill); background: var(--primary-tint); color: var(--primary); white-space: nowrap; }
+
+    .mn-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 22px; }
+    .filter-card {
+      background: var(--bg-card); border: 1px solid var(--line-main); border-radius: var(--r-card);
+      padding: 28px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .mn-eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 12px;
+      border-radius: var(--r-pill); background: var(--primary-tint); color: var(--primary); width: fit-content;
+    }
+    .mn-search {
+      width: 100%; min-height: 48px; padding: 0 18px; border-radius: var(--r-btn);
+      border: 1px solid var(--line-main); background: var(--bg-cool); font-size: 15px; outline: none;
+    }
+    .mn-search:focus { border-color: var(--primary); background: var(--bg-card); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .j-chip {
+      min-height: 44px; padding: 0 18px; border-radius: var(--r-pill);
+      border: 1px solid var(--line-main); background: var(--bg-cool); font-size: 14px; font-weight: 600;
+    }
+    .j-chip[aria-pressed="true"] { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    html[data-mode="dark"] .j-chip[aria-pressed="true"] { color: #0B0D0F; }
+
+    .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .prod-card {
+      background: var(--bg-card); border: 1px solid var(--line-main); border-radius: var(--r-card);
+      overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+    }
+    .prod-cover { position: relative; aspect-ratio: 16 / 10; background: var(--bg-ice); overflow: hidden; border-bottom: 1px solid var(--line-main); }
+    .prod-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .sector-tag {
+      position: absolute; top: 12px; left: 12px; background: var(--primary); color: #FFFFFF;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+    }
+    html[data-mode="dark"] .sector-tag { color: #0B0D0F; }
+    .ai-badge {
+      position: absolute; bottom: 10px; right: 10px; background: rgba(11, 13, 15, 0.84); color: #FFFFFF;
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 8px;
+    }
+    .prod-body { padding: 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .prod-kpi { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .prod-title { font-size: 19px; font-weight: 700; }
+    .prod-desc { font-size: 14px; color: var(--ink-body); flex: 1; }
+    .prod-foot {
+      padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--line-main);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .mn-btn-primary {
+      background: var(--primary); color: #FFFFFF; font-size: 14px; font-weight: 700;
+      padding: 0 18px; min-height: 44px; border-radius: var(--r-btn); display: inline-flex; align-items: center;
+    }
+    html[data-mode="dark"] .mn-btn-primary { color: #0B0D0F; }
+
+    .mn-footer { background: var(--bg-card); border-top: 1px solid var(--line-main); padding: 32px 0 88px; font-size: 13px; color: var(--ink-mute); }
+    .mn-footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .mn-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .mn-footer-links a:hover { color: var(--ink-main); text-decoration: underline; }
+
+    @media (max-width: 960px) { .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .container, .mn-header-inner { padding-left: 16px; padding-right: 16px; }
+      .filter-card { padding: 20px; }
+      .hub-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="mn-header">
+    <div class="mn-header-inner">
+      <a href="./kr-fin-monimo.html" class="mn-brand">
+        <span class="mn-dot" aria-hidden="true"></span>
+        <span>모니모 (monimo)</span>
+      </a>
+      <nav class="mn-nav" aria-label="슈퍼앱 주요 메뉴">
+        <a href="./kr-fin-monimo.html">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html" aria-current="page">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html">삼성금융 · 보안센터</a>
+      </nav>
+      <span class="mn-sample">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="container mn-main">
+    <section class="filter-card" aria-label="모니모 4대 금융 상품 검색 및 필터">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <span class="mn-eyebrow">SAMSUNG FINANCIAL NETWORKS · 4대 업권 통합</span>
+          <h1 style="font-size:clamp(26px,3.2vw,36px);font-weight:700;margin-top:8px;">생명·화재·카드·증권 통합 상품 목록</h1>
+        </div>
+        <span class="num" id="countLabel" style="font-size:14px;font-weight:700;color:var(--primary);">총 6개 상품 (예시 데이터)</span>
+      </div>
+
+      <input type="search" id="searchInput" class="mn-search" placeholder="업권 또는 상품명 검색 (예: ISA, 매일이자, 자동차보험, 연금)" aria-label="4대 금융 상품 검색" />
+
+      <div class="pill-row" role="group" aria-label="금융 업권 필터">
+        <button type="button" class="j-chip" data-sector="all" aria-pressed="true">전체 업권</button>
+        <button type="button" class="j-chip" data-sector="life" aria-pressed="false">삼성생명</button>
+        <button type="button" class="j-chip" data-sector="fire" aria-pressed="false">삼성화재</button>
+        <button type="button" class="j-chip" data-sector="card" aria-pressed="false">삼성카드 · 통장</button>
+        <button type="button" class="j-chip" data-sector="sec" aria-pressed="false">삼성증권</button>
+      </div>
+    </section>
+
+    <section id="hubGrid" class="hub-grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="mn-footer">
+    <div class="container mn-footer-inner">
+      <div><strong>모니모 (monimo)</strong> · 4대 금융 통합 상품 아카이브 · 예시 데이터(Sample dataset)</div>
+      <nav class="mn-footer-links" aria-label="푸터 페이지 이동">
+        <a href="./kr-fin-monimo.html">통합 홈</a>
+        <a href="./kr-fin-monimo-category.html">4대 금융 상품</a>
+        <a href="./kr-fin-monimo-detail.html?item=isa">자산·젤리 상세</a>
+        <a href="./kr-fin-monimo-company.html">삼성금융 · 보안센터</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const initMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase();
+      if (initMode === 'dark' || initMode === 'light') root.setAttribute('data-mode', initMode);
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      const ITEMS = [
+        {
+          id: 'isa',
+          sector: 'sec',
+          sectorName: '삼성증권',
+          kpi: '비과세 200~400만원 · 분리과세 9.9%',
+          title: '삼성증권 중개형 ISA',
+          desc: '국내 상장주식, ETF, 채권을 하나의 계좌에서 운용하며 손익 통산과 절세 혜택을 동시에 챙깁니다.',
+          meta: '만 19세 이상 · 3년 의무',
+          img: './img/fin-sculpture-vault.jpg',
+          alt: '대리석과 금속 구조물이 정돈된 삼성증권 절세 자산 금고 공간',
+          ai: ''
+        },
+        {
+          id: 'daily',
+          sector: 'card',
+          sectorName: '삼성카드 · 통장',
+          kpi: '최대 연 4.0% (예시) · 매일 이자 지급',
+          title: '모니모 매일이자 통장',
+          desc: '하루만 맡겨도 매일 이자 받기 버튼으로 일복리 이자를 수령하고, 4대 금융 자동이체 시 우대금리를 적용합니다.',
+          meta: '파킹 200만원 우대',
+          img: './img/gen-fintech-metal-card.jpg',
+          alt: 'AI 생성 이미지 — 블루 엣지 포인트가 반영된 모니모 연동 금융 카드',
+          ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'car',
+          sector: 'fire',
+          sectorName: '삼성화재',
+          kpi: '마일리지 특약 평균 18% 환급 (예시)',
+          title: '다이렉트 착!한 자동차보험',
+          desc: '안전운전 점수와 주행거리 데이터를 모니모에서 자동 연동해 만기 시 마일리지 환급을 손쉽게 신청합니다.',
+          meta: '무사고 · 블랙박스 특약',
+          img: './img/gen-ev-adventure-suv.jpg',
+          alt: 'AI 생성 이미지 — 친환경 전기차 SUV 주행 및 자동차보험 특약 상징 이미지',
+          ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'pension',
+          sector: 'life',
+          sectorName: '삼성생명',
+          kpi: '세액공제 최대 연 148.5만원 (예시)',
+          title: '삼성생명 연금저축 · IRP',
+          desc: '노후 연금 적립과 연말정산 세액공제를 동시에 준비하고, 모니모에서 예상 수령액을 실시간 브리핑합니다.',
+          meta: '연 600~900만원 한도',
+          img: './img/fin-private-lounge.jpg',
+          alt: '삼성생명 은퇴 자산 컨설팅 프라이빗 라운지 공간',
+          ai: ''
+        },
+        {
+          id: 'monicard',
+          sector: 'card',
+          sectorName: '삼성카드',
+          kpi: '생활영역 최대 7% · 스페셜 젤리 적립',
+          title: '모니모 A 카드 · 젤리 리워드',
+          desc: '대중교통·편의점·온라인쇼핑 할인과 함께 결제 금액 구간별로 모니머니 전환 가능한 젤리를 추가 지급합니다.',
+          meta: '연회비 10,000원 (예시)',
+          img: './img/gen-pos-payment-terminal.jpg',
+          alt: 'AI 생성 이미지 — 간편결제 단말기에서 모니모 카드로 결제하는 모습',
+          ai: 'AI 생성 이미지'
+        },
+        {
+          id: 'silson',
+          sector: 'fire',
+          sectorName: '삼성화재',
+          kpi: '앱 내 30초 비대면 실손 청구',
+          title: '실손의료비 & 건강 케어 플랜',
+          desc: '병원 영수증 촬영만으로 4대 보험 청구를 한 번에 접수하고, 걷기 미션과 연계해 건강 등급을 관리합니다.',
+          meta: '비급여 3대 특약 보강',
+          img: './img/med-diagnostic-suite.jpg',
+          alt: '스마트 헬스케어 및 실손 보장 분석 모니터링 환경',
+          ai: ''
+        }
+      ];
+
+      let curSec = 'all';
+      let curQ = '';
+      const grid = document.getElementById('hubGrid');
+      const countLabel = document.getElementById('countLabel');
+      const searchInput = document.getElementById('searchInput');
+
+      function render() {
+        const mode = root.getAttribute('data-mode') || 'light';
+        const filtered = ITEMS.filter((x) => {
+          const okSec = curSec === 'all' || x.sector === curSec;
+          const okQ = !curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ) || x.sectorName.toLowerCase().includes(curQ);
+          return okSec && okQ;
+        });
+
+        countLabel.textContent = `총 ${filtered.length}개 상품 (예시 데이터)`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="filter-card" style="grid-column:1 / -1;align-items:center;text-align:center;">
+              <strong>검색 조건에 맞는 금융 상품이 없습니다</strong>
+              <p style="color:var(--ink-body);font-size:14px;">전체 업권으로 초기화해 6개 통합 상품을 확인해 보세요.</p>
+              <button type="button" class="mn-btn-primary" id="resetBtn">전체 업권 보기</button>
+            </div>
+          `;
+          document.getElementById('resetBtn').addEventListener('click', () => {
+            curSec = 'all';
+            curQ = '';
+            searchInput.value = '';
+            document.querySelectorAll('.j-chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sector === 'all')));
+            render();
+          });
+          return;
+        }
+
+        grid.innerHTML = filtered.map((x) => `
+          <article class="prod-card">
+            <div class="prod-cover">
+              <img src="${x.img}" alt="${x.alt}" />
+              <span class="sector-tag">${x.sectorName}</span>
+              ${x.ai ? `<span class="ai-badge">${x.ai}</span>` : ''}
+            </div>
+            <div class="prod-body">
+              <div class="prod-kpi num">${x.kpi}</div>
+              <h2 class="prod-title">${x.title}</h2>
+              <p class="prod-desc">${x.desc}</p>
+              <div class="prod-foot">
+                <span class="num" style="font-size:12px;color:var(--ink-mute);font-weight:600;">${x.meta}</span>
+                <a href="./kr-fin-monimo-detail.html?item=${x.id}&mode=${mode}" class="mn-btn-primary">상세 시뮬레이션 ›</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('.j-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curSec = btn.dataset.sector;
+          document.querySelectorAll('.j-chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+      searchInput.addEventListener('input', (e) => {
+        curQ = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

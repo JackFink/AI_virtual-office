@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #FAF9F6;
       --bg-subtle: #F2EFE9;
@@ -88,6 +87,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <div class="market-strip num">
@@ -146,6 +146,27 @@
             <tr><th scope="row">고객 자산 보관</th><td>제1금융권 수탁 증권사·은행 100% 고객 명의 분리 보관</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section class="fin-card" aria-label="자문 공간 및 리서치 거점 갤러리">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          <h2 style="font-family:var(--font-serif);font-size:24px;">Advisory Spaces &amp; Governance</h2>
+          <span style="font-size:12px;color:var(--text-muted);">여의도 본사 보드룸 · 리서치 아카이브 · 수탁 데스크</span>
+        </div>
+        <div class="grid-3col">
+          <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg-subtle);">
+            <img src="./img/fin-sculpture-vault.jpg" alt="독립 수탁 보존 및 장기 자산배분 리서치 갤러리" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">자산 보존 리서치 아카이브</strong>제1금융권 고객 명의 분리 수탁 및 리스크 패리티 연구</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg-subtle);">
+            <img src="./img/bench-ai-venture-campus.jpg" alt="여의도 매크로 전략 컨퍼런스 및 세무·법률 자문 홀" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">여의도 매크로 전략 컨퍼런스 홀</strong>분기별 글로벌 채권·배당 전략 위원회 및 세무 자문</figcaption>
+          </figure>
+          <figure style="border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg-subtle);">
+            <img src="./img/gen-fintech-metal-card.jpg" alt="AI 생성 이미지 — 패밀리오피스 전담 멀티커런시 자산관리 데스크" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+            <figcaption style="padding:12px 14px;font-size:12px;color:var(--text-muted);"><strong style="display:block;color:var(--text-main);margin-bottom:2px;">패밀리오피스 전담 수탁 데스크 (AI 생성 이미지)</strong>법인 유동성 파킹 및 가업승계 맞춤형 포트폴리오 지원</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="loc-2col" aria-label="오시는 길 및 연혁">
@@ -303,6 +324,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

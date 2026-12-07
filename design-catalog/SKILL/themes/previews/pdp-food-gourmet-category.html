@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>산지 컬렉션 — 컬리 (Kurly) (pdp-food-gourmet)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --cold-surface: #F2F5F8;
+      --soft: #ECEFF3;
+      --purple: #5F0080;
+      --purple-hover: #4B0066;
+      --purple-light: #8D4CC4;
+      --purple-tint: #F5EFFA;
+      --coral: #D94616;
+      --coral-soft: #FEEBE4;
+      --cyan: #4DBED7;
+      --cyan-text: #0B6E84;
+      --cyan-soft: #D8F1F6;
+      --green: #027A55;
+      --green-soft: #E6F7F1;
+      --ink: #1E1922;
+      --ink-body: #333333;
+      --ink-muted: #5A626A;
+      --hairline: #DFE4EB;
+      --hairline-mid: #BCC4CC;
+      --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141017;
+      --cold-surface: #1E1923;
+      --soft: #26202D;
+      --purple: #C084FC;
+      --purple-hover: #D8B4FE;
+      --purple-light: #A855F7;
+      --purple-tint: #2D1E3A;
+      --coral: #FF7E55;
+      --coral-soft: #3B1E18;
+      --cyan: #67E8F9;
+      --cyan-text: #67E8F9;
+      --cyan-soft: #162E35;
+      --green: #34D399;
+      --green-soft: #122E24;
+      --ink: #FAF7FC;
+      --ink-body: #DDD6E4;
+      --ink-muted: #B6ACC0;
+      --hairline: #352C3D;
+      --hairline-mid: #4B3F56;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    h1, h2, h3, p, figure, figcaption { margin: 0; word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .kurly-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .kurly-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--purple);
+      min-height: 44px;
+      white-space: nowrap;
+    }
+    .dawn-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--cyan-soft);
+      color: var(--cyan-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .header-nav a:hover { color: var(--purple); background: var(--purple-tint); }
+    .header-nav a[aria-current="page"] { color: var(--purple); background: var(--purple-tint); font-weight: 700; }
+
+    .cart-btn-top {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--cold-surface);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .cart-badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html[data-mode="dark"] .cart-badge { color: #141017; }
+
+    .food-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .kurly-banner {
+      background: var(--cold-surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .kurly-kicker { font-size: 12px; font-weight: 700; color: var(--purple); }
+    .banner-h1 { font-size: clamp(24px, 2.8vw, 32px); font-weight: 800; line-height: 1.25; margin-top: 4px; }
+
+    .control-row {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-inp {
+      flex: 1 1 260px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--canvas);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-inp:focus { border-color: var(--purple); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-pill {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--canvas);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-body);
+      cursor: pointer;
+    }
+    .filter-pill[aria-pressed="true"] {
+      background: var(--purple);
+      color: #FFFFFF;
+      border-color: var(--purple);
+    }
+    html[data-mode="dark"] .filter-pill[aria-pressed="true"] { color: #141017; }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .food-card {
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+    .food-card:hover { border-color: var(--purple); }
+    .food-media {
+      position: relative;
+      background: var(--cold-surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .food-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .cold-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(11, 110, 132, 0.92);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .food-cap {
+      padding: 7px 14px;
+      background: var(--cold-surface);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .food-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge-kurly {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--purple-tint);
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-gap {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .food-title { font-size: 16.5px; font-weight: 700; line-height: 1.35; }
+    .food-desc { font-size: 13.5px; color: var(--ink-muted); flex: 1; }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+    }
+    .disc-coral { font-size: 17px; font-weight: 800; color: var(--coral); }
+    .price-krw { font-size: 18px; font-weight: 800; }
+    .unit-note { font-size: 12px; color: var(--ink-muted); }
+    .food-cta {
+      margin-top: 6px;
+      min-height: 44px;
+      border-radius: 4px;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html[data-mode="dark"] .food-cta { color: #141017; }
+    .food-cta:hover { background: var(--purple-hover); }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      background: var(--cold-surface);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kurly-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--cold-surface);
+      padding: 24px;
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .header-inner { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; }
+      .header-inner nav { order: 3; width: 100%; min-width: 0; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .food-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .food-shell, .kurly-footer { padding-left: 16px; padding-right: 16px; }
+      .kurly-banner { padding: 20px 16px; }
+      .food-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kurly-header">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a href="./pdp-food-gourmet.html" class="kurly-brand">컬리 (Kurly)</a>
+        <span class="dawn-pill">샛별배송 · 냉장 0~5℃</span>
+      </div>
+      <nav aria-label="컬리 (Kurly) 페이지 이동">
+        <ul class="header-nav">
+          <li><a href="./pdp-food-gourmet.html">PDP 홈</a></li>
+          <li><a href="./pdp-food-gourmet-category.html" aria-current="page">산지 컬렉션</a></li>
+          <li><a href="./pdp-food-gourmet-detail.html">미식 · 영양 상세</a></li>
+          <li><a href="./pdp-food-gourmet-company.html">콜드체인 소개</a></li>
+        </ul>
+      </nav>
+      <a href="./pdp-food-gourmet-detail.html" class="cart-btn-top">
+        <span>미식 큐레이션</span>
+        <span class="cart-badge num">5</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="food-shell">
+    <section class="kurly-banner" aria-label="산지 직송 미식 컬렉션 필터">
+      <div class="banner-top">
+        <div>
+          <span class="kurly-kicker">KURLY COLD-CHAIN CURATION · 예시 데이터 (Sample dataset)</span>
+          <h1 class="banner-h1">오늘 23시 전 주문 시 내일 아침 7시 전 도착, 산지 직송 컬렉션</h1>
+        </div>
+        <span class="num" id="foodCount" style="font-size:12.5px;color:var(--ink-muted);">5개 상품 표시 중</span>
+      </div>
+
+      <div class="control-row">
+        <input type="search" id="foodSearch" class="search-inp" placeholder="산지, 원물(한라봉, 이베리코, 말차, 카이세키) 검색..." aria-label="신선식품 검색" />
+        <div class="pill-row" role="group" aria-label="식품 카테고리 필터">
+          <button type="button" class="filter-pill" data-cat="all" aria-pressed="true">전체 (5)</button>
+          <button type="button" class="filter-pill" data-cat="fruit" aria-pressed="false">산지과일 · 채소</button>
+          <button type="button" class="filter-pill" data-cat="deli" aria-pressed="false">아티장 델리 · 밀키트</button>
+          <button type="button" class="filter-pill" data-cat="bakery" aria-pressed="false">베이커리 · 티</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="food-grid" id="foodGrid" aria-live="polite" aria-label="산지 직송 식품 목록"></section>
+  </main>
+
+  <footer class="kurly-footer">
+    <div class="footer-inner">
+      <span>컬리 (Kurly) Gourmet Food Catalog (`pdp-food-gourmet`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-food-gourmet.html">PDP 홈</a>
+        <a href="./pdp-food-gourmet-category.html">산지 컬렉션</a>
+        <a href="./pdp-food-gourmet-detail.html">미식 · 영양 상세</a>
+        <a href="./pdp-food-gourmet-company.html">콜드체인 소개</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      var FOODS = [
+        {
+          id: 'hallabong',
+          cat: 'fruit',
+          cold: '냉장 0~5℃ · 샛별배송',
+          kurlyBadge: 'Kurly Only',
+          gapBadge: 'GAP 인증',
+          title: '[산지직송] 제주 서귀포 고당도 한라봉·감귤 14Brix',
+          desc: '비파괴 광센서 당도 선별 상위 5% 원물을 산지 예냉 후 냉장 직송합니다.',
+          rate: '24%',
+          price: 36900,
+          unit: '100g당 3,075원 (1.2kg)',
+          img: './img/gen-fresh-grocery-morning.jpg',
+          alt: '산지 직송 새벽배송 제철 과채와 베이커리 모닝 테이블 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · 제주 당일 수확'
+        },
+        {
+          id: 'charcuterie',
+          cat: 'deli',
+          cold: '냉장 0~4℃ · 샛별배송',
+          kurlyBadge: 'Kurly Only',
+          gapBadge: '수입 아티장',
+          title: '[아티장 델리] 이베리코 베요타 · 숙성 치즈 플래터',
+          desc: '스페인 도토리 방목 이베리코 하몽과 24개월 숙성 꽁떼·브리 치즈 페어링 박스.',
+          rate: '18%',
+          price: 42800,
+          unit: '100g당 9,511원 (450g)',
+          img: './img/gen-artisan-charcuterie-table.jpg',
+          alt: '숙성 샤퀴테리와 치즈, 무화과가 차려진 아티장 델리 테이블 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · 아티장 샤퀴테리'
+        },
+        {
+          id: 'kaiseki',
+          cat: 'deli',
+          cold: '냉장 0~5℃ · 샛별배송',
+          kurlyBadge: '셰프 컬래버',
+          gapBadge: '당일 조리',
+          title: '[미식 밀키트] 계절 도미 카이세키 · 다시육수 2인 세트',
+          desc: '매일 새벽 노량진 경매 직송 도미와 가쓰오부시 특제 육수로 완성하는 다이닝.',
+          rate: '15%',
+          price: 54000,
+          unit: '100g당 6,352원 (850g)',
+          img: './img/stay-kaiseki-dining.jpg',
+          alt: '제철 식재료로 차린 카이세키 정찬 미식 플레이팅',
+          cap: '셰프 페어링 밀키트 · 예시 데이터'
+        },
+        {
+          id: 'dessert',
+          cat: 'bakery',
+          cold: '냉동 -18℃ · 보냉포장',
+          kurlyBadge: 'Kurly Only',
+          gapBadge: '발로나 70%',
+          title: '[파티세리] 발로나 다크 가나슈 쁘띠 갸또 4구',
+          desc: '프랑스 발로나 과나하 커버춰와 마다가스카르 바닐라빈을 블렌딩한 디저트.',
+          rate: '12%',
+          price: 28500,
+          unit: '100g당 7,916원 (360g)',
+          img: './img/ths-tasty-dessert.jpg',
+          alt: '초콜릿 가나슈와 시즌 프루트가 올라간 파티세리 디저트',
+          cap: '냉동 파티세리 · 예시 데이터'
+        },
+        {
+          id: 'green-tea',
+          cat: 'bakery',
+          cold: '실온 · 서늘한 곳',
+          kurlyBadge: '유기농 다원',
+          gapBadge: '첫물 우전',
+          title: '[제주 다원] 첫물 유기농 우전 말차 & 화과자 기프트',
+          desc: '해풍을 맞고 자란 제주 봄 첫물 찻잎을 맷돌로 곱게 갈아낸 프리미엄 말차.',
+          rate: '10%',
+          price: 39000,
+          unit: '100g당 13,000원 (300g)',
+          img: './img/ed-tea-pavilion.jpg',
+          alt: '정갈한 다실과 유기농 찻잎 페어링 이미지',
+          cap: '제주 유기농 다원 · 예시 데이터'
+        }
+      ];
+
+      var activeCat = 'all';
+      var query = '';
+      var grid = document.getElementById('foodGrid');
+      var countEl = document.getElementById('foodCount');
+
+      function fmt(n) { return n.toLocaleString('ko-KR') + '원'; }
+
+      function render() {
+        var list = FOODS.filter(function (f) {
+          var okCat = activeCat === 'all' || f.cat === activeCat;
+          var hay = (f.title + ' ' + f.desc + ' ' + f.cold + ' ' + f.kurlyBadge).toLowerCase();
+          var okQ = !query || hay.indexOf(query) !== -1;
+          return okCat && okQ;
+        });
+
+        countEl.textContent = list.length + '개 상품 표시 중 (예시 데이터)';
+
+        if (!list.length) {
+          grid.innerHTML =
+            '<div class="empty-state">' +
+              '<strong style="font-size:16px;">검색하신 신선식품이 없습니다</strong>' +
+              '<p style="color:var(--ink-muted);">필터를 초기화하여 전체 산지 컬렉션을 둘러보세요.</p>' +
+              '<button type="button" class="food-cta" id="resetFoodBtn" style="padding:0 22px;">전체 상품 보기</button>' +
+            '</div>';
+          document.getElementById('resetFoodBtn').addEventListener('click', function () {
+            activeCat = 'all';
+            query = '';
+            document.getElementById('foodSearch').value = '';
+            document.querySelectorAll('.filter-pill').forEach(function (b) {
+              b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === 'all'));
+            });
+            render();
+          });
+          return;
+        }
+
+        grid.innerHTML = list.map(function (f) {
+          return (
+            '<article class="food-card">' +
+              '<div class="food-media">' +
+                '<img src="' + f.img + '" alt="' + f.alt + '" loading="lazy" />' +
+                '<span class="cold-tag">' + f.cold + '</span>' +
+              '</div>' +
+              '<div class="food-cap">' +
+                '<span>' + f.cap + '</span>' +
+                '<span class="num">23시 전 마감</span>' +
+              '</div>' +
+              '<div class="food-body">' +
+                '<div class="badge-row">' +
+                  '<span class="badge-kurly">' + f.kurlyBadge + '</span>' +
+                  '<span class="badge-gap">' + f.gapBadge + '</span>' +
+                '</div>' +
+                '<h2 class="food-title">' + f.title + '</h2>' +
+                '<p class="food-desc">' + f.desc + '</p>' +
+                '<div class="price-row">' +
+                  '<span class="disc-coral num">' + f.rate + '</span>' +
+                  '<strong class="price-krw num">' + fmt(f.price) + '</strong>' +
+                '</div>' +
+                '<span class="unit-note num">' + f.unit + '</span>' +
+                '<a href="./pdp-food-gourmet-detail.html?item=' + encodeURIComponent(f.id) + '" class="food-cta">원산지 · 영양 상세 보기 ›</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.filter-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('.filter-pill').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      document.getElementById('foodSearch').addEventListener('input', function (e) {
+        query = (e.target.value || '').trim().toLowerCase();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

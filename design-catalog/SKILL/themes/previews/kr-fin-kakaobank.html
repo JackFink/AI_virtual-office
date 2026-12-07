@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>카카오뱅크 — 친화형 모바일 뱅킹 디자인 시스템 시안</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --primary: #FFE300;
+      --primary-ink: #000000;
+      --accent-blue: #007BFF;
+      --accent-blue-dark: #0056B3;
+      --accent-mint: #00D080;
+      --accent-mint-ink: #006B42;
+      --accent-indigo: #425EFF;
+      --accent-danger: #EC4343;
+      --bg-canvas: #FFFFFF;
+      --bg-soft: #F7F7F7;
+      --bg-muted: #F4F4F4;
+      --bg-subtle: #FAFAFA;
+      --ink-main: #000000;
+      --ink-body: #444444;
+      --ink-mute: #666666;
+      --ink-stone: #777777;
+      --line-main: #DDDDDD;
+      --line-soft: #EEEEEE;
+      --line-mid: #CCCCCC;
+      --r-card: 16px;
+      --r-panel: 20px;
+      --r-btn: 12px;
+      --r-sm: 8px;
+      --r-pill: 30px;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #0F131A;
+      --bg-soft: #161C26;
+      --bg-muted: #19202B;
+      --bg-subtle: #1D2532;
+      --ink-main: #FAFAFA;
+      --ink-body: #D1D5DB;
+      --ink-mute: #BBBBBB;
+      --ink-stone: #9CA3AF;
+      --line-main: #2D3748;
+      --line-soft: #232B38;
+      --line-mid: #3B4659;
+      --accent-blue: #4DA3FF;
+      --accent-mint-ink: #34E89E;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-canvas);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    h1, h2, h3, h4, p { word-break: keep-all; }
+    .num { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, a, input { font-family: inherit; color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Bar */
+    .kb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: 72px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .kb-header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      min-height: 72px;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+    .kb-brand-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .kb-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .kb-nav::-webkit-scrollbar { display: none; }
+    .kb-nav a {
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-body);
+      border-radius: var(--r-sm);
+      white-space: nowrap;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .kb-nav a:hover { background: var(--bg-soft); color: var(--ink-main); }
+    .kb-nav a[aria-current="page"] { background: var(--primary); color: var(--primary-ink); font-weight: 700; }
+    .kb-sample-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      background: var(--bg-soft);
+      border: 1px solid var(--line-main);
+      color: var(--ink-mute);
+      white-space: nowrap;
+    }
+
+    /* Hero Band */
+    .kb-hero {
+      background: var(--bg-canvas);
+      padding: 56px 0 64px;
+    }
+    .kb-hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .kb-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--r-pill);
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .kb-hero h1 {
+      font-size: clamp(32px, 4.4vw, 54px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .kb-hero-sub {
+      font-size: 18px;
+      color: var(--ink-mute);
+      line-height: 1.6;
+      max-width: 520px;
+      margin-bottom: 28px;
+    }
+    .kb-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-kakao-yellow {
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 26px;
+      min-height: 52px;
+      border-radius: var(--r-btn);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+    .btn-kakao-yellow:hover { filter: brightness(0.96); }
+    .btn-kakao-yellow:active { transform: scale(0.98); }
+    .btn-outline-soft {
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--line-main);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 22px;
+      min-height: 52px;
+      border-radius: var(--r-btn);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Hero Account Stack */
+    .kb-hero-showcase {
+      display: grid;
+      gap: 16px;
+    }
+    .kb-media-frame {
+      border-radius: var(--r-panel);
+      overflow: hidden;
+      border: 1px solid var(--line-main);
+      aspect-ratio: 16 / 10;
+      background: var(--bg-soft);
+      position: relative;
+    }
+    .kb-media-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .kb-media-caption {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+    }
+
+    /* Account Strip */
+    .kb-accounts-band {
+      background: var(--bg-soft);
+      padding: 64px 0;
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      font-size: 15px;
+      color: var(--ink-mute);
+      margin-top: 6px;
+    }
+    .mask-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--r-pill);
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .mask-toggle[aria-pressed="true"] {
+      background: var(--ink-main);
+      color: var(--bg-canvas);
+      border-color: var(--ink-main);
+    }
+
+    .account-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .acct-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .acct-card.is-yellow {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: transparent;
+    }
+    .acct-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .acct-name { font-size: 16px; font-weight: 700; }
+    .acct-no { font-size: 13px; color: var(--ink-mute); margin-top: 2px; }
+    .acct-card.is-yellow .acct-no { color: #333333; }
+    .acct-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0, 208, 128, 0.14);
+      color: var(--accent-mint-ink);
+    }
+    .acct-card.is-yellow .acct-badge {
+      background: rgba(0, 0, 0, 0.12);
+      color: #000000;
+    }
+    .acct-balance {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .acct-meta {
+      font-size: 14px;
+      color: var(--ink-mute);
+      margin-top: 6px;
+    }
+    .acct-card.is-yellow .acct-meta { color: #222222; }
+    .acct-foot {
+      display: flex;
+      gap: 8px;
+    }
+    .acct-btn {
+      flex: 1;
+      min-height: 44px;
+      border-radius: var(--r-sm);
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--line-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .acct-card.is-yellow .acct-btn {
+      background: rgba(255, 255, 255, 0.72);
+      color: #000000;
+      border-color: rgba(0, 0, 0, 0.12);
+    }
+    .acct-btn-blue {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    /* Interactive 26-Week & Group Savings Calculator */
+    .kb-calc-band {
+      padding: 72px 0;
+      background: var(--bg-canvas);
+    }
+    .calc-shell {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .calc-controls {
+      background: var(--bg-soft);
+      border: 1px solid var(--line-main);
+      border-radius: var(--r-panel);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .calc-mode-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-tab {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-body);
+    }
+    .pill-tab[aria-pressed="true"] {
+      background: var(--ink-main);
+      color: var(--bg-canvas);
+      border-color: var(--ink-main);
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .control-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .amt-chip {
+      min-height: 44px;
+      border-radius: var(--r-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-main);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .amt-chip[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: #000000;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      accent-color: #007BFF;
+      cursor: pointer;
+    }
+
+    .calc-result {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-radius: var(--r-panel);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .res-eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.1);
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .res-total {
+      font-size: clamp(30px, 3.6vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .res-breakdown {
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: var(--r-card);
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .res-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+    }
+    .res-row strong { font-weight: 700; }
+    .week-dots {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 6px;
+    }
+    .week-dot {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.16);
+    }
+    .week-dot.is-filled {
+      background: #000000;
+    }
+
+    /* Footer */
+    .kb-footer {
+      background: var(--bg-soft);
+      border-top: 1px solid var(--line-soft);
+      padding: 40px 0 88px;
+      font-size: 13px;
+      color: var(--ink-mute);
+    }
+    .kb-footer-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .kb-hero-grid, .calc-shell { grid-template-columns: 1fr; }
+      .account-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap, .kb-header-inner { padding-left: 16px; padding-right: 16px; }
+      .account-grid { grid-template-columns: 1fr; }
+      .chip-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kb-header">
+    <div class="kb-header-inner">
+      <a href="./kr-fin-kakaobank.html" class="kb-brand">
+        <span class="kb-brand-badge">B</span>
+        <span>카카오뱅크</span>
+      </a>
+      <nav class="kb-nav" aria-label="주요 메뉴">
+        <a href="./kr-fin-kakaobank.html" aria-current="page">홈</a>
+        <a href="./kr-fin-kakaobank-category.html">금융상품</a>
+        <a href="./kr-fin-kakaobank-detail.html?item=week26">상품 상세 · 계산</a>
+        <a href="./kr-fin-kakaobank-company.html">은행 소개 · 안전금융</a>
+      </nav>
+      <span class="kb-sample-tag">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="kb-hero">
+      <div class="wrap kb-hero-grid">
+        <div>
+          <span class="kb-kicker">실측 토큰 기반 리테일 뱅킹 · #FFE300</span>
+          <h1>나의 일상 속 가장<br />가벼운 생활 금융</h1>
+          <p class="kb-hero-sub">
+            복잡한 은행 용어 대신 직관적인 구어체 문장과 16px~20px 라운드 계좌 카드로,
+            이체와 모임 정산, 26주 적금을 한 화면에서 계산하고 관리합니다.
+          </p>
+          <div class="kb-hero-actions">
+            <a href="#calculator" class="btn-kakao-yellow">26주 적금 이자 계산하기</a>
+            <a href="#accounts" class="btn-outline-soft">모임통장 잔액 보기</a>
+          </div>
+        </div>
+
+        <div class="kb-hero-showcase">
+          <figure class="kb-media-frame">
+            <img src="./img/fin-private-lounge.jpg" alt="따뜻한 우드와 라운지 조명이 어우러진 카카오뱅크 리테일 금융 공간 무드" />
+            <figcaption class="kb-media-caption">리테일 라운지 · 친화형 금융 공간 무드 (예시 데이터)</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="kb-accounts-band" id="accounts">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>내 계좌와 모임통장</h2>
+            <p>원탭 마스킹 토글로 공용 공간에서도 잔액을 안전하게 가릴 수 있습니다.</p>
+          </div>
+          <button type="button" class="mask-toggle" id="maskToggle" aria-pressed="false">
+            <span id="maskLabel">잔액 숨기기</span>
+          </button>
+        </div>
+
+        <div class="account-grid">
+          <article class="acct-card is-yellow">
+            <div class="acct-top">
+              <div>
+                <div class="acct-name">카카오뱅크 입출금통장</div>
+                <div class="acct-no num">3333-04-8921401</div>
+              </div>
+              <span class="acct-badge">주거래</span>
+            </div>
+            <div>
+              <div class="acct-balance num" data-balance="3,480,000원">3,480,000원</div>
+              <div class="acct-meta">지난주 대비 +420,000원 입금</div>
+            </div>
+            <div class="acct-foot">
+              <a href="#calculator" class="acct-btn">이체하기</a>
+              <a href="#calculator" class="acct-btn">카드 연결</a>
+            </div>
+          </article>
+
+          <article class="acct-card">
+            <div class="acct-top">
+              <div>
+                <div class="acct-name">제주 여행 모임통장</div>
+                <div class="acct-no num">7979-21-5501928 · 4명 참여</div>
+              </div>
+              <span class="acct-badge">자동정산 중</span>
+            </div>
+            <div>
+              <div class="acct-balance num" data-balance="4,820,000원">4,820,000원</div>
+              <div class="acct-meta num">이달 회비 달성률 100% · 연 2.40%</div>
+            </div>
+            <div class="acct-foot">
+              <a href="#calculator" class="acct-btn">회비 요청</a>
+              <a href="#calculator" class="acct-btn acct-btn-blue">세이프박스</a>
+            </div>
+          </article>
+
+          <article class="acct-card">
+            <div class="acct-top">
+              <div>
+                <div class="acct-name">26주 챌린지 적금</div>
+                <div class="acct-no num">18 / 26주차 진행 중</div>
+              </div>
+              <span class="acct-badge">연 5.50%</span>
+            </div>
+            <div>
+              <div class="acct-balance num" data-balance="1,710,000원">1,710,000원</div>
+              <div class="acct-meta num">매주 10,000원씩 증액 자동이체</div>
+            </div>
+            <div class="acct-foot">
+              <a href="#calculator" class="acct-btn">납입 현황</a>
+              <a href="#calculator" class="acct-btn">만기 예측</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="kb-calc-band" id="calculator">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>26주 적금 &amp; 모임통장 이자 계산기</h2>
+            <p>매주 증액 금액과 상품 유형을 선택하면 예상 만기 원금과 세전·세후 이자를 즉시 산출합니다 (예시 데이터).</p>
+          </div>
+        </div>
+
+        <div class="calc-shell">
+          <div class="calc-controls">
+            <div class="calc-mode-tabs" role="group" aria-label="저축 상품 선택">
+              <button type="button" class="pill-tab" data-prod="week26" aria-pressed="true">26주 적금 (연 5.50%)</button>
+              <button type="button" class="pill-tab" data-prod="group" aria-pressed="false">모임통장 파킹 (연 2.40%)</button>
+            </div>
+
+            <div class="control-group" id="stepGroup">
+              <label for="stepRange">
+                <span>최초 가입 및 매주 증액 금액</span>
+                <span class="control-val num" id="stepVal">10,000원</span>
+              </label>
+              <div class="chip-row" role="group" aria-label="증액 금액 프리셋">
+                <button type="button" class="amt-chip" data-step="1000" aria-pressed="false">1,000원</button>
+                <button type="button" class="amt-chip" data-step="3000" aria-pressed="false">3,000원</button>
+                <button type="button" class="amt-chip" data-step="5000" aria-pressed="false">5,000원</button>
+                <button type="button" class="amt-chip" data-step="10000" aria-pressed="true">10,000원</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="weekRange">
+                <span id="rangeLabel">현재 달성 주차</span>
+                <span class="control-val num" id="weekVal">18주 / 26주</span>
+              </label>
+              <input type="range" id="weekRange" min="1" max="26" value="18" />
+            </div>
+
+            <div class="control-group">
+              <label for="bonusToggle">
+                <span>자동이체 우대금리 (+2.50%p)</span>
+                <span class="control-val num" id="rateText">연 5.50%</span>
+              </label>
+              <button type="button" class="pill-tab" id="bonusToggle" aria-pressed="true">우대금리 적용 중</button>
+            </div>
+          </div>
+
+          <div class="calc-result" aria-live="polite">
+            <div>
+              <span class="res-eyebrow" id="resModeTag">26주 적금 만기 예상 수령액 (세후)</span>
+              <div class="res-total num" id="resTotal">3,573,254원</div>
+              <p style="font-size:14px;margin-top:8px;opacity:0.86;" id="resSub">
+                매주 10,000원씩 증액 시 26주 차 납입액은 260,000원입니다.
+              </p>
+            </div>
+
+            <div>
+              <div style="font-size:13px;font-weight:700;margin-bottom:8px;" id="dotsCaption">달성 진척도 (18 / 26주 완료)</div>
+              <div class="week-dots" id="weekDots"></div>
+            </div>
+
+            <div class="res-breakdown">
+              <div class="res-row">
+                <span>납입 원금 합계</span>
+                <strong class="num" id="resPrincipal">3,510,000원</strong>
+              </div>
+              <div class="res-row">
+                <span>예상 세전 이자</span>
+                <strong class="num" id="resGrossInt">74,720원</strong>
+              </div>
+              <div class="res-row">
+                <span>이자소득세 (15.4%) 차감 후 순이자</span>
+                <strong class="num" id="resNetInt">+63,254원</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kb-footer" id="security">
+    <div class="wrap kb-footer-grid">
+      <div>
+        <strong>카카오뱅크 (KakaoBank)</strong> · 실측 토큰(`#FFE300`, `Pretendard Variable`, `16px/20px` 라운드) 기반 벤치마크 시안 · 예시 데이터(Sample dataset)
+      </div>
+      <nav style="display:flex;gap:16px;flex-wrap:wrap;" aria-label="푸터 페이지 이동">
+        <a href="./kr-fin-kakaobank.html">홈</a>
+        <a href="./kr-fin-kakaobank-category.html">금융상품</a>
+        <a href="./kr-fin-kakaobank-detail.html?item=week26">상품 상세</a>
+        <a href="./kr-fin-kakaobank-company.html">은행 소개</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+      const qMode = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+      if (qMode === "light" || qMode === "dark") root.setAttribute("data-mode", qMode);
+      rewriteLinks(root.getAttribute("data-mode") || "light");
+
+      document.getElementById("modeToggleBtn")?.addEventListener("click", () => {
+        const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        root.setAttribute("data-mode", next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("mode", next);
+          window.history.replaceState({}, "", u.toString());
+        } catch (_) {}
+      });
+
+      // Balance masking toggle
+      const maskBtn = document.getElementById("maskToggle");
+      const maskLabel = document.getElementById("maskLabel");
+      maskBtn?.addEventListener("click", () => {
+        const next = maskBtn.getAttribute("aria-pressed") !== "true";
+        maskBtn.setAttribute("aria-pressed", String(next));
+        maskLabel.textContent = next ? "잔액 표시하기" : "잔액 숨기기";
+        document.querySelectorAll("[data-balance]").forEach((el) => {
+          el.textContent = next ? "금액 숨김" : el.dataset.balance;
+        });
+      });
+
+      // 26-week & Group savings calculator
+      let prod = "week26";
+      let step = 10000;
+      let progressWeeks = 18;
+      let bonusOn = true;
+
+      const weekRange = document.getElementById("weekRange");
+      const weekDots = document.getElementById("weekDots");
+
+      function renderDots(filled, total) {
+        weekDots.innerHTML = "";
+        for (let i = 1; i <= total; i++) {
+          const d = document.createElement("span");
+          d.className = "week-dot" + (i <= filled ? " is-filled" : "");
+          weekDots.appendChild(d);
+        }
+      }
+
+      function compute() {
+        const stepValEl = document.getElementById("stepVal");
+        const weekValEl = document.getElementById("weekVal");
+        const rateTextEl = document.getElementById("rateText");
+        const resModeTag = document.getElementById("resModeTag");
+        const resTotal = document.getElementById("resTotal");
+        const resSub = document.getElementById("resSub");
+        const resPrincipal = document.getElementById("resPrincipal");
+        const resGrossInt = document.getElementById("resGrossInt");
+        const resNetInt = document.getElementById("resNetInt");
+        const dotsCaption = document.getElementById("dotsCaption");
+        const rangeLabel = document.getElementById("rangeLabel");
+
+        if (prod === "week26") {
+          const rate = bonusOn ? 0.055 : 0.030;
+          rateTextEl.textContent = `연 ${(rate * 100).toFixed(2)}%`;
+          stepValEl.textContent = `${step.toLocaleString("ko-KR")}원`;
+          rangeLabel.textContent = "현재 달성 주차";
+          weekValEl.textContent = `${progressWeeks}주 / 26주`;
+          // 26-week arithmetic series: sum(k=1..26) k * step
+          const principal = step * (26 * 27 / 2);
+          // Exact weekly weighted interest: sum(k=1..26) k*step * rate * ((27-k)/52)
+          let grossInt = 0;
+          for (let k = 1; k <= 26; k++) {
+            grossInt += (k * step) * rate * ((27 - k) / 52);
+          }
+          grossInt = Math.round(grossInt);
+          const netInt = Math.round(grossInt * (1 - 0.154));
+          const total = principal + netInt;
+
+          resModeTag.textContent = "26주 적금 만기 예상 수령액 (세후 · 예시 데이터)";
+          resTotal.textContent = `${total.toLocaleString("ko-KR")}원`;
+          resSub.textContent = `매주 ${step.toLocaleString("ko-KR")}원씩 증액 시 26주 차 납입액은 ${(step * 26).toLocaleString("ko-KR")}원입니다.`;
+          resPrincipal.textContent = `${principal.toLocaleString("ko-KR")}원`;
+          resGrossInt.textContent = `${grossInt.toLocaleString("ko-KR")}원`;
+          resNetInt.textContent = `+${netInt.toLocaleString("ko-KR")}원`;
+          dotsCaption.textContent = `달성 진척도 (${progressWeeks} / 26주 완료)`;
+          renderDots(progressWeeks, 26);
+        } else {
+          const rate = bonusOn ? 0.024 : 0.015;
+          rateTextEl.textContent = `연 ${(rate * 100).toFixed(2)}%`;
+          const members = Math.max(2, Math.round(progressWeeks / 3));
+          const monthlyEach = step * 10;
+          const annualPrincipal = monthlyEach * members * 12;
+          const grossInt = Math.round(annualPrincipal * 0.54 * rate);
+          const netInt = Math.round(grossInt * (1 - 0.154));
+          const total = annualPrincipal + netInt;
+
+          stepValEl.textContent = `1인 월 ${monthlyEach.toLocaleString("ko-KR")}원`;
+          rangeLabel.textContent = "모임 참여 인원 및 유지 기간 환산";
+          weekValEl.textContent = `${members}명 · 12개월`;
+          resModeTag.textContent = "모임통장 1년 예상 적립액 (세후 · 예시 데이터)";
+          resTotal.textContent = `${total.toLocaleString("ko-KR")}원`;
+          resSub.textContent = `${members}명이 매월 ${monthlyEach.toLocaleString("ko-KR")}원씩 모을 때의 1년 예상 잔액입니다.`;
+          resPrincipal.textContent = `${annualPrincipal.toLocaleString("ko-KR")}원`;
+          resGrossInt.textContent = `${grossInt.toLocaleString("ko-KR")}원`;
+          resNetInt.textContent = `+${netInt.toLocaleString("ko-KR")}원`;
+          dotsCaption.textContent = `모임 목표 달성률 (${Math.min(26, members * 3)} / 26)`;
+          renderDots(Math.min(26, members * 3), 26);
+        }
+      }
+
+      document.querySelectorAll("[data-prod]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          prod = btn.dataset.prod;
+          document.querySelectorAll("[data-prod]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          compute();
+        });
+      });
+
+      document.querySelectorAll("[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          step = Number(btn.dataset.step);
+          document.querySelectorAll("[data-step]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          compute();
+        });
+      });
+
+      weekRange?.addEventListener("input", (e) => {
+        progressWeeks = Number(e.target.value);
+        compute();
+      });
+
+      const bonusBtn = document.getElementById("bonusToggle");
+      bonusBtn?.addEventListener("click", () => {
+        bonusOn = !bonusOn;
+        bonusBtn.setAttribute("aria-pressed", String(bonusOn));
+        bonusBtn.textContent = bonusOn ? "우대금리 적용 중" : "기본금리만 적용";
+        compute();
+      });
+
+      compute();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

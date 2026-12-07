@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강남언니 (Unni) — 미용시술 가격비교 · 영수증 인증 후기 (kr-hlth-gangnamunni)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --canvas: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F5F5F5;
+      --coral-tint: #FFEDE3;
+      --peach: #FFA98C;
+      --peach-light: #FFCBB9;
+      --brand-orange: #FF540F;
+      --primary: #C43C00;
+      --on-primary: #FFFFFF;
+      --plum: #4A1D3F;
+      --plum-soft: #F4EAF1;
+      --ink: #121212;
+      --ink-body: #2B2B2B;
+      --ink-muted: #595959;
+      --border: #D6D6D6;
+      --border-soft: #E8E3DC;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-card: 12px;
+      --r-btn: 8px;
+      --r-pill: 9999px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141013;
+      --surface: #1F181D;
+      --surface-soft: #292026;
+      --coral-tint: #2F1D19;
+      --peach: #6E3928;
+      --peach-light: #4D2A20;
+      --brand-orange: #FF8552;
+      --primary: #FF8552;
+      --on-primary: #0F172A;
+      --plum: #E2B8D8;
+      --plum-soft: #311D2C;
+      --ink: #F7F3F5;
+      --ink-body: #DED5DA;
+      --ink-muted: #C4B7BE;
+      --border: #382B34;
+      --border-soft: #2D222A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, span, a, figcaption { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .unni-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px; min-height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand-logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 19px; font-weight: 800; letter-spacing: -0.02em;
+      min-height: 44px; white-space: nowrap; flex-shrink: 0;
+    }
+    .unni-mark {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: linear-gradient(135deg, #FF540F 0%, #4A1D3F 100%);
+      color: #FFFFFF; font-size: 13px; font-weight: 800;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .header-nav {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a {
+      min-height: 44px; padding: 0 12px; border-radius: var(--r-btn);
+      font-size: 14px; font-weight: 600; color: var(--ink-body);
+      display: inline-flex; align-items: center; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .header-nav a:hover { background: var(--surface-soft); }
+    .header-nav a[aria-current="page"] {
+      color: var(--primary); font-weight: 800;
+      border-bottom-color: var(--primary); border-radius: var(--r-btn) var(--r-btn) 0 0;
+    }
+    .btn-unni {
+      min-height: 44px; padding: 0 18px; border-radius: var(--r-btn);
+      background: var(--primary); color: var(--on-primary);
+      font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+    .btn-outline {
+      min-height: 44px; padding: 0 16px; border-radius: var(--r-btn);
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+
+    /* Subcategory Telemetry Strip */
+    .cat-strip-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .cat-strip {
+      max-width: 1200px; margin: 0 auto; padding: 8px 24px;
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-strip-item {
+      min-height: 36px; padding: 0 12px; border-radius: var(--r-pill);
+      background: var(--surface-soft); border: 1px solid var(--border-soft);
+      font-size: 13px; font-weight: 600; color: var(--ink-body);
+      display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+    }
+    .cat-strip-item.is-plum {
+      background: var(--plum-soft); color: var(--plum); border-color: transparent; font-weight: 700;
+    }
+
+    /* Main Container */
+    .unni-wrap {
+      max-width: 1200px; margin: 0 auto; padding: 28px 24px 72px;
+      display: flex; flex-direction: column; gap: 36px;
+    }
+
+    /* Hero */
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 22px; align-items: stretch;
+    }
+    .hero-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-card); padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    }
+    .plum-badge {
+      display: inline-flex; width: fit-content; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: var(--r-pill);
+      background: var(--plum-soft); color: var(--plum);
+      font-size: 12px; font-weight: 800;
+    }
+    .hero-panel h1 {
+      font-size: clamp(23px, 2.8vw, 32px); font-weight: 800; line-height: 1.28; letter-spacing: -0.02em;
+    }
+    .hero-panel p { color: var(--ink-muted); font-size: 15px; }
+    .hero-kpi-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    .kpi-tile {
+      background: var(--coral-tint); border: 1px solid var(--peach-light);
+      border-radius: var(--r-btn); padding: 12px 14px;
+    }
+    .kpi-tile span { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+    .kpi-tile strong { font-size: 19px; font-weight: 800; color: var(--primary); }
+
+    .hero-media-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-card); overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .hero-media-box { position: relative; flex: 1; min-height: 270px; background: var(--surface-soft); }
+    .hero-media-box img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-badge {
+      position: absolute; bottom: 10px; left: 10px;
+      padding: 4px 9px; border-radius: 6px;
+      background: rgba(18, 18, 18, 0.85); color: #FFFFFF;
+      font-size: 11px; font-weight: 600;
+    }
+    .hero-media-cap {
+      padding: 12px 16px; border-top: 1px solid var(--border-soft);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12px; color: var(--ink-muted);
+    }
+
+    /* Interactive Filter Console */
+    .filter-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-card); padding: 24px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: clamp(19px, 2.2vw, 24px); font-weight: 800; letter-spacing: -0.015em; }
+
+    .filter-controls {
+      display: flex; flex-direction: column; gap: 12px;
+      background: var(--canvas); border: 1px solid var(--border-soft);
+      border-radius: var(--r-btn); padding: 16px;
+    }
+    .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-label { font-size: 12.5px; font-weight: 800; color: var(--ink-muted); min-width: 72px; }
+    .pill-btn {
+      min-height: 44px; padding: 0 16px; border-radius: var(--r-pill);
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 600; color: var(--ink-body);
+    }
+    .pill-btn[aria-pressed="true"] {
+      background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 700;
+    }
+    .pill-btn.is-region[aria-pressed="true"] {
+      background: var(--plum); border-color: var(--plum); color: var(--on-primary);
+    }
+
+    /* Event Cards Grid */
+    .event-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+    }
+    .event-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-card); overflow: hidden;
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .event-media { position: relative; aspect-ratio: 16 / 10; background: var(--surface-soft); overflow: hidden; }
+    .event-media img { width: 100%; height: 100%; object-fit: cover; }
+    .event-cat-tag {
+      position: absolute; top: 10px; left: 10px;
+      padding: 4px 10px; border-radius: var(--r-pill);
+      background: var(--plum); color: var(--on-primary);
+      font-size: 11px; font-weight: 700;
+    }
+    .event-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .event-clinic { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+    .event-title { font-size: 16.5px; font-weight: 800; line-height: 1.35; }
+    .event-price-row {
+      display: flex; align-items: baseline; gap: 8px; margin-top: 4px;
+    }
+    .event-price { font-size: 21px; font-weight: 800; color: var(--primary); }
+    .event-vat { font-size: 11.5px; color: var(--ink-muted); }
+    .event-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-soft);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Receipt Verified Reviews & Price Comparison */
+    .split-grid {
+      display: grid; grid-template-columns: 1fr 1.08fr; gap: 20px; align-items: start;
+    }
+    .review-list { display: flex; flex-direction: column; gap: 12px; }
+    .review-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-card); padding: 18px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .review-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .receipt-pill {
+      padding: 4px 10px; border-radius: var(--r-pill);
+      background: var(--plum-soft); color: var(--plum);
+      font-size: 11.5px; font-weight: 800;
+    }
+    .review-meta { font-size: 12.5px; color: var(--ink-muted); }
+
+    .price-table-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-card); padding: 22px; overflow-x: auto;
+    }
+    .price-table { width: 100%; border-collapse: collapse; min-width: 520px; margin-top: 12px; }
+    .price-table th, .price-table td {
+      padding: 12px 10px; border-bottom: 1px solid var(--border-soft);
+      text-align: left; font-size: 13.5px;
+    }
+    .price-table th {
+      background: var(--canvas); color: var(--ink-muted); font-size: 12px; font-weight: 700;
+    }
+
+    .unni-footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 24px; font-size: 13px; color: var(--ink-muted);
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .split-grid { grid-template-columns: 1fr; }
+      .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .header-nav { order: 3; width: 100%; border-top: 1px solid var(--border-soft); padding-top: 4px; }
+      .cat-strip { padding: 8px 16px; }
+      .unni-wrap { padding: 20px 16px 56px; gap: 24px; }
+      .hero-panel, .filter-panel, .price-table-card { padding: 18px; }
+      .hero-kpi-row, .event-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="unni-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-gangnamunni.html" class="brand-logo">
+        <span class="unni-mark" aria-hidden="true">언</span>
+        강남언니 · Unni
+      </a>
+      <nav class="header-nav" aria-label="강남언니 주요 페이지">
+        <a href="./kr-hlth-gangnamunni.html" aria-current="page">홈 · 시술 찾기</a>
+        <a href="./kr-hlth-gangnamunni-category.html">시술 카탈로그</a>
+        <a href="./kr-hlth-gangnamunni-detail.html?item=ulthera">시술 상세</a>
+        <a href="./kr-hlth-gangnamunni-company.html">인증 · 병원 안내</a>
+      </nav>
+      <a href="./kr-hlth-gangnamunni-category.html" class="btn-unni">투명 가격 비교</a>
+    </div>
+  </header>
+
+  <div class="cat-strip-wrap">
+    <nav class="cat-strip" aria-label="강남언니 시술 카테고리 바로가기">
+      <a href="#filter-console" class="cat-strip-item is-plum">지역 선택</a>
+      <a href="#filter-console" class="cat-strip-item" data-jump-cat="리프팅">리프팅</a>
+      <a href="#filter-console" class="cat-strip-item" data-jump-cat="피부">피부</a>
+      <a href="#filter-console" class="cat-strip-item" data-jump-cat="보톡스">보톡스</a>
+      <a href="#filter-console" class="cat-strip-item" data-jump-cat="제모">제모</a>
+      <a href="#filter-console" class="cat-strip-item" data-jump-cat="필러">필러</a>
+      <a href="./kr-hlth-gangnamunni-category.html" class="cat-strip-item">눈성형</a>
+      <a href="./kr-hlth-gangnamunni-category.html" class="cat-strip-item">코성형</a>
+      <a href="./kr-hlth-gangnamunni-category.html" class="cat-strip-item">지방·다이어트</a>
+    </nav>
+  </div>
+
+  <main class="unni-wrap">
+    <section class="hero-grid" aria-label="강남언니 미용시술 투명 가격 허브">
+      <div class="hero-panel">
+        <div>
+          <span class="plum-badge">영수증 인증 후기 · 부가세 포함 투명 이벤트</span>
+          <h1 style="margin-top:12px;">지역별 피부·리프팅 시술 가격과 실제 영수증 후기를 한눈에</h1>
+          <p style="margin-top:10px;">
+            강남·압구정·홍대·서면 클리닉의 1회 시술 가격과 정품 팁 인증 여부, 실제 결제 영수증이 첨부된 실후기만 모아 비교하세요.
+          </p>
+        </div>
+
+        <div class="hero-kpi-row tabular">
+          <div class="kpi-tile">
+            <span>영수증 인증 비율</span>
+            <strong>98.4%</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>투명 가격 이벤트</span>
+            <strong>1,420건</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>예약 평균 평점</span>
+            <strong>★ 4.86</strong>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="./kr-hlth-gangnamunni-category.html" class="btn-unni">전체 시술 이벤트 보기</a>
+          <a href="./kr-hlth-gangnamunni-detail.html?item=ulthera" class="btn-outline">대표 리프팅 상세 보기</a>
+        </div>
+      </div>
+
+      <figure class="hero-media-card">
+        <div class="hero-media-box">
+          <img src="./img/gen-derma-clinic-consultation.jpg" alt="AI 생성 이미지 — 강남언니 제휴 피부과 전문의 1:1 시술 상담 장면" />
+          <span class="ai-badge">AI 생성 이미지</span>
+        </div>
+        <figcaption class="hero-media-cap">
+          <span>전문의 사전 상담 및 정품 팁 확인 프로세스 · AI 생성 이미지</span>
+          <span style="font-weight:700;color:var(--primary);">예시 데이터 (Sample dataset)</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="filter-console" class="filter-panel" aria-label="지역 및 시술 카테고리 필터">
+      <div class="section-head">
+        <div>
+          <span style="font-size:12px;font-weight:800;color:var(--primary);">REGION &amp; PROCEDURE FILTER</span>
+          <h2>지역 · 카테고리별 시술 이벤트 필터</h2>
+        </div>
+        <span id="filterStatus" class="tabular" style="font-size:13px;color:var(--ink-muted);">전체 지역 · 전체 시술 6건 · 예시 데이터</span>
+      </div>
+
+      <div class="filter-controls">
+        <div class="filter-row" role="group" aria-label="지역 선택">
+          <span class="filter-label">지역 선택</span>
+          <button type="button" class="pill-btn is-region" data-region="전체" aria-pressed="true">전체 지역</button>
+          <button type="button" class="pill-btn is-region" data-region="강남·역삼" aria-pressed="false">강남·역삼</button>
+          <button type="button" class="pill-btn is-region" data-region="압구정·신사" aria-pressed="false">압구정·신사</button>
+          <button type="button" class="pill-btn is-region" data-region="홍대·신촌" aria-pressed="false">홍대·신촌</button>
+          <button type="button" class="pill-btn is-region" data-region="부산 서면" aria-pressed="false">부산 서면</button>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="시술 카테고리">
+          <span class="filter-label">시술 분류</span>
+          <button type="button" class="pill-btn" data-cat="전체" aria-pressed="true">전체</button>
+          <button type="button" class="pill-btn" data-cat="리프팅" aria-pressed="false">리프팅</button>
+          <button type="button" class="pill-btn" data-cat="피부" aria-pressed="false">피부</button>
+          <button type="button" class="pill-btn" data-cat="보톡스" aria-pressed="false">보톡스</button>
+          <button type="button" class="pill-btn" data-cat="필러" aria-pressed="false">필러</button>
+          <button type="button" class="pill-btn" data-cat="제모" aria-pressed="false">제모</button>
+        </div>
+      </div>
+
+      <div class="event-grid" id="eventGrid"></div>
+    </section>
+
+    <section class="split-grid" aria-label="영수증 인증 후기 및 투명 이벤트 가격 비교표">
+      <div>
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <span style="font-size:12px;font-weight:800;color:var(--plum);">RECEIPT VERIFIED REVIEWS</span>
+            <h2>영수증 인증 실후기 카드</h2>
+          </div>
+          <span style="font-size:12px;color:var(--ink-muted);">예시 데이터</span>
+        </div>
+
+        <div class="review-list" id="reviewList"></div>
+      </div>
+
+      <div class="price-table-card">
+        <div class="section-head">
+          <div>
+            <span style="font-size:12px;font-weight:800;color:var(--primary);">TRANSPARENT EVENT PRICING</span>
+            <h2>투명 이벤트 가격 비교표</h2>
+          </div>
+          <span style="font-size:12px;color:var(--ink-muted);">부가세(VAT) 10% 포함 기준 · 예시 데이터</span>
+        </div>
+
+        <table class="price-table tabular">
+          <thead>
+            <tr>
+              <th>시술 항목</th>
+              <th>지역</th>
+              <th>정품·정량</th>
+              <th>이벤트가</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="unni-footer">
+    <div class="footer-inner">
+      <div><strong>강남언니 (Unni)</strong> · `gangnamunni.com` 실측 기반 미용의료 투명 가격·영수증 인증 벤치마크</div>
+      <div>모든 병원명·시술가·영수증 후기는 예시 데이터(Sample dataset)이며 실제 의료 광고가 아닙니다.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const EVENTS = [
+        {
+          id: 'ulthera',
+          cat: '리프팅',
+          region: '강남·역삼',
+          clinic: '루미에르 피부과의원 · 강남역 10번출구',
+          title: '울쎄라 프라임 300샷 정품 팁 인증 리프팅',
+          price: '890,000원',
+          vat: 'VAT 포함 · 수면/국소 선택',
+          rating: '4.91',
+          reviews: '1,240',
+          auth: '정품 팁 QR 인증',
+          img: './img/med-diagnostic-suite.jpg',
+          alt: '초음파 리프팅 정품 팁 시술실 및 정밀 진단 장비'
+        },
+        {
+          id: 'juvelook',
+          cat: '피부',
+          region: '압구정·신사',
+          clinic: '청담라인 의원 · 압구정역 4번출구',
+          title: '쥬베룩 볼륨 + 스킨부스터 4cc 모공 탄력',
+          price: '349,000원',
+          vat: 'VAT 포함 · 1회 기준',
+          rating: '4.84',
+          reviews: '890',
+          auth: '정량 개봉 확인',
+          img: './img/med-clinic-lobby.jpg',
+          alt: '압구정 피부클리닉 대기 라운지 및 프라이빗 접수 데스크'
+        },
+        {
+          id: 'botox',
+          cat: '보톡스',
+          region: '홍대·신촌',
+          clinic: '모던유 클리닉 · 홍대입구역 9번출구',
+          title: '독일산 내성 적은 사각턱 + 주름 보톡스 50U',
+          price: '79,000원',
+          vat: 'VAT 포함 · 정품 정량',
+          rating: '4.88',
+          reviews: '2,150',
+          auth: '원장 직접 시술',
+          img: './img/gen-derma-clinic-consultation.jpg',
+          alt: 'AI 생성 이미지 — 홍대 클리닉 보톡스 시술 전 피부 상태 상담'
+        },
+        {
+          id: 'filler',
+          cat: '필러',
+          region: '강남·역삼',
+          clinic: '더밸런스 성형외과 · 신논현역',
+          title: '입술·입꼬리 히알루론산 필러 1cc 맞춤 디자인',
+          price: '165,000원',
+          vat: 'VAT 포함 · 리터치 별도',
+          rating: '4.80',
+          reviews: '640',
+          auth: '미개봉 주사기 확인',
+          img: './img/med-clinic-lobby.jpg',
+          alt: '신논현 성형외과 클리닉 상담 대기 공간'
+        },
+        {
+          id: 'laser',
+          cat: '제모',
+          region: '부산 서면',
+          clinic: '서면 클리어 의원 · 서면역 7번출구',
+          title: '아포지 플러스 겨드랑이·인중 5회 제모 패키지',
+          price: '129,000원',
+          vat: 'VAT 포함 · 여의사 선택',
+          rating: '4.87',
+          reviews: '980',
+          auth: '전용 1인실 운영',
+          img: './img/med-diagnostic-suite.jpg',
+          alt: '부산 서면 레이저 제모 전용 1인 시술실'
+        },
+        {
+          id: 'thermage',
+          cat: '리프팅',
+          region: '압구정·신사',
+          clinic: '아르떼 피부과 · 신사역 1번출구',
+          title: '써마지 FLX 600샷 + 진정 LED 관리 패키지',
+          price: '1,690,000원',
+          vat: 'VAT 포함 · 1인 1팁',
+          rating: '4.93',
+          reviews: '720',
+          auth: '영수증 인증 99%',
+          img: './img/gen-derma-clinic-consultation.jpg',
+          alt: 'AI 생성 이미지 — 써마지 FLX 리프팅 사전 상담 및 피부 탄력 체크'
+        }
+      ];
+
+      const REVIEWS = [
+        {
+          badge: '영수증 인증 · 890,000원 결제',
+          proc: '울쎄라 프라임 300샷 · 강남·역삼',
+          score: '★ 5.0',
+          quote: '"상담 때 추가 권유 없이 이벤트 표기 가격 그대로 결제했고, 시술 직전 정품 팁 QR 스캔까지 확인해 줘서 안심됐습니다." (예시 데이터)'
+        },
+        {
+          badge: '영수증 인증 · 79,000원 결제',
+          proc: '독일산 보톡스 50U · 홍대·신촌',
+          score: '★ 4.9',
+          quote: '"대기 시간이 10분 이내로 짧았고 미개봉 바이알을 눈앞에서 개봉해 주셔서 신뢰가 갔습니다." (예시 데이터)'
+        },
+        {
+          badge: '영수증 인증 · 349,000원 결제',
+          proc: '쥬베룩 볼륨 4cc · 압구정·신사',
+          score: '★ 4.8',
+          quote: '"시술 후 주의사항과 붓기 경과 안내가 꼼꼼했고 부가세 별도 금액 없이 영수증 금액이 정확히 일치했습니다." (예시 데이터)'
+        }
+      ];
+
+      let activeRegion = '전체';
+      let activeCat = '전체';
+
+      function render() {
+        const list = EVENTS.filter(function (ev) {
+          const okR = activeRegion === '전체' || ev.region === activeRegion;
+          const okC = activeCat === '전체' || ev.cat === activeCat;
+          return okR && okC;
+        });
+
+        document.getElementById('filterStatus').textContent =
+          (activeRegion === '전체' ? '전체 지역' : activeRegion) + ' · ' +
+          (activeCat === '전체' ? '전체 시술' : activeCat) + ' ' + list.length + '건 · 예시 데이터';
+
+        const grid = document.getElementById('eventGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:28px;background:var(--canvas);border:1px solid var(--border);border-radius:12px;"><strong>선택한 지역·카테고리에 해당하는 이벤트가 없습니다.</strong><div style="margin-top:12px;"><button type="button" id="resetFilterBtn" class="btn-unni">전체 조건 초기화</button></div></div>';
+          document.getElementById('resetFilterBtn').onclick = function () {
+            activeRegion = '전체'; activeCat = '전체';
+            document.querySelectorAll('[data-region]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.region === '전체')); });
+            document.querySelectorAll('[data-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === '전체')); });
+            render();
+          };
+        } else {
+          grid.innerHTML = list.map(function (ev) {
+            const isAi = ev.img.indexOf('gen-') >= 0;
+            return `
+              <article class="event-card">
+                <a href="./kr-hlth-gangnamunni-detail.html?item=${ev.id}" class="event-media">
+                  <img src="${ev.img}" alt="${ev.alt}" loading="lazy" />
+                  <span class="event-cat-tag">${ev.cat} · ${ev.region}</span>
+                  ${isAi ? '<span class="ai-badge">AI 생성 이미지</span>' : ''}
+                </a>
+                <div class="event-body">
+                  <span class="event-clinic">${ev.clinic}</span>
+                  <a href="./kr-hlth-gangnamunni-detail.html?item=${ev.id}" class="event-title">${ev.title}</a>
+                  <div class="event-price-row tabular">
+                    <strong class="event-price">${ev.price}</strong>
+                    <span class="event-vat">${ev.vat}</span>
+                  </div>
+                  <div class="event-foot">
+                    <span class="tabular" style="font-size:12.5px;color:var(--ink-muted);"><strong>★ ${ev.rating}</strong> (${ev.reviews}) · ${ev.auth}</span>
+                    <a href="./kr-hlth-gangnamunni-detail.html?item=${ev.id}" class="btn-unni" style="min-height:44px;padding:0 12px;font-size:12.5px;">상세 ›</a>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('priceTableBody').innerHTML = (list.length ? list : EVENTS).map(function (ev) {
+          return `
+            <tr>
+              <td><a href="./kr-hlth-gangnamunni-detail.html?item=${ev.id}" style="font-weight:700;">${ev.title}</a></td>
+              <td>${ev.region}</td>
+              <td>${ev.auth}</td>
+              <td style="font-weight:800;color:var(--primary);">${ev.price}</td>
+            </tr>
+          `;
+        }).join('');
+
+        syncModeLinks();
+      }
+
+      document.getElementById('reviewList').innerHTML = REVIEWS.map(function (r) {
+        return `
+          <article class="review-card">
+            <div class="review-top">
+              <span class="receipt-pill">${r.badge}</span>
+              <strong class="tabular" style="font-size:13.5px;color:var(--primary);">${r.score}</strong>
+            </div>
+            <div class="review-meta">${r.proc}</div>
+            <p style="font-size:14px;color:var(--ink-body);">${r.quote}</p>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-region]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeRegion = btn.dataset.region;
+          document.querySelectorAll('[data-region]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('[data-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-jump-cat]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          var target = a.getAttribute('data-jump-cat');
+          var btn = document.querySelector('[data-cat="' + target + '"]');
+          if (btn) btn.click();
+        });
+      });
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      render();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

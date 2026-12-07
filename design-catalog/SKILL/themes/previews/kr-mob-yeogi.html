@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>여기어때 — 국내부터 해외까지 여행·숙소 예약</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --yg-canvas: #ffffff;
+      --yg-cool: #f5f7fa;
+      --yg-soft: #f5f5f5;
+      --yg-footer-bg: #fafafa;
+      --yg-ink: #222222;
+      --yg-body: #333333;
+      --yg-muted: #707070;
+      --yg-hairline: #e6e6e6;
+      --yg-divider: #dcdcdc;
+      --yg-pill-border: #ebebeb;
+      --yg-blue: #1d8bff;
+      --yg-btn-bg: #006ce0;
+      --yg-btn-hover: #0058b8;
+      --yg-btn-ink: #ffffff;
+      --yg-sky-tint: #f2f8ff;
+      --yg-sky-border: #d0e6ff;
+      --yg-sky-ink: #0052ad;
+      --yg-squircle-active: #ebf4ff;
+      --yg-coral: #f94239;
+      --yg-coral-brand: #ff4752;
+      --yg-coral-soft: #ffedea;
+      --yg-coral-ink: #b81d16;
+      --yg-discount-ink: #d92b22;
+      --yg-star-bg: #ffad0a;
+      --yg-star-ink: #222222;
+      --yg-search-bg: #ffffff;
+      --yg-search-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+      --yg-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      --yg-popover-bg: #ffffff;
+      --yg-black-bg: #181a20;
+      --yg-black-ink: #ffffff;
+    }
+
+    html[data-mode="dark"] {
+      --yg-canvas: #0e1117;
+      --yg-cool: #161b24;
+      --yg-soft: #1d2430;
+      --yg-footer-bg: #0b0e14;
+      --yg-ink: #f8fafc;
+      --yg-body: #d1d5db;
+      --yg-muted: #94a3b8;
+      --yg-hairline: #2a3342;
+      --yg-divider: #2e3848;
+      --yg-pill-border: #334155;
+      --yg-blue: #4ba3ff;
+      --yg-btn-bg: #4ba3ff;
+      --yg-btn-hover: #7cc0ff;
+      --yg-btn-ink: #0f172a;
+      --yg-sky-tint: #132238;
+      --yg-sky-border: #244675;
+      --yg-sky-ink: #93c5fd;
+      --yg-squircle-active: #1a2d4a;
+      --yg-coral: #ff7a73;
+      --yg-coral-brand: #ff5c66;
+      --yg-coral-soft: #3b1719;
+      --yg-coral-ink: #fda4af;
+      --yg-discount-ink: #ff857e;
+      --yg-star-bg: #ffad0a;
+      --yg-star-ink: #111827;
+      --yg-search-bg: #161b24;
+      --yg-search-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --yg-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+      --yg-popover-bg: #1b2230;
+      --yg-black-bg: #1f2430;
+      --yg-black-ink: #f8fafc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--yg-canvas); color: var(--yg-ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      font-size: 14px; line-height: 1.45; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    /* Top 64px Pure White Header */
+    .yg-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--yg-canvas);
+      border-bottom: 1px solid var(--yg-hairline);
+    }
+    .yg-header-inner {
+      max-width: 1200px;
+      height: 64px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+    }
+    .yg-brand-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 4px 2px;
+      flex-shrink: 0;
+    }
+    .yg-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .yg-header-text-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--yg-body);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: color 140ms ease;
+    }
+    .yg-header-text-link:hover { color: var(--yg-ink); }
+    .yg-auth-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--yg-pill-border);
+      background: var(--yg-canvas);
+      color: var(--yg-ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .yg-auth-btn:hover { background: var(--yg-soft); }
+    .yg-menu-btn {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--yg-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .yg-menu-btn:hover { background: var(--yg-soft); }
+
+    /* Authentic Hamburger Drawer */
+    .yg-drawer {
+      position: absolute;
+      top: 60px;
+      right: 24px;
+      width: 280px;
+      background: var(--yg-popover-bg);
+      border: 1px solid var(--yg-hairline);
+      border-radius: 16px;
+      box-shadow: var(--yg-search-shadow);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 60;
+    }
+    .yg-drawer.is-open { display: flex; }
+    .yg-drawer-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--yg-muted);
+      padding: 6px 10px 4px;
+    }
+    .yg-drawer a {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--yg-ink);
+    }
+    .yg-drawer a:hover { background: var(--yg-cool); }
+    .yg-drawer-sep { height: 1px; background: var(--yg-hairline); margin: 6px 4px; }
+    .yg-drawer-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--yg-black-bg);
+      color: var(--yg-black-ink);
+    }
+
+    /* Full-Bleed Scenic Hero Banner */
+    .yg-hero {
+      position: relative;
+      width: 100%;
+      background-color: #162231;
+      background-image: linear-gradient(180deg, rgba(10, 16, 26, 0.44) 0%, rgba(10, 16, 26, 0.54) 100%), url('./img/stay-cliff-pool.jpg');
+      background-size: cover;
+      background-position: center 42%;
+    }
+    .yg-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 44px 24px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .yg-hero-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 5-Category 58x58 Squircle 3D SVG Icon Bar */
+    .yg-cat-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 2px;
+      max-width: 100%;
+    }
+    .yg-cat-bar::-webkit-scrollbar { display: none; }
+    .yg-cat-item {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+    .yg-squircle {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms ease, box-shadow 150ms ease;
+    }
+    .yg-cat-item:hover .yg-squircle { transform: translateY(-2px); }
+    .yg-cat-item[aria-pressed="true"] .yg-squircle {
+      background: #ebf4ff;
+      box-shadow: inset 0 0 0 2.5px #1d8bff, 0 0 0 2.5px #ffffff, 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .yg-cat-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+      white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .yg-cat-item[aria-pressed="true"] .yg-cat-label {
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .yg-n-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: #f94239;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 72px Elevated Floating Search Box */
+    .yg-search-wrap {
+      position: relative;
+    }
+    .yg-search-box {
+      background: var(--yg-search-bg);
+      border-radius: 16px;
+      box-shadow: var(--yg-search-shadow);
+      min-height: 72px;
+      padding: 12px 14px 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    html[data-mode="dark"] .yg-search-box {
+      border: 1px solid var(--yg-hairline);
+    }
+    .yg-sf-query {
+      flex: 1.45;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 6px;
+      min-height: 48px;
+    }
+    .yg-sf-query input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--yg-ink);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .yg-sf-query input::placeholder {
+      color: var(--yg-muted);
+      font-weight: 500;
+    }
+    .yg-sf-div {
+      width: 1px;
+      height: 28px;
+      background: var(--yg-divider);
+      flex-shrink: 0;
+    }
+    .yg-sf-btn {
+      border: 0;
+      background: transparent;
+      color: var(--yg-ink);
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: left;
+      transition: background 120ms ease;
+    }
+    .yg-sf-btn:hover { background: var(--yg-soft); }
+    .yg-sf-date { flex: 1.05; min-width: 0; }
+    .yg-sf-guest { flex: 0.75; min-width: 0; }
+    .yg-sf-icon { color: var(--yg-muted); flex-shrink: 0; }
+    .yg-search-submit {
+      min-width: 124px;
+      height: 48px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--yg-btn-bg);
+      color: var(--yg-btn-ink);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 0 22px;
+      flex-shrink: 0;
+      transition: background 140ms ease;
+    }
+    .yg-search-submit:hover { background: var(--yg-btn-hover); }
+
+    /* Search Popovers */
+    .yg-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      background: var(--yg-popover-bg);
+      border: 1px solid var(--yg-hairline);
+      border-radius: 16px;
+      box-shadow: var(--yg-search-shadow);
+      padding: 18px 20px;
+      z-index: 50;
+      display: none;
+      color: var(--yg-ink);
+    }
+    .yg-popover.is-open { display: block; }
+    .yg-pop-query { left: 0; width: min(440px, 100%); }
+    .yg-pop-date { left: 42%; width: min(320px, 100%); }
+    .yg-pop-guest { right: 138px; width: min(290px, 100%); }
+    .yg-pop-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--yg-muted);
+      margin: 0 0 10px;
+    }
+    .yg-pop-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .yg-pop-chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--yg-hairline);
+      background: var(--yg-cool);
+      color: var(--yg-ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .yg-pop-chip:hover { border-color: var(--yg-blue); color: var(--yg-sky-ink); }
+    .yg-rank-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+    }
+    .yg-rank-btn {
+      border: 0;
+      background: transparent;
+      color: var(--yg-ink);
+      min-height: 36px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .yg-rank-btn:hover { background: var(--yg-cool); }
+    .yg-rank-num {
+      width: 16px;
+      color: var(--yg-btn-bg);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .yg-date-opt {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--yg-hairline);
+      background: var(--yg-canvas);
+      color: var(--yg-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .yg-date-opt:last-child { margin-bottom: 0; }
+    .yg-date-opt[aria-pressed="true"] {
+      background: var(--yg-sky-tint);
+      border-color: var(--yg-blue);
+      color: var(--yg-sky-ink);
+    }
+    .yg-guest-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .yg-stepper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .yg-step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--yg-hairline);
+      background: var(--yg-canvas);
+      color: var(--yg-ink);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main 1200px Single-Column Body Feed */
+    .yg-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 52px;
+    }
+    .yg-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .yg-sec-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--yg-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .yg-sec-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--yg-muted);
+      font-weight: 400;
+    }
+    .yg-sec-more {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--yg-sky-ink);
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .yg-carousel-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .yg-arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--yg-hairline);
+      background: var(--yg-canvas);
+      color: var(--yg-ink);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .yg-arrow-btn:hover { background: var(--yg-soft); }
+
+    /* 1. Events Promo Banners */
+    .yg-event-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .yg-event-card {
+      border-radius: 12px;
+      padding: 22px 22px;
+      min-height: 132px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 160ms ease;
+    }
+    .yg-event-card:hover { transform: translateY(-2px); }
+    .yg-ev-blue { background: linear-gradient(135deg, #006ce0 0%, #004ea8 100%); }
+    .yg-ev-teal { background: linear-gradient(135deg, #0c6478 0%, #074352 100%); }
+    .yg-ev-coral { background: linear-gradient(135deg, #c62828 0%, #9b1818 100%); }
+    .yg-ev-navy { background: linear-gradient(135deg, #243044 0%, #141923 100%); }
+    .yg-ev-kicker {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .yg-ev-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .yg-ev-sub {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* 2. 국내 인기 여행지 (6-column 1:1 square cards) */
+    .yg-city-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .yg-city-card {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .yg-city-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--yg-soft);
+      position: relative;
+    }
+    .yg-city-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 240ms ease;
+    }
+    .yg-city-card:hover .yg-city-thumb img { transform: scale(1.04); }
+    .yg-city-card[aria-pressed="true"] .yg-city-thumb {
+      box-shadow: 0 0 0 2.5px var(--yg-blue);
+    }
+    .yg-city-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--yg-ink);
+    }
+    .yg-city-card[aria-pressed="true"] .yg-city-name {
+      color: var(--yg-sky-ink);
+      font-weight: 700;
+    }
+
+    /* 3, 4, 5. Borderless Image-First 4-Column Seller Grids */
+    .yg-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 18px;
+      padding-bottom: 2px;
+    }
+    .yg-pill-row::-webkit-scrollbar { display: none; }
+    .yg-pill {
+      min-height: 38px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--yg-hairline);
+      background: var(--yg-canvas);
+      color: var(--yg-body);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 130ms ease;
+    }
+    .yg-pill[aria-pressed="true"] {
+      background: var(--yg-btn-bg);
+      border-color: var(--yg-btn-bg);
+      color: var(--yg-btn-ink);
+    }
+    .yg-seller-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px 16px;
+    }
+    .yg-seller-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .yg-seller-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--yg-soft);
+      position: relative;
+    }
+    .yg-seller-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 240ms ease;
+    }
+    .yg-seller-card:hover .yg-seller-media img { transform: scale(1.03); }
+    .yg-seller-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .yg-seller-meta {
+      font-size: 12px;
+      color: var(--yg-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .yg-seller-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--yg-ink);
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+    }
+    .yg-seller-loc {
+      font-size: 12.5px;
+      color: var(--yg-muted);
+    }
+    .yg-rating-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .yg-star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--yg-star-bg);
+      color: var(--yg-star-ink);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .yg-review-cnt {
+      font-size: 12px;
+      color: var(--yg-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .yg-urgent-line {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--yg-discount-ink);
+      margin-top: 2px;
+    }
+    .yg-coupon-tag {
+      display: inline-flex;
+      width: fit-content;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--yg-coral-soft);
+      color: var(--yg-coral-ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .yg-price-line {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .yg-strike {
+      font-size: 12px;
+      color: var(--yg-muted);
+      text-decoration: line-through;
+    }
+    .yg-price-main {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .yg-disc-pct {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--yg-discount-ink);
+    }
+    .yg-final-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--yg-ink);
+    }
+    .yg-price-unit {
+      font-size: 12px;
+      color: var(--yg-muted);
+      font-weight: 400;
+    }
+
+    /* 6. 블랙 PICK (Official Black Cursive SVG + 3:4 Vertical Cards) */
+    .yg-black-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .yg-black-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--yg-ink);
+    }
+    .yg-pick-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: var(--yg-black-bg);
+      color: var(--yg-black-ink);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .yg-black-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .yg-black-card {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #14171f;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .yg-black-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 280ms ease;
+    }
+    .yg-black-card:hover img { transform: scale(1.04); }
+    .yg-black-scrim {
+      position: relative;
+      z-index: 2;
+      padding: 56px 18px 18px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.82) 100%);
+      color: #ffffff;
+    }
+    .yg-black-region {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 4px;
+    }
+    .yg-black-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    /* 7. 여행 매거진 (3-column editorial cards) */
+    .yg-mag-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .yg-mag-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .yg-mag-media {
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--yg-soft);
+    }
+    .yg-mag-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 240ms ease;
+    }
+    .yg-mag-card:hover .yg-mag-media img { transform: scale(1.03); }
+    .yg-mag-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--yg-ink);
+      line-height: 1.4;
+    }
+    .yg-mag-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--yg-muted);
+      line-height: 1.5;
+    }
+
+    /* 8. 자주 묻는 질문 Accordion */
+    .yg-faq-list {
+      border-top: 1px solid var(--yg-hairline);
+    }
+    .yg-faq-item {
+      border-bottom: 1px solid var(--yg-hairline);
+    }
+    .yg-faq-q {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 4px;
+      border: 0;
+      background: transparent;
+      color: var(--yg-ink);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+    .yg-faq-a {
+      display: none;
+      padding: 0 8px 18px;
+      font-size: 13.5px;
+      color: var(--yg-muted);
+      line-height: 1.6;
+    }
+    .yg-faq-item.is-open .yg-faq-a { display: block; }
+    .yg-faq-chev { transition: transform 160ms ease; flex-shrink: 0; }
+    .yg-faq-item.is-open .yg-faq-chev { transform: rotate(180deg); }
+
+    /* 9. 국내 여행지 Province Tabs & Popular Keywords */
+    .yg-region-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--yg-hairline);
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .yg-region-tabs::-webkit-scrollbar { display: none; }
+    .yg-region-tab {
+      border: 0;
+      background: transparent;
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--yg-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .yg-region-tab[aria-pressed="true"] {
+      color: var(--yg-ink);
+      font-weight: 700;
+      border-bottom-color: var(--yg-ink);
+    }
+    .yg-region-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 13.5px;
+      color: var(--yg-body);
+    }
+    .yg-region-links a:hover { color: var(--yg-sky-ink); text-decoration: underline; }
+    .yg-keyword-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-size: 13.5px;
+      color: var(--yg-muted);
+    }
+    .yg-keyword-wrap a:hover { color: var(--yg-ink); text-decoration: underline; }
+
+    /* 10. Official #FAFAFA Footer */
+    .yg-footer {
+      background: var(--yg-footer-bg);
+      border-top: 1px solid var(--yg-hairline);
+      padding: 40px 24px 56px;
+    }
+    .yg-footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .yg-footer-top {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.1fr) repeat(4, minmax(110px, 0.7fr));
+      gap: 24px;
+    }
+    .yg-cs-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .yg-cs-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--yg-ink);
+      margin-top: 6px;
+    }
+    .yg-cs-tel {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--yg-ink);
+      letter-spacing: -0.02em;
+    }
+    .yg-cs-hours {
+      font-size: 12.5px;
+      color: var(--yg-muted);
+      line-height: 1.5;
+    }
+    .yg-fcol h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--yg-ink);
+    }
+    .yg-fcol ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--yg-muted);
+    }
+    .yg-fcol a:hover { color: var(--yg-ink); }
+    .yg-legal {
+      padding-top: 20px;
+      border-top: 1px solid var(--yg-hairline);
+      font-size: 12px;
+      color: var(--yg-muted);
+      line-height: 1.7;
+    }
+
+    /* Toast */
+    .yg-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #181a20;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 180ms ease;
+      z-index: 80;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .yg-toast.is-open { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1024px) {
+      .yg-city-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .yg-seller-grid, .yg-black-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .yg-footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 912px) {
+      .yg-search-box {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+        gap: 6px;
+      }
+      .yg-sf-div {
+        width: 100%;
+        height: 1px;
+      }
+      .yg-search-submit { width: 100%; }
+      .yg-pop-query, .yg-pop-date, .yg-pop-guest {
+        left: 0;
+        right: 0;
+        width: 100%;
+      }
+      .yg-event-grid, .yg-mag-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .yg-header-inner, .yg-hero-inner, .yg-main, .yg-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .yg-header-text-link { display: none; }
+      .yg-header-actions { gap: 10px; }
+      .yg-hero-inner { padding-top: 32px; padding-bottom: 36px; gap: 20px; }
+      .yg-hero-title { font-size: 24px; }
+      .yg-cat-bar { gap: 16px; }
+      .yg-seller-grid, .yg-black-grid { gap: 14px 12px; }
+      .yg-footer-top { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <!-- 1. Official 64px White Header -->
+  <header class="yg-header">
+    <div class="yg-header-inner">
+      <a href="./kr-mob-yeogi.html" class="yg-brand-link" aria-label="여기어때 홈">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 18" width="106" height="18" aria-label="여기어때" style="color:#FF4752;display:block"><path d="M94.8 18V6.7c0-.4-.3-.8-.8-.8-.4 0-.8.3-.8.8V18h-5.1V5.9C88.1 2.6 90.8 0 94 0s5.9 2.6 5.9 5.9V18h-5.1zm-9.5-5.1h1.8V18H76.9c-2.3 0-4.1-1.8-4.1-4.1V4.1c0-2.3 1.8-4.1 4.1-4.1h10.2v5.1h-1.8v7.8zm-4.5 0V5.1H79c-.6 0-1 .5-1 1v5.7c0 .6.5 1 1 1l1.8.1zM19.4 3.3v-.7c0-1.4 1.1-2.6 2.5-2.6s2.5 1.2 2.5 2.6V18h-5.1v-3.3h-3.5c-1.6 2-4.1 3.3-6.9 3.3C4 18 0 14 0 9s4-9 8.9-9c2.8 0 5.3 1.3 6.9 3.3h3.6zM17.8 8c0 .3.1.7.1 1s0 .7-.1 1h1.6V8h-1.6zm-8.9 5.1c2.3 0 4.1-1.8 4.1-4.1s-1.8-4.1-4.1-4.1S4.8 6.7 4.8 9s1.9 4.1 4.1 4.1zM38.3 1.2c.7.7 1.2 1.8 1.2 2.9V18h-5.1V6.2c0-.6-.5-1-1-1h-5.6c-1.4 0-2.5-1.2-2.5-2.6S26.4 0 27.8 0h7.6c1.1 0 2.2.5 2.9 1.2zM43.1 0c1.4 0 2.5 1.2 2.5 2.6V18h-5.1V2.6c0-1.4 1.1-2.6 2.6-2.6zm23.1 6.4V2.6c0-1.4 1.1-2.6 2.5-2.6s2.5 1.2 2.5 2.6V18h-5.1v-6.4h-1.9c-1.1 3.7-4.5 6.4-8.5 6.4-4.9 0-8.9-4-8.9-9s4-9 8.9-9c4 0 7.4 2.7 8.5 6.4h2zm-10.4 6.7c2.3 0 4.1-1.8 4.1-4.1S58 4.9 55.8 4.9 51.7 6.7 51.7 9s1.8 4.1 4.1 4.1zm47.6 4.9c-1.4 0-2.5-1.2-2.5-2.6s1.1-2.6 2.5-2.6 2.5 1.2 2.5 2.6-1.1 2.6-2.5 2.6z" fill="currentColor"/></svg>
+      </a>
+      <nav class="yg-header-actions" aria-label="상단 유틸리티">
+        <a href="#sec-events" class="yg-header-text-link">이벤트</a>
+        <a href="#sec-faq" class="yg-header-text-link">고객센터</a>
+        <button type="button" class="yg-auth-btn" id="loginBtn">로그인/회원가입</button>
+        <button type="button" class="yg-menu-btn" id="drawerToggleBtn" aria-expanded="false" aria-controls="ygNavDrawer" aria-label="전체 메뉴 열기">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Hamburger Dropdown Drawer -->
+      <div class="yg-drawer" id="ygNavDrawer" role="menu" aria-label="서비스 전체 메뉴">
+        <div class="yg-drawer-title">카테고리 바로가기</div>
+        <a href="./kr-mob-yeogi-category.html" role="menuitem">국내숙소</a>
+        <a href="./kr-mob-yeogi-category.html?type=overseas" role="menuitem">해외숙소</a>
+        <a href="./kr-mob-yeogi-category.html?type=flight" role="menuitem">항공</a>
+        <a href="./kr-mob-yeogi-category.html?type=tour" role="menuitem">해외투어</a>
+        <a href="./kr-mob-yeogi-category.html?type=package" role="menuitem">패키지여행</a>
+        <a href="./kr-mob-yeogi-category.html?type=space" role="menuitem">공간대여</a>
+        <a href="./kr-mob-yeogi-category.html?type=leisure" role="menuitem">레저·티켓</a>
+        <a href="./kr-mob-yeogi-category.html?type=rentcar" role="menuitem">렌터카</a>
+        <div class="yg-drawer-sep"></div>
+        <a href="./kr-mob-yeogi-company.html" role="menuitem">
+          <span>여기어때 블랙</span>
+          <span class="yg-drawer-badge">BLACK</span>
+        </a>
+        <a href="./kr-mob-yeogi-detail.html" role="menuitem">힐튼 경주 객실 보기</a>
+        <div class="yg-drawer-sep"></div>
+        <a href="#sec-events" role="menuitem" class="yg-drawer-close-link">이벤트</a>
+        <a href="#sec-faq" role="menuitem" class="yg-drawer-close-link">고객센터 · FAQ</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Full-Bleed Scenic Hero Banner + 5 Squircle Icons + 72px Floating Search Bar -->
+  <section class="yg-hero" aria-label="통합 여행 검색">
+    <div class="yg-hero-inner">
+      <h1 class="yg-hero-title">국내부터 해외까지<br>여행·숙소 예약은 여기어때</h1>
+
+      <!-- 5-Category 58x58 Squircle 3D SVG Icon Bar -->
+      <div class="yg-cat-bar" role="group" aria-label="여행 카테고리 선택">
+        <button type="button" class="yg-cat-item" data-vcat="국내 숙소" data-placeholder="여행지나 숙소를 검색해보세요." aria-pressed="true">
+          <span class="yg-squircle">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="6" y="10" width="24" height="20" rx="3" fill="#4A90E2"/>
+              <rect x="9" y="6" width="18" height="6" rx="2" fill="#2165C0"/>
+              <rect x="10" y="14" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="16" y="14" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="22" y="14" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="10" y="20" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="22" y="20" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="15" y="22" width="6" height="8" rx="1.5" fill="#FF6B74"/>
+              <path d="M4 30h28" stroke="#1E4B8A" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="yg-cat-label">국내 숙소</span>
+        </button>
+
+        <button type="button" class="yg-cat-item" data-vcat="해외 숙소" data-placeholder="오사카, 도쿄, 방콕 등 해외 도시나 숙소 검색" aria-pressed="false">
+          <span class="yg-squircle">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="19" r="11" fill="#4ECDC4"/>
+              <path d="M12 14c2.5-1.5 6-1 8 1s4 2 7 0c1 2.2 1 5.8-.5 8.5-2.5 1-5-1.5-7.5-1.5s-4 3-7 2c-2-2.5-2-7 0-10z" fill="#2E9D76"/>
+              <path d="M18 7c3.3 0 6 2.6 6 5.8 0 4.2-6 9.2-6 9.2s-6-5-6-9.2C12 9.6 14.7 7 18 7z" fill="#FF5A64"/>
+              <circle cx="18" cy="12.5" r="2.2" fill="#FFFFFF"/>
+            </svg>
+          </span>
+          <span class="yg-cat-label">해외 숙소</span>
+        </button>
+
+        <button type="button" class="yg-cat-item" data-vcat="항공" data-placeholder="출발지 또는 도착 공항·도시를 입력하세요." aria-pressed="false">
+          <span class="yg-squircle">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="12" fill="#E8F3FF"/>
+              <path d="M27.5 10.5c1 1 .7 2.8-.6 4.1l-4.2 4.2 1.8 8.3-2.1 2.1-3.6-6.6-4.1 4.1.6 3.1-1.6 1.6-2.4-3.7-3.7-2.4 1.6-1.6 3.1.6 4.1-4.1-6.6-3.6 2.1-2.1 8.3 1.8 4.2-4.2c1.3-1.3 3.1-1.6 4.1-.6z" fill="#1D8BFF"/>
+            </svg>
+          </span>
+          <span class="yg-cat-label">항공</span>
+        </button>
+
+        <button type="button" class="yg-cat-item" data-vcat="해외 투어" data-placeholder="유니버설 스튜디오, 패스, 입장권 검색" aria-pressed="false">
+          <span class="yg-squircle">
+            <span class="yg-n-badge" aria-label="신규">N</span>
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="6" y="11" width="24" height="14" rx="3" fill="#FFAD0A"/>
+              <circle cx="6" cy="18" r="2.5" fill="#FFFFFF"/>
+              <circle cx="30" cy="18" r="2.5" fill="#FFFFFF"/>
+              <rect x="11" y="14" width="9" height="8" rx="1.5" fill="#FFF7DF"/>
+              <path d="M23 14v8" stroke="#E08B00" stroke-width="1.6" stroke-dasharray="2 2"/>
+              <circle cx="15.5" cy="18" r="2.3" fill="#FF5A64"/>
+            </svg>
+          </span>
+          <span class="yg-cat-label">해외 투어</span>
+        </button>
+
+        <button type="button" class="yg-cat-item" data-vcat="패키지 여행" data-placeholder="다낭, 삿포로, 서유럽 패키지 여행 검색" aria-pressed="false">
+          <span class="yg-squircle">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="13" y="6" width="10" height="4" rx="1.5" stroke="#5A6B82" stroke-width="2"/>
+              <rect x="9" y="10" width="18" height="18" rx="3.5" fill="#FF6B4A"/>
+              <rect x="13" y="13" width="2.5" height="12" rx="1" fill="#FFD166"/>
+              <rect x="20.5" y="13" width="2.5" height="12" rx="1" fill="#FFD166"/>
+              <circle cx="12" cy="29.5" r="1.5" fill="#334155"/>
+              <circle cx="24" cy="29.5" r="1.5" fill="#334155"/>
+            </svg>
+          </span>
+          <span class="yg-cat-label">패키지 여행</span>
+        </button>
+      </div>
+
+      <!-- 72px Elevated Floating Search Bar -->
+      <div class="yg-search-wrap" id="searchContainer">
+        <div class="yg-search-box" role="search" aria-label="숙소 및 여행지 검색">
+          <div class="yg-sf-query">
+            <svg class="yg-sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <input type="text" id="heroSearchInput" placeholder="여행지나 숙소를 검색해보세요." autocomplete="off" aria-label="여행지나 숙소 입력" />
+          </div>
+
+          <span class="yg-sf-div" aria-hidden="true"></span>
+
+          <button type="button" class="yg-sf-btn yg-sf-date" id="dateFieldBtn" aria-expanded="false" aria-controls="datePopover">
+            <svg class="yg-sf-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span id="dateFieldLabel" class="tabular">12.05 금 - 12.06 토 (1박)</span>
+          </button>
+
+          <span class="yg-sf-div" aria-hidden="true"></span>
+
+          <button type="button" class="yg-sf-btn yg-sf-guest" id="guestFieldBtn" aria-expanded="false" aria-controls="guestPopover">
+            <svg class="yg-sf-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span id="guestFieldLabel" class="tabular">인원 2</span>
+          </button>
+
+          <button type="button" class="yg-search-submit" id="heroSearchBtn">검색</button>
+        </div>
+
+        <!-- Query Popover: Recent + Live Popular -->
+        <div class="yg-popover yg-pop-query" id="queryPopover" role="dialog" aria-label="추천 검색어">
+          <p class="yg-pop-title">최근 검색</p>
+          <div class="yg-pop-chips">
+            <button type="button" class="yg-pop-chip" data-pick-q="제주도">제주도</button>
+            <button type="button" class="yg-pop-chip" data-pick-q="강릉">강릉</button>
+          </div>
+          <p class="yg-pop-title">실시간 인기 검색어</p>
+          <div class="yg-rank-grid">
+            <button type="button" class="yg-rank-btn" data-pick-q="강릉"><span class="yg-rank-num">1</span>강릉</button>
+            <button type="button" class="yg-rank-btn" data-pick-q="부산"><span class="yg-rank-num">2</span>부산</button>
+            <button type="button" class="yg-rank-btn" data-pick-q="경주"><span class="yg-rank-num">3</span>경주</button>
+            <button type="button" class="yg-rank-btn" data-pick-q="속초"><span class="yg-rank-num">4</span>속초</button>
+            <button type="button" class="yg-rank-btn" data-pick-q="서울"><span class="yg-rank-num">5</span>서울</button>
+            <button type="button" class="yg-rank-btn" data-pick-q="여수"><span class="yg-rank-num">6</span>여수</button>
+          </div>
+        </div>
+
+        <!-- Date Popover -->
+        <div class="yg-popover yg-pop-date" id="datePopover" role="dialog" aria-label="일정 선택">
+          <p class="yg-pop-title">체크인 · 체크아웃 일정</p>
+          <button type="button" class="yg-date-opt" data-date-text="12.05 금 - 12.06 토 (1박)" aria-pressed="true"><span>12.05 금 - 12.06 토</span><strong>1박</strong></button>
+          <button type="button" class="yg-date-opt" data-date-text="12.05 금 - 12.07 일 (2박)" aria-pressed="false"><span>12.05 금 - 12.07 일</span><strong>2박</strong></button>
+          <button type="button" class="yg-date-opt" data-date-text="12.05 금 - 12.08 월 (3박)" aria-pressed="false"><span>12.05 금 - 12.08 월</span><strong>3박</strong></button>
+        </div>
+
+        <!-- Guest Popover -->
+        <div class="yg-popover yg-pop-guest" id="guestPopover" role="dialog" aria-label="인원 선택">
+          <p class="yg-pop-title">투숙 인원 선택</p>
+          <div class="yg-guest-row">
+            <div><strong style="font-size:14px;">성인</strong><div style="font-size:12px;color:var(--yg-muted);">만 13세 이상</div></div>
+            <div class="yg-stepper">
+              <button type="button" class="yg-step-btn" id="adultMinus" aria-label="성인 감소">-</button>
+              <strong id="adultCount" class="tabular">2</strong>
+              <button type="button" class="yg-step-btn" id="adultPlus" aria-label="성인 증가">+</button>
+            </div>
+          </div>
+          <div class="yg-guest-row">
+            <div><strong style="font-size:14px;">아동</strong><div style="font-size:12px;color:var(--yg-muted);">만 12세 이하</div></div>
+            <div class="yg-stepper">
+              <button type="button" class="yg-step-btn" id="childMinus" aria-label="아동 감소">-</button>
+              <strong id="childCount" class="tabular">0</strong>
+              <button type="button" class="yg-step-btn" id="childPlus" aria-label="아동 증가">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Single-Column 1200px Body Feed -->
+  <main class="yg-main">
+
+    <!-- Module 1: 이벤트 -->
+    <section id="sec-events" aria-labelledby="head-events">
+      <div class="yg-sec-head">
+        <h2 class="yg-sec-title" id="head-events">이벤트</h2>
+        <div class="yg-carousel-nav">
+          <button type="button" class="yg-arrow-btn" id="evPrevBtn" aria-label="이전 이벤트">‹</button>
+          <button type="button" class="yg-arrow-btn" id="evNextBtn" aria-label="다음 이벤트">›</button>
+          <a href="./kr-mob-yeogi-category.html" class="yg-sec-more" style="margin-left:6px;">더보기 ›</a>
+        </div>
+      </div>
+      <div class="yg-event-grid" id="eventGrid"></div>
+    </section>
+
+    <!-- Module 2: 국내 인기 여행지 (6-col 1:1 city cards) -->
+    <section aria-labelledby="head-cities">
+      <div class="yg-sec-head">
+        <h2 class="yg-sec-title" id="head-cities">국내 인기 여행지</h2>
+        <a href="./kr-mob-yeogi-category.html" class="yg-sec-more">전체 여행지 보기 ›</a>
+      </div>
+      <div class="yg-city-grid" id="cityGrid">
+        <button type="button" class="yg-city-card" data-city="제주" aria-pressed="false">
+          <span class="yg-city-thumb"><img src="./img/jeju-seongsan.jpg" alt="제주도 성산 일출봉 풍경" /></span>
+          <span class="yg-city-name">제주도</span>
+        </button>
+        <button type="button" class="yg-city-card" data-city="서울" aria-pressed="false">
+          <span class="yg-city-thumb"><img src="./img/ths-exterior-hero.jpg" alt="서울 도심 스카이라인" /></span>
+          <span class="yg-city-name">서울</span>
+        </button>
+        <button type="button" class="yg-city-card" data-city="부산" aria-pressed="false">
+          <span class="yg-city-thumb"><img src="./img/jeju-beach.jpg" alt="부산 해변 바다 전경" /></span>
+          <span class="yg-city-name">부산</span>
+        </button>
+        <button type="button" class="yg-city-card" data-city="강릉" aria-pressed="false">
+          <span class="yg-city-thumb"><img src="./img/jeju-forest.jpg" alt="강릉 숲길 힐링 풍경" /></span>
+          <span class="yg-city-name">강릉</span>
+        </button>
+        <button type="button" class="yg-city-card" data-city="인천" aria-pressed="false">
+          <span class="yg-city-thumb"><img src="./img/jeju-stay.jpg" alt="인천 영종도 해안 리조트" /></span>
+          <span class="yg-city-name">인천</span>
+        </button>
+        <button type="button" class="yg-city-card" data-city="경주" aria-pressed="false">
+          <span class="yg-city-thumb"><img src="./img/ed-tea-pavilion.jpg" alt="경주 보문 한옥 다실 정원" /></span>
+          <span class="yg-city-name">경주</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Module 3: 인기 추천 숙소 -->
+    <section id="sec-popular" aria-labelledby="head-popular">
+      <div class="yg-sec-head">
+        <div>
+          <h2 class="yg-sec-title" id="head-popular">인기 추천 숙소</h2>
+          <p class="yg-sec-sub" id="popularFilterStatus">전체 인기 숙소 · 쿠폰 및 회원가 기준</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="yg-pill" id="resetCityFilterBtn" style="display:none;min-height:34px;padding:0 12px;font-size:12.5px;">필터 초기화</button>
+          <a href="./kr-mob-yeogi-category.html" class="yg-sec-more">전체보기 ›</a>
+        </div>
+      </div>
+
+      <div class="yg-pill-row" role="group" aria-label="숙소 유형 필터">
+        <button type="button" class="yg-pill" data-pkind="전체" aria-pressed="true">전체</button>
+        <button type="button" class="yg-pill" data-pkind="모텔" aria-pressed="false">모텔</button>
+        <button type="button" class="yg-pill" data-pkind="호텔·리조트" aria-pressed="false">호텔·리조트</button>
+        <button type="button" class="yg-pill" data-pkind="펜션·풀빌라" aria-pressed="false">펜션·풀빌라</button>
+        <button type="button" class="yg-pill" data-pkind="홈&빌라" aria-pressed="false">홈&amp;빌라</button>
+        <button type="button" class="yg-pill" data-pkind="캠핑·글램핑" aria-pressed="false">캠핑·글램핑</button>
+        <button type="button" class="yg-pill" data-pkind="게하·한옥" aria-pressed="false">게하·한옥</button>
+      </div>
+
+      <div class="yg-seller-grid" id="popularGrid"></div>
+    </section>
+
+    <!-- Module 4: 오늘 체크인 호텔 특가 -->
+    <section aria-labelledby="head-today">
+      <div class="yg-sec-head">
+        <div>
+          <h2 class="yg-sec-title" id="head-today">오늘 체크인 호텔 특가</h2>
+          <p class="yg-sec-sub">당일 잔여 객실 단독 할인 · 즉시 확정</p>
+        </div>
+        <a href="./kr-mob-yeogi-category.html?type=today" class="yg-sec-more">특가 더보기 ›</a>
+      </div>
+      <div class="yg-seller-grid">
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/jeju-beach.jpg" alt="호텔 센트럴베이 광안리 전경" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">3성급 · 호텔</span>
+            <h3 class="yg-seller-title">호텔 센트럴베이 광안리</h3>
+            <span class="yg-seller-loc">부산 수영구 · 광안리 해변 앞</span>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.2</span>
+              <span class="yg-review-cnt">4,318명 평가</span>
+            </div>
+            <span class="yg-urgent-line">이 가격으로 남은 객실 2개</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">280,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">38%</span>
+                <span class="yg-final-price tabular">173,600원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/fin-private-lounge.jpg" alt="L7 홍대 바이 롯데 시티뷰 객실" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">4성급 · 호텔</span>
+            <h3 class="yg-seller-title">L7 홍대 바이 롯데</h3>
+            <span class="yg-seller-loc">서울 마포구 · 홍대입구역 1분</span>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.4</span>
+              <span class="yg-review-cnt">7,240명 평가</span>
+            </div>
+            <span class="yg-urgent-line">오늘 체크인 마감 임박</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">240,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">32%</span>
+                <span class="yg-final-price tabular">163,200원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/ths-waterfall-garden.jpg" alt="세인트존스 호텔 인피니티풀" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">4성급 · 호텔</span>
+            <h3 class="yg-seller-title">세인트존스 호텔</h3>
+            <span class="yg-seller-loc">강릉시 · 강문해변 도보 2분</span>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.1</span>
+              <span class="yg-review-cnt">12,510명 평가</span>
+            </div>
+            <span class="yg-urgent-line">이 가격으로 남은 객실 3개</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">220,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">45%</span>
+                <span class="yg-final-price tabular">121,000원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/jeju-stay.jpg" alt="메종 글래드 제주 객실 테라스" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">5성급 · 호텔</span>
+            <h3 class="yg-seller-title">메종 글래드 제주</h3>
+            <span class="yg-seller-loc">제주시 · 제주공항 차량 10분</span>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.5</span>
+              <span class="yg-review-cnt">9,820명 평가</span>
+            </div>
+            <span class="yg-urgent-line">이 가격으로 남은 객실 1개</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">310,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">41%</span>
+                <span class="yg-final-price tabular">182,900원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Module 5: 이번 주 HOT 인기 펜션 -->
+    <section aria-labelledby="head-pension">
+      <div class="yg-sec-head">
+        <div>
+          <h2 class="yg-sec-title" id="head-pension">이번 주 HOT 인기 펜션</h2>
+          <p class="yg-sec-sub">오션뷰 스파·키즈 풀빌라 선착순 추가 쿠폰 적용</p>
+        </div>
+        <a href="./kr-mob-yeogi-category.html?type=pension" class="yg-sec-more">펜션 전체보기 ›</a>
+      </div>
+      <div class="yg-seller-grid">
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/jeju-seongsan.jpg" alt="여수 썬힐스파펜션 바다 전경" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">스파펜션 · 여수시</span>
+            <h3 class="yg-seller-title">여수 썬힐스파펜션</h3>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.6</span>
+              <span class="yg-review-cnt">1,420명 평가</span>
+            </div>
+            <span class="yg-coupon-tag">10%+3,000원 쿠폰 적용가</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">165,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">22%</span>
+                <span class="yg-final-price tabular">128,700원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/gen-scandi-living-interior.jpg" alt="부산 도안 키즈풀빌라 패밀리 거실 (AI 생성 이미지)" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">풀빌라 · 부산 기장군</span>
+            <h3 class="yg-seller-title">부산 도안 키즈풀빌라</h3>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.8</span>
+              <span class="yg-review-cnt">890명 평가</span>
+            </div>
+            <span class="yg-coupon-tag">10%+3,000원 쿠폰 적용가</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">290,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">18%</span>
+                <span class="yg-final-price tabular">237,800원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/ed-cover-architecture.jpg" alt="가평 산타마리아 독채 펜션 정원" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">독채펜션 · 경기 가평군</span>
+            <h3 class="yg-seller-title">가평 산타마리아 독채 펜션</h3>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.5</span>
+              <span class="yg-review-cnt">2,140명 평가</span>
+            </div>
+            <span class="yg-coupon-tag">10%+3,000원 쿠폰 적용가</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">210,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">25%</span>
+                <span class="yg-final-price tabular">157,500원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="./kr-mob-yeogi-detail.html" class="yg-seller-card">
+          <div class="yg-seller-media">
+            <img src="./img/stay-cliff-pool.jpg" alt="통영 씨앤뷰스파펜션 야외 온수풀" />
+          </div>
+          <div class="yg-seller-body">
+            <span class="yg-seller-meta">오션뷰 · 경남 통영시</span>
+            <h3 class="yg-seller-title">통영 씨앤뷰스파펜션</h3>
+            <div class="yg-rating-row">
+              <span class="yg-star-badge">★ 9.4</span>
+              <span class="yg-review-cnt">1,085명 평가</span>
+            </div>
+            <span class="yg-coupon-tag">10%+3,000원 쿠폰 적용가</span>
+            <div class="yg-price-line">
+              <span class="yg-strike tabular">180,000원</span>
+              <div class="yg-price-main">
+                <span class="yg-disc-pct tabular">20%</span>
+                <span class="yg-final-price tabular">144,000원</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Module 6: 블랙 PICK (Official Black Cursive SVG + 3:4 Vertical Cards) -->
+    <section aria-labelledby="head-black-pick">
+      <div class="yg-sec-head">
+        <div class="yg-black-head-left">
+          <div class="yg-black-logo-row" id="head-black-pick">
+            <svg xmlns="http://www.w3.org/2000/svg" width="70" height="35" fill="none" viewBox="0 0 44 22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M36.553 7.62c.54-.257 1.03-.3 1.377-.122.204.105.306.25.33.47.064.57-.433 1.631-1.686 2.713a9.2 9.2 0 0 1-2.809 1.67l.553-2.19c.297-.988 1.238-2.065 2.235-2.54m-16.54 8.902q-.225.001-.475-.064c-.397-.104-.676-.318-.854-.655-.358-.68-.276-1.768-.05-2.69l.02-.077a8 8 0 0 1 .1-.36c.204-.661.95-2.707 2.35-2.707q.138 0 .285.027c.483.093.819.301 1.026.639.336.548.36 1.478.07 2.69-.3 1.245-1.002 3.197-2.472 3.197m-10.869-.181c-.714.644-1.646.911-2.622.754-.76-.123-1.535-.545-2.102-.853l-.09-.05 1.468-5.727c1.615-.09 2.86.24 3.615.964.57.547.86 1.318.86 2.292 0 1.019-.412 1.973-1.129 2.62m-6.143.784c-.01.05-.266 1.243-1.159 1.15a.87.87 0 0 1-.64-.36c-.142-.208-.185-.472-.123-.765.114-.534.586-.676.854-.676h.008c.344.004.804.179 1.142.327l-.076.296zM14.41 8.637c.627-2.4 1.246-4.082 1.838-4.998q.467-.721.836-.722.05 0 .097.013.124.035.219.265c.339.828.106 2.855-.993 4.983-.933 1.805-1.875 3.007-2.71 3.806.14-.922.368-2.026.713-3.347m28.631 3.878a2.96 2.96 0 0 0-2.057-.85c-.848-.01-1.66.333-2.291.963l.724.802c.935-.932 2.231-.787 2.896-.117.734.74.84 2.335.214 3.222-.642.91-1.455 1.2-2.024 1.282-.836.121-1.7-.121-2.37-.665-1.085-.882-2.862-2.817-3.784-3.845a10.3 10.3 0 0 0 2.894-1.772c1.413-1.22 2.184-2.602 2.062-3.696a1.66 1.66 0 0 0-.912-1.334c-.645-.332-1.431-.294-2.275.108-.378.18-.746.427-1.087.717l1.217-4.827a.556.556 0 0 0-.373-.676.524.524 0 0 0-.644.392L32.5 13.056a6 6 0 0 1-2.09 2.704c-1.01.722-2.119 1.008-2.967.766-.454-.13-.766-.363-.953-.715-.335-.63-.304-1.663.092-3.07.538-1.914 1.113-2.976 2.46-2.744.508.088.875.385 1.031.836.188.54.039 1.182-.398 1.719a.573.573 0 0 0 .058.78c.221.197.553.17.742-.062.687-.844.906-1.897.587-2.816-.289-.83-.963-1.394-1.85-1.548-2.526-.437-3.303 2.23-3.64 3.521-.1.388-.223.937-.223.937-.412 1.916-1.208 3.301-1.804 3.172-.227-.049-.318-.159-.367-.238-.136-.22-.16-.607-.066-1.065.05-.25 1.47-5.75 1.47-5.75v-.005a.557.557 0 0 0-.368-.679.523.523 0 0 0-.646.387l-.237.906q-.015-.028-.032-.056c-.368-.6-.948-.98-1.723-1.128-1.635-.311-3.064.969-3.824 3.426a8 8 0 0 0-.117.423c-.47 1.76-1.289 3.258-2.17 3.796-.304.187-.593.243-.858.168-.322-.09-.555-.285-.733-.611-.236-.433-.42-1.2-.347-2.558 1.129-.837 2.487-2.298 3.803-4.847 1.14-2.206 1.566-4.652 1.035-5.947-.245-.598-.632-.818-.914-.897-.745-.209-1.443.18-2.074 1.156-.667 1.031-1.316 2.774-1.983 5.327-.466 1.785-.758 3.305-.876 4.574-.496.315-.91.478-1.198.563-.049-1.175-.46-2.163-1.197-2.87a4 4 0 0 0-1.197-.782q1.606-.766 2.244-2.63c.382-1.118.291-2.395-.248-3.504a4.45 4.45 0 0 0-2.738-2.332c-3.12-.948-5.6.807-6.438 3.031-.814 2.158-.434 4.269.967 5.376a.51.51 0 0 0 .737-.11.57.57 0 0 0-.104-.773c-1.012-.8-1.256-2.404-.622-4.086C3.6 2.477 5.986 1.846 7.89 2.425a3.35 3.35 0 0 1 2.094 1.773c.402.826.474 1.808.194 2.628C9.61 8.494 8.275 9.29 6.11 9.251l1.005-3.919a.556.556 0 0 0-.371-.677.524.524 0 0 0-.645.39l-2.739 10.68c-.407-.17-.932-.35-1.406-.356h-.02c-.752 0-1.655.48-1.88 1.541-.128.602-.022 1.19.298 1.654s.812.753 1.387.813q.11.012.215.011c1.295 0 1.917-1.281 2.072-2.01l.024-.094c.593.322 1.44.762 2.313.903 1.285.207 2.517-.15 3.467-1.008a4.56 4.56 0 0 0 1.408-2.543 4.7 4.7 0 0 0 1.22-.424c.01 1.038.177 1.85.503 2.447.317.582.78.963 1.373 1.13q.248.07.504.07c.385 0 .777-.118 1.157-.35.561-.343 1.095-.94 1.553-1.708q.081.28.215.538c.323.611.834 1.012 1.52 1.192q.386.1.752.1c.794 0 1.509-.357 2.104-1.055q.064.174.157.326c.232.373.59.621 1.037.718q.165.035.326.035c.696 0 1.32-.5 1.838-1.459q.035.078.075.154c.327.616.864 1.034 1.596 1.243q.428.12.897.12c1.206 0 2.565-.591 3.677-1.648l-.38 1.528h1.088l.94-3.746c.86.97 2.86 3.173 4.1 4.18.741.602 1.66.926 2.59.926q.285 0 .568-.04c1.086-.158 2.054-.768 2.725-1.719.956-1.353.801-3.54-.33-4.68" clip-rule="evenodd"/></svg>
+            <span class="yg-pick-pill">PICK</span>
+          </div>
+          <p class="yg-sec-sub">여행 전문가가 경험하고 선별한 숙소 큐레이션</p>
+        </div>
+        <a href="./kr-mob-yeogi-company.html" class="yg-sec-more">전체보기 ›</a>
+      </div>
+
+      <div class="yg-black-grid">
+        <a href="./kr-mob-yeogi-company.html" class="yg-black-card">
+          <img src="./img/stay-cliff-pool.jpg" alt="카시아 속초 오션뷰 인피니티풀" />
+          <div class="yg-black-scrim">
+            <div class="yg-black-region">강원 · 속초</div>
+            <h3 class="yg-black-name">카시아 속초</h3>
+          </div>
+        </a>
+        <a href="./kr-mob-yeogi-company.html" class="yg-black-card">
+          <img src="./img/ed-cover-architecture.jpg" alt="발레 리조트 보령 프라이빗 파빌리온" />
+          <div class="yg-black-scrim">
+            <div class="yg-black-region">충청 · 보령</div>
+            <h3 class="yg-black-name">발레 리조트 보령</h3>
+          </div>
+        </a>
+        <a href="./kr-mob-yeogi-company.html" class="yg-black-card">
+          <img src="./img/fin-private-lounge.jpg" alt="웨스틴 서울 파르나스 스카이 스위트" />
+          <div class="yg-black-scrim">
+            <div class="yg-black-region">서울 · 강남</div>
+            <h3 class="yg-black-name">웨스틴 서울 파르나스</h3>
+          </div>
+        </a>
+        <a href="./kr-mob-yeogi-company.html" class="yg-black-card">
+          <img src="./img/ths-waterfall-garden.jpg" alt="신라모노그램 강릉 아트리움 라운지" />
+          <div class="yg-black-scrim">
+            <div class="yg-black-region">강원 · 강릉</div>
+            <h3 class="yg-black-name">신라모노그램 강릉</h3>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Module 7: 여행 매거진 -->
+    <section aria-labelledby="head-mag">
+      <div class="yg-sec-head">
+        <div>
+          <h2 class="yg-sec-title" id="head-mag">여행 매거진</h2>
+          <p class="yg-sec-sub">에디터가 직접 다녀온 지역별 추천 여행 코스</p>
+        </div>
+        <a href="./kr-mob-yeogi-company.html" class="yg-sec-more">매거진 더보기 ›</a>
+      </div>
+
+      <div class="yg-mag-grid">
+        <a href="./kr-mob-yeogi-category.html" class="yg-mag-card">
+          <div class="yg-mag-media">
+            <img src="./img/gen-korean-traditional-market.jpg" alt="목포 근대역사거리와 전통시장 (AI 생성 이미지)" />
+          </div>
+          <h3 class="yg-mag-title">목포 가볼만한곳, 1박 2일 여행 코스</h3>
+          <p class="yg-mag-desc">해상 케이블카부터 유달산 노을, 남도 미식 시장까지 한 번에 둘러보는 주말 알짜 동선</p>
+        </a>
+        <a href="./kr-mob-yeogi-category.html" class="yg-mag-card">
+          <div class="yg-mag-media">
+            <img src="./img/jeju-forest.jpg" alt="춘천과 평창 숲길 트레킹 코스" />
+          </div>
+          <h3 class="yg-mag-title">춘천 가볼만한곳과 평창 2박 3일 코스</h3>
+          <p class="yg-mag-desc">호반 드라이브와 대관령 전나무 숲길, 감성 독채 숙소까지 담은 강원 내륙 힐링 가이드</p>
+        </a>
+        <a href="./kr-mob-yeogi-category.html" class="yg-mag-card">
+          <div class="yg-mag-media">
+            <img src="./img/stay-kaiseki-dining.jpg" alt="부산 로컬 다이닝 테이블" />
+          </div>
+          <h3 class="yg-mag-title">부산 맛집 추천과 1박 2일 가족여행 코스</h3>
+          <p class="yg-mag-desc">광안리 오션뷰 호텔에서 묵으며 즐기는 해운대·기장 로컬 미식 &amp; 키즈 명소 리스트</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Module 8: 자주 묻는 질문 -->
+    <section id="sec-faq" aria-labelledby="head-faq">
+      <div class="yg-sec-head">
+        <h2 class="yg-sec-title" id="head-faq">자주 묻는 질문</h2>
+        <a href="#sec-faq" class="yg-sec-more">고객센터 안내 ›</a>
+      </div>
+      <div class="yg-faq-list" id="faqList">
+        <div class="yg-faq-item">
+          <button type="button" class="yg-faq-q" aria-expanded="false">
+            <span>[숙소] 예약을 취소하고 싶어요.</span>
+            <svg class="yg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="yg-faq-a">
+            예약 취소를 원하실 경우 ‘내 정보 &gt; 예약내역’에서 예약 건을 선택 후 취소 요청이 가능합니다. 취소 수수료는 숙소별 취소/환불 규정에 따라 체크인 기준일별로 상이하게 적용됩니다.
+          </div>
+        </div>
+        <div class="yg-faq-item">
+          <button type="button" class="yg-faq-q" aria-expanded="false">
+            <span>[공통] 천재지변/감염병으로 인한 예약취소는 어떻게 하나요?</span>
+            <svg class="yg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="yg-faq-a">
+            기상청 특보 발령(결항 확인서 등 증빙 서류 구비) 또는 정부 방역 지침에 따른 이동 제한 시 고객행복센터(1670-6250) 또는 24시간 채팅 상담으로 증빙을 접수해 주시면 숙소와 협의 후 수수료 면제 처리를 도와드립니다.
+          </div>
+        </div>
+        <div class="yg-faq-item">
+          <button type="button" class="yg-faq-q" aria-expanded="false">
+            <span>[숙소] 체크인 날짜/객실타입을 변경하고 싶어요.</span>
+            <svg class="yg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="yg-faq-a">
+            결제 완료된 예약 건의 일정 및 객실 타입은 시스템상 직접 수정이 어려워 무료 취소 가능 기간 내 기존 예약 취소 후 재예약을 권장드립니다. 취소 수수료 발생 기간인 경우 고객행복센터로 문의해 주세요.
+          </div>
+        </div>
+        <div class="yg-faq-item">
+          <button type="button" class="yg-faq-q" aria-expanded="false">
+            <span>[쿠폰] 발급받은 쿠폰이 결제 시 보이지 않아요.</span>
+            <svg class="yg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="yg-faq-a">
+            쿠폰마다 적용 가능한 숙소 카테고리(호텔·펜션·블랙 등), 최소 결제 금액, 투숙 기간 조건이 다를 수 있습니다. ‘내 정보 &gt; 쿠폰함’에서 상세 사용 조건을 확인해 주세요.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 9: 국내 여행지 + 국내 숙소 인기 검색 키워드 -->
+    <section aria-labelledby="head-regions" style="display:flex;flex-direction:column;gap:32px;">
+      <div>
+        <h2 class="yg-sec-title" id="head-regions" style="margin-bottom:14px;">국내 여행지</h2>
+        <div class="yg-region-tabs" role="tablist" aria-label="권역 선택">
+          <button type="button" class="yg-region-tab" data-prov="경기" aria-pressed="true">경기</button>
+          <button type="button" class="yg-region-tab" data-prov="제주도" aria-pressed="false">제주도</button>
+          <button type="button" class="yg-region-tab" data-prov="서울" aria-pressed="false">서울</button>
+          <button type="button" class="yg-region-tab" data-prov="부산" aria-pressed="false">부산</button>
+          <button type="button" class="yg-region-tab" data-prov="강원" aria-pressed="false">강원</button>
+          <button type="button" class="yg-region-tab" data-prov="경북" aria-pressed="false">경북</button>
+        </div>
+        <div class="yg-region-links" id="regionLinksWrap"></div>
+      </div>
+
+      <div>
+        <h2 class="yg-sec-title" style="margin-bottom:12px;">국내 숙소 인기 검색 키워드</h2>
+        <div class="yg-keyword-wrap">
+          <a href="./kr-mob-yeogi-category.html">강릉</a>
+          <a href="./kr-mob-yeogi-category.html">부산</a>
+          <a href="./kr-mob-yeogi-category.html">경주</a>
+          <a href="./kr-mob-yeogi-category.html">속초</a>
+          <a href="./kr-mob-yeogi-category.html">서울</a>
+          <a href="./kr-mob-yeogi-category.html">대전</a>
+          <a href="./kr-mob-yeogi-category.html">여수</a>
+          <a href="./kr-mob-yeogi-category.html">전주</a>
+          <a href="./kr-mob-yeogi-category.html">제주</a>
+          <a href="./kr-mob-yeogi-category.html">인천</a>
+          <a href="./kr-mob-yeogi-category.html">가평</a>
+          <a href="./kr-mob-yeogi-category.html">포항</a>
+          <a href="./kr-mob-yeogi-category.html">대구</a>
+          <a href="./kr-mob-yeogi-category.html">춘천</a>
+          <a href="./kr-mob-yeogi-category.html">거제</a>
+          <a href="./kr-mob-yeogi-category.html">통영</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 10. Official #FAFAFA Footer -->
+  <footer class="yg-footer">
+    <div class="yg-footer-inner">
+      <div class="yg-footer-top">
+        <div class="yg-cs-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 18" width="106" height="18" aria-label="여기어때" style="color:#FF4752;display:block"><path d="M94.8 18V6.7c0-.4-.3-.8-.8-.8-.4 0-.8.3-.8.8V18h-5.1V5.9C88.1 2.6 90.8 0 94 0s5.9 2.6 5.9 5.9V18h-5.1zm-9.5-5.1h1.8V18H76.9c-2.3 0-4.1-1.8-4.1-4.1V4.1c0-2.3 1.8-4.1 4.1-4.1h10.2v5.1h-1.8v7.8zm-4.5 0V5.1H79c-.6 0-1 .5-1 1v5.7c0 .6.5 1 1 1l1.8.1zM19.4 3.3v-.7c0-1.4 1.1-2.6 2.5-2.6s2.5 1.2 2.5 2.6V18h-5.1v-3.3h-3.5c-1.6 2-4.1 3.3-6.9 3.3C4 18 0 14 0 9s4-9 8.9-9c2.8 0 5.3 1.3 6.9 3.3h3.6zM17.8 8c0 .3.1.7.1 1s0 .7-.1 1h1.6V8h-1.6zm-8.9 5.1c2.3 0 4.1-1.8 4.1-4.1s-1.8-4.1-4.1-4.1S4.8 6.7 4.8 9s1.9 4.1 4.1 4.1zM38.3 1.2c.7.7 1.2 1.8 1.2 2.9V18h-5.1V6.2c0-.6-.5-1-1-1h-5.6c-1.4 0-2.5-1.2-2.5-2.6S26.4 0 27.8 0h7.6c1.1 0 2.2.5 2.9 1.2zM43.1 0c1.4 0 2.5 1.2 2.5 2.6V18h-5.1V2.6c0-1.4 1.1-2.6 2.6-2.6zm23.1 6.4V2.6c0-1.4 1.1-2.6 2.5-2.6s2.5 1.2 2.5 2.6V18h-5.1v-6.4h-1.9c-1.1 3.7-4.5 6.4-8.5 6.4-4.9 0-8.9-4-8.9-9s4-9 8.9-9c4 0 7.4 2.7 8.5 6.4h2zm-10.4 6.7c2.3 0 4.1-1.8 4.1-4.1S58 4.9 55.8 4.9 51.7 6.7 51.7 9s1.8 4.1 4.1 4.1zm47.6 4.9c-1.4 0-2.5-1.2-2.5-2.6s1.1-2.6 2.5-2.6 2.5 1.2 2.5 2.6-1.1 2.6-2.5 2.6z" fill="currentColor"/></svg>
+          <span class="yg-cs-label">고객행복센터</span>
+          <a href="tel:1670-6250" class="yg-cs-tel tabular">1670-6250</a>
+          <span class="yg-cs-hours">오전 9시 ~ 새벽 3시 운영<br>카카오톡·앱 1:1 채팅 상담 24시간 운영</span>
+        </div>
+
+        <div class="yg-fcol">
+          <h4>회사</h4>
+          <ul>
+            <li><a href="./kr-mob-yeogi-company.html">회사소개</a></li>
+            <li><a href="./kr-mob-yeogi-company.html">여기어때 블랙</a></li>
+            <li><a href="#sec-faq">공지사항</a></li>
+          </ul>
+        </div>
+        <div class="yg-fcol">
+          <h4>서비스</h4>
+          <ul>
+            <li><a href="./kr-mob-yeogi-category.html">국내숙소</a></li>
+            <li><a href="./kr-mob-yeogi-category.html?type=overseas">해외숙소</a></li>
+            <li><a href="./kr-mob-yeogi-category.html?type=flight">항공</a></li>
+            <li><a href="./kr-mob-yeogi-category.html?type=tour">해외투어</a></li>
+          </ul>
+        </div>
+        <div class="yg-fcol">
+          <h4>혜택</h4>
+          <ul>
+            <li><a href="./kr-mob-yeogi-company.html">엘리트 멤버십</a></li>
+            <li><a href="./kr-mob-yeogi-company.html">트립홀릭</a></li>
+            <li><a href="#sec-events">이벤트 · 쿠폰팩</a></li>
+          </ul>
+        </div>
+        <div class="yg-fcol">
+          <h4>모든 여행</h4>
+          <ul>
+            <li><a href="./kr-mob-yeogi-category.html?type=package">패키지여행</a></li>
+            <li><a href="./kr-mob-yeogi-category.html?type=space">공간대여</a></li>
+            <li><a href="./kr-mob-yeogi-category.html?type=leisure">레저·티켓</a></li>
+            <li><a href="./kr-mob-yeogi-category.html?type=rentcar">렌터카</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="yg-legal">
+        (주)여기어때컴퍼니 | 주소 : 서울특별시 강남구 봉은사로 479, 479타워 11층 | 대표이사 : 정명훈 | 사업자등록번호 : 742-86-00224<br>
+        전자우편주소 : help@yeogi.com | 통신판매업신고번호 : 제2017-서울강남-01779호 | 관광사업자 등록번호 : 제1026-24호 | 호스팅서비스제공자의 상호 표시 : (주)여기어때컴퍼니<br>
+        (주)여기어때컴퍼니는 통신판매중개자로서 통신판매의 당사자가 아니며, 상품의 예약, 이용 및 환불 등과 관련한 의무와 책임은 각 판매자에게 있습니다. 일부 예시 숙소·코스 이미지는 AI 생성 이미지를 포함합니다.
+      </div>
+    </div>
+  </footer>
+
+  <div class="yg-toast" id="ygToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      const toast = document.getElementById('ygToast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('is-open');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-open'), 2400);
+      }
+
+      function syncLinks() {
+        const mode = root.getAttribute('data-mode') || 'light';
+        document.querySelectorAll('a[href^="./kr-mob-yeogi"]').forEach((a) => {
+          const base = a.getAttribute('href').split('?')[0];
+          const origQ = a.getAttribute('href').includes('?') ? a.getAttribute('href').split('?')[1] : '';
+          const params = new URLSearchParams(origQ);
+          params.set('mode', mode);
+          a.setAttribute('href', `${base}?${params.toString()}`);
+        });
+      }
+
+      if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+          const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-mode', next);
+          syncLinks();
+        });
+      }
+      syncLinks();
+
+      // Hamburger Drawer
+      const drawerBtn = document.getElementById('drawerToggleBtn');
+      const drawer = document.getElementById('ygNavDrawer');
+      drawerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = drawer.classList.toggle('is-open');
+        drawerBtn.setAttribute('aria-expanded', String(open));
+      });
+      drawer.querySelectorAll('.yg-drawer-close-link').forEach((l) => {
+        l.addEventListener('click', () => {
+          drawer.classList.remove('is-open');
+          drawerBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.getElementById('loginBtn').addEventListener('click', () => {
+        showToast('회원 전용 쿠폰팩·엘리트 할인은 로그인 후 바로 적용됩니다.');
+      });
+
+      // Hero Squircle Tabs
+      const searchInput = document.getElementById('heroSearchInput');
+      document.querySelectorAll('[data-vcat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-vcat]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          searchInput.placeholder = btn.dataset.placeholder || '여행지나 숙소를 검색해보세요.';
+          showToast(`'${btn.dataset.vcat}' 탐색 모드로 전환되었습니다.`);
+        });
+      });
+
+      // Popovers
+      const queryPop = document.getElementById('queryPopover');
+      const datePop = document.getElementById('datePopover');
+      const guestPop = document.getElementById('guestPopover');
+      const dateBtn = document.getElementById('dateFieldBtn');
+      const guestBtn = document.getElementById('guestFieldBtn');
+
+      function closeAllPops() {
+        queryPop.classList.remove('is-open');
+        datePop.classList.remove('is-open');
+        guestPop.classList.remove('is-open');
+        dateBtn.setAttribute('aria-expanded', 'false');
+        guestBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      searchInput.addEventListener('focus', (e) => {
+        e.stopPropagation();
+        closeAllPops();
+        queryPop.classList.add('is-open');
+      });
+      searchInput.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllPops();
+        queryPop.classList.add('is-open');
+      });
+
+      dateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasOpen = datePop.classList.contains('is-open');
+        closeAllPops();
+        if (!wasOpen) {
+          datePop.classList.add('is-open');
+          dateBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      guestBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasOpen = guestPop.classList.contains('is-open');
+        closeAllPops();
+        if (!wasOpen) {
+          guestPop.classList.add('is-open');
+          guestBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!drawer.contains(e.target) && e.target !== drawerBtn) {
+          drawer.classList.remove('is-open');
+          drawerBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (!document.getElementById('searchContainer').contains(e.target)) {
+          closeAllPops();
+        }
+      });
+
+      document.querySelectorAll('[data-date-text]').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          document.getElementById('dateFieldLabel').textContent = opt.dataset.dateText;
+          document.querySelectorAll('[data-date-text]').forEach((o) => o.setAttribute('aria-pressed', String(o === opt)));
+          closeAllPops();
+        });
+      });
+
+      let adults = 2;
+      let children = 0;
+      function updateGuests() {
+        document.getElementById('adultCount').textContent = String(adults);
+        document.getElementById('childCount').textContent = String(children);
+        document.getElementById('guestFieldLabel').textContent = children > 0 ? `인원 ${adults + children}` : `인원 ${adults}`;
+      }
+      document.getElementById('adultMinus').addEventListener('click', () => { if (adults > 1) { adults--; updateGuests(); } });
+      document.getElementById('adultPlus').addEventListener('click', () => { if (adults < 8) { adults++; updateGuests(); } });
+      document.getElementById('childMinus').addEventListener('click', () => { if (children > 0) { children--; updateGuests(); } });
+      document.getElementById('childPlus').addEventListener('click', () => { if (children < 6) { children++; updateGuests(); } });
+
+      // Events Carousel
+      const EVENTS = [
+        { cls: 'yg-ev-blue', kicker: '12월 국내 쿠폰', title: '12월 국내여행 쿠폰팩', sub: '전 숙소 최대 35,000원 즉시 할인' },
+        { cls: 'yg-ev-teal', kicker: '해외숙소 혜택', title: '12월 해외여행 쿠폰팩', sub: '일본·동남아 인기 호텔 최대 10% 할인' },
+        { cls: 'yg-ev-coral', kicker: 'LIVE 방송 특가', title: '최저가 여행! 여기어때 Live', sub: '방송 중 예약 시 조식·레이트 체크아웃 증정' },
+        { cls: 'yg-ev-navy', kicker: '주말 한정', title: '더블쿠폰 핫세일', sub: '결제사 중복 할인으로 최대 42% 세이브' }
+      ];
+      let evOffset = 0;
+      function renderEvents() {
+        const grid = document.getElementById('eventGrid');
+        const visible = [0, 1, 2].map((i) => EVENTS[(evOffset + i) % EVENTS.length]);
+        grid.innerHTML = visible.map((ev) => `
+          <a href="./kr-mob-yeogi-category.html" class="yg-event-card ${ev.cls}">
+            <span class="yg-ev-kicker">${ev.kicker}</span>
+            <div>
+              <h3 class="yg-ev-title">${ev.title}</h3>
+              <p class="yg-ev-sub">${ev.sub}</p>
+            </div>
+          </a>
+        `).join('');
+        syncLinks();
+      }
+      document.getElementById('evPrevBtn').addEventListener('click', () => {
+        evOffset = (evOffset + EVENTS.length - 1) % EVENTS.length;
+        renderEvents();
+      });
+      document.getElementById('evNextBtn').addEventListener('click', () => {
+        evOffset = (evOffset + 1) % EVENTS.length;
+        renderEvents();
+      });
+      renderEvents();
+
+      // Popular Recommendations Data & Filtering
+      const POPULAR = [
+        {
+          title: '힐튼 경주',
+          meta: '블랙 · 5성급 · 호텔',
+          pkind: '호텔·리조트',
+          city: '경주',
+          loc: '경주시',
+          rating: '9.5',
+          reviews: '10,641명 평가',
+          urgent: '',
+          strike: '',
+          disc: '',
+          price: '350,000원',
+          img: './img/ed-tea-pavilion.jpg',
+          alt: '힐튼 경주 보문단지 정원 뷰',
+          href: './kr-mob-yeogi-detail.html'
+        },
+        {
+          title: '라카이 샌드파인',
+          meta: '4성급 · 리조트',
+          pkind: '호텔·리조트',
+          city: '강릉',
+          loc: '강릉시',
+          rating: '9.3',
+          reviews: '8,412명 평가',
+          urgent: '',
+          strike: '260,000원',
+          disc: '17%',
+          price: '215,000원',
+          img: './img/jeju-forest.jpg',
+          alt: '라카이 샌드파인 해송 산책로',
+          href: './kr-mob-yeogi-detail.html'
+        },
+        {
+          title: '그랜드 머큐어 앰배서더 용산',
+          meta: '블랙 · 5성급 · 호텔',
+          pkind: '호텔·리조트',
+          city: '서울',
+          loc: '서울 용산구',
+          rating: '9.7',
+          reviews: '6,890명 평가',
+          urgent: '이 가격으로 남은 객실 2개',
+          strike: '',
+          disc: '',
+          price: '289,000원',
+          img: './img/fin-private-lounge.jpg',
+          alt: '그랜드 머큐어 앰배서더 용산 시티뷰 스위트',
+          href: './kr-mob-yeogi-detail.html'
+        },
+        {
+          title: '포포인츠 바이 쉐라톤 조선 명동',
+          meta: '4성급 · 호텔',
+          pkind: '호텔·리조트',
+          city: '서울',
+          loc: '서울 중구',
+          rating: '9.4',
+          reviews: '5,120명 평가',
+          urgent: '',
+          strike: '350,000원',
+          disc: '51%',
+          price: '171,500원',
+          img: './img/ths-culture-salon.jpg',
+          alt: '포포인츠 바이 쉐라톤 조선 명동 라운지',
+          href: './kr-mob-yeogi-detail.html'
+        },
+        {
+          title: '호텔 센트럴베이 광안리',
+          meta: '3성급 · 호텔',
+          pkind: '모텔',
+          city: '부산',
+          loc: '부산 수영구',
+          rating: '9.2',
+          reviews: '4,318명 평가',
+          urgent: '이 가격으로 남은 객실 2개',
+          strike: '240,000원',
+          disc: '28%',
+          price: '172,800원',
+          img: './img/jeju-beach.jpg',
+          alt: '호텔 센트럴베이 광안리 오션뷰',
+          href: './kr-mob-yeogi-detail.html'
+        },
+        {
+          title: '제주 해비치 리조트 & 호텔',
+          meta: '블랙 · 5성급 · 리조트',
+          pkind: '펜션·풀빌라',
+          city: '제주',
+          loc: '제주 서귀포시',
+          rating: '9.6',
+          reviews: '7,920명 평가',
+          urgent: '',
+          strike: '380,000원',
+          disc: '24%',
+          price: '288,800원',
+          img: './img/jeju-seongsan.jpg',
+          alt: '제주 해비치 리조트 해안 전망',
+          href: './kr-mob-yeogi-detail.html'
+        },
+        {
+          title: '파라다이스 시티 인천',
+          meta: '블랙 · 5성급 · 리조트',
+          pkind: '홈&빌라',
+          city: '인천',
+          loc: '인천 중구',
+          rating: '9.6',
+          reviews: '9,140명 평가',
+          urgent: '주말 잔여 3실',
+          strike: '420,000원',
+          disc: '21%',
+          price: '331,800원',
+          img: './img/ths-waterfall-garden.jpg',
+          alt: '파라다이스 시티 인천 아트리움 라운지',
+          href: './kr-mob-yeogi-detail.html'
+        },
+        {
+          title: '경주 황리단길 한옥 스테이 담',
+          meta: '프리미엄 한옥 · 독채',
+          pkind: '게하·한옥',
+          city: '경주',
+          loc: '경주시 황남동',
+          rating: '9.8',
+          reviews: '1,340명 평가',
+          urgent: '',
+          strike: '195,000원',
+          disc: '15%',
+          price: '165,750원',
+          img: './img/ed-cover-architecture.jpg',
+          alt: '경주 한옥 스테이 마당 전경',
+          href: './kr-mob-yeogi-detail.html'
+        }
+      ];
+
+      let activeCity = '';
+      let activeKind = '전체';
+      let activeSearch = '';
+
+      function renderPopular() {
+        const grid = document.getElementById('popularGrid');
+        const status = document.getElementById('popularFilterStatus');
+        const resetBtn = document.getElementById('resetCityFilterBtn');
+
+        let list = POPULAR.filter((item) => {
+          const kindOk = activeKind === '전체' || item.pkind === activeKind || (activeKind === '캠핑·글램핑' && item.city === '강릉');
+          const cityOk = !activeCity || item.city === activeCity || item.loc.includes(activeCity);
+          const q = activeSearch.trim().toLowerCase();
+          const qOk = !q || (item.title + ' ' + item.loc + ' ' + item.meta + ' ' + item.city).toLowerCase().includes(q);
+          return kindOk && cityOk && qOk;
+        });
+
+        if (!list.length) {
+          list = POPULAR.slice(0, 4);
+          status.textContent = `'${activeCity || activeSearch || activeKind}' 정확 일치 숙소가 적어 추천 숙소를 함께 보여드립니다.`;
+        } else {
+          const tags = [];
+          if (activeCity) tags.push(`지역: ${activeCity}`);
+          if (activeKind !== '전체') tags.push(`유형: ${activeKind}`);
+          if (activeSearch) tags.push(`검색: "${activeSearch}"`);
+          status.textContent = tags.length ? `${tags.join(' · ')} (${list.length}개)` : '전체 인기 숙소 · 쿠폰 및 회원가 기준';
+        }
+
+        resetBtn.style.display = (activeCity || activeKind !== '전체' || activeSearch) ? 'inline-flex' : 'none';
+
+        grid.innerHTML = list.slice(0, 4).map((it) => `
+          <a href="${it.href}" class="yg-seller-card">
+            <div class="yg-seller-media">
+              <img src="${it.img}" alt="${it.alt}" />
+            </div>
+            <div class="yg-seller-body">
+              <span class="yg-seller-meta">${it.meta}</span>
+              <h3 class="yg-seller-title">${it.title}</h3>
+              <span class="yg-seller-loc">${it.loc}</span>
+              <div class="yg-rating-row">
+                <span class="yg-star-badge">★ ${it.rating}</span>
+                <span class="yg-review-cnt">${it.reviews}</span>
+              </div>
+              ${it.urgent ? `<span class="yg-urgent-line">${it.urgent}</span>` : ''}
+              <div class="yg-price-line">
+                ${it.strike ? `<span class="yg-strike tabular">${it.strike}</span>` : ''}
+                <div class="yg-price-main">
+                  ${it.disc ? `<span class="yg-disc-pct tabular">${it.disc}</span>` : ''}
+                  <span class="yg-final-price tabular">${it.price}</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        `).join('');
+        syncLinks();
+      }
+
+      document.querySelectorAll('[data-city]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.city;
+          activeCity = activeCity === next ? '' : next;
+          document.querySelectorAll('[data-city]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.city === activeCity)));
+          renderPopular();
+          document.getElementById('sec-popular').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.querySelectorAll('[data-pkind]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeKind = btn.dataset.pkind;
+          document.querySelectorAll('[data-pkind]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          renderPopular();
+        });
+      });
+
+      document.getElementById('resetCityFilterBtn').addEventListener('click', () => {
+        activeCity = '';
+        activeKind = '전체';
+        activeSearch = '';
+        searchInput.value = '';
+        document.querySelectorAll('[data-city]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        document.querySelectorAll('[data-pkind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pkind === '전체')));
+        renderPopular();
+      });
+
+      document.querySelectorAll('[data-pick-q]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          searchInput.value = chip.dataset.pickQ;
+          activeSearch = chip.dataset.pickQ;
+          closeAllPops();
+          renderPopular();
+          document.getElementById('sec-popular').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.getElementById('heroSearchBtn').addEventListener('click', () => {
+        activeSearch = searchInput.value.trim();
+        closeAllPops();
+        renderPopular();
+        document.getElementById('sec-popular').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      renderPopular();
+
+      // FAQ Accordion
+      document.querySelectorAll('.yg-faq-q').forEach((qBtn) => {
+        qBtn.addEventListener('click', () => {
+          const item = qBtn.closest('.yg-faq-item');
+          const willOpen = !item.classList.contains('is-open');
+          item.classList.toggle('is-open', willOpen);
+          qBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+
+      // Province Tabs
+      const PROVINCE_MAP = {
+        '경기': ['가평', '수원', '용인', '파주', '양평', '포천', '화성', '남양주', '여주', '안산'],
+        '제주도': ['제주시', '서귀포시', '애월', '성산', '함덕', '중문', '협재', '우도'],
+        '서울': ['강남·역삼', '명동·을지로', '홍대·신촌', '잠실·송파', '여의도·영등포', '종로·인사동', '용산·이태원'],
+        '부산': ['해운대', '광안리', '서면', '남포동·송도', '기장·일광', '부산역·초량'],
+        '강원': ['강릉', '속초', '양양', '평창', '홍천', '춘천', '정선', '삼척'],
+        '경북': ['경주', '포항', '안동', '울진', '영덕', '문경', '구미']
+      };
+      function renderProvinceLinks(prov) {
+        const cities = PROVINCE_MAP[prov] || PROVINCE_MAP['경기'];
+        document.getElementById('regionLinksWrap').innerHTML = cities.map((c) => `<a href="./kr-mob-yeogi-category.html">${c}</a>`).join('');
+        syncLinks();
+      }
+      document.querySelectorAll('[data-prov]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('[data-prov]').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+          renderProvinceLinks(tab.dataset.prov);
+        });
+      });
+      renderProvinceLinks('경기');
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

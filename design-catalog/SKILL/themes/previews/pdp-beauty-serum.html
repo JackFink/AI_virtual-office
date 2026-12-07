@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>탬버린즈 (TAMBURINS) — 퍼퓸 세럼 &amp; 기프트 각인 상세페이지 (pdp-beauty-serum)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --soft: #F9F9F9;
+      --studio: #EFEFEF;
+      --hairline: #E2E2E2;
+      --ink: #1D1D1D;
+      --ink-muted: #595959;
+      --primary: #1D1D1D;
+      --on-primary: #FFFFFF;
+      --accent-red: #D12B2B;
+      --accent-red-soft: #FFF2F2;
+      --accent-red-text: #B91C1C;
+      --focus-ring: #005FCC;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #121212;
+      --soft: #1B1B1B;
+      --studio: #242424;
+      --hairline: #2E2E2E;
+      --ink: #F5F5F5;
+      --ink-muted: #B3B3B3;
+      --primary: #F5F5F5;
+      --on-primary: #121212;
+      --accent-red: #FF6B6B;
+      --accent-red-soft: #2D1818;
+      --accent-red-text: #FF8585;
+      --focus-ring: #60A5FA;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { padding-bottom: 92px; }
+    h1, h2, h3, p, figcaption, span, a, button { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .serif { font-family: "Cormorant Garamond", "Noto Serif KR", Georgia, serif; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .tb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .tb-header-top {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .tb-brand {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tb-page-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .tb-page-links::-webkit-scrollbar { display: none; }
+    .tb-page-links a {
+      min-height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .tb-page-links a[aria-current="page"] {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--ink);
+    }
+    .tb-bag-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      background: var(--soft);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tb-bag-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tb-subnav {
+      border-top: 1px solid var(--hairline);
+      background: var(--soft);
+    }
+    .tb-subnav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tb-subnav-inner::-webkit-scrollbar { display: none; }
+    .tb-cat-link {
+      min-height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .tb-cat-link.is-active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Main PDP */
+    .pdp-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Sticky Gallery */
+    .gallery-col {
+      position: sticky;
+      top: 118px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .gallery-stage {
+      background: var(--studio);
+      border: 1px solid var(--hairline);
+      position: relative;
+      overflow: hidden;
+    }
+    .gallery-stage img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      transition: opacity 0.18s ease;
+    }
+    .gallery-cap {
+      padding: 10px 14px;
+      border-top: 1px solid var(--hairline);
+      background: var(--canvas);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .thumb-btn {
+      min-height: 44px;
+      border: 1px solid var(--hairline);
+      background: var(--studio);
+      padding: 0;
+      overflow: hidden;
+    }
+    .thumb-btn.is-active {
+      border: 2px solid var(--ink);
+    }
+    .thumb-btn img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    /* Right Buybox */
+    .buybox {
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+    .crumb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge-red {
+      padding: 3px 9px;
+      background: var(--accent-red);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    html[data-mode="dark"] .badge-red { color: #121212; }
+    .badge-soft {
+      padding: 3px 9px;
+      background: var(--soft);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .pdp-h1 {
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 600;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+    }
+    .pdp-sub {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+    .price-head {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .price-main {
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .scent-summary {
+      padding: 14px 16px;
+      background: var(--soft);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opt-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .opt-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .opt-card {
+      min-height: 58px;
+      padding: 12px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      background: var(--soft);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .opt-card.is-active {
+      border: 2px solid var(--ink);
+      background: var(--canvas);
+    }
+    .opt-card strong { font-size: 14px; }
+    .opt-card small { font-size: 12px; color: var(--ink-muted); }
+
+    /* Gift Engraving */
+    .engrave-box {
+      border: 1px solid var(--hairline);
+      background: var(--soft);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .engrave-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .engrave-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      background: var(--canvas);
+      font-size: 14px;
+    }
+    .engrave-preview {
+      padding: 10px 12px;
+      background: var(--canvas);
+      border: 1px dashed var(--hairline);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .qty-total-row {
+      padding: 16px 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+    }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      background: var(--soft);
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .stepper span {
+      min-width: 38px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .cta-primary {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 2px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Scent Pyramid Section */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .pyramid-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pyramid-card {
+      border: 1px solid var(--hairline);
+      background: var(--soft);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pyramid-card.is-selected {
+      background: var(--canvas);
+      border: 2px solid var(--ink);
+    }
+    .pyramid-tier {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-red-text);
+    }
+    .pyramid-note {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    /* Ingredient & Usage Drawer */
+    .drawer-list {
+      border-top: 1px solid var(--hairline);
+    }
+    .drawer-item {
+      border-bottom: 1px solid var(--hairline);
+    }
+    .drawer-trigger {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .drawer-panel {
+      display: none;
+      padding: 0 4px 20px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+    .drawer-panel.is-open {
+      display: block;
+    }
+    .inci-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: var(--soft);
+      border: 1px solid var(--hairline);
+    }
+    .inci-table th, .inci-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .inci-table th { width: 170px; font-weight: 700; }
+
+    /* Mobile Sticky Bar */
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: var(--canvas);
+      border-top: 1px solid var(--hairline);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .sticky-bar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tb-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 84px;
+      z-index: 50;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 12px 18px;
+      border-radius: 2px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .tb-toast.is-visible { display: block; }
+
+    .tb-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--soft);
+      padding: 24px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .tb-footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .pdp-grid { grid-template-columns: 1fr; gap: 28px; }
+      .gallery-col { position: static; }
+      .pyramid-grid { grid-template-columns: 1fr; }
+      .sticky-bar { display: block; }
+    }
+    @media (max-width: 640px) {
+      .tb-header-top, .tb-subnav-inner, .pdp-shell, .tb-footer { padding-left: 16px; padding-right: 16px; }
+      .tb-header-top { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .tb-page-links { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+      .buybox { padding: 20px 16px; }
+      .opt-grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="tb-header">
+    <div class="tb-header-top">
+      <a href="./pdp-beauty-serum.html" class="tb-brand">TAMBURINS</a>
+      <nav aria-label="탬버린즈 페이지 이동">
+        <ul class="tb-page-links">
+          <li><a href="./pdp-beauty-serum.html" aria-current="page">PDP 홈</a></li>
+          <li><a href="./pdp-beauty-serum-category.html">컬렉션 목록</a></li>
+          <li><a href="./pdp-beauty-serum-detail.html">향 노트 · 전성분</a></li>
+          <li><a href="./pdp-beauty-serum-company.html">하우스 오브 탬버린즈</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="tb-bag-btn" id="topBagBtn" aria-label="쇼핑백 확인">
+        <span>쇼핑백</span>
+        <span class="tb-bag-count num" id="topBagCount">0</span>
+      </button>
+    </div>
+    <div class="tb-subnav" aria-label="탬버린즈 카테고리">
+      <div class="tb-subnav-inner">
+        <a href="./pdp-beauty-serum.html" class="tb-cat-link is-active">오 핸드크림</a>
+        <a href="./pdp-beauty-serum-category.html" class="tb-cat-link">베스트 기프트</a>
+        <a href="./pdp-beauty-serum-category.html" class="tb-cat-link">퍼퓸</a>
+        <a href="./pdp-beauty-serum-category.html" class="tb-cat-link">헤어 퍼퓸</a>
+        <a href="./pdp-beauty-serum-category.html" class="tb-cat-link">퍼퓸 밤</a>
+        <a href="./pdp-beauty-serum-category.html" class="tb-cat-link">퍼퓸 오일</a>
+        <a href="./pdp-beauty-serum-category.html" class="tb-cat-link">에그 립밤</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pdp-shell">
+    <section class="pdp-grid" aria-label="제품 갤러리 및 구매 바이박스">
+      <div class="gallery-col">
+        <figure class="gallery-stage">
+          <img id="mainImg" src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 탬버린즈 카모 퍼퓸 세럼 오브제 스튜디오 컷" />
+          <figcaption class="gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · 스튜디오 오브제 메인 컷</span>
+            <span>예시 데이터 · Sample dataset</span>
+          </figcaption>
+        </figure>
+        <div class="thumb-strip" role="group" aria-label="제품 이미지 썸네일">
+          <button type="button" class="thumb-btn is-active" data-src="./img/gen-botanical-skincare.jpg" data-alt="AI 생성 이미지 — 탬버린즈 카모 퍼퓸 세럼 오브제 스튜디오 컷" data-cap="AI 생성 이미지 · 스튜디오 오브제 메인 컷" aria-label="오브제 메인 컷 보기">
+            <img src="./img/gen-botanical-skincare.jpg" alt="AI 생성 이미지 — 오브제 메인 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/gen-serum-dropper-macro.jpg" data-alt="AI 생성 이미지 — 고농축 퍼퓸 오일 세럼 드로퍼 매크로 컷" data-cap="AI 생성 이미지 · 에센셜 오일 세럼 텍스처" aria-label="세럼 제형 매크로 보기">
+            <img src="./img/gen-serum-dropper-macro.jpg" alt="AI 생성 이미지 — 세럼 제형 매크로 썸네일" />
+          </button>
+          <button type="button" class="thumb-btn" data-src="./img/ed-ceramic-craft.jpg" data-alt="탬버린즈 조향 아틀리에 세라믹 오브제 무드 컷" data-cap="조향 아틀리에 · 세라믹 오브제 패키지" aria-label="세라믹 패키지 보기">
+            <img src="./img/ed-ceramic-craft.jpg" alt="세라믹 오브제 무드 썸네일" />
+          </button>
+        </div>
+      </div>
+
+      <div class="buybox">
+        <div class="crumb-row">
+          <span>TAMBURINS &gt; 퍼퓸 오일 · 핸드 세럼</span>
+          <span>예시 데이터</span>
+        </div>
+
+        <div class="badge-row">
+          <span class="badge-red">BEST GIFT</span>
+          <span class="badge-soft">무료 기프트 각인</span>
+          <span class="badge-soft">시그니처 쇼핑백 증정</span>
+        </div>
+
+        <div>
+          <h1 class="pdp-h1 serif">CHAMO · 카모 퍼퓸 세럼 (핸드 &amp; 바디 오일)</h1>
+          <p class="pdp-sub">진득한 카모마일과 부드러운 우드 결이 어우러진 탬버린즈 시그니처 보습 퍼퓸 세럼</p>
+        </div>
+
+        <div class="price-head">
+          <strong class="price-main num" id="unitPriceText">42,000원</strong>
+          <span class="num" id="unitPerMl" style="font-size:13px;color:var(--ink-muted);">11ml 휴대용 (1ml당 3,818원)</span>
+        </div>
+
+        <div class="scent-summary">
+          <strong>향조 노트 · CHAMO (예시 데이터)</strong>
+          <span style="color:var(--ink-muted);">TOP 클라리 세이지, 카모마일 · HEART 워터, 사이프리올 · BASE 앰버, 머스크, 블론드 우드</span>
+        </div>
+
+        <div>
+          <span class="opt-label">용량 선택</span>
+          <div class="opt-grid-2" role="radiogroup" aria-label="용량 선택">
+            <button type="button" class="opt-card is-active" data-vol="11ml" data-price="42000" data-ml="11" aria-checked="true" role="radio">
+              <strong>11ml (오브제 포켓)</strong>
+              <small class="num">42,000원 · 휴대용 퍼퓸 세럼</small>
+            </button>
+            <button type="button" class="opt-card" data-vol="50ml" data-price="149000" data-ml="50" aria-checked="false" role="radio">
+              <strong>50ml (시그니처 본품)</strong>
+              <small class="num">149,000원 · 기프트 박스 포함</small>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="opt-label">기프트 각인 서비스 (무료)</span>
+          <div class="engrave-box">
+            <div class="opt-grid-2" role="radiogroup" aria-label="기프트 각인 여부">
+              <button type="button" class="opt-card is-active" data-engrave="none" aria-checked="true" role="radio">
+                <strong>각인 없음</strong>
+                <small>당일 출고 가능</small>
+              </button>
+              <button type="button" class="opt-card" data-engrave="custom" aria-checked="false" role="radio">
+                <strong>이니셜 무료 각인</strong>
+                <small>영문/숫자 최대 8자 (+0원)</small>
+              </button>
+            </div>
+            <div id="engraveInputWrap" style="display:none;flex-direction:column;gap:8px;">
+              <div class="engrave-input-row">
+                <input type="text" id="engraveInput" class="engrave-input" maxlength="8" placeholder="예: J.MIN 26" aria-label="각인 문구 입력 (최대 8자)" />
+              </div>
+              <div class="engrave-preview">
+                <span>각인 미리보기</span>
+                <strong class="serif" id="engravePreviewText" style="font-size:15px;color:var(--ink);letter-spacing:0.08em;">TAMBURINS</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qty-total-row">
+          <div>
+            <span style="font-size:12px;color:var(--ink-muted);display:block;">총 결제 금액 (예시 데이터)</span>
+            <strong class="num" id="totalPriceText" style="font-size:22px;">42,000원</strong>
+          </div>
+          <div class="stepper" aria-label="수량 조절">
+            <button type="button" id="qtyMinus" aria-label="수량 감소">−</button>
+            <span class="num" id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="수량 증가">+</button>
+          </div>
+        </div>
+
+        <button type="button" class="cta-primary" id="addBagBtn">쇼핑백 담기</button>
+      </div>
+    </section>
+
+    <!-- Scent Note Pyramid -->
+    <section aria-label="향 노트 피라미드">
+      <div class="section-head">
+        <div>
+          <span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--ink-muted);">SCENT PYRAMID · 예시 데이터</span>
+          <h2 class="section-h2">향 노트 피라미드 (Top / Heart / Base)</h2>
+        </div>
+        <a href="./pdp-beauty-serum-detail.html" style="font-size:13.5px;font-weight:700;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center;">전체 조향 노트 · 전성분 보기 ›</a>
+      </div>
+
+      <div class="pyramid-grid">
+        <article class="pyramid-card is-selected">
+          <span class="pyramid-tier">TOP NOTE · 0~30 MIN</span>
+          <h3 class="pyramid-note serif">Clary Sage &amp; Chamomile</h3>
+          <p style="font-size:14px;color:var(--ink-muted);">꿀처럼 진득하고 달콤한 카모마일과 쌉싸름한 클라리 세이지가 첫인상의 균형을 잡습니다.</p>
+        </article>
+        <article class="pyramid-card">
+          <span class="pyramid-tier">HEART NOTE · 30 MIN~3 HR</span>
+          <h3 class="pyramid-note serif">Water &amp; Cypriol</h3>
+          <p style="font-size:14px;color:var(--ink-muted);">촉촉한 이끼의 습기를 머금은 사이프리올과 투명한 워터 어코드가 차가운 촉감을 감쌉니다.</p>
+        </article>
+        <article class="pyramid-card">
+          <span class="pyramid-tier">BASE NOTE · 3~8 HR</span>
+          <h3 class="pyramid-note serif">Amber, Musk &amp; Blond Wood</h3>
+          <p style="font-size:14px;color:var(--ink-muted);">부드러운 블론드 우드와 따뜻한 머스크가 피부 결에 오래 머물며 잔향을 완성합니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Ingredient / Usage Tip Drawer -->
+    <section aria-label="전성분 및 사용 팁 드로어">
+      <div class="section-head">
+        <div>
+          <span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--ink-muted);">FORMULATION &amp; RITUAL DRAWER</span>
+          <h2 class="section-h2">전성분 · 사용 팁 드로어</h2>
+        </div>
+      </div>
+
+      <div class="drawer-list">
+        <div class="drawer-item">
+          <button type="button" class="drawer-trigger" aria-expanded="true" data-drawer="inci">
+            <span>전성분 및 제형 정보 (예시 데이터)</span>
+            <span aria-hidden="true">−</span>
+          </button>
+          <div class="drawer-panel is-open" id="drawer-inci">
+            <p>식물성 스쿠알란과 카모마일 꽃 추출물을 배합한 경량 오일-세럼 포뮬라입니다. (예시 데이터 · Sample dataset)</p>
+            <table class="inci-table">
+              <tbody>
+                <tr><th>주요 보습 원료</th><td>카프릴릭/카프릭트라이글리세라이드, 스쿠알란, 호호바씨오일</td></tr>
+                <tr><th>보태니컬 추출물</th><td>마트리카리아꽃추출물(카모마일), 병풀오일, 토코페롤</td></tr>
+                <tr><th>향료 구성</th><td>퍼퓸 등급 프래그런스 오일 블렌드 (알레르기 유발 물질 표기 준수)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="drawer-item">
+          <button type="button" class="drawer-trigger" aria-expanded="false" data-drawer="usage">
+            <span>사용 팁 &amp; 퍼퓸 레이어링 가이드</span>
+            <span aria-hidden="true">+</span>
+          </button>
+          <div class="drawer-panel" id="drawer-usage">
+            <p>손등과 큐티클, 손목 안쪽 등 건조하거나 체온이 느껴지는 부위에 1~2방울을 덜어 부드럽게 흡수시켜 주세요. 동일 향조의 탬버린즈 퍼퓸 밤 또는 오 핸드크림과 레이어링하면 잔향 지속력이 한층 깊어집니다.</p>
+          </div>
+        </div>
+
+        <div class="drawer-item">
+          <button type="button" class="drawer-trigger" aria-expanded="false" data-drawer="gift">
+            <span>기프트 패키징 · 각인 출고 안내</span>
+            <span aria-hidden="true">+</span>
+          </button>
+          <div class="drawer-panel" id="drawer-gift">
+            <p>모든 주문 건에는 탬버린즈 시그니처 기프트 박스와 쇼핑백이 기본 동봉됩니다. 이니셜 각인 신청 시 제작 기간 1영업일이 추가되며, 각인 완료 상품은 단순 변심 교환·환불이 제한될 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-bar" aria-label="하단 고정 구매 바">
+    <div class="sticky-bar-inner">
+      <div>
+        <span id="mobOptSummary" style="font-size:12px;color:var(--ink-muted);display:block;">11ml × 1개</span>
+        <strong class="num" id="mobTotalText" style="font-size:16px;">42,000원</strong>
+      </div>
+      <button type="button" class="cta-primary" id="mobAddBtn" style="width:auto;padding:0 24px;min-height:44px;">쇼핑백 담기</button>
+    </div>
+  </div>
+
+  <div class="tb-toast" id="tbToast" role="status" aria-live="polite"></div>
+
+  <footer class="tb-footer">
+    <div class="tb-footer-inner">
+      <span>탬버린즈 (TAMBURINS) PDP Benchmark (`pdp-beauty-serum`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-beauty-serum.html">PDP 홈</a>
+        <a href="./pdp-beauty-serum-category.html">컬렉션 목록</a>
+        <a href="./pdp-beauty-serum-detail.html">향 노트 · 전성분</a>
+        <a href="./pdp-beauty-serum-company.html">하우스 오브 탬버린즈</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      var state = { vol: '11ml', price: 42000, ml: 11, qty: 1, engrave: 'none', text: '', bag: 0 };
+      function fmt(n) { return n.toLocaleString('ko-KR') + '원'; }
+
+      function renderPrice() {
+        var total = state.price * state.qty;
+        var perMl = Math.round(state.price / state.ml);
+        document.getElementById('unitPriceText').textContent = fmt(state.price);
+        document.getElementById('unitPerMl').textContent = state.vol + ' (1ml당 ' + perMl.toLocaleString('ko-KR') + '원)';
+        document.getElementById('totalPriceText').textContent = fmt(total);
+        document.getElementById('qtyVal').textContent = String(state.qty);
+        document.getElementById('mobOptSummary').textContent = state.vol + (state.engrave === 'custom' && state.text ? ' · 각인(' + state.text + ')' : '') + ' × ' + state.qty + '개';
+        document.getElementById('mobTotalText').textContent = fmt(total);
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var img = document.getElementById('mainImg');
+          img.src = btn.getAttribute('data-src');
+          img.alt = btn.getAttribute('data-alt');
+          document.getElementById('mainCap').textContent = btn.getAttribute('data-cap');
+        });
+      });
+
+      document.querySelectorAll('[data-vol]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-vol]').forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-checked', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-checked', 'true');
+          state.vol = btn.getAttribute('data-vol');
+          state.price = Number(btn.getAttribute('data-price'));
+          state.ml = Number(btn.getAttribute('data-ml'));
+          renderPrice();
+        });
+      });
+
+      document.querySelectorAll('[data-engrave]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-engrave]').forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-checked', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-checked', 'true');
+          state.engrave = btn.getAttribute('data-engrave');
+          document.getElementById('engraveInputWrap').style.display = state.engrave === 'custom' ? 'flex' : 'none';
+          renderPrice();
+        });
+      });
+
+      document.getElementById('engraveInput').addEventListener('input', function (e) {
+        state.text = (e.target.value || '').toUpperCase();
+        document.getElementById('engravePreviewText').textContent = state.text || 'TAMBURINS';
+        renderPrice();
+      });
+
+      document.getElementById('qtyMinus').addEventListener('click', function () {
+        if (state.qty > 1) { state.qty -= 1; renderPrice(); }
+      });
+      document.getElementById('qtyPlus').addEventListener('click', function () {
+        if (state.qty < 10) { state.qty += 1; renderPrice(); }
+      });
+
+      var toastTimer;
+      function addToBag() {
+        state.bag += state.qty;
+        document.getElementById('topBagCount').textContent = String(state.bag);
+        var engraveNote = state.engrave === 'custom' && state.text ? ' · 각인[' + state.text + ']' : '';
+        var t = document.getElementById('tbToast');
+        t.textContent = '쇼핑백에 담았습니다: CHAMO ' + state.vol + engraveNote + ' (' + fmt(state.price * state.qty) + ')';
+        t.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('is-visible'); }, 3000);
+      }
+      document.getElementById('addBagBtn').addEventListener('click', addToBag);
+      document.getElementById('mobAddBtn').addEventListener('click', addToBag);
+
+      document.querySelectorAll('.drawer-trigger').forEach(function (trig) {
+        trig.addEventListener('click', function () {
+          var id = trig.getAttribute('data-drawer');
+          var panel = document.getElementById('drawer-' + id);
+          var isOpen = panel.classList.toggle('is-open');
+          trig.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          trig.lastElementChild.textContent = isOpen ? '−' : '+';
+        });
+      });
+
+      renderPrice();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

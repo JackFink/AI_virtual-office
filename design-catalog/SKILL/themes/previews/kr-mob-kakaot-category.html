@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이동 수단 목록 — 카카오 T (Kakao T)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+    <style>
+    :root {
+      --kt-navy: #202237;
+      --kt-yellow: #ffcd00;
+      --kt-yellow-hover: #f2c200;
+      --kt-blue: #2c6edb;
+      --kt-blue-soft: #ebf2fd;
+      --kt-canvas: #f5f6f7;
+      --kt-card: #ffffff;
+      --kt-ink: #202237;
+      --kt-body: #373a52;
+      --kt-muted: #5c6075;
+      --kt-hairline: #e5e5e5;
+      --kt-green: #0f8f63;
+    }
+
+    html[data-mode="dark"] {
+      --kt-canvas: #131524;
+      --kt-card: #1c1f33;
+      --kt-ink: #f8fafc;
+      --kt-body: #cbd5e1;
+      --kt-muted: #94a3b8;
+      --kt-hairline: #2e3350;
+      --kt-blue: #60a5fa;
+      --kt-blue-soft: #1a2c4e;
+      --kt-green: #34d399;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--kt-canvas); color: var(--kt-ink);
+      font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+      font-size: 14px; line-height: 1.45; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    .kt-header { background: var(--kt-navy); color: #ffffff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); position: sticky; top: 0; z-index: 30; }
+    .kt-header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .kt-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; flex-shrink: 0; }
+    .kt-brand-t { width: 28px; height: 28px; border-radius: 8px; background: var(--kt-yellow); color: var(--kt-navy); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; }
+    .kt-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .kt-nav::-webkit-scrollbar { display: none; }
+    .kt-nav a { color: #cbd5e1; font-size: 13px; font-weight: 700; min-height: 40px; padding: 0 12px; border-radius: 8px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .kt-nav a[aria-current="page"] { background: var(--kt-yellow); color: #202237; }
+    .kt-sample-pill { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #e2e8f0; white-space: nowrap; }
+
+    .kt-main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+    .kt-filter-panel {
+      background: var(--kt-navy); color: #ffffff; border-radius: 8px; padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .kt-filter-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .kt-filter-head h1 { margin: 6px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .kt-search {
+      width: 100%; min-height: 46px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08);
+      color: #ffffff; font-family: inherit; font-size: 14px; outline: none;
+    }
+    .kt-search::placeholder { color: #cbd5e1; }
+    .kt-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .kt-tab {
+      min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06); color: #e2e8f0; font-size: 13px; font-weight: 700;
+    }
+    .kt-tab[aria-pressed="true"] { background: var(--kt-yellow); border-color: var(--kt-yellow); color: #202237; }
+
+    .kt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .kt-card {
+      background: var(--kt-card); border: 1px solid var(--kt-hairline); border-radius: 8px;
+      overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+    }
+    .kt-card-media { position: relative; aspect-ratio: 16 / 10; background: var(--kt-navy); overflow: hidden; }
+    .kt-card-media img { width: 100%; height: 100%; object-fit: cover; }
+    .kt-mode-badge {
+      position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 4px;
+      background: var(--kt-navy); color: var(--kt-yellow); font-size: 11px; font-weight: 800;
+    }
+    .kt-ai-badge {
+      position: absolute; bottom: 8px; right: 8px; padding: 3px 8px; border-radius: 4px;
+      background: rgba(32, 34, 55, 0.88); color: #ffffff; font-size: 11px; font-weight: 600;
+    }
+    .kt-card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 6px; min-width: 0; }
+    .kt-card-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--kt-muted); }
+    .kt-card-title { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+    .kt-card-desc { margin: 0; font-size: 13px; color: var(--kt-body); flex: 1; }
+    .kt-card-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--kt-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .kt-cta {
+      min-height: 40px; padding: 0 14px; border-radius: 8px; background: var(--kt-yellow);
+      color: #202237; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    .kt-cta:hover { background: var(--kt-yellow-hover); }
+
+    .kt-footer { border-top: 1px solid var(--kt-hairline); background: var(--kt-card); padding: 18px 24px; }
+    .kt-footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--kt-muted); }
+    .kt-footer-links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      .kt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kt-header-inner { height: auto; min-height: 58px; flex-wrap: wrap; padding: 8px 16px 6px; }
+      .kt-nav { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+      .kt-main, .kt-footer { padding-left: 16px; padding-right: 16px; }
+      .kt-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="kt-header">
+    <div class="kt-header-inner">
+      <a href="./kr-mob-kakaot.html" class="kt-brand">
+        <span class="kt-brand-t" aria-hidden="true">T</span>
+        <span>카카오 T</span>
+      </a>
+      <nav class="kt-nav" aria-label="카카오 T 메뉴">
+        <a href="./kr-mob-kakaot.html">실시간 배차 HUD</a>
+        <a href="./kr-mob-kakaot-category.html" aria-current="page">이동 수단 목록</a>
+        <a href="./kr-mob-kakaot-detail.html?item=blue">경로 · 요금 상세</a>
+        <a href="./kr-mob-kakaot-company.html">모빌리티 · 관제</a>
+      </nav>
+      <span class="kt-sample-pill">예시 데이터 · Sample dataset</span>
+    </div>
+  </header>
+
+  <main class="kt-main">
+    <section class="kt-filter-panel" aria-label="MaaS 이동 수단 필터">
+      <div class="kt-filter-head">
+        <div>
+          <span style="font-size:12px;font-weight:700;color:var(--kt-yellow);">MULTI-MODAL MAAS LINEUP</span>
+          <h1>택시 · 대리 · 주차 · KTX · 셔틀 통합 카탈로그</h1>
+        </div>
+        <span class="tabular" id="countLabel" style="font-size:13px;color:#cbd5e1;">6개 이동 서비스 (예시 데이터)</span>
+      </div>
+
+      <input type="search" id="searchInput" class="kt-search" placeholder="이동 수단 또는 서비스 검색 (예: 블루, 벤티, KTX, 주차, EV)" aria-label="이동 수단 검색" />
+
+      <div class="kt-tabs" role="group" aria-label="서비스 카테고리">
+        <button type="button" class="kt-tab" data-cat="all" aria-pressed="true">전체 수단</button>
+        <button type="button" class="kt-tab" data-cat="taxi" aria-pressed="false">택시 · 대리</button>
+        <button type="button" class="kt-tab" data-cat="rail" aria-pressed="false">KTX · 셔틀</button>
+        <button type="button" class="kt-tab" data-cat="park" aria-pressed="false">주차 · EV</button>
+      </div>
+    </section>
+
+    <section class="kt-grid" id="serviceGrid" aria-live="polite"></section>
+  </main>
+
+  <footer class="kt-footer">
+    <div class="kt-footer-inner">
+      <span>카카오 T · 통합 이동 MaaS HUD · 예시 데이터 · Sample dataset</span>
+      <nav class="kt-footer-links" aria-label="Footer Navigation">
+        <a href="./kr-mob-kakaot.html">실시간 배차 HUD</a>
+        <a href="./kr-mob-kakaot-category.html">이동 수단 목록</a>
+        <a href="./kr-mob-kakaot-detail.html?item=blue">경로 · 요금 상세</a>
+        <a href="./kr-mob-kakaot-company.html">모빌리티 · 관제</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const services = [
+        {
+          id: 'blue',
+          cat: 'taxi',
+          badge: 'TAXI · 즉시 배차',
+          eta: '평균 3분 내 도착',
+          title: '카카오 T 블루 (자동 배차)',
+          desc: '승차 거부 없는 AI 자동 배차 시스템과 쾌적한 세스코 살균 실내 환경을 제공합니다.',
+          fare: '₩27,800 ~',
+          img: './img/gen-urban-mobility-taxi.jpg',
+          alt: 'AI 생성 이미지 — 도심 거리를 주행 중인 카카오 T 블루 스마트 택시',
+          isAi: true
+        },
+        {
+          id: 'venti',
+          cat: 'taxi',
+          badge: 'VENTI · 대형 승합',
+          eta: '최대 5인 · 캐리어 4개',
+          title: '카카오 T 벤티 (프리미엄 대형)',
+          desc: '넓은 실내 공간의 대형 SUV·승합 차량으로 공항 이동 및 단체 비즈니스 이동에 최적화되었습니다.',
+          fare: '₩34,800 ~',
+          img: './img/ev-cockpit-interior.jpg',
+          alt: '카카오 T 벤티 프리미엄 넓은 실내 콕핏 및 좌석 공간',
+          isAi: false
+        },
+        {
+          id: 'ktx',
+          cat: 'rail',
+          badge: 'KTX · 철도 예매',
+          eta: '발권 수수료 0원',
+          title: '고속철도 KTX 연계 예매',
+          desc: '택시 하차 지점과 열차 출발 시각을 자동 연결해 모바일 승차권을 즉시 발권합니다.',
+          fare: '₩23,700 ~',
+          img: './img/term-control-room.jpg',
+          alt: '실시간 열차 및 도심 교통 환승 데이터를 연동하는 관제 시스템',
+          isAi: false
+        },
+        {
+          id: 'shuttle',
+          cat: 'rail',
+          badge: 'SHUTTLE · 공항 리무진',
+          eta: '지정 좌석 보장',
+          title: '프리미엄 직통 · 공항 셔틀',
+          desc: '전 좌석 리클라이너와 고속 Wi-Fi를 갖춘 지정 좌석제 리무진 버스를 원탭 예약합니다.',
+          fare: '₩17,000 ~',
+          img: './img/ev-studio-profile.jpg',
+          alt: '에어로다이내믹 전기 모빌리티 차량 프로파일',
+          isAi: false
+        },
+        {
+          id: 'parking',
+          cat: 'park',
+          badge: 'PARKING · 하이패스',
+          eta: '여유 42면 실시간 연동',
+          title: '도착지 제휴 자동 정산 주차',
+          desc: '만차율과 주차권을 사전 확인하고 번호판 인식으로 정차 없이 자동 출차합니다.',
+          fare: '₩14,000 ~',
+          img: './img/gen-ev-adventure-suv.jpg',
+          alt: 'AI 생성 이미지 — 도심과 아웃도어를 연결하는 스마트 주차 연동 차량',
+          isAi: true
+        },
+        {
+          id: 'ev-charge',
+          cat: 'park',
+          badge: 'EV · 초급속 충전',
+          eta: 'PnC 자동 결제',
+          title: '카카오 T EV 충전 · 대리 통합',
+          desc: '주변 급속 충전기 실시간 점유 현황 조회와 대리운전·발렛 서비스를 한 번에 연결합니다.',
+          fare: '₩18,500 ~',
+          img: './img/gen-ev-chassis-battery.jpg',
+          alt: 'AI 생성 이미지 — 800V 고전압 전기차 배터리 및 충전 플랫폼 구조',
+          isAi: true
+        }
+      ];
+
+      let activeCat = 'all';
+      let query = '';
+
+      function render() {
+        const q = query.trim().toLowerCase();
+        const list = services.filter((s) => {
+          const cOk = activeCat === 'all' || s.cat === activeCat;
+          const qOk = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.badge.toLowerCase().includes(q);
+          return cOk && qOk;
+        });
+
+        document.getElementById('countLabel').textContent = `${list.length}개 이동 서비스 (예시 데이터)`;
+        const grid = document.getElementById('serviceGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--kt-muted);border:1px solid var(--kt-hairline);border-radius:8px;">검색 조건에 맞는 이동 수단이 없습니다.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map((s) => `
+          <article class="kt-card">
+            <div class="kt-card-media">
+              <img src="${s.img}" alt="${s.alt}" loading="lazy" />
+              <span class="kt-mode-badge">${s.badge}</span>
+              ${s.isAi ? '<span class="kt-ai-badge">AI 생성 이미지</span>' : ''}
+            </div>
+            <div class="kt-card-body">
+              <div class="kt-card-meta">
+                <span style="color:var(--kt-green);font-weight:700;">${s.eta}</span>
+                <span>${s.isAi ? 'AI 생성 이미지 포함' : '실시간 연동'}</span>
+              </div>
+              <h2 class="kt-card-title">${s.title}</h2>
+              <p class="kt-card-desc">${s.desc}</p>
+              <div class="kt-card-foot">
+                <div>
+                  <span style="display:block;font-size:11px;color:var(--kt-muted);">예상 요금 (판교→서울 기준)</span>
+                  <strong class="tabular" style="font-size:16px;">${s.fare}</strong>
+                </div>
+                <a href="./kr-mob-kakaot-detail.html?item=${s.id}" class="kt-cta">경로 · 요금 상세</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        rewriteLinks(root.getAttribute('data-mode') || 'light');
+      }
+
+      document.querySelectorAll('.kt-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.kt-tab').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        query = e.target.value;
+        render();
+      });
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

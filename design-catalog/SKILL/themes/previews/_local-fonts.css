@@ -1,0 +1,40 @@
+/* Local system-first font mapping replacing external jsdelivr / pstatic CDN requests */
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: local("Pretendard Variable"),
+       local("Pretendard"),
+       local("Pretendard-Regular"),
+       local("Malgun Gothic"),
+       local("Apple SD Gothic Neo"),
+       local("Noto Sans KR"),
+       local("Segoe UI");
+}
+
+@font-face {
+  font-family: "Pretendard Variable";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: local("Pretendard Variable"),
+       local("Pretendard"),
+       local("Malgun Gothic"),
+       local("Apple SD Gothic Neo"),
+       local("Noto Sans KR"),
+       local("Segoe UI");
+}
+
+@font-face {
+  font-family: "NanumSquareNeo";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: local("NanumSquareNeo"),
+       local("NanumSquareNeoOTF"),
+       local("NanumSquare"),
+       local("Pretendard Variable"),
+       local("Malgun Gothic"),
+       local("Apple SD Gothic Neo");
+}

@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #181512;
       --bg-subtle: #24201C;
@@ -65,6 +64,11 @@
 
     .web-col { display: flex; flex-direction: column; gap: 28px; }
     .stay-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 26px; }
+    .stay-media-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .stay-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .stay-card-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
+    .stay-card-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
     .hero-2col { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: center; }
     .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .loc-2col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
@@ -76,6 +80,7 @@
     .stay-input { width: 100%; height: 46px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-btn); background-color: var(--bg-base); color: var(--text-main); }
     .sk { height: 18px; background-color: var(--bg-elev); border-radius: 4px; width: 100%; }
     .mobile-shell { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .m-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg-base); display: flex; flex-direction: column; }
     .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; background-color: #24201C; color: #F5F0EB; border: 1px solid #D6B27C; border-radius: 4px; padding: 12px 18px; font-size: 13px; display: none; }
     .toast.is-show { display: block; }
 
@@ -85,6 +90,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <header class="topbar">
@@ -112,7 +118,10 @@
   <main class="stage-wrap">
     <div class="web-col">
       <section class="stay-card" style="display:flex;flex-direction:column;gap:14px;" aria-label="객실 및 다이닝 검색">
-        <h1 style="font-family:var(--font-serif);font-size:32px;">Villas, Dining &amp; Spa</h1>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h1 style="font-family:var(--font-serif);font-size:32px;">Villas, Dining &amp; Spa</h1>
+          <span style="font-size:12px;color:var(--text-muted);">전 구역 독립 동선 · 6개 시그니처 스페이스</span>
+        </div>
         <input id="qInput" type="search" class="stay-input" placeholder="객실명 또는 경험 검색 (예: 노천풀, 맡김차림, 스파, 다도)" aria-label="시설 검색" />
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div class="stay-group" role="group" aria-label="구분 필터">
@@ -132,11 +141,43 @@
       <section id="mount" aria-live="polite"></section>
     </div>
     <aside class="mobile-shell" aria-label="모바일 객실·다이닝 목록">
-      <div style="padding:12px 16px;background:var(--bg-base);border-bottom:1px solid var(--border);font-weight:600;">VILLAS &amp; DINING</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <a href="./luxury-stay-detail.html?view=mobile&id=onsen-villa" class="stay-btn stay-btn-primary" style="width:100%;">클리프 온천 풀빌라 ›</a>
-        <a href="./luxury-stay-detail.html?view=mobile&id=dining-surim" class="stay-btn" style="width:100%;">한식 다이닝 ‘수림’ ›</a>
-        <a href="./luxury-stay-company.html?view=mobile" class="stay-btn" style="width:100%;">리조트 · 회사소개 ›</a>
+      <div style="padding:12px 16px;background:var(--bg-base);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:var(--font-serif);font-weight:600;letter-spacing:0.06em;">VILLAS &amp; DINING</span>
+        <span style="font-size:11px;color:var(--gold);">4 CURATIONS</span>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <article class="m-card">
+          <img src="./img/stay-cliff-pool.jpg" alt="클리프 노천 온천 인피니티 풀빌라 전경" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--gold);">CLIFF VILLA · 165㎡</span>
+            <strong style="font-family:var(--font-serif);font-size:17px;">클리프 온천 풀빌라</strong>
+            <a href="./luxury-stay-detail.html?view=mobile&id=onsen-villa" class="stay-btn stay-btn-primary" style="width:100%;margin-top:4px;">객실 상세 보기 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/stay-kaiseki-dining.jpg" alt="한식 파인다이닝 수림 저녁 맡김차림" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--gold);">FINE DINING · 9 COURSES</span>
+            <strong style="font-family:var(--font-serif);font-size:17px;">한식 다이닝 ‘수림’</strong>
+            <a href="./luxury-stay-detail.html?view=mobile&id=dining-surim" class="stay-btn" style="width:100%;margin-top:4px;">코스 안내 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/ed-tea-pavilion.jpg" alt="프라이빗 다실 연우 편백 격자 공간" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--gold);">TEA &amp; LIQUOR SALON</span>
+            <strong style="font-family:var(--font-serif);font-size:17px;">다실 · 전통주 바 ‘연우’</strong>
+            <a href="./luxury-stay-detail.html?view=mobile&id=spa-retreat" class="stay-btn" style="width:100%;margin-top:4px;">웰니스 리트릿 ›</a>
+          </div>
+        </article>
+        <article class="m-card">
+          <img src="./img/jeju-stay.jpg" alt="유림 포레스트 중정 히노끼 파빌리온" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
+          <div style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:11px;color:var(--gold);">FOREST PAVILION · 112㎡</span>
+            <strong style="font-family:var(--font-serif);font-size:17px;">중정 히노끼 파빌리온</strong>
+            <a href="./luxury-stay-company.html?view=mobile" class="stay-btn" style="width:100%;margin-top:4px;">리조트 · 회사소개 ›</a>
+          </div>
+        </article>
       </div>
     </aside>
   </main>
@@ -160,19 +201,19 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const ITEMS = [
-        { id: "onsen-villa", cat: "villa", tag: "CLIFF ONSEN VILLA · 165㎡", title: "클리프 노천 온천 인피니티 풀빌라", desc: "화강암 봉우리를 마주한 8m 온수 인피니티 풀과 실내 다실을 갖춘 시그니처 독채", meta: "기준 2인 / 최대 3인" },
-        { id: "onsen-villa", cat: "villa", tag: "FOREST PAVILION · 112㎡", title: "포레스트 중정 히노끼 파빌리온", desc: "소나무 군락으로 둘러싸인 프라이빗 이끼 정원과 편백나무 반신욕탕", meta: "기준 2인" },
-        { id: "dining-surim", cat: "dining", tag: "FINE DINING · 9 COURSES", title: "한식 파인다이닝 ‘수림(樹林)’", desc: "제철 산채와 동해 해산물, 전통 발효장을 현대적으로 재해석한 저녁 코스", meta: "사전 예약제 (18:00 / 19:30)" },
-        { id: "dining-surim", cat: "dining", tag: "TEA & LIQUOR BAR", title: "다실 &amp; 전통주 페어링 바 ‘연우’", desc: "단일 다원 우전 녹차와 강원 지역 장인 증류주를 감상하는 야간 살롱", meta: "14:00 – 23:00" },
-        { id: "spa-retreat", cat: "spa", tag: "THERMAL SPA", title: "암반 온천 사우나 &amp; 아로마 스톤 스파", desc: "천연 알칼리 온천수 입욕 후 진행되는 전신 현무암 온열 테라피", meta: "90분 프라이빗 트리트먼트" },
-        { id: "spa-retreat", cat: "spa", tag: "MORNING MEDITATION", title: "새벽 솔숲 호흡 명상 &amp; 싱잉볼", desc: "전문 웰니스 가이드와 함께 숲길을 걸으며 감각을 깨우는 아침 리추얼", meta: "투숙객 무료 프로그램" }
+        { id: "onsen-villa", cat: "villa", tag: "CLIFF ONSEN VILLA · 165㎡", title: "클리프 노천 온천 인피니티 풀빌라", desc: "화강암 봉우리를 마주한 8m 온수 인피니티 풀과 실내 다실을 갖춘 시그니처 독채", meta: "기준 2인 / 최대 3인", img: "./img/stay-cliff-pool.jpg", cap: "절벽 노천 온천 인피니티 풀 전경" },
+        { id: "onsen-villa", cat: "villa", tag: "FOREST PAVILION · 112㎡", title: "포레스트 중정 히노끼 파빌리온", desc: "소나무 군락으로 둘러싸인 프라이빗 이끼 정원과 편백나무 반신욕탕", meta: "기준 2인", img: "./img/jeju-stay.jpg", cap: "자연 지형을 살린 프라이빗 독채 외관" },
+        { id: "dining-surim", cat: "dining", tag: "FINE DINING · 9 COURSES", title: "한식 파인다이닝 ‘수림(樹林)’", desc: "제철 산채와 동해 해산물, 전통 발효장을 현대적으로 재해석한 저녁 코스", meta: "사전 예약제 (18:00 / 19:30)", img: "./img/stay-kaiseki-dining.jpg", cap: "수제 흑유 도자기에 담은 9코스 맡김차림" },
+        { id: "dining-surim", cat: "dining", tag: "TEA & LIQUOR BAR", title: "다실 &amp; 전통주 페어링 바 ‘연우’", desc: "단일 다원 우전 녹차와 강원 지역 장인 증류주를 감상하는 야간 살롱", meta: "14:00 – 23:00", img: "./img/ed-tea-pavilion.jpg", cap: "격자 창호와 다기를 갖춘 다실 공간" },
+        { id: "spa-retreat", cat: "spa", tag: "THERMAL SPA", title: "암반 온천 사우나 &amp; 아로마 스톤 스파", desc: "천연 알칼리 온천수 입욕 후 진행되는 전신 현무암 온열 테라피", meta: "90분 프라이빗 트리트먼트", img: "./img/stay-cliff-pool.jpg", cap: "프라이빗 온천 스파 테라스 및 사우나" },
+        { id: "spa-retreat", cat: "spa", tag: "MORNING MEDITATION", title: "새벽 솔숲 호흡 명상 &amp; 싱잉볼", desc: "전문 웰니스 가이드와 함께 숲길을 걸으며 감각을 깨우는 아침 리추얼", meta: "투숙객 무료 프로그램", img: "./img/jeju-forest.jpg", cap: "고목과 안개가 어우러진 새벽 산책로" }
       ];
       let curCat = "all", curQ = "", curSt = "ready";
       const mount = document.getElementById("mount");
       const qInput = document.getElementById("qInput");
       function render() {
         if (curSt === "loading") {
-          mount.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="stay-card"><div class="sk" style="width:45%;margin-bottom:10px;"></div><div class="sk" style="height:24px;margin-bottom:10px;"></div><div class="sk"></div></div>`).join("")}</div>`;
+          mount.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="stay-card"><div class="sk" style="height:150px;margin-bottom:14px;"></div><div class="sk" style="width:45%;margin-bottom:10px;"></div><div class="sk" style="height:24px;margin-bottom:10px;"></div><div class="sk"></div></div>`).join("")}</div>`;
           return;
         }
         if (curSt === "error") {
@@ -186,7 +227,22 @@
           document.getElementById("resetBtn").addEventListener("click", () => { curCat = "all"; curQ = ""; curSt = "ready"; qInput.value = ""; render(); });
           return;
         }
-        mount.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="stay-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;"><div><span style="font-size:11px;letter-spacing:0.1em;color:var(--gold);">${x.tag}</span><h2 style="font-family:var(--font-serif);font-size:21px;margin-top:6px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:var(--text-muted);">${x.meta}</span><a href="./luxury-stay-detail.html?id=${x.id}" class="stay-btn stay-btn-primary" style="padding:0 14px;">상세 ›</a></div></article>`).join("")}</div>`;
+        mount.innerHTML = `<div class="grid-3col">${list.map((x) => `
+          <article class="stay-media-card">
+            <div>
+              <img src="${x.img}" alt="${x.title} — ${x.cap}" class="stay-thumb" loading="lazy" />
+              <div class="stay-card-body">
+                <span style="font-size:11px;color:var(--text-muted);">${x.cap}</span>
+                <span style="font-size:11px;letter-spacing:0.1em;color:var(--gold);">${x.tag}</span>
+                <h2 style="font-family:var(--font-serif);font-size:21px;">${x.title}</h2>
+                <p style="font-size:13px;color:var(--text-muted);">${x.desc}</p>
+              </div>
+            </div>
+            <div class="stay-card-foot">
+              <span style="font-size:12px;color:var(--text-muted);">${x.meta}</span>
+              <a href="./luxury-stay-detail.html?id=${x.id}" class="stay-btn stay-btn-primary" style="padding:0 14px;">상세 ›</a>
+            </div>
+          </article>`).join("")}</div>`;
       }
       document.querySelectorAll(".f-btn").forEach((b) => b.addEventListener("click", () => { curCat = b.dataset.cat; curSt = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
       document.querySelectorAll(".st-btn").forEach((b) => b.addEventListener("click", () => { curSt = b.dataset.st; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
@@ -295,6 +351,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

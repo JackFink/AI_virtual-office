@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="light"] {
       --bg-base: #FFFFFF; --bg-cream: #FAF8F3; --bg-subtle: #F5F5F5;
       --text-main: #000000; --text-muted: #4D4D4D; --border: #E0E0E0;
@@ -59,6 +58,10 @@
 
     .fac-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .fac-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+    .arch-card { background-color: var(--bg-base); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .arch-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+    .arch-card-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .tabular { font-variant-numeric: tabular-nums; }
     .loc-2grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
 
     .thd-btn { min-height: 46px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--cta-bg); background-color: var(--cta-bg); color: var(--cta-text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -73,6 +76,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <header class="thd-gnb">
@@ -154,10 +158,44 @@
             <p style="font-size:13px;color:var(--text-muted);">무인 캐리어 보관함, 글로벌 텍스리펀드 라운지, 유모차 대여 등 프리미엄 방문 편의를 지원합니다.</p>
           </article>
           <article class="fac-card">
-            <span style="font-family:var(--font-en);font-size:11px;font-weight:700;color:var(--text-muted);">03 · CULTURE &amp; CH 1985</span>
+            <span style="font-family:var(--font-en);font-weight:700;font-size:11px;color:var(--text-muted);">03 · CULTURE &amp; CH 1985</span>
             <h3 style="font-size:17px;font-weight:700;">ALT.1 전시관 &amp; 문화살롱</h3>
             <p style="font-size:13px;color:var(--text-muted);">6층 복합문화공간 알트원과 차세대 문화센터 CH 1985를 통해 예술과 미식 클래스를 연결합니다.</p>
           </article>
+        </section>
+
+        <!-- 3열 건축 · 공간 아카이브 갤러리 -->
+        <section aria-label="더현대 서울 공간 아카이브 쇼케이스">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <h2 style="font-family:var(--font-serif);font-size:24px;">Architectural &amp; Spatial Showcase · 공간 아카이브</h2>
+            <span style="font-size:12px;color:var(--text-muted);">플래그십 대표 공간 콘셉트 화보 (AI 생성)</span>
+          </div>
+          <div class="fac-3grid">
+            <figure class="arch-card">
+              <img src="./img/ths-exterior-hero.jpg" alt="AI 생성 — 더현대 서울 여의도 파크원 랜드마크 외관 전경" />
+              <figcaption class="arch-card-body">
+                <span class="tabular" style="font-family:var(--font-en);font-size:11px;font-weight:700;color:var(--text-muted);">01 · YEOUIDO LANDMARK</span>
+                <strong style="font-size:16px;">파크원 플래그십 건축 파사드</strong>
+                <p style="font-size:13px;color:var(--text-muted);">유리 천창과 대형 크레인 트러스가 만드는 개방형 수직 보이드 (AI 생성)</p>
+              </figcaption>
+            </figure>
+            <figure class="arch-card">
+              <img src="./img/ths-sounds-forest.jpg" alt="AI 생성 — 5층 사운즈 포레스트 실내 정원과 자연 채광 보이드" />
+              <figcaption class="arch-card-body">
+                <span class="tabular" style="font-family:var(--font-en);font-size:11px;font-weight:700;color:var(--text-muted);">02 · 5F SOUNDS FOREST</span>
+                <strong style="font-size:16px;">도심 속 천연 잔디·수목 정원</strong>
+                <p style="font-size:13px;color:var(--text-muted);">약 1,000평 규모의 실내 정원과 자연 채광이 만나는 리테일 테라피 존 (AI 생성)</p>
+              </figcaption>
+            </figure>
+            <figure class="arch-card">
+              <img src="./img/ths-culture-salon.jpg" alt="AI 생성 — 6층 CH 1985 문화살롱 및 ALT.1 전시 공간" />
+              <figcaption class="arch-card-body">
+                <span class="tabular" style="font-family:var(--font-en);font-size:11px;font-weight:700;color:var(--text-muted);">03 · 6F CH 1985 &amp; ALT.1</span>
+                <strong style="font-size:16px;">아트·미식 큐레이션 살롱</strong>
+                <p style="font-size:13px;color:var(--text-muted);">하이엔드 문화 클래스와 글로벌 기획 전시가 이어지는 최상층 라운지 (AI 생성)</p>
+              </figcaption>
+            </figure>
+          </div>
         </section>
 
         <!-- 오시는 길 & 대관/광고 안내 -->
@@ -339,6 +377,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

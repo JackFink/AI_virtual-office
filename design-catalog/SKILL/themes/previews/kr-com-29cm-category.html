@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>29CM — 취향 큐레이션 · 셀렉션 목록</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --gallery: #F4F4F4;
+      --soft: #F5F5F5;
+      --ink: #1F1F1F;
+      --ink-deep: #19191A;
+      --body: #474747;
+      --muted: #5D5D5D;
+      --muted-light: #8A8A8A;
+      --hairline: #E4E4E4;
+      --hairline-strong: #C4C4C4;
+      --accent-blue: #375FFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+      --promo-red: #FF4800;
+    }
+    html[data-mode="dark"] {
+      --canvas: #121214;
+      --gallery: #1B1B1F;
+      --soft: #222227;
+      --ink: #F5F5F7;
+      --ink-deep: #FFFFFF;
+      --body: #D4D4D8;
+      --muted: #A1A1AA;
+      --muted-light: #71717A;
+      --hairline: #2C2C32;
+      --hairline-strong: #3E3E46;
+      --accent-blue: #659EFF;
+      --periwinkle: #99ACFF;
+      --lilac: #E476FF;
+      --promo-red: #FF6933;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, button, a { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+
+    .e29-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .e29-header-top { max-width: 1320px; margin: 0 auto; padding: 12px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .e29-logo { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; display: inline-flex; align-items: center; gap: 8px; }
+    .e29-util { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .e29-sample-tag { padding: 3px 8px; border-radius: 2px; background: var(--gallery); border: 1px solid var(--hairline); font-size: 11px; }
+    .e29-nav-bar { max-width: 1320px; margin: 0 auto; padding: 4px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .e29-page-nav { display: flex; align-items: center; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+    .e29-page-nav::-webkit-scrollbar { display: none; }
+    .e29-page-link { min-height: 44px; font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; display: inline-flex; align-items: center; }
+    .e29-page-link[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .e29-main { max-width: 1320px; margin: 0 auto; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 36px; }
+
+    .e29-filter-head {
+      background: var(--gallery);
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .e29-accent-bar { height: 4px; width: 56px; border-radius: 2px; background: linear-gradient(90deg, var(--periwinkle), var(--lilac)); margin-bottom: 10px; }
+    .e29-head-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .e29-head-top h1 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 800; letter-spacing: -0.025em; }
+    .e29-search { width: 320px; max-width: 100%; min-height: 44px; padding: 0 14px; border-radius: 2px; border: 1px solid var(--hairline-strong); background: var(--canvas); font-size: 13px; }
+
+    .e29-tabs { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .e29-pills { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .e29-pills::-webkit-scrollbar { display: none; }
+    .e29-pill { min-height: 44px; padding: 0 18px; border-radius: 9999px; background: var(--canvas); border: 1px solid var(--hairline-strong); color: var(--body); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .e29-pill[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); font-weight: 700; }
+
+    .e29-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .e29-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .e29-card-media { position: relative; aspect-ratio: 4 / 5; background: var(--gallery); border-radius: 2px; overflow: hidden; border: 1px solid var(--hairline); }
+    .e29-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+    .e29-card:hover .e29-card-media img { transform: scale(1.03); }
+    .e29-card-tag { position: absolute; top: 10px; left: 10px; padding: 3px 7px; border-radius: 2px; font-size: 10px; font-weight: 800; background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline); }
+    .e29-card-tag.is-special { background: var(--accent-blue); color: #FFFFFF; border-color: var(--accent-blue); }
+    .e29-ai-pill { position: absolute; left: 10px; bottom: 10px; padding: 3px 7px; border-radius: 2px; font-size: 10px; font-weight: 700; background: rgba(25, 25, 26, 0.84); color: #FFFFFF; }
+    .e29-like-btn { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; border-radius: 2px; background: rgba(255, 255, 255, 0.92); color: #1F1F1F; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(0, 0, 0, 0.08); }
+    .e29-like-btn.is-liked { color: #FF4800; }
+    .e29-card-brand { font-size: 12px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .e29-card-name { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.42; }
+    .e29-card-desc { font-size: 12px; color: var(--muted); }
+    .e29-card-price { display: flex; align-items: baseline; gap: 6px; margin-top: auto; }
+    .e29-pct { color: var(--promo-red); font-size: 14px; font-weight: 800; }
+    .e29-val { font-size: 15px; font-weight: 800; }
+    .e29-cta-btn { min-height: 40px; padding: 0 14px; border-radius: 2px; border: 1px solid var(--hairline-strong); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; width: fit-content; }
+
+    .e29-table-wrap { border: 1px solid var(--hairline); border-radius: 2px; padding: 24px; background: var(--canvas); overflow-x: auto; }
+    .e29-table { width: 100%; border-collapse: collapse; min-width: 580px; margin-top: 12px; }
+    .e29-table th, .e29-table td { padding: 12px 10px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13px; }
+    .e29-table th { color: var(--muted); font-size: 12px; background: var(--gallery); font-weight: 700; }
+
+    .e29-footer { border-top: 1px solid var(--hairline); background: var(--gallery); padding: 24px; font-size: 12px; color: var(--muted); }
+    .e29-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .e29-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    }
+    @media (max-width: 680px) {
+      .e29-header-top, .e29-nav-bar, .e29-main { padding-left: 16px; padding-right: 16px; }
+      .e29-sample-tag { display: none; }
+      .e29-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .e29-filter-head { padding: 18px; }
+      .e29-search { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="e29-header">
+    <div class="e29-header-top">
+      <a href="./kr-com-29cm.html" class="e29-logo">29CM</a>
+      <div class="e29-util">
+        <span class="e29-sample-tag">예시 데이터 · Sample dataset</span>
+        <span class="tabular">좋아요 <strong id="likeTotal">2</strong></span>
+      </div>
+    </div>
+    <nav class="e29-nav-bar" aria-label="29CM 페이지 이동">
+      <div class="e29-page-nav">
+        <a href="./kr-com-29cm.html" class="e29-page-link">홈 · Showcase</a>
+        <a href="./kr-com-29cm-category.html" class="e29-page-link" aria-current="page">셀렉션 목록</a>
+        <a href="./kr-com-29cm-detail.html?item=c1" class="e29-page-link">상품 상세</a>
+        <a href="./kr-com-29cm-company.html" class="e29-page-link">브랜드 소개</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="e29-main">
+    <section class="e29-filter-head" aria-label="에디토리얼 셀렉션 필터">
+      <div class="e29-head-top">
+        <div>
+          <div class="e29-accent-bar"></div>
+          <span style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--accent-blue);">SPECIAL-ORDER · SHOWCASE · PT</span>
+          <h1>취향 큐레이션 셀렉션 아카이브</h1>
+        </div>
+        <input type="search" id="searchInp" class="e29-search" placeholder="브랜드 또는 오브제명 검색 (예: 백자, 로프트, 리빙)" aria-label="셀렉션 검색" />
+      </div>
+
+      <div class="e29-tabs">
+        <div class="e29-pills" role="group" aria-label="에디토리얼 채널 필터">
+          <button type="button" class="e29-pill" data-ch="전체" aria-pressed="true">전체 (6)</button>
+          <button type="button" class="e29-pill" data-ch="Special-Order" aria-pressed="false">Special-Order</button>
+          <button type="button" class="e29-pill" data-ch="Showcase" aria-pressed="false">Showcase</button>
+          <button type="button" class="e29-pill" data-ch="PT" aria-pressed="false">PT</button>
+        </div>
+        <span id="statusTxt" class="tabular" style="font-size:12px;color:var(--muted);">전체 6종 · 2px 직각 갤러리 프레임 (예시 데이터)</span>
+      </div>
+    </section>
+
+    <section class="e29-grid" id="selectionGrid" aria-live="polite"></section>
+
+    <section class="e29-table-wrap" aria-label="Special-Order 발매 아카이브 표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;">
+        <h2 style="font-size:18px;font-weight:800;">Special-Order &amp; PT 에디션 발매 캘린더</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="e29-table tabular">
+        <thead>
+          <tr>
+            <th>회차</th>
+            <th>채널</th>
+            <th>브랜드 · 에디션</th>
+            <th>선공개 혜택</th>
+            <th>발매가</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>EP.48</td><td>Special-Order</td><td>SOIL &amp; GLAZE · 매트 림 세라믹 티팟 세트</td><td>12% 단독 선할인</td><td>88,000원</td></tr>
+          <tr><td>EP.47</td><td>Showcase</td><td>ATELIER LOFT · 아키텍처럴 테이블 램프</td><td>15% + 선물 포장</td><td>164,000원</td></tr>
+          <tr><td>EP.46</td><td>PT</td><td>NORDIC WOOD · 스칸디 자작나무 라운지 체어</td><td>10% + 무료 설치</td><td>420,000원</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="e29-footer">
+    <div class="e29-footer-inner">
+      <span>29CM (이구센티미터) · 취향 큐레이션 목록 · 예시 데이터 · Sample dataset</span>
+      <span class="tabular">Ruler v2 · Pretendard Variable</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var ITEMS = [
+        {
+          id: 'c1', ch: 'Special-Order', brand: 'SOIL & GLAZE',
+          name: '매트 림 세라믹 티팟 & 2인 찻잔 세트',
+          desc: '장인이 물레로 빚은 무광 백자 유약 공예 세트',
+          pct: 12, price: 88000, likes: 1420, liked: true,
+          img: './img/ed-ceramic-craft.jpg',
+          alt: '매트 림 세라믹 티팟과 2인 찻잔 세트'
+        },
+        {
+          id: 'c2', ch: 'Showcase', brand: 'ATELIER LOFT',
+          name: '아키텍처럴 플리티드 테이블 램프',
+          desc: '자연광과 조형 오브제가 어우러진 29CM 에디토리얼 램프',
+          pct: 15, price: 164000, likes: 980, liked: false,
+          img: './img/discover-editorial.jpg',
+          alt: '아키텍처럴 테이블 램프와 에디토리얼 오브제'
+        },
+        {
+          id: 'c3', ch: 'PT', brand: 'STUDIO WOODS',
+          name: '오크 턴테이블 사이드 콘솔 선반',
+          desc: '창작자의 작업실을 위한 아날로그 오디오 콘솔',
+          pct: 8, price: 295000, likes: 640, liked: true,
+          img: './img/neo-creative-loft.jpg',
+          alt: '크리에이티브 로프트 내 오크 원목 사이드 콘솔'
+        },
+        {
+          id: 'c4', ch: 'Special-Order', brand: 'NORDIC LIVING',
+          name: '스칸디 자작나무 라운지 체어 & 울 러그',
+          desc: 'AI 생성 이미지 · 북유럽 리빙 인테리어 큐레이션 에디션',
+          pct: 10, price: 420000, likes: 1210, liked: false,
+          img: './img/gen-scandi-living-interior.jpg',
+          alt: 'AI 생성 이미지 — 따뜻한 원목과 자연광이 돋보이는 스칸디나비아 리빙 인테리어'
+        },
+        {
+          id: 'c5', ch: 'Showcase', brand: 'KILN ARCHIVE',
+          name: '수작업 브러시드 스톤웨어 샐러드 볼',
+          desc: '식탁 위 조형적 여백을 더하는 스톤웨어 테이블웨어',
+          pct: 14, price: 54000, likes: 830, liked: false,
+          img: './img/ed-ceramic-craft.jpg',
+          alt: '수작업 브러시드 스톤웨어 샐러드 볼'
+        },
+        {
+          id: 'c6', ch: 'PT', brand: 'QUIET OBJECT',
+          name: '브라스 페이퍼웨이트 & 데스크 트레이',
+          desc: '작업실 책상 위를 정돈하는 매트 브라스 오브제',
+          pct: 18, price: 72000, likes: 512, liked: false,
+          img: './img/discover-editorial.jpg',
+          alt: '에디토리얼 데스크 위 브라스 페이퍼웨이트 오브제'
+        }
+      ];
+
+      var activeCh = '전체';
+      var query = '';
+      var gridEl = document.getElementById('selectionGrid');
+      var statusEl = document.getElementById('statusTxt');
+      var likeTotalEl = document.getElementById('likeTotal');
+
+      function render() {
+        var q = query.trim().toLowerCase();
+        var list = ITEMS.filter(function (it) {
+          var okCh = activeCh === '전체' || it.ch === activeCh;
+          var okQ = !q || it.name.toLowerCase().indexOf(q) >= 0 || it.brand.toLowerCase().indexOf(q) >= 0;
+          return okCh && okQ;
+        });
+
+        likeTotalEl.textContent = String(ITEMS.filter(function (x) { return x.liked; }).length);
+        statusEl.textContent = activeCh + ' ' + list.length + '종 · 2px 직각 갤러리 프레임 (예시 데이터)';
+
+        if (!list.length) {
+          gridEl.innerHTML = '<div style="grid-column:1/-1;padding:32px;border:1px solid var(--hairline);background:var(--gallery);"><strong>검색 결과가 없습니다.</strong><div style="margin-top:12px;"><button type="button" id="reset29Btn" class="e29-cta-btn">전체 셀렉션 보기</button></div></div>';
+          document.getElementById('reset29Btn').onclick = function () {
+            activeCh = '전체';
+            query = '';
+            document.getElementById('searchInp').value = '';
+            document.querySelectorAll('.e29-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ch === '전체')); });
+            render();
+          };
+          return;
+        }
+
+        gridEl.innerHTML = list.map(function (it) {
+          return '<article class="e29-card">' +
+            '<div class="e29-card-media">' +
+              '<a href="./kr-com-29cm-detail.html?item=' + it.id + '" style="display:block;width:100%;height:100%;">' +
+                '<img src="' + it.img + '" alt="' + it.alt + '" loading="lazy" />' +
+              '</a>' +
+              '<span class="e29-card-tag ' + (it.ch === 'Special-Order' ? 'is-special' : '') + '">' + it.ch + '</span>' +
+              (it.img.indexOf('gen-') >= 0 ? '<span class="e29-ai-pill">AI 생성 이미지</span>' : '') +
+              '<button type="button" class="e29-like-btn ' + (it.liked ? 'is-liked' : '') + '" data-like="' + it.id + '" aria-label="' + it.name + ' 좋아요">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (it.liked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
+              '</button>' +
+            '</div>' +
+            '<span class="e29-card-brand">' + it.brand + '</span>' +
+            '<a href="./kr-com-29cm-detail.html?item=' + it.id + '" class="e29-card-name">' + it.name + '</a>' +
+            '<p class="e29-card-desc">' + it.desc + '</p>' +
+            '<div class="e29-card-price">' +
+              '<span class="e29-pct tabular">' + it.pct + '%</span>' +
+              '<span class="e29-val tabular">' + it.price.toLocaleString('en-US') + '원</span>' +
+            '</div>' +
+            '<a href="./kr-com-29cm-detail.html?item=' + it.id + '" class="e29-cta-btn">PT · 상세 보기 ›</a>' +
+          '</article>';
+        }).join('');
+
+        gridEl.querySelectorAll('[data-like]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var t = ITEMS.find(function (x) { return x.id === btn.dataset.like; });
+            if (t) { t.liked = !t.liked; render(); }
+          });
+        });
+        syncModeLinks();
+      }
+
+      document.querySelectorAll('.e29-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCh = btn.dataset.ch;
+          document.querySelectorAll('.e29-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+
+      document.getElementById('searchInp').addEventListener('input', function (e) {
+        query = e.target.value;
+        render();
+      });
+
+      function syncModeLinks() {
+        var root = document.documentElement;
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      render();
+      new MutationObserver(syncModeLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APIs &amp; SDKs Catalog — Sendbird PulseChat (kr-saas-sendbird)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #0D0D0D;
+      --canvas-navy: #0E1017;
+      --surface-1: #16161A;
+      --surface-2: #1E1F26;
+      --surface-3: #272832;
+      --ink: #FFFFFF;
+      --ink-muted: #E0E0E0;
+      --ink-subtle: #A6A6A6;
+      --ink-tertiary: #757575;
+      --hairline: #2B2C34;
+      --hairline-strong: #424242;
+      --primary: #6210CC;
+      --primary-hover: #7B39FE;
+      --primary-text: #B175FF;
+      --mint: #62EEAB;
+      --mint-bg: rgba(98, 238, 171, 0.12);
+      --nav-bg: rgba(13, 13, 13, 0.86);
+      --font-display: "Gellix", "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      --font-body: "Helvetica Now Text", "Inter", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #F7F7F7;
+      --canvas-navy: #FFFFFF;
+      --surface-1: #FFFFFF;
+      --surface-2: #F2F3F7;
+      --surface-3: #E8EAF0;
+      --ink: #0D0D0D;
+      --ink-muted: #2B2B2B;
+      --ink-subtle: #424242;
+      --ink-tertiary: #757575;
+      --hairline: #E0E0E0;
+      --hairline-strong: #C6C9D4;
+      --primary-hover: #4F0BA8;
+      --primary-text: #6210CC;
+      --mint: #0B7A4B;
+      --mint-bg: #E6F8EF;
+      --nav-bg: rgba(247, 247, 247, 0.9);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .sb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .sb-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .sb-brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+    .sb-nav { display: flex; align-items: center; gap: 24px; }
+    .sb-nav a { font-size: 14px; font-weight: 500; color: var(--ink-subtle); }
+    .sb-nav a:hover, .sb-nav a.is-active { color: var(--ink); }
+    .sb-nav a.is-active { color: var(--primary-text); font-weight: 600; }
+
+    .sb-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .sb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sb-btn-secondary { background: var(--surface-1); border: 1px solid var(--hairline-strong); color: var(--ink); }
+    .sb-btn-primary { background: var(--primary); border: 1px solid transparent; color: #FFFFFF; }
+    .sb-btn-primary:hover { background: var(--primary-hover); }
+
+    .sb-mobile-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-1);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sb-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px 14px;
+    }
+    .sb-mobile-drawer.is-open { display: flex; }
+    .sb-mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .sb-mobile-drawer a:last-child { border-bottom: none; }
+
+    .sb-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .sb-hero-box {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .sb-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(98, 16, 204, 0.18);
+      border: 1px solid rgba(177, 117, 255, 0.32);
+      color: var(--primary-text);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .sb-hero-box h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+    }
+
+    .sb-toolbar {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .sb-filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sb-tab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 5px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sb-tab[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .sb-search {
+      flex: 1 1 240px;
+      max-width: 340px;
+      min-width: 0;
+    }
+    .sb-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas-navy);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+    .sb-input:focus { border-color: var(--primary-text); }
+
+    .sb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .sb-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+    .sb-card:hover { border-color: var(--primary-text); }
+    .sb-card-media { border-bottom: 1px solid var(--hairline); background: var(--canvas-navy); }
+    .sb-card-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .sb-media-cap {
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--ink-subtle);
+      background: var(--surface-2);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sb-card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+    .sb-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--mint-bg);
+      color: var(--mint);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .sb-card-body h2 {
+      margin: 10px 0 6px;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .sb-card-body p { margin: 0; font-size: 13.5px; color: var(--ink-subtle); }
+    .sb-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+    }
+    .sb-specs span { display: block; font-size: 11px; color: var(--ink-tertiary); }
+
+    .sb-empty {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 36px 24px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .sb-empty.is-visible { display: flex; }
+
+    .sb-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    @media (max-width: 1024px) {
+      .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .sb-nav, .sb-actions .sb-btn-secondary { display: none; }
+      .sb-mobile-btn { display: inline-flex; align-items: center; }
+      .sb-header-inner { padding: 0 16px; }
+      .sb-wrap { padding: 24px 16px 48px; }
+      .sb-hero-box { padding: 22px 16px; }
+      .sb-grid { grid-template-columns: 1fr; }
+      .sb-search { max-width: 100%; }
+      .sb-footer { padding: 20px 16px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="sb-header">
+    <div class="sb-header-inner">
+      <a href="./kr-saas-sendbird.html" class="sb-brand">
+        <span class="sb-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <span>Sendbird · PulseChat</span>
+      </a>
+
+      <nav class="sb-nav" aria-label="Primary navigation">
+        <a href="./kr-saas-sendbird.html">Overview</a>
+        <a href="./kr-saas-sendbird-category.html" class="is-active" aria-current="page">APIs &amp; SDKs</a>
+        <a href="./kr-saas-sendbird-detail.html">delight.ai Spec</a>
+        <a href="./kr-saas-sendbird-company.html">Infrastructure</a>
+      </nav>
+
+      <div class="sb-actions">
+        <a href="./kr-saas-sendbird-company.html" class="sb-btn sb-btn-secondary">SLA &amp; Security</a>
+        <a href="./kr-saas-sendbird-detail.html" class="sb-btn sb-btn-primary">Pricing Calc</a>
+        <button type="button" class="sb-mobile-btn" id="mobileMenuBtn" aria-expanded="false">메뉴</button>
+      </div>
+    </div>
+
+    <div class="sb-mobile-drawer" id="mobileDrawer">
+      <a href="./kr-saas-sendbird.html">Overview Console</a>
+      <a href="./kr-saas-sendbird-category.html" aria-current="page">APIs &amp; SDK Catalog</a>
+      <a href="./kr-saas-sendbird-detail.html">delight.ai &amp; Chat Spec</a>
+      <a href="./kr-saas-sendbird-company.html">Global Infrastructure</a>
+    </div>
+  </header>
+
+  <main class="sb-wrap">
+    <section class="sb-hero-box" aria-label="Sendbird API & SDK Catalog">
+      <div>
+        <div class="sb-eyebrow mono">SENDBIRD COMMUNICATIONS &amp; AI SUITE · 예시 데이터</div>
+        <h1>Enterprise Messaging APIs, UIKit &amp; delight.ai Modules</h1>
+        <p style="margin:0;color:var(--ink-subtle);max-width:660px;">
+          인앱 채팅·음성/영상 통화·알림 API부터 자율형 AI 고객 지원 봇 delight.ai까지 프로덕션 애플리케이션에 즉시 통합 가능한 SDK 모듈을 탐색하세요.
+        </p>
+      </div>
+      <div class="mono tabular" style="font-size:13px;color:var(--ink-subtle);">
+        Modules: <strong id="visibleCount" style="color:var(--primary-text);">6</strong> · Sample dataset
+      </div>
+    </section>
+
+    <section class="sb-toolbar" aria-label="API 모듈 필터 및 검색">
+      <div class="sb-filter-group" role="group" aria-label="SDK 카테고리 필터">
+        <button type="button" class="sb-tab" data-cat="all" aria-pressed="true">All Modules (6)</button>
+        <button type="button" class="sb-tab" data-cat="ai" aria-pressed="false">delight.ai Agent</button>
+        <button type="button" class="sb-tab" data-cat="sdk" aria-pressed="false">Chat &amp; Calls SDK</button>
+        <button type="button" class="sb-tab" data-cat="infra" aria-pressed="false">Infra &amp; Security</button>
+      </div>
+
+      <div class="sb-search">
+        <label for="apiSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">API 모듈 검색</label>
+        <input type="search" id="apiSearch" class="sb-input" placeholder="Search delight.ai, UIKit, WebRTC, SOC2..." />
+      </div>
+    </section>
+
+    <section class="sb-grid" id="apiGrid" aria-label="Sendbird API 모듈 목록"></section>
+
+    <div class="sb-empty" id="emptyState">
+      <strong>조건에 일치하는 Sendbird API 모듈이 없습니다.</strong>
+      <span style="color:var(--ink-subtle);">필터 또는 검색어를 초기화해 다시 탐색해 보세요.</span>
+      <button type="button" class="sb-btn sb-btn-primary" id="resetBtn">Reset Filters</button>
+    </div>
+  </main>
+
+  <footer class="sb-footer">
+    <span>Sendbird PulseChat API Catalog (`kr-saas-sendbird`)</span>
+    <span class="mono">예시 데이터 · Sample dataset · #0D0D0D &amp; #6210CC</span>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn.addEventListener('click', function () {
+        var open = mobileDrawer.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      var ITEMS = [
+        {
+          id: 'delight-ai',
+          cat: 'ai',
+          tag: 'AI AGENT · DELIGHT.AI',
+          name: 'delight.ai Autonomous Concierge',
+          desc: '사내 ERP·주문 DB Tool-Calling을 결합해 환각 없이 고객 문의를 해결하고 임계값 미만 시 상담원 큐로 핸드오프합니다.',
+          img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'delight.ai AI 고객 지원 봇 워크플로우 개발 워크스테이션 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · 예시 데이터',
+          m1k: 'Auto-Resolve',
+          m1v: '84.2%',
+          m2k: 'P95 Latency',
+          m2v: '18 ms',
+          price: '$0.25 / conv'
+        },
+        {
+          id: 'chat-sdk',
+          cat: 'sdk',
+          tag: 'MESSAGING INFRA',
+          name: 'Enterprise Chat SDK & WebSocket',
+          desc: '최대 1.4M+ 동시 접속 채널과 오프라인 메시지 큐잉, 읽음 확인, 타이핑 인디케이터를 단일 SDK로 제공합니다.',
+          img: './img/term-control-room.jpg',
+          alt: '센드버드 글로벌 멀티 리전 웹소켓 실시간 관제 센터',
+          cap: 'NOC Edge Relay Monitor',
+          m1k: 'Throughput',
+          m1v: '180K msg/s',
+          m2k: 'SLA Uptime',
+          m2v: '99.999%',
+          price: 'From $399 / mo'
+        },
+        {
+          id: 'uikit',
+          cat: 'sdk',
+          tag: 'FRONTEND UIKIT',
+          name: 'Sendbird UIKit (React · iOS · Android)',
+          desc: '4px~10px 정밀 토큰과 다크/라이트 테마 오버라이드를 지원해 기존 모바일·웹 앱에 하루 만에 채팅 UX를 탑재합니다.',
+          img: './img/bench-perplexity-terminal.jpg',
+          alt: '멀티 플랫폼 UIKit 코드 스니펫 및 테마 커스터마이저 터미널',
+          cap: 'Multi-SDK UIKit Workbench',
+          m1k: 'Platforms',
+          m1v: 'React · Swift · Kotlin',
+          m2k: 'Integration',
+          m2v: '< 1 Day',
+          price: 'Included in SDK'
+        },
+        {
+          id: 'calls-api',
+          cat: 'sdk',
+          tag: 'WEBRTC VOICE & VIDEO',
+          name: 'Sendbird Calls (1:1 & Group RTC)',
+          desc: '인앱 화면 전환 없이 초저지연 HD 음성·영상 상담과 실시간 녹취·자막 스트림을 결합한 WebRTC 인프라입니다.',
+          img: './img/term-hardware-module.jpg',
+          alt: '초저지연 인앱 음성 및 영상 미디어 릴레이 하드웨어 모듈',
+          cap: 'Low-Latency Media Relay',
+          m1k: 'Audio Codec',
+          m1v: 'Opus 48kHz',
+          m2k: 'ICE Connect',
+          m2v: '< 320 ms',
+          price: '$0.004 / min'
+        },
+        {
+          id: 'notifications-api',
+          cat: 'ai',
+          tag: 'OMNICHANNEL NOTIFY',
+          name: 'Business Notifications & Template API',
+          desc: '인앱 피드, 푸시, 카카오 알림톡, SMS 폴백을 단일 템플릿 파이프라인으로 오케스트레이션해 도달률 99.4%를 보장합니다.',
+          img: './img/term-datacenter-rack.jpg',
+          alt: '대용량 푸시 및 알림톡 발송을 처리하는 멀티 리전 서버 클러스터',
+          cap: 'Multi-Region Dispatch Rack',
+          m1k: 'Delivery Rate',
+          m1v: '99.4%',
+          m2k: 'Batch TPS',
+          m2v: '50K / sec',
+          price: 'Usage-based'
+        },
+        {
+          id: 'compliance-vault',
+          cat: 'infra',
+          tag: 'SECURITY & AUDIT',
+          name: 'Enterprise Compliance & PII Vault',
+          desc: 'SOC2 Type II, HIPAA, ISO 27001 기준에 맞춰 7년 장기 아카이빙과 종단간 암호화, PII 마스킹 감사 로그를 제공합니다.',
+          img: './img/gen-crypto-security-hardware.jpg',
+          alt: '엔터프라이즈 채팅 데이터 암호화 및 보안 키 관리 모듈 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · 예시 데이터',
+          m1k: 'Encryption',
+          m1v: 'E2E TLS 1.3',
+          m2k: 'Retention',
+          m2v: '7 Years Audit',
+          price: 'Enterprise Add-on'
+        }
+      ];
+
+      var activeCat = 'all';
+      var qText = '';
+      var grid = document.getElementById('apiGrid');
+      var emptyState = document.getElementById('emptyState');
+      var visibleCount = document.getElementById('visibleCount');
+      var searchInput = document.getElementById('apiSearch');
+
+      function render() {
+        var list = ITEMS.filter(function (it) {
+          var okCat = activeCat === 'all' || it.cat === activeCat;
+          var q = qText.trim().toLowerCase();
+          var okQ = !q ||
+            it.name.toLowerCase().indexOf(q) !== -1 ||
+            it.desc.toLowerCase().indexOf(q) !== -1 ||
+            it.tag.toLowerCase().indexOf(q) !== -1;
+          return okCat && okQ;
+        });
+
+        visibleCount.textContent = String(list.length);
+        emptyState.classList.toggle('is-visible', list.length === 0);
+
+        grid.innerHTML = list.map(function (it) {
+          return (
+            '<article class="sb-card">' +
+              '<div class="sb-card-media">' +
+                '<img src="' + it.img + '" alt="' + it.alt + '" />' +
+                '<div class="sb-media-cap mono">' +
+                  '<span>' + it.cap + '</span>' +
+                  '<span>Sample</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="sb-card-body">' +
+                '<div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                    '<span class="sb-tag mono">' + it.tag + '</span>' +
+                    '<span class="mono tabular" style="font-size:12px;color:var(--primary-text);">' + it.price + '</span>' +
+                  '</div>' +
+                  '<h2>' + it.name + '</h2>' +
+                  '<p>' + it.desc + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="sb-specs tabular">' +
+                    '<div><span>' + it.m1k + '</span><strong class="mono">' + it.m1v + '</strong></div>' +
+                    '<div><span>' + it.m2k + '</span><strong class="mono">' + it.m2v + '</strong></div>' +
+                  '</div>' +
+                  '<a href="./kr-saas-sendbird-detail.html?item=' + it.id + '" class="sb-btn sb-btn-primary" style="width:100%;margin-top:14px;">Inspect Spec &amp; Calc →</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('[data-cat]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', function () {
+        qText = searchInput.value;
+        render();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        activeCat = 'all';
+        qText = '';
+        searchInput.value = '';
+        document.querySelectorAll('[data-cat]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-cat') === 'all' ? 'true' : 'false');
+        });
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

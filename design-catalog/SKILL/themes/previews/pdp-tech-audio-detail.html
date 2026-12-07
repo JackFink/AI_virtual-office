@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3웨이 드라이버 상세 — Bang &amp; Olufsen (pdp-tech-audio)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #FCFAEE; --pure: #FAFAFA; --warm: #F4F1E7; --hairline: #E5E5E5;
+      --ink: #191817; --ink-muted: #555555; --primary: #191817; --on-primary: #FCFAEE;
+      --acoustic-blue: #060DAA; --crimson: #BF2839;
+    }
+    html[data-mode="dark"] {
+      --canvas: #141312; --pure: #1A1917; --warm: #1E1D1B; --hairline: #33312E;
+      --ink: #E5E0D5; --ink-muted: #B0AAA0; --primary: #E5E0D5; --on-primary: #141312;
+      --acoustic-blue: #93C5FD; --crimson: #F87171;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden; background: var(--canvas); color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, span, a, button, figcaption { word-break: keep-all; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--acoustic-blue); outline-offset: 2px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    .bo-header { position: sticky; top: 0; z-index: 40; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+    .header-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .bo-brand { font-size: 15.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+    .nav-links a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .bag-top { min-height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--warm); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+
+    .detail-shell { max-width: 1280px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 36px; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+    .panel { border: 1px solid var(--hairline); border-radius: 4px; background: var(--pure); padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+    .panel h1 { font-size: 28px; font-weight: 600; line-height: 1.25; }
+    .media { border: 1px solid var(--hairline); border-radius: 4px; background: var(--warm); overflow: hidden; }
+    .media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .media figcaption { padding: 10px 14px; border-top: 1px solid var(--hairline); background: var(--pure); font-size: 12px; color: var(--ink-muted); }
+
+    .spec-box { border: 1px solid var(--hairline); border-radius: 4px; background: var(--pure); padding: 24px; overflow-x: auto; }
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 13.5px; }
+    .spec-table th { width: 180px; background: var(--warm); color: var(--ink-muted); font-weight: 700; }
+
+    .cta { min-height: 46px; padding: 0 20px; border-radius: 4px; background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; align-self: flex-start; }
+
+    .bo-footer { border-top: 1px solid var(--hairline); background: var(--warm); padding: 24px; font-size: 12.5px; color: var(--ink-muted); }
+    .bo-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .header-inner, .detail-shell, .bo-footer { padding-left: 16px; padding-right: 16px; }
+      .header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .nav-links { order: 3; width: 100%; border-top: 1px solid var(--hairline); padding-top: 4px; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="bo-header">
+    <div class="header-inner">
+      <a href="./pdp-tech-audio.html" class="bo-brand">BANG &amp; OLUFSEN</a>
+      <nav aria-label="Bang & Olufsen 페이지 이동">
+        <ul class="nav-links">
+          <li><a href="./pdp-tech-audio.html">PDP 홈</a></li>
+          <li><a href="./pdp-tech-audio-category.html">오디오 라인업</a></li>
+          <li><a href="./pdp-tech-audio-detail.html" aria-current="page">3웨이 드라이버 상세</a></li>
+          <li><a href="./pdp-tech-audio-company.html">The House of Bang &amp; Olufsen</a></li>
+        </ul>
+      </nav>
+      <a href="./pdp-tech-audio.html" class="bag-top">마감 선택하기 ›</a>
+    </div>
+  </header>
+
+  <main class="detail-shell">
+    <section class="split-2" aria-label="3웨이 액티브 드라이버 단면">
+      <div class="panel">
+        <span style="font-size:12px;font-weight:700;color:var(--acoustic-blue);">ACOUSTIC DRIVER CUTAWAY · 예시 데이터</span>
+        <h1>3웨이 액티브 어쿠스틱 드라이버 단면 아키텍처</h1>
+        <p style="color:var(--ink-muted);">
+          각 대역별 독립 Class-D 앰프와 고정밀 DSP 크로스오버가 결합되어, 1" 티타늄 트위터부터 8" 롱스트로크 우퍼까지 위상 지연 없이 사운드를 전달합니다.
+        </p>
+        <a href="./pdp-tech-audio.html" class="cta">마감 · 스탠드 옵션 구성하기</a>
+      </div>
+      <figure class="media">
+        <img src="./img/gen-acoustic-driver-cutaway.jpg" alt="AI 생성 이미지 — Bang & Olufsen 3웨이 액티브 어쿠스틱 드라이버 내부 단면 구조" />
+        <figcaption>AI 생성 이미지 · 3웨이 드라이버 단면 &amp; 내부 어쿠스틱 챔버 (예시 데이터)</figcaption>
+      </figure>
+    </section>
+
+    <section class="split-2" aria-label="알루미늄 오크 마감 및 제원">
+      <figure class="media">
+        <img src="./img/gen-desk-acoustic-speaker.jpg" alt="AI 생성 이미지 — Natural Aluminium 및 Natural Oak 마감 스피커" />
+        <figcaption>AI 생성 이미지 · Natural Aluminium &amp; Natural Oak 캐비닛 마감 (예시 데이터)</figcaption>
+      </figure>
+      <div class="spec-box">
+        <h2 style="font-size:20px;font-weight:600;">드라이버 · 앰프 단면 제원표 (예시 데이터)</h2>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Tweeter</th><td class="mono">1" Titanium Dome · 120W Class-D (2.8–24 kHz)</td></tr>
+            <tr><th>Midrange</th><td class="mono">4" Neodymium Cone · 180W Class-D (280–2.8 kHz)</td></tr>
+            <tr><th>Woofer</th><td class="mono">8" Long-Stroke · 300W Class-D (28–280 Hz)</td></tr>
+            <tr><th>룸 보정</th><td>Active Room Compensation (마이크 내장 자동 보정)</td></tr>
+            <tr><th>지원 마감</th><td>알루미늄 · 내추럴 오크 · 블랙 안트라사이트</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bo-footer">
+    <div class="bo-footer-inner">
+      <span>Bang &amp; Olufsen Acoustic Engineering (`pdp-tech-audio`) · 예시 데이터 (Sample dataset)</span>
+      <span style="display:inline-flex;gap:14px;flex-wrap:wrap;">
+        <a href="./pdp-tech-audio.html">PDP 홈</a>
+        <a href="./pdp-tech-audio-category.html">오디오 라인업</a>
+        <a href="./pdp-tech-audio-detail.html">3웨이 드라이버 상세</a>
+        <a href="./pdp-tech-audio-company.html">The House of Bang &amp; Olufsen</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('modeToggleBtn').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mode', next);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

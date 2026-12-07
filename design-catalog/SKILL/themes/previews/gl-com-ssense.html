@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSENSE — Swiss Brutalist Fashion Grid &amp; Editorial (gl-com-ssense)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-subtle: #F9F9F9;
+      --surface-studio: #F4F4F4;
+      --surface-muted: #F2F2F2;
+      --ink: #0A0A0A;
+      --ink-muted: #595959;
+      --ink-silver: #767676;
+      --hairline: #E8E8E8;
+      --hairline-strong: #B6B6B6;
+      --sale-signal: #FF2B00;
+      --sale-deep: #A30001;
+      --on-ink: #FFFFFF;
+      --font-sans: "Inter", "Helvetica Neue", "Pretendard", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0B0B0B;
+      --surface-subtle: #121212;
+      --surface-studio: #161616;
+      --surface-muted: #1E1E1E;
+      --ink: #F5F5F5;
+      --ink-muted: #B0B0B0;
+      --ink-silver: #8E8E8E;
+      --hairline: #2A2A2A;
+      --hairline-strong: #4A4A4A;
+      --sale-signal: #FF512E;
+      --sale-deep: #FF6B4A;
+      --on-ink: #0B0B0B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Brutalist Top Bar */
+    .ssense-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 52px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      padding: 12px 0;
+      min-height: 44px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-btn.is-active {
+      border-bottom-color: var(--ink);
+      font-weight: 700;
+    }
+
+    .nav-btn.is-sale {
+      color: var(--sale-deep);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sale-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--sale-signal);
+      display: inline-block;
+    }
+
+    .wordmark {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+      padding: 8px 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    .currency-toggle {
+      display: inline-flex;
+      border: 1px solid var(--hairline-strong);
+      height: 36px;
+    }
+
+    .cur-btn {
+      background: transparent;
+      border: 0;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
+    .cur-btn.is-active {
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+
+    .utility-link {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .mobile-menu-trigger {
+      display: none;
+      border: 1px solid var(--hairline-strong);
+      background: transparent;
+      min-width: 44px;
+      min-height: 40px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0 10px;
+      cursor: pointer;
+    }
+
+    .mobile-nav-drawer {
+      display: none;
+      border-top: 1px solid var(--hairline);
+      padding: 12px 16px;
+      background: var(--canvas);
+    }
+
+    .mobile-nav-drawer.is-open {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Editorial Asymmetric Feature */
+    .editorial-band {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .editorial-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 24px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .editorial-split {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .feature-primary {
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feature-primary-img {
+      position: relative;
+      background: var(--surface-studio);
+    }
+
+    .feature-primary-img img {
+      width: 100%;
+      height: 500px;
+      object-fit: cover;
+    }
+
+    .feature-caption {
+      padding: 10px 16px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface-subtle);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feature-primary-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .editorial-h1 {
+      font-size: clamp(28px, 3.8vw, 48px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    .feature-secondary {
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface-subtle);
+    }
+
+    .feature-secondary img {
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .essay-box {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .essay-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .essay-title {
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.18;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brutalist-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--canvas);
+      width: fit-content;
+      gap: 16px;
+    }
+
+    .brutalist-link:hover {
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+
+    /* Filter & Search Control Strip */
+    .catalog-section {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 24px;
+    }
+
+    .designer-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .chip-btn.is-active {
+      background: var(--ink);
+      color: var(--on-ink);
+      border-color: var(--ink);
+    }
+
+    .chip-btn.is-sale-chip.is-active {
+      background: var(--sale-deep);
+      border-color: var(--sale-deep);
+      color: #FFFFFF;
+    }
+
+    .search-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      height: 44px;
+      width: 240px;
+      padding: 0 12px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--ink);
+    }
+
+    .result-count {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* 4-Column Swiss Catalog Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline);
+    }
+
+    .product-tile {
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--canvas);
+    }
+
+    .tile-media {
+      position: relative;
+      background: var(--surface-studio);
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .tile-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sale-flag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--sale-deep);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+    }
+
+    .ai-flag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(10, 10, 10, 0.78);
+      color: #FFFFFF;
+      font-size: 10px;
+      padding: 3px 7px;
+      letter-spacing: 0.03em;
+    }
+
+    .tile-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .designer-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .dept-label {
+      font-size: 10px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .price-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .price-sale {
+      color: var(--sale-deep);
+      font-weight: 600;
+    }
+
+    .price-strike {
+      color: var(--ink-silver);
+      text-decoration: line-through;
+    }
+
+    .tile-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .tile-btn {
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      padding: 0 12px;
+      text-align: left;
+    }
+
+    .tile-btn:hover {
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+
+    .wish-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      border-left: 1px solid var(--hairline);
+      background: transparent;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .wish-btn.is-saved {
+      background: var(--surface-muted);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .ssense-footer {
+      border-top: 1px solid var(--hairline-strong);
+      background: var(--surface-subtle);
+      padding: 36px 24px 48px;
+    }
+
+    .footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-legal {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    @media (max-width: 1120px) {
+      .nav-left {
+        display: none;
+      }
+      .mobile-menu-trigger {
+        display: inline-flex;
+        align-items: center;
+      }
+      .header-grid {
+        grid-template-columns: auto 1fr auto;
+      }
+      .editorial-split {
+        grid-template-columns: 1fr;
+      }
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-grid,
+      .editorial-band,
+      .catalog-section,
+      .ssense-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .currency-toggle {
+        display: none;
+      }
+      .feature-primary-img img {
+        height: 360px;
+      }
+      .search-input {
+        width: 100%;
+      }
+      .search-controls {
+        width: 100%;
+      }
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ssense-header">
+    <div class="header-grid">
+      <div>
+        <ul class="nav-left" aria-label="Primary Page Navigation">
+          <li><a href="./gl-com-ssense.html" class="nav-btn is-active" aria-current="page">Editorial</a></li>
+          <li><a href="./gl-com-ssense-category.html" class="nav-btn">Catalog</a></li>
+          <li><a href="./gl-com-ssense-detail.html?item=ss-01" class="nav-btn">Piece Detail</a></li>
+          <li><a href="./gl-com-ssense-company.html" class="nav-btn">Ateliers</a></li>
+          <li>
+            <a href="./gl-com-ssense-category.html?dept=Sale" class="nav-btn is-sale">
+              <span class="sale-dot" aria-hidden="true"></span>Sale
+            </a>
+          </li>
+        </ul>
+        <button type="button" class="mobile-menu-trigger" id="mobileMenuBtn" aria-expanded="false">Menu</button>
+      </div>
+
+      <a href="./gl-com-ssense.html" class="wordmark">SSENSE</a>
+
+      <div class="nav-right">
+        <div class="currency-toggle" role="group" aria-label="Currency">
+          <button type="button" class="cur-btn is-active" data-cur="KRW">KRW ₩</button>
+          <button type="button" class="cur-btn" data-cur="USD">USD $</button>
+        </div>
+        <button type="button" class="utility-link" id="wishlistStatus">Wishlist (<span id="wishCount" class="tabular">0</span>)</button>
+        <button type="button" class="utility-link" id="bagStatus">Bag (<span id="bagCount" class="tabular">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="mobile-nav-drawer" id="mobileNavDrawer">
+      <a href="./gl-com-ssense.html" class="nav-btn">Editorial</a>
+      <a href="./gl-com-ssense-category.html" class="nav-btn">Designer Catalog</a>
+      <a href="./gl-com-ssense-detail.html?item=ss-01" class="nav-btn">Piece Detail</a>
+      <a href="./gl-com-ssense-company.html" class="nav-btn">Ateliers &amp; Culture</a>
+      <a href="./gl-com-ssense-category.html?dept=Sale" class="nav-btn is-sale">Sale</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Asymmetric Editorial Feature -->
+    <section class="editorial-band" aria-label="Editorial &amp; Cultural Criticism">
+      <div class="editorial-meta-bar">
+        <span>SSENSE 대한민국 · Swiss Grid Edition</span>
+        <span class="tabular">500+ Independent Designers · Sample dataset (예시 데이터)</span>
+      </div>
+
+      <div class="editorial-split">
+        <article class="feature-primary">
+          <div class="feature-primary-img">
+            <img
+              src="./img/gen-fashion-lookbook.jpg"
+              alt="Structured avant-garde menswear tailoring lookbook in stark studio light — AI 생성 이미지"
+            />
+          </div>
+          <div class="feature-caption">
+            <span>AI 생성 이미지 · FW26 Avant-Garde Tailoring Lookbook</span>
+            <span>0px Sharp Cutout · #FFFFFF Canvas</span>
+          </div>
+          <div class="feature-primary-body">
+            <span class="essay-kicker">Feature · Architectural Silhouettes</span>
+            <h1 class="editorial-h1">The Discipline of Structural Minimalism in Contemporary Menswear</h1>
+            <p style="margin:0;color:var(--ink-muted);max-width:60ch;">
+              Stripped of ornament and framed by 1px industrial hairlines, technical wool suiting meets modular outerwear across Seoul, Paris, and Montreal ateliers.
+            </p>
+            <a href="./gl-com-ssense-category.html" class="brutalist-link">
+              <span>Shop Featured Collection</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+
+        <aside class="feature-secondary">
+          <img
+            src="./img/neo-zine-desk.jpg"
+            alt="Independent fashion monograph zine spread on architectural desk"
+          />
+          <div class="essay-box">
+            <span class="essay-kicker">Culture Essay · Issue 042</span>
+            <h2 class="essay-title">Why Independent Design Archives Reject Rounded Interfaces</h2>
+            <p style="margin:0;color:var(--ink-muted);">
+              An examination of Swiss typographic grids, 11px catalog micro-labels, and monochrome editorial restraint in digital luxury retail.
+            </p>
+            <div style="padding-top:12px;border-top:1px solid var(--hairline);display:flex;justify-content:space-between;font-size:11px;color:var(--ink-muted);">
+              <span>Reading Time: 6 min</span>
+              <span class="tabular">Archive No. 2026-S04</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4-Column High-Fashion Catalog Grid -->
+    <section class="catalog-section" id="catalog" aria-label="Designer Catalog Grid">
+      <div class="filter-toolbar">
+        <div class="designer-chips" role="group" aria-label="Designer &amp; Category Filter">
+          <button type="button" class="chip-btn is-active" data-filter="all">All Designers</button>
+          <button type="button" class="chip-btn" data-filter="Outerwear">Outerwear</button>
+          <button type="button" class="chip-btn" data-filter="Footwear">Footwear</button>
+          <button type="button" class="chip-btn" data-filter="Objects">Objects</button>
+          <button type="button" class="chip-btn is-sale-chip" data-filter="Sale">Sale Only</button>
+        </div>
+
+        <div class="search-controls">
+          <label for="catalogSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search designer or item</label>
+          <input type="search" id="catalogSearch" class="search-input" placeholder="Search designer or item..." />
+          <span class="result-count tabular" id="resultCount">4 Items</span>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+  </main>
+
+  <footer class="ssense-footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="./gl-com-ssense.html">Editorial</a>
+        <a href="./gl-com-ssense-category.html">Designer Catalog</a>
+        <a href="./gl-com-ssense-detail.html?item=ss-01">Piece Detail</a>
+        <a href="./gl-com-ssense-company.html">Ateliers &amp; Locations</a>
+        <a href="./gl-com-ssense-category.html?dept=Sale">Sale Archive</a>
+      </div>
+      <div class="footer-legal">
+        <span>© SSENSE Design System Reference (gl-com-ssense) · 예시 데이터 (Sample dataset)</span>
+        <span class="tabular">#FFFFFF Canvas · #B6B6B6 Hairlines · #FF2B00 Sale Signal · 0px Radius</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      });
+
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var mobileNavDrawer = document.getElementById('mobileNavDrawer');
+      mobileMenuBtn.addEventListener('click', function () {
+        var open = mobileNavDrawer.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      var ITEMS = [
+        {
+          id: 'ss-01',
+          designer: 'LEMAIRE STUDIO',
+          name: 'Black Technical Wool Oversized Trench',
+          dept: 'Menswear',
+          category: 'Outerwear',
+          krw: 1480000,
+          origKrw: null,
+          salePct: null,
+          img: './img/gen-fashion-lookbook.jpg',
+          alt: 'Technical wool oversized trench coat editorial studio look — AI 생성 이미지',
+          isAi: true
+        },
+        {
+          id: 'ss-02',
+          designer: 'OUR LEGACY ARCHIVE',
+          name: 'Matte Tactical Field Shell Jacket',
+          dept: 'Womenswear',
+          category: 'Outerwear',
+          krw: 690000,
+          origKrw: 985000,
+          salePct: '-30%',
+          img: './img/wardogs-valkyra.jpg',
+          alt: 'Matte tactical field shell jacket studio silhouette',
+          isAi: false
+        },
+        {
+          id: 'ss-03',
+          designer: 'KIKO KOSTADINOV LAB',
+          name: 'Sculptural Monolith Trail Runner',
+          dept: 'Menswear',
+          category: 'Footwear',
+          krw: 540000,
+          origKrw: 720000,
+          salePct: '-25%',
+          img: './img/gen-sneaker-sculptural.jpg',
+          alt: 'Sculptural monolith sneaker studio cutout — AI 생성 이미지',
+          isAi: true
+        },
+        {
+          id: 'ss-04',
+          designer: '032c EDITION',
+          name: 'Industrial Print Monograph &amp; Object Kit',
+          dept: 'Everything else',
+          category: 'Objects',
+          krw: 165000,
+          origKrw: null,
+          salePct: null,
+          img: './img/neo-zine-desk.jpg',
+          alt: 'Independent monograph print edition and studio object',
+          isAi: false
+        }
+      ];
+
+      var state = {
+        dept: 'all',
+        filter: 'all',
+        currency: 'KRW',
+        query: '',
+        bag: 0,
+        savedIds: {}
+      };
+
+      var grid = document.getElementById('catalogGrid');
+      var resultCount = document.getElementById('resultCount');
+      var bagCountEl = document.getElementById('bagCount');
+      var wishCountEl = document.getElementById('wishCount');
+
+      function fmtPrice(krw) {
+        if (state.currency === 'USD') {
+          var usd = Math.round(krw / 1350);
+          return '$' + usd.toLocaleString('en-US') + ' USD';
+        }
+        return '₩' + krw.toLocaleString('ko-KR');
+      }
+
+      function renderGrid() {
+        var list = ITEMS.filter(function (item) {
+          if (state.dept === 'Sale' && !item.salePct) return false;
+          if (state.dept !== 'all' && state.dept !== 'Sale' && item.dept !== state.dept) return false;
+          if (state.filter === 'Sale' && !item.salePct) return false;
+          if (state.filter !== 'all' && state.filter !== 'Sale' && item.category !== state.filter) return false;
+          if (state.query) {
+            var q = state.query.toLowerCase();
+            if ((item.designer + ' ' + item.name).toLowerCase().indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        resultCount.textContent = list.length + (list.length === 1 ? ' Item' : ' Items');
+
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;color:var(--ink-muted);">No matching items in Sample dataset. Reset filters to view all pieces.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (item) {
+          var saved = Boolean(state.savedIds[item.id]);
+          var saleHtml = item.salePct ? '<span class="sale-flag tabular">SALE ' + item.salePct + '</span>' : '';
+          var aiHtml = item.isAi ? '<span class="ai-flag">AI 생성 이미지</span>' : '';
+          var priceHtml = item.origKrw
+            ? '<span class="price-sale tabular">' + fmtPrice(item.krw) + '</span><span class="price-strike tabular">' + fmtPrice(item.origKrw) + '</span>'
+            : '<span class="tabular">' + fmtPrice(item.krw) + '</span>';
+
+          return (
+            '<article class="product-tile">' +
+              '<div>' +
+                '<a href="./gl-com-ssense-detail.html?item=' + item.id + '" class="tile-media" style="display:block;">' +
+                  '<img src="' + item.img + '" alt="' + item.alt + '" />' +
+                  saleHtml +
+                  aiHtml +
+                '</a>' +
+                '<div class="tile-body">' +
+                  '<div class="tile-top">' +
+                    '<span class="designer-label">' + item.designer + '</span>' +
+                    '<span class="dept-label">' + item.dept + '</span>' +
+                  '</div>' +
+                  '<h3 class="item-name"><a href="./gl-com-ssense-detail.html?item=' + item.id + '">' + item.name + '</a></h3>' +
+                  '<div class="price-line">' + priceHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tile-actions">' +
+                '<button type="button" class="tile-btn add-bag-btn" data-id="' + item.id + '">Add to Bag +</button>' +
+                '<button type="button" class="wish-btn' + (saved ? ' is-saved' : '') + '" data-id="' + item.id + '" aria-label="Toggle wishlist">' + (saved ? '♥' : '♡') + '</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('.add-bag-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.bag += 1;
+            bagCountEl.textContent = String(state.bag);
+            btn.textContent = 'Added ✓';
+            setTimeout(function () { btn.textContent = 'Add to Bag +'; }, 900);
+          });
+        });
+
+        grid.querySelectorAll('.wish-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            if (state.savedIds[id]) {
+              delete state.savedIds[id];
+            } else {
+              state.savedIds[id] = true;
+            }
+            wishCountEl.textContent = String(Object.keys(state.savedIds).length);
+            renderGrid();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-dept]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.dept = btn.getAttribute('data-dept');
+          document.querySelectorAll('[data-dept]').forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-dept') === state.dept);
+          });
+          mobileNavDrawer.classList.remove('is-open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          renderGrid();
+        });
+      });
+
+      document.querySelectorAll('[data-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.filter = btn.getAttribute('data-filter');
+          document.querySelectorAll('[data-filter]').forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-filter') === state.filter);
+          });
+          renderGrid();
+        });
+      });
+
+      document.querySelectorAll('.cur-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.currency = btn.getAttribute('data-cur');
+          document.querySelectorAll('.cur-btn').forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-cur') === state.currency);
+          });
+          renderGrid();
+        });
+      });
+
+      document.getElementById('catalogSearch').addEventListener('input', function (e) {
+        state.query = e.target.value.trim();
+        renderGrid();
+      });
+
+      renderGrid();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

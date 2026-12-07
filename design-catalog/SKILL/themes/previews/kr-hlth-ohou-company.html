@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의집 (Ohouse) — 브랜드 소개 · 쇼룸 &amp; 인테리어 시공 표준 (kr-hlth-ohou)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+      <style>
+    :root {
+      --ohou-cyan: #35C5F0;
+      --ohou-cyan-hover: #26AEE0;
+      --ohou-cyan-aa: #0277BD;
+      --ohou-cyan-tint: #EFFBFF;
+      --ohou-cyan-border: #BDEBF9;
+      --ohou-coral: #F77D60;
+      --bg-canvas: #FFFFFF;
+      --bg-subtle: #F7F8FA;
+      --ink: #2F3438;
+      --body: #42494F;
+      --muted: #656E75;
+      --divider: #EAEDEF;
+      --border-strong: #DADFE4;
+      --card-bg: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #121619;
+      --bg-subtle: #1A2025;
+      --ink: #F2F6F8;
+      --body: #D6DFE5;
+      --muted: #9EB0BC;
+      --divider: #2A343D;
+      --border-strong: #374450;
+      --card-bg: #1A2025;
+      --ohou-cyan-tint: rgba(53, 197, 240, 0.14);
+      --ohou-cyan-border: rgba(53, 197, 240, 0.4);
+      --ohou-cyan-aa: #38BDF8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--bg-canvas); color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; margin: 0; }
+    img { display: block; max-width: 100%; }
+    button, a { font-family: inherit; color: inherit; }
+    a { text-decoration: none; }
+    button { cursor: pointer; border: 0; background: transparent; padding: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .ohou-header { position: sticky; top: 0; z-index: 40; background: var(--bg-canvas); border-bottom: 1px solid var(--divider); }
+    .ohou-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .header-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+    .ohou-logo { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; flex-shrink: 0; }
+    .ohou-logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ohou-cyan); display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; }
+    .primary-nav { display: flex; align-items: center; gap: 20px; }
+    .primary-nav a { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; padding: 6px 2px; border-bottom: 2px solid transparent; }
+    .primary-nav a[aria-current="page"] { color: var(--ohou-cyan-aa); border-bottom-color: var(--ohou-cyan); }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .write-cta { min-height: 44px; padding: 0 16px; border-radius: 6px; background: var(--ohou-cyan-aa); color: #FFFFFF; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; }
+    html[data-mode="dark"] .write-cta { color: #091722; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--divider); font-size: 13px; font-weight: 700; }
+    .mobile-drawer { display: none; padding: 12px 16px 16px; border-top: 1px solid var(--divider); background: var(--bg-canvas); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-links a { min-height: 44px; padding: 0 14px; border-radius: 9999px; background: var(--bg-subtle); border: 1px solid var(--divider); display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 600; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 40px; }
+
+    .mission-hero {
+      background: var(--ohou-cyan-tint);
+      border: 1px solid var(--ohou-cyan-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+    .mission-copy { padding: 36px 32px; background: var(--card-bg); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .mission-copy h1 { font-size: clamp(23px, 2.7vw, 32px); font-weight: 800; line-height: 1.26; letter-spacing: -0.025em; }
+    .mission-media { position: relative; min-height: 280px; border-left: 1px solid var(--divider); }
+    .mission-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .space-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .space-card { background: var(--card-bg); border: 1px solid var(--divider); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .space-media { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--divider); overflow: hidden; }
+    .space-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-pill { position: absolute; bottom: 10px; left: 10px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 22, 25, 0.8); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .space-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .space-body h3 { font-size: 17px; font-weight: 800; }
+    .space-body p { font-size: 13.5px; color: var(--muted); }
+
+    .ledger-wrap { background: var(--card-bg); border: 1px solid var(--divider); border-radius: 8px; padding: 24px; overflow-x: auto; }
+    .ohou-table { width: 100%; border-collapse: collapse; min-width: 560px; margin-top: 12px; }
+    .ohou-table th, .ohou-table td { padding: 13px 14px; border-bottom: 1px solid var(--divider); text-align: left; font-size: 13.5px; }
+    .ohou-table th { width: 200px; background: var(--bg-subtle); color: var(--muted); font-weight: 700; }
+
+    .ohou-footer { border-top: 1px solid var(--divider); background: var(--bg-subtle); padding: 28px 24px; font-size: 13px; color: var(--muted); }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .mission-hero, .space-grid { grid-template-columns: 1fr; }
+      .mission-media { border-left: 0; border-top: 1px solid var(--divider); }
+    }
+    @media (max-width: 640px) {
+      .ohou-header-inner { padding: 0 16px; }
+      .primary-nav, .write-cta { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .container { padding: 20px 16px 56px; gap: 28px; }
+      .mission-copy { padding: 22px 18px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ohou-header">
+    <div class="ohou-header-inner">
+      <div class="header-left">
+        <a href="./kr-hlth-ohou.html" class="ohou-logo">
+          <span class="ohou-logo-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          </span>
+          오늘의집 <span style="font-weight:500;font-size:13px;color:var(--muted);">Ohouse</span>
+        </a>
+        <nav class="primary-nav" aria-label="오늘의집 주요 메뉴">
+          <a href="./kr-hlth-ohou.html">홈 · 공간 핀</a>
+          <a href="./kr-hlth-ohou-category.html">집들이 · 스토어</a>
+          <a href="./kr-hlth-ohou-detail.html?item=sofa">가구 · 공간 상세</a>
+          <a href="./kr-hlth-ohou-company.html" aria-current="page">브랜드 · 쇼룸</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="./kr-hlth-ohou-category.html" class="write-cta">공간 카탈로그</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="./kr-hlth-ohou.html">홈 · 공간 핀</a>
+        <a href="./kr-hlth-ohou-category.html">집들이 · 스토어</a>
+        <a href="./kr-hlth-ohou-detail.html?item=sofa">가구 · 공간 상세</a>
+        <a href="./kr-hlth-ohou-company.html" aria-current="page">브랜드 · 쇼룸</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="mission-hero" aria-label="오늘의집 브랜드 미션">
+      <div class="mission-copy">
+        <span style="font-size:12px;font-weight:700;color:var(--ohou-cyan-aa);letter-spacing:0.02em;">OHOUSE CONTENT-TO-COMMERCE PLATFORM</span>
+        <h1>사진 한 장의 영감을 실제 우리 집 변화로 잇는 라이프스타일 허브</h1>
+        <p style="color:var(--body);">
+          오늘의집(Ohouse)은 15평 원룸부터 30평대 아파트 리모델링까지, 실제 거주자의 공간 사진과 `+` 상품 태그 핀을 통해 인테리어 탐색과 스토어 구매, 시공을 하나로 통합합니다.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <a href="./kr-hlth-ohou-category.html" class="write-cta">집들이 카탈로그 보기</a>
+          <a href="./kr-hlth-ohou-detail.html?item=sofa" style="min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg-subtle);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;">시그니처 소파 상세</a>
+        </div>
+      </div>
+      <figure class="mission-media">
+        <img src="./img/hero-showroom.jpg" alt="오늘의집 오프라인 쇼룸 및 리빙 큐레이션 전시 공간" />
+      </figure>
+    </section>
+
+    <section aria-label="오늘의집 쇼룸 · 시공 · 모듈 가구 허브 3선">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <h2 style="font-size:21px;font-weight:800;">오하우스 쇼룸 · 욕실 시공 스튜디오 · 모듈러 물류</h2>
+        <span style="font-size:12.5px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <div class="space-grid">
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/gen-scandi-living-interior.jpg" alt="AI 생성 이미지 — 자연광 색감과 평형별 배치를 검증하는 리빙 쇼룸" />
+            <span class="ai-pill">AI 생성 이미지</span>
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ohou-cyan-aa);">01 · NATURAL LIGHT SHOWROOM</span>
+            <h3>평수별 자연광 리빙 쇼룸</h3>
+            <p>AI 생성 이미지 연출 · 순백 캔버스와 자연광 조건에서 패브릭·원목 가구의 실제 색감과 동선 비례를 사전 검증합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/cat-bathroom-hero.jpg" alt="표준 자재 견적과 방수 공정을 공개하는 인테리어 시공 쇼룸" />
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ohou-cyan-aa);">02 · STANDARD REMODELING</span>
+            <h3>투명 견적 · 인테리어 시공 보증</h3>
+            <p>타일·조명·욕실 자재별 정가와 시공 단계를 표준화하여 부분 리모델링부터 토탈 인테리어까지 책임 시공을 제공합니다.</p>
+          </div>
+        </article>
+
+        <article class="space-card">
+          <div class="space-media">
+            <img src="./img/gen-chrome-modular-joinery.jpg" alt="AI 생성 이미지 — 지정일 설치 배송을 지원하는 모듈러 가구 물류 허브" />
+            <span class="ai-pill">AI 생성 이미지</span>
+          </div>
+          <div class="space-body">
+            <span style="font-size:11.5px;font-weight:700;color:var(--ohou-cyan-aa);">03 · SCHEDULED DELIVERY HUB</span>
+            <h3>지정일 설치 · 모듈러 가구 물류</h3>
+            <p>AI 생성 이미지 연출 · 대형 소파와 사이드보드, 모듈 선반을 원하는 날짜에 맞춰 전문 설치 기사가 직접 배송·조립합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ledger-wrap" aria-label="오늘의집 플랫폼 기준 및 운영 지표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:19px;font-weight:800;">오늘의집 (Ohouse) 콘텐츠-커머스 · 시공 표준 원장</h2>
+        <span style="font-size:12px;color:var(--muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="ohou-table num">
+        <tbody>
+          <tr><th scope="row">커뮤니티 태그 시스템</th><td>실거주자 공간 사진 위 `+` 상품 핀 매칭 및 규격·가격·스크랩 동기화</td></tr>
+          <tr><th scope="row">스토어 배송 표준</th><td>중소형 소품 빠른 택배 + 대형 가구 오늘의집 지정일 설치 배송</td></tr>
+          <tr><th scope="row">인테리어 시공 보장</th><td>검증 파트너사 표준 견적서 · 안심 에스크로 및 하자 보수 지원</td></tr>
+          <tr><th scope="row">운영 정보</th><td>주식회사 버킷플레이스 (오늘의집 Ohouse) · 서울특별시 서초구 (시안 예시 데이터)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="ohou-footer">
+    <div class="footer-inner">
+      <div><strong>오늘의집 (Ohouse)</strong> · 브랜드 및 쇼룸 소개 · 예시 데이터 · Sample dataset</div>
+      <div class="num">Pretendard · #35C5F0 / #0277BD / #2F3438</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      function syncModeLinks() {
+        var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          var parts = raw.split('#');
+          var base = parts[0];
+          var hash = parts[1] ? '#' + parts[1] : '';
+          var qIdx = base.indexOf('?');
+          var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          var sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강남언니 (Unni) — 시술 상세 · 정품 인증 · 투명 가격표 (kr-hlth-gangnamunni)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --canvas: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F5F5F5;
+      --coral-tint: #FFEDE3;
+      --peach-light: #FFCBB9;
+      --primary: #C43C00;
+      --on-primary: #FFFFFF;
+      --plum: #4A1D3F;
+      --plum-soft: #F4EAF1;
+      --ink: #121212;
+      --ink-body: #2B2B2B;
+      --ink-muted: #595959;
+      --border: #D6D6D6;
+      --border-soft: #E8E3DC;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-card: 12px;
+      --r-btn: 8px;
+      --r-pill: 9999px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141013;
+      --surface: #1F181D;
+      --surface-soft: #292026;
+      --coral-tint: #2F1D19;
+      --peach-light: #4D2A20;
+      --primary: #FF8552;
+      --on-primary: #0F172A;
+      --plum: #E2B8D8;
+      --plum-soft: #311D2C;
+      --ink: #F7F3F5;
+      --ink-body: #DED5DA;
+      --ink-muted: #C4B7BE;
+      --border: #382B34;
+      --border-soft: #2D222A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, span, a, figcaption { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .unni-header { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+    .unni-mark { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #FF540F 0%, #4A1D3F 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+    .header-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a { min-height: 44px; padding: 0 12px; border-radius: var(--r-btn); font-size: 14px; font-weight: 600; color: var(--ink-body); display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .header-nav a[aria-current="page"] { color: var(--primary); font-weight: 800; border-bottom-color: var(--primary); border-radius: var(--r-btn) var(--r-btn) 0 0; }
+    .btn-unni { min-height: 44px; padding: 0 18px; border-radius: var(--r-btn); background: var(--primary); color: var(--on-primary); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .btn-outline { min-height: 44px; padding: 0 16px; border-radius: var(--r-btn); background: var(--surface); border: 1px solid var(--border); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .unni-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
+    .crumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-muted); }
+
+    .detail-hero { display: grid; grid-template-columns: 0.96fr 1.04fr; gap: 24px; align-items: start; }
+    .gallery-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .gallery-main { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
+    .gallery-main img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .gallery-cap { padding: 11px 14px; font-size: 12px; color: var(--ink-muted); border-top: 1px solid var(--border-soft); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .thumb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .thumb-btn { border-radius: var(--r-btn); overflow: hidden; border: 2px solid var(--border); background: var(--surface); min-height: 44px; }
+    .thumb-btn.is-active { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+    .inspector-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .plum-badge { display: inline-flex; width: fit-content; padding: 4px 12px; border-radius: var(--r-pill); background: var(--plum-soft); color: var(--plum); font-size: 12px; font-weight: 800; }
+    .inspector-box h1 { font-size: clamp(21px, 2.4vw, 28px); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .price-banner { background: var(--coral-tint); border: 1px solid var(--peach-light); border-radius: var(--r-btn); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .metrics-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .metric-cell { background: var(--canvas); border: 1px solid var(--border-soft); border-radius: var(--r-btn); padding: 10px 12px; }
+    .metric-cell span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+    .metric-cell strong { font-size: 18px; font-weight: 800; color: var(--primary); }
+
+    .opt-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .opt-pill { min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--canvas); border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--ink-body); }
+    .opt-pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 700; }
+    .cta-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+
+    .alt-list { display: flex; flex-direction: column; gap: 18px; }
+    .alt-block { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 22px; }
+    .alt-block.is-rev .alt-media { order: 2; }
+    .alt-media { position: relative; border-radius: var(--r-btn); overflow: hidden; border: 1px solid var(--border-soft); }
+    .alt-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .ai-badge { position: absolute; bottom: 10px; left: 10px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 18, 18, 0.85); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .alt-copy { display: flex; flex-direction: column; gap: 8px; }
+    .alt-copy h2 { font-size: 19px; font-weight: 800; }
+    .alt-copy p { font-size: 14.5px; color: var(--ink-body); }
+
+    .spec-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 24px; overflow-x: auto; }
+    .spec-table { width: 100%; border-collapse: collapse; min-width: 520px; margin-top: 12px; }
+    .spec-table th, .spec-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-soft); text-align: left; font-size: 13.5px; }
+    .spec-table th { width: 180px; background: var(--canvas); color: var(--ink-muted); font-weight: 700; }
+
+    .unni-footer { border-top: 1px solid var(--border); background: var(--surface); padding: 24px; font-size: 13px; color: var(--ink-muted); }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .detail-hero, .alt-block { grid-template-columns: 1fr; }
+      .alt-block.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .header-nav { order: 3; width: 100%; border-top: 1px solid var(--border-soft); padding-top: 4px; }
+      .unni-wrap { padding: 20px 16px 56px; gap: 24px; }
+      .inspector-box, .alt-block, .spec-wrap { padding: 18px; }
+      .metrics-3, .cta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="unni-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-gangnamunni.html" class="brand-logo">
+        <span class="unni-mark" aria-hidden="true">언</span>
+        강남언니 · Unni
+      </a>
+      <nav class="header-nav" aria-label="강남언니 주요 페이지">
+        <a href="./kr-hlth-gangnamunni.html">홈 · 시술 찾기</a>
+        <a href="./kr-hlth-gangnamunni-category.html">시술 카탈로그</a>
+        <a href="./kr-hlth-gangnamunni-detail.html?item=ulthera" aria-current="page">시술 상세</a>
+        <a href="./kr-hlth-gangnamunni-company.html">인증 · 병원 안내</a>
+      </nav>
+      <a href="./kr-hlth-gangnamunni-category.html" class="btn-unni">카탈로그 전체</a>
+    </div>
+  </header>
+
+  <main class="unni-wrap">
+    <nav class="crumb" aria-label="현재 위치">
+      <a href="./kr-hlth-gangnamunni.html">강남언니</a>
+      <span>/</span>
+      <a href="./kr-hlth-gangnamunni-category.html" id="crumbCat">리프팅</a>
+      <span>/</span>
+      <strong id="crumbTitle" style="color:var(--ink);">울쎄라 프라임 300샷 정품 팁 인증 리프팅</strong>
+    </nav>
+
+    <section class="detail-hero" aria-label="시술 상세 정보 및 가격 선택">
+      <div class="gallery-col">
+        <figure class="gallery-main">
+          <img id="mainImg" src="./img/med-diagnostic-suite.jpg" alt="초음파 리프팅 정품 팁 시술실 및 정밀 진단 장비" />
+          <figcaption class="gallery-cap">
+            <span id="mainCap">정밀 진단실 및 시술 장비 · 예시 데이터</span>
+            <span id="aiNote" style="font-weight:700;color:var(--plum);">병원 시설 확인</span>
+          </figcaption>
+        </figure>
+        <div class="thumb-grid" id="thumbGrid"></div>
+      </div>
+
+      <div class="inspector-box">
+        <div>
+          <span class="plum-badge" id="clinicBadge">영수증 인증 99% · 강남·역삼 루미에르 피부과의원</span>
+          <h1 id="itemTitle" style="margin-top:10px;">울쎄라 프라임 300샷 정품 팁 인증 리프팅</h1>
+          <p id="itemDesc" style="color:var(--ink-muted);margin-top:8px;">
+            시술 직전 환자가 직접 정품 팁 QR 코드를 스캔하고 원장 1:1 초음파 디자인 후 진행하는 투명 가격 이벤트입니다.
+          </p>
+        </div>
+
+        <div class="price-banner">
+          <div>
+            <span style="display:block;font-size:12px;font-weight:700;color:var(--ink-muted);">부가세(VAT) 포함 투명 이벤트가</span>
+            <strong id="eventPrice" class="tabular" style="font-size:26px;font-weight:800;color:var(--primary);">890,000원</strong>
+          </div>
+          <span class="plum-badge">추가 비용 없음 · 예시 데이터</span>
+        </div>
+
+        <div class="metrics-3 tabular">
+          <div class="metric-cell">
+            <span>영수증 인증 평점</span>
+            <strong id="metricRating">★ 4.91</strong>
+          </div>
+          <div class="metric-cell">
+            <span>인증 후기 수</span>
+            <strong id="metricReviews">1,240건</strong>
+          </div>
+          <div class="metric-cell">
+            <span>가격 일치율</span>
+            <strong>99.2%</strong>
+          </div>
+        </div>
+
+        <div>
+          <span style="display:block;font-size:12.5px;font-weight:700;margin-bottom:8px;">샷수 / 용량 옵션 선택</span>
+          <div class="opt-pills" id="optionPills" role="group" aria-label="시술 옵션 선택"></div>
+        </div>
+
+        <div class="cta-grid">
+          <a href="./kr-hlth-gangnamunni-company.html" class="btn-outline">영수증 검수 기준</a>
+          <a href="#spec-section" class="btn-unni">시술 사양 · 포함 내역 확인</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-list" aria-label="시술 진행 단계 안내">
+      <article class="alt-block">
+        <div class="alt-media">
+          <img src="./img/gen-derma-clinic-consultation.jpg" alt="AI 생성 이미지 — 시술 전 피부과 전문의 1:1 초음파 상담" />
+          <span class="ai-badge">AI 생성 이미지</span>
+        </div>
+        <div class="alt-copy">
+          <span class="plum-badge">STEP 01 · 전문의 사전 상담</span>
+          <h2>불필요한 업셀링 없는 1:1 맞춤형 부위 디자인</h2>
+          <p>피부 두께와 탄력 처짐 부위를 초음파로 먼저 확인한 뒤, 사전에 안내된 이벤트 샷수와 가격 그대로 시술 계획을 확정합니다.</p>
+        </div>
+      </article>
+
+      <article class="alt-block is-rev">
+        <div class="alt-media">
+          <img src="./img/med-clinic-lobby.jpg" alt="프라이빗 대기 라운지 및 위생적인 원내 동선" />
+        </div>
+        <div class="alt-copy">
+          <span class="plum-badge">STEP 02 · 정품 인증 &amp; 투명 결제</span>
+          <h2>정품 팁 QR 확인 후 영수증 인증 리뷰 연동</h2>
+          <p>시술 종료 후 발행된 카드·현금영수증 내역을 기반으로 실제 지불 금액이 검증되며, 모든 후기에는 결제 금액이 투명하게 표기됩니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="spec-section" class="spec-wrap" aria-label="시술 상세 사양표">
+      <h2 style="font-size:19px;font-weight:800;">시술 안내 및 투명 가격 기준표 (예시 데이터)</h2>
+      <table class="spec-table tabular">
+        <tbody>
+          <tr><th>부가세(VAT) 정책</th><td>모든 이벤트 표기 금액은 VAT 10% 포함가 기준 (현장 추가금 안내 시 즉시 신고 가능)</td></tr>
+          <tr><th>정품·정량 보증</th><td>시술 전 정품 팁 QR 또는 미개봉 바이알·주사기 환자 직접 확인 원칙</td></tr>
+          <tr><th>권장 소요 시간</th><td>크림 마취 25분 + 본 시술 20~30분 + 진정 팩 15분 (총 약 65분)</td></tr>
+          <tr><th>영수증 인증 조건</th><td>실제 병원 방문 및 결제 영수증 OCR/카드 승인 검수 통과 후기만 배지 부여</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="unni-footer">
+    <div class="footer-inner">
+      <div><strong>강남언니 (Unni)</strong> · 시술 상세 · 예시 데이터 · Sample dataset</div>
+      <div class="tabular">Pretendard Variable · #FAF7F2 / #C43C00 / #4A1D3F</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const DATA = {
+        ulthera: {
+          cat: '리프팅',
+          clinic: '영수증 인증 99% · 강남·역삼 루미에르 피부과의원',
+          title: '울쎄라 프라임 300샷 정품 팁 인증 리프팅',
+          desc: '시술 직전 환자가 직접 정품 팁 QR 코드를 스캔하고 원장 1:1 초음파 디자인 후 진행하는 투명 가격 이벤트입니다.',
+          rating: '★ 4.91',
+          reviews: '1,240건',
+          options: [
+            { label: '300샷 (기본)', price: '890,000원' },
+            { label: '450샷 (이중턱 포함)', price: '1,290,000원' },
+            { label: '600샷 (풀페이스)', price: '1,680,000원' }
+          ]
+        },
+        juvelook: {
+          cat: '피부',
+          clinic: '영수증 인증 97% · 압구정·신사 청담라인 의원',
+          title: '쥬베룩 볼륨 + 스킨부스터 4cc 모공 탄력',
+          desc: '콜라겐 자가 생성을 돕는 쥬베룩 정량 4cc와 진정 LDM 관리를 포함한 1회 투명 패키지입니다.',
+          rating: '★ 4.84',
+          reviews: '890건',
+          options: [
+            { label: '1회 (4cc 정량)', price: '349,000원' },
+            { label: '3회 집중 패키지', price: '960,000원' }
+          ]
+        },
+        botox: {
+          cat: '보톡스',
+          clinic: '영수증 인증 98% · 홍대·신촌 모던유 클리닉',
+          title: '독일산 내성 적은 사각턱 + 주름 보톡스 50U',
+          desc: '복합단백질을 제거한 독일산 정품 보톡스를 환자 앞에서 직접 희석·개봉해 정량 시술합니다.',
+          rating: '★ 4.88',
+          reviews: '2,150건',
+          options: [
+            { label: '사각턱 50U', price: '79,000원' },
+            { label: '사각턱 + 미간·이마', price: '129,000원' }
+          ]
+        }
+      };
+
+      const GALLERY = [
+        { img: './img/med-diagnostic-suite.jpg', alt: '초음파 리프팅 정품 팁 시술실 및 정밀 진단 장비', cap: '정밀 진단실 및 시술 장비 · 예시 데이터', ai: '병원 시설 확인' },
+        { img: './img/gen-derma-clinic-consultation.jpg', alt: 'AI 생성 이미지 — 피부과 전문의 1:1 시술 상담', cap: 'AI 생성 이미지 · 전문의 사전 상담 연출', ai: 'AI 생성 이미지' },
+        { img: './img/med-clinic-lobby.jpg', alt: '프라이빗 클리닉 대기 라운지 및 접수 데스크', cap: '원내 프라이빗 대기 라운지 · 예시 데이터', ai: '병원 시설 확인' }
+      ];
+
+      const key = (new URLSearchParams(window.location.search || '')).get('item') || 'ulthera';
+      const item = DATA[key] || DATA.ulthera;
+
+      document.getElementById('crumbCat').textContent = item.cat;
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('clinicBadge').textContent = item.clinic;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemDesc').textContent = item.desc;
+      document.getElementById('metricRating').textContent = item.rating;
+      document.getElementById('metricReviews').textContent = item.reviews;
+
+      const optWrap = document.getElementById('optionPills');
+      const priceEl = document.getElementById('eventPrice');
+      optWrap.innerHTML = item.options.map(function (o, i) {
+        return '<button type="button" class="opt-pill" data-idx="' + i + '" aria-pressed="' + (i === 0) + '">' + o.label + '</button>';
+      }).join('');
+      priceEl.textContent = item.options[0].price;
+
+      optWrap.querySelectorAll('.opt-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const idx = Number(btn.dataset.idx);
+          optWrap.querySelectorAll('.opt-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          priceEl.textContent = item.options[idx].price;
+        });
+      });
+
+      const thumbGrid = document.getElementById('thumbGrid');
+      thumbGrid.innerHTML = GALLERY.map(function (g, i) {
+        return '<button type="button" class="thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-gi="' + i + '" aria-label="시설 이미지 ' + (i + 1) + '"><img src="' + g.img + '" alt="' + g.alt + '" /></button>';
+      }).join('');
+
+      thumbGrid.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const g = GALLERY[Number(btn.dataset.gi)] || GALLERY[0];
+          document.getElementById('mainImg').src = g.img;
+          document.getElementById('mainImg').alt = g.alt;
+          document.getElementById('mainCap').textContent = g.cap;
+          document.getElementById('aiNote').textContent = g.ai;
+          thumbGrid.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        });
+      });
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

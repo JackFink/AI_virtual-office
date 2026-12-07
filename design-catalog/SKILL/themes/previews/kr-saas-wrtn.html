@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뤼튼 (Wrtn) — The Open Space 컨슈머 AI 슈퍼앱 (kr-saas-wrtn)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-soft: #F7F7F7;
+      --brand-primary: #D33717;
+      --brand-accent: #F54211;
+      --brand-base: #FFDFDB;
+      --on-primary: #FFFFFF;
+      --wrtn-teal: #20A894;
+      --wrtn-teal-ink: #0E6B5D;
+      --wrtn-teal-soft: #E3F6F3;
+      --ink: #090909;
+      --ink-body: #262626;
+      --ink-muted: #525252;
+      --border: #E6E6E6;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --r-card: 16px;
+      --r-pill: 9999px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #0D0D0F;
+      --surface-soft: #17171A;
+      --brand-primary: #FF6E4A;
+      --brand-accent: #FF8A6B;
+      --brand-base: #361A15;
+      --on-primary: #0F172A;
+      --wrtn-teal: #34D1B9;
+      --wrtn-teal-ink: #5BE3CD;
+      --wrtn-teal-soft: #132C28;
+      --ink: #F7F7F8;
+      --ink-body: #D6D6DF;
+      --ink-muted: #A8A8B3;
+      --border: #2B2B33;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, span, a, figcaption { word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .wrtn-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--canvas); border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px; min-height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand-logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 19px; font-weight: 800; letter-spacing: -0.025em;
+      min-height: 44px; white-space: nowrap; flex-shrink: 0;
+    }
+    .wrtn-orb-mark {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #F54211, #D33717);
+      border: 2px solid var(--brand-base);
+      flex-shrink: 0;
+    }
+    .header-nav {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .header-nav a {
+      min-height: 44px; padding: 0 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; color: var(--ink-body);
+      display: inline-flex; align-items: center; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .header-nav a:hover { background: var(--surface-soft); }
+    .header-nav a[aria-current="page"] {
+      color: var(--brand-primary); font-weight: 800;
+      border-bottom-color: var(--brand-primary); border-radius: 10px 10px 0 0;
+    }
+    .btn-inspire {
+      min-height: 44px; padding: 0 20px; border-radius: var(--r-pill);
+      background: var(--brand-primary); color: var(--on-primary);
+      font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+    .btn-soft {
+      min-height: 44px; padding: 0 18px; border-radius: var(--r-pill);
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+
+    .wrtn-wrap {
+      max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px;
+      display: flex; flex-direction: column; gap: 40px;
+    }
+
+    /* The Open Space Circular Motif Prompt Portal */
+    .open-space-hero {
+      position: relative;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 32px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .open-ring {
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      border: 24px solid var(--brand-base);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .open-ring::after {
+      content: "";
+      position: absolute;
+      inset: 34px;
+      border-radius: 50%;
+      border: 2px dashed var(--brand-accent);
+      opacity: 0.45;
+    }
+    .hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .teal-pill {
+      display: inline-flex; width: fit-content; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: var(--r-pill);
+      background: var(--wrtn-teal-soft); color: var(--wrtn-teal-ink);
+      font-size: 12px; font-weight: 800;
+    }
+    .hero-copy h1 {
+      font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; line-height: 1.24; letter-spacing: -0.03em;
+    }
+    .hero-copy p { color: var(--ink-muted); font-size: 15px; max-width: 560px; }
+
+    /* Model Switcher Chips */
+    .model-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .model-chip {
+      min-height: 44px; padding: 0 16px; border-radius: var(--r-pill);
+      background: var(--canvas); border: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 600; color: var(--ink-body);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .model-chip[aria-pressed="true"] {
+      background: var(--brand-primary); border-color: var(--brand-primary);
+      color: var(--on-primary); font-weight: 700;
+    }
+
+    /* Prompt Box */
+    .prompt-bar {
+      background: var(--canvas); border: 1px solid var(--border);
+      border-radius: 20px; padding: 10px 10px 10px 18px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .prompt-input {
+      flex: 1; min-width: 180px; min-height: 44px;
+      border: 0; background: transparent; font-size: 14.5px; color: var(--ink); outline: none;
+    }
+    .prompt-preview-box {
+      background: var(--canvas); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      font-size: 13.5px; color: var(--ink-body);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .hero-visual-card {
+      position: relative; z-index: 1;
+      background: var(--canvas); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+    }
+    .hero-visual-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .hero-visual-cap {
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--ink-muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Cards Grid */
+    .section-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: clamp(20px, 2.4vw, 25px); font-weight: 800; letter-spacing: -0.02em; }
+
+    .tools-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+    }
+    .tool-card {
+      background: var(--canvas); border: 1px solid var(--border);
+      border-radius: var(--r-card); overflow: hidden;
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .tool-media { position: relative; aspect-ratio: 16 / 10; background: var(--surface-soft); overflow: hidden; }
+    .tool-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ai-badge {
+      position: absolute; bottom: 10px; left: 10px;
+      padding: 4px 8px; border-radius: 6px;
+      background: rgba(9, 9, 9, 0.85); color: #FFFFFF;
+      font-size: 11px; font-weight: 600;
+    }
+    .mode-badge {
+      position: absolute; top: 10px; left: 10px;
+      padding: 4px 10px; border-radius: var(--r-pill);
+      background: var(--brand-base); color: #9B230B;
+      font-size: 11.5px; font-weight: 800;
+    }
+    html[data-mode="dark"] .mode-badge { color: #FFD0C6; }
+
+    .tool-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .tool-body h3 { font-size: 17px; font-weight: 800; }
+    .tool-body p { font-size: 13.5px; color: var(--ink-muted); }
+    .tool-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .wrtn-footer {
+      border-top: 1px solid var(--border); background: var(--surface-soft);
+      padding: 24px; font-size: 13px; color: var(--ink-muted);
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .open-space-hero { grid-template-columns: 1fr; padding: 28px 22px; }
+      .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .header-nav { order: 3; width: 100%; border-top: 1px solid var(--border); padding-top: 4px; }
+      .wrtn-wrap { padding: 20px 16px 56px; gap: 28px; }
+      .open-space-hero { padding: 22px 16px; }
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="wrtn-header">
+    <div class="header-inner">
+      <a href="./kr-saas-wrtn.html" class="brand-logo">
+        <span class="wrtn-orb-mark" aria-hidden="true"></span>
+        뤼튼 · Wrtn
+      </a>
+      <nav class="header-nav" aria-label="뤼튼 주요 페이지">
+        <a href="./kr-saas-wrtn.html" aria-current="page">오픈 스페이스</a>
+        <a href="./kr-saas-wrtn-category.html">AI 툴 · 캐릭터 챗</a>
+        <a href="./kr-saas-wrtn-detail.html?item=multimodel">워크스페이스 상세</a>
+        <a href="./kr-saas-wrtn-company.html">브랜드 · 오픈 철학</a>
+      </nav>
+      <a href="./kr-saas-wrtn-category.html" class="btn-inspire">무료 AI 시작하기</a>
+    </div>
+  </header>
+
+  <main class="wrtn-wrap">
+    <section class="open-space-hero" aria-label="The Open Space 멀티모델 프롬프트 홈">
+      <div class="open-ring" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <span class="teal-pill">THE OPEN SPACE · 무료 멀티모델 AI 슈퍼앱</span>
+        <h1>누구나 제약 없이 쓰는 열린 AI 공간, 뤼튼</h1>
+        <p>
+          하나의 오픈 스페이스에서 무료 멀티모델을 자유롭게 전환하고, 보고서 초안부터 실시간 검색 요약·AI 캐릭터 챗까지 바로 실행하세요.
+        </p>
+
+        <div class="model-chips" role="group" aria-label="무료 멀티모델 선택">
+          <button type="button" class="model-chip" data-model="gpt5" aria-pressed="true">GPT-5 Free</button>
+          <button type="button" class="model-chip" data-model="claude" aria-pressed="false">Claude Sonnet</button>
+          <button type="button" class="model-chip" data-model="gemini" aria-pressed="false">Gemini Pro</button>
+          <button type="button" class="model-chip" data-model="search" aria-pressed="false">Wrtn 실시간 검색</button>
+        </div>
+
+        <form class="prompt-bar" id="promptForm">
+          <label for="promptInput" style="position:absolute;width:1px;height:1px;overflow:hidden;">프롬프트 입력</label>
+          <input id="promptInput" class="prompt-input" type="text" value="주간 마케팅 성과 요약과 다음 주 실행 과제 3가지를 정리해 줘" />
+          <button type="submit" class="btn-inspire">생성 실행</button>
+        </form>
+
+        <div class="prompt-preview-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong id="modelBadge" style="color:var(--wrtn-teal-ink);font-size:12.5px;">GPT-5 Free · 무료 무제한 응답</strong>
+            <span style="font-size:11.5px;color:var(--ink-muted);">예시 데이터 (Sample dataset)</span>
+          </div>
+          <p id="modelReply">선택된 멀티모델이 핵심 지표 요약, 채널별 전환 분석, 다음 주 우선순위 3가지를 구조화해 즉시 응답합니다.</p>
+        </div>
+      </div>
+
+      <figure class="hero-visual-card">
+        <img src="./img/soft-workspace-hero.jpg" alt="뤼튼 오픈 스페이스 컨슈머 AI 워크스페이스 연출 컷" />
+        <figcaption class="hero-visual-cap">
+          <span>The Open Space 멀티모델 포털 · 순백 캔버스</span>
+          <span style="font-weight:700;color:var(--brand-primary);">--brand_primary: #D33717</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-label="AI 캐릭터 챗 및 업무 도구 카드">
+      <div class="section-head">
+        <div>
+          <span style="font-size:12px;font-weight:800;color:var(--wrtn-teal-ink);">AI CHARACTER CHAT &amp; DAILY TOOLS</span>
+          <h2>오늘 바로 쓰는 AI 캐릭터 챗 · 생활·업무 도구</h2>
+        </div>
+        <a href="./kr-saas-wrtn-category.html" style="font-size:13.5px;font-weight:700;color:var(--brand-primary);">전체 툴 카탈로그 보기 ›</a>
+      </div>
+
+      <div class="tools-grid">
+        <article class="tool-card">
+          <div class="tool-media">
+            <img src="./img/gen-modern-hr-collaboration.jpg" alt="AI 생성 이미지 — 팀 협업과 기획안 작성을 돕는 뤼튼 업무 도구" />
+            <span class="mode-badge">업무 도구</span>
+            <span class="ai-badge">AI 생성 이미지</span>
+          </div>
+          <div class="tool-body">
+            <h3>기획서·회의록 원클릭 초안</h3>
+            <p>거친 메모나 회의 키워드만 넣으면 보고서 구조와 핵심 액션 아이템을 10초 만에 정리합니다.</p>
+            <div class="tool-foot">
+              <span class="tabular" style="font-size:12px;color:var(--ink-muted);">사용 42.8만회 · 예시 데이터</span>
+              <a href="./kr-saas-wrtn-detail.html?item=worktool" class="btn-soft" style="padding:0 14px;font-size:12.5px;">열기 ›</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-media">
+            <img src="./img/soft-modular-3d.jpg" alt="모듈형 AI 캐릭터 챗 및 페르소나 스튜디오 연출 이미지" />
+            <span class="mode-badge">캐릭터 챗</span>
+          </div>
+          <div class="tool-body">
+            <h3>몰입형 AI 캐릭터 챗 스튜디오</h3>
+            <p>영어 회화 튜터부터 세계관 기반 스토리텔링 파트너까지 나만의 AI 캐릭터와 대화를 이어갑니다.</p>
+            <div class="tool-foot">
+              <span class="tabular" style="font-size:12px;color:var(--ink-muted);">활성 유저 31.2만 · 예시 데이터</span>
+              <a href="./kr-saas-wrtn-detail.html?item=character" class="btn-soft" style="padding:0 14px;font-size:12.5px;">대화 ›</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-media">
+            <img src="./img/soft-workspace-hero.jpg" alt="무료 멀티모델 비교 및 실시간 웹 검색 워크스페이스" />
+            <span class="mode-badge">멀티모델</span>
+          </div>
+          <div class="tool-body">
+            <h3>최신 AI 모델 무료 교차 비교</h3>
+            <p>동일한 질문을 여러 최신 LLM에 동시에 던져 가장 정확한 문장과 아이디어를 고를 수 있습니다.</p>
+            <div class="tool-foot">
+              <span class="tabular" style="font-size:12px;color:var(--ink-muted);">무료 크레딧 · 예시 데이터</span>
+              <a href="./kr-saas-wrtn-detail.html?item=multimodel" class="btn-soft" style="padding:0 14px;font-size:12.5px;">비교 ›</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrtn-footer">
+    <div class="footer-inner">
+      <div><strong>뤼튼 (Wrtn)</strong> · `wrtn.ai` 실측 CSS 변수 기반 Open Space 컨슈머 AI 벤치마크</div>
+      <div>표기된 모델 응답·이용 지표는 예시 데이터(Sample dataset)입니다.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const MODEL_INFO = {
+        gpt5: {
+          badge: 'GPT-5 Free · 논리 추론 및 한국어 작문 특화',
+          reply: '선택된 GPT-5 Free 모델이 입력한 프롬프트를 분석해 핵심 지표 요약, 채널별 전환 분석, 다음 주 우선순위 3가지를 즉시 생성합니다.'
+        },
+        claude: {
+          badge: 'Claude Sonnet · 자연스러운 문체 및 장문 기획',
+          reply: 'Claude Sonnet이 독자의 맥락을 반영해 매끄러운 보고서 톤과 설득력 있는 실행 로드맵으로 문장을 다듬어 줍니다.'
+        },
+        gemini: {
+          badge: 'Gemini Pro · 멀티모달 분석 및 빠른 브레인스토밍',
+          reply: 'Gemini Pro가 표와 캠페인 데이터 구조를 빠르게 파악하고, 즉시 테스트 가능한 크리에이티브 대안 3종을 제안합니다.'
+        },
+        search: {
+          badge: 'Wrtn 실시간 검색 · 최신 웹 근거 요약 모드',
+          reply: '최신 웹 트렌드와 실시간 출처를 함께 인용해 근거 링크가 포함된 신뢰할 수 있는 브리핑을 제공합니다.'
+        }
+      };
+
+      let activeModel = 'gpt5';
+
+      document.querySelectorAll('[data-model]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeModel = btn.dataset.model;
+          document.querySelectorAll('[data-model]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          const m = MODEL_INFO[activeModel] || MODEL_INFO.gpt5;
+          document.getElementById('modelBadge').textContent = m.badge;
+          document.getElementById('modelReply').textContent = m.reply;
+        });
+      });
+
+      document.getElementById('promptForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = (document.getElementById('promptInput').value || '').trim();
+        const m = MODEL_INFO[activeModel] || MODEL_INFO.gpt5;
+        document.getElementById('modelReply').textContent =
+          (val ? '"' + val + '" 요청에 대해 ' : '') + m.reply + ' (예시 데이터)';
+      });
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

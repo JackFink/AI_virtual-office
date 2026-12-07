@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supabase — Build in a weekend, Scale to millions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #3ecf8e;
+      --primary-deep: #24b47e;
+      --primary-soft: #4ade80;
+      --on-primary: #171717;
+      --canvas: #121212;
+      --surface-card: #171717;
+      --surface-night: #1c1c1c;
+      --surface-elevated: #202020;
+      --ink: #fcfcfc;
+      --ink-secondary: #d4d4d4;
+      --ink-mute: #9a9a9a;
+      --ink-faint: #707070;
+      --hairline: rgba(255, 255, 255, 0.1);
+      --hairline-strong: rgba(255, 255, 255, 0.18);
+      --code-bg: #171717;
+      --font-sans: "Circular", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #ffffff;
+      --surface-card: #fafafa;
+      --surface-night: #1c1c1c;
+      --surface-elevated: #f3f3f3;
+      --ink: #171717;
+      --ink-secondary: #212121;
+      --ink-mute: #707070;
+      --ink-faint: #9a9a9a;
+      --hairline: #dfdfdf;
+      --hairline-strong: #c7c7c7;
+      --code-bg: #1c1c1c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--hairline);
+      background-color: color-mix(in srgb, var(--canvas) 88%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .top-nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-mute);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      min-height: 36px;
+      border: 1px solid var(--primary-deep);
+      border-radius: 6px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      transition: background-color 0.16s ease;
+    }
+
+    .btn-emerald:hover {
+      background-color: var(--primary-soft);
+    }
+
+    .btn-emerald:active {
+      background-color: var(--primary-deep);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      min-height: 36px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      background-color: var(--surface-card);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink-mute);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 64px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface-card);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 24px;
+    }
+
+    .emerald-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .hero-h1 {
+      margin: 0 auto;
+      max-width: 780px;
+      font-size: 64px;
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -1.92px;
+      color: var(--ink);
+    }
+
+    .hero-h1 span {
+      color: var(--primary);
+    }
+
+    .hero-lead {
+      margin: 20px auto 0;
+      max-width: 620px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--ink-mute);
+    }
+
+    .hero-ctas {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Trust Logos */
+    .trust-strip {
+      margin-top: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px 40px;
+      color: var(--ink-faint);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    /* Developer Bento Pillars */
+    .section-block {
+      padding: 56px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.72px;
+    }
+
+    .section-sub {
+      margin: 8px 0 0;
+      color: var(--ink-mute);
+      font-size: 16px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .pillar-card {
+      grid-column: span 6;
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .pillar-card:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    .pillar-card.wide {
+      grid-column: span 7;
+    }
+
+    .pillar-card.narrow {
+      grid-column: span 5;
+    }
+
+    .pillar-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pillar-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pillar-desc {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--ink-mute);
+      line-height: 1.5;
+    }
+
+    .pillar-tag {
+      padding: 3px 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Mini Composited UI Mockups inside Bento */
+    .mini-console {
+      background-color: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: #d4d4d4;
+      overflow-x: auto;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #d4d4d4;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .mini-table th {
+      color: #9a9a9a;
+      font-weight: 500;
+    }
+
+    .tok-green { color: #3ecf8e; }
+    .tok-muted { color: #8c8c8c; }
+    .tok-blue { color: #60a5fa; }
+    .tok-amber { color: #fbbf24; }
+
+    /* Interactive Vector Search Playground */
+    .playground-shell {
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      background-color: var(--surface-card);
+      overflow: hidden;
+    }
+
+    .playground-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--surface-elevated);
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-mute);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--surface-card);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .playground-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      min-height: 30px;
+      font-size: 13px;
+    }
+
+    .playground-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      min-height: 340px;
+    }
+
+    .code-pane {
+      background-color: #141414;
+      color: #e5e5e5;
+      padding: 20px;
+      border-right: 1px solid var(--hairline);
+      overflow-x: auto;
+      min-width: 0;
+    }
+
+    .code-pane pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre;
+    }
+
+    .result-pane {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .query-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-secondary);
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .preset-chip[aria-pressed="true"] {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .latency-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-elevated);
+      font-size: 12px;
+      color: var(--ink-mute);
+    }
+
+    .latency-val {
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .vector-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vector-row {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--canvas);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vector-row-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .vector-row-path {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-mute);
+    }
+
+    .vector-score {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--hairline);
+      padding: 40px 0 64px;
+      color: var(--ink-mute);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Dark Studio Photography Showcase */
+    .studio-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .studio-card {
+      margin: 0;
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .studio-card:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    .studio-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .studio-cap {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .studio-cap h3 {
+      margin: 6px 0 4px;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .studio-cap p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-mute);
+      line-height: 1.5;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface-card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 24px 16px;
+      border-top: 1px solid var(--hairline);
+      background-color: var(--canvas);
+    }
+
+    .mobile-drawer.open {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mobile-drawer a {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-card);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-h1 {
+        font-size: 48px;
+        letter-spacing: -1.44px;
+      }
+      .pillar-card,
+      .pillar-card.wide,
+      .pillar-card.narrow {
+        grid-column: span 12;
+      }
+      .playground-split,
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .code-pane {
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .hero {
+        padding: 48px 0 40px;
+      }
+      .hero-h1 {
+        font-size: 36px;
+        letter-spacing: -0.96px;
+      }
+      .hero-lead {
+        font-size: 16px;
+      }
+      .section-title {
+        font-size: 28px;
+      }
+      .pillar-card {
+        padding: 20px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <a href="./st-land-ai-agent.html" class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M13.3 21.3c-.5.6-1.5.2-1.5-.6V14h7.1c1.2 0 1.8 1.4 1 2.3l-6.6 5Z" fill="#24b47e"/>
+          <path d="M10.7 2.7c.5-.6 1.5-.2 1.5.6V10H5.1c-1.2 0-1.8-1.4-1-2.3l6.6-5Z" fill="#3ecf8e"/>
+        </svg>
+        <span>supabase</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./st-land-ai-agent.html" aria-current="page" style="color:var(--ink);">Overview</a>
+        <a href="./st-land-ai-agent-category.html">Products</a>
+        <a href="./st-land-ai-agent-detail.html">Compute &amp; Vector</a>
+        <a href="./st-land-ai-agent-company.html">Company</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="./st-land-ai-agent-company.html" class="btn-outline btn-sm">Security</a>
+        <a href="./st-land-ai-agent-detail.html" class="btn-emerald btn-sm">Start your project</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="mobile-drawer container" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./st-land-ai-agent.html">Overview (Home)</a>
+      <a href="./st-land-ai-agent-category.html">Products &amp; Modules</a>
+      <a href="./st-land-ai-agent-detail.html">Postgres &amp; Vector Specs</a>
+      <a href="./st-land-ai-agent-company.html">Company &amp; Open Source</a>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="emerald-dot" aria-hidden="true"></span>
+        <span>Postgres 16 + pgvector 0.7 · Sample dataset</span>
+      </div>
+
+      <h1 class="hero-h1">
+        Build in a weekend<br />
+        <span>Scale to millions</span>
+      </h1>
+
+      <p class="hero-lead">
+        Supabase is an open-source Postgres development platform. Start your project with a dedicated Postgres database, Authentication, Edge Functions, and vector embeddings out of the box.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#playground" class="btn-emerald">Start your project</a>
+        <a href="#pillars" class="btn-outline">Request a demo</a>
+      </div>
+
+      <div class="trust-strip" aria-label="Trusted engineering teams">
+        <span>Mozilla</span>
+        <span>1Password</span>
+        <span>Humata</span>
+        <span>Pika</span>
+        <span>Resend</span>
+      </div>
+    </section>
+
+    <!-- Bento Pillars -->
+    <section class="section-block" id="pillars">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Everything Postgres can do, exposed via API</h2>
+          <p class="section-sub">Four composable primitives engineered on standard SQL and low-latency edge runtimes.</p>
+        </div>
+        <span class="pillar-tag">Sample dataset</span>
+      </div>
+
+      <div class="bento-grid">
+        <article class="pillar-card wide">
+          <div>
+            <div class="pillar-top">
+              <h3 class="pillar-name">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v8c0 1.66 3.58 3 8 3s8-1.34 8-3v-8"/></svg>
+                Postgres Database
+              </h3>
+              <span class="pillar-tag">Row Level Security</span>
+            </div>
+            <p class="pillar-desc">Every project is a full dedicated Postgres instance with instant REST, GraphQL, and Realtime replication.</p>
+          </div>
+
+          <div class="mini-console">
+            <table class="mini-table tabular" aria-label="Sample Postgres table">
+              <thead>
+                <tr><th>id</th><th>workspace</th><th>rls_policy</th><th>rows</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="tok-green">01</td><td>embeddings_prod</td><td>auth.uid() = owner_id</td><td>1,420,900</td></tr>
+                <tr><td class="tok-green">02</td><td>agent_sessions</td><td>tenant_isolation_v2</td><td>318,412</td></tr>
+                <tr><td class="tok-green">03</td><td>audit_ledger</td><td>append_only_verified</td><td>94,205</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="pillar-card narrow">
+          <div>
+            <div class="pillar-top">
+              <h3 class="pillar-name">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="1.8" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                Authentication
+              </h3>
+              <span class="pillar-tag">JWT + OAuth</span>
+            </div>
+            <p class="pillar-desc">Drop-in email, passkeys, and SSO integrated directly with Postgres policies.</p>
+          </div>
+
+          <div class="mini-console">
+<span class="tok-muted">// Policy evaluated inside Postgres</span>
+<span class="tok-blue">create policy</span> "Read own vectors"
+  <span class="tok-blue">on</span> documents <span class="tok-blue">for select</span>
+  <span class="tok-blue">using</span> ( <span class="tok-green">auth.uid()</span> = user_id );
+          </div>
+        </article>
+
+        <article class="pillar-card narrow">
+          <div>
+            <div class="pillar-top">
+              <h3 class="pillar-name">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+                Edge Functions
+              </h3>
+              <span class="pillar-tag">Deno · 29 Regions</span>
+            </div>
+            <p class="pillar-desc">Globally distributed TypeScript functions for webhooks, inference calls, and Stripe billing.</p>
+          </div>
+
+          <div class="mini-console">
+<span class="tok-green">POST</span> /functions/v1/embed-chunk
+<span class="tok-muted">region:</span> iad1 · <span class="tok-muted">cold_start:</span> <span class="tok-amber">18ms</span>
+<span class="tok-muted">status:</span> <span class="tok-green">200 OK</span> (stream ready)
+          </div>
+        </article>
+
+        <article class="pillar-card wide">
+          <div>
+            <div class="pillar-top">
+              <h3 class="pillar-name">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+                pgvector AI
+              </h3>
+              <span class="pillar-tag">HNSW Index</span>
+            </div>
+            <p class="pillar-desc">Store 1536-dim embeddings alongside relational metadata. Combine cosine similarity with SQL WHERE filters in a single transaction.</p>
+          </div>
+
+          <div class="mini-console">
+<span class="tok-blue">create index</span> on docs <span class="tok-blue">using</span> hnsw (embedding vector_cosine_ops)
+  <span class="tok-blue">with</span> (m = <span class="tok-amber">16</span>, ef_construction = <span class="tok-amber">64</span>);
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive SQL / TypeScript Vector Search Playground -->
+    <section class="section-block" id="playground" aria-label="Vector Search Code Playground">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">pgvector Search Playground</h2>
+          <p class="section-sub">Switch between SQL and TypeScript clients and execute a simulated HNSW similarity query.</p>
+        </div>
+        <span class="pillar-tag">Sample dataset</span>
+      </div>
+
+      <div class="playground-shell">
+        <div class="playground-bar">
+          <div class="tab-group" role="tablist" aria-label="Language tabs">
+            <button type="button" class="tab-btn" role="tab" data-lang="sql" aria-selected="true">SQL (pgvector)</button>
+            <button type="button" class="tab-btn" role="tab" data-lang="ts" aria-selected="false">TypeScript (supabase-js)</button>
+          </div>
+
+          <div class="playground-controls">
+            <button type="button" class="btn-outline btn-sm" id="copyCodeBtn">Copy code</button>
+            <button type="button" class="btn-emerald btn-sm" id="runQueryBtn">Run Query</button>
+          </div>
+        </div>
+
+        <div class="playground-split">
+          <div class="code-pane">
+            <pre id="codeOutput"></pre>
+          </div>
+
+          <div class="result-pane">
+            <div class="query-input-row" role="group" aria-label="Sample semantic queries">
+              <button type="button" class="preset-chip" data-preset="rls" aria-pressed="true">"row level security"</button>
+              <button type="button" class="preset-chip" data-preset="hnsw" aria-pressed="false">"hnsw cosine index"</button>
+              <button type="button" class="preset-chip" data-preset="edge" aria-pressed="false">"deno edge streaming"</button>
+            </div>
+
+            <div class="latency-bar tabular">
+              <span>Query execution · Sample dataset</span>
+              <span class="latency-val" id="latencyReadout">11.4 ms (HNSW · 3 matches)</span>
+            </div>
+
+            <div class="vector-rows" id="vectorResults"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-grid" aria-label="Infrastructure and developer studio visuals">
+        <figure class="studio-card">
+          <img src="./img/gen-developer-workstation-dark.jpg" alt="Supabase SQL Studio 및 pgvector 개발자 워크스테이션 다크 사진 (AI 생성 이미지)" />
+          <figcaption class="studio-cap">
+            <div>
+              <span class="pillar-tag">AI 생성 이미지 · SQL &amp; Vector Studio</span>
+              <h3>Dedicated Postgres + pgvector 0.7</h3>
+              <p>HNSW 벡터 인덱싱과 Row Level Security 정책을 단일 Postgres 인스턴스에서 통합 운영합니다. (Sample dataset)</p>
+            </div>
+            <a href="./st-land-ai-agent-detail.html?item=pgvector" class="btn-outline btn-sm" style="width:fit-content;">Configure pgvector →</a>
+          </figcaption>
+        </figure>
+
+        <figure class="studio-card">
+          <img src="./img/term-control-room.jpg" alt="Supabase 멀티 리전 데이터베이스 관제 및 29개 Edge Functions 모니터링 센터" />
+          <figcaption class="studio-cap">
+            <div>
+              <span class="pillar-tag">29 Edge Regions · Realtime CDC</span>
+              <h3>Global Edge &amp; Read Replicas</h3>
+              <p>Deno 기반 Edge Functions와 WAL 기반 실시간 변경분 스트리밍으로 밀리초 단위 응답을 제공합니다. (Sample dataset)</p>
+            </div>
+            <a href="./st-land-ai-agent-company.html" class="btn-outline btn-sm" style="width:fit-content;">SOC2 &amp; Architecture →</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Supabase Design System Preview · Open Source Postgres Platform</span>
+        <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+          <a href="./st-land-ai-agent.html">Overview</a>
+          <a href="./st-land-ai-agent-category.html">Products</a>
+          <a href="./st-land-ai-agent-detail.html">Compute &amp; Vector</a>
+          <a href="./st-land-ai-agent-company.html">Company</a>
+        </nav>
+        <span>All metrics and query results shown are Sample dataset simulations</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const urlMode = (params.get('mode') || '').toLowerCase();
+      if (urlMode === 'dark' || urlMode === 'light') {
+        root.setAttribute('data-mode', urlMode);
+      }
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+
+      const PRESETS = {
+        rls: {
+          query: 'row level security',
+          latency: '11.4 ms',
+          sql: `select
+  id,
+  doc_path,
+  1 - (embedding <=> $1::vector) as similarity
+from public.knowledge_chunks
+where 1 - (embedding <=> $1::vector) > 0.78
+  and visibility = 'public'
+order by embedding <=> $1::vector
+limit 3;`,
+          ts: `const { data, error } = await supabase.rpc('match_documents', {
+  query_embedding: embedding, // 1536-dim vector
+  match_threshold: 0.78,
+  match_count: 3,
+  filter_query: 'row level security'
+});`,
+          rows: [
+            { title: 'Row Level Security Policies Guide', path: '/docs/guides/auth/row-level-security', score: '0.942' },
+            { title: 'JWT Claims inside Postgres Functions', path: '/docs/guides/database/postgres/rls-jwt', score: '0.891' },
+            { title: 'Multi-tenant Schema Isolation Pattern', path: '/docs/guides/auth/tenant-isolation', score: '0.847' }
+          ]
+        },
+        hnsw: {
+          query: 'hnsw cosine index',
+          latency: '8.9 ms',
+          sql: `select
+  id,
+  doc_path,
+  1 - (embedding <=> $1::vector) as similarity
+from public.knowledge_chunks
+where index_type = 'hnsw'
+order by embedding <=> $1::vector
+limit 3;`,
+          ts: `const { data, error } = await supabase.rpc('match_documents', {
+  query_embedding: embedding, // HNSW m=16
+  match_threshold: 0.80,
+  match_count: 3,
+  filter_query: 'hnsw cosine index'
+});`,
+          rows: [
+            { title: 'Indexing Vectors with HNSW in pgvector 0.7', path: '/docs/guides/ai/vector-indexes/hnsw', score: '0.964' },
+            { title: 'Halfvec Quantization & Memory Tuning', path: '/docs/guides/ai/halfvec-tuning', score: '0.912' },
+            { title: 'Hybrid Full-Text + Vector Scoring', path: '/docs/guides/ai/hybrid-search', score: '0.869' }
+          ]
+        },
+        edge: {
+          query: 'deno edge streaming',
+          latency: '13.2 ms',
+          sql: `select
+  id,
+  doc_path,
+  1 - (embedding <=> $1::vector) as similarity
+from public.knowledge_chunks
+where category = 'edge_functions'
+order by embedding <=> $1::vector
+limit 3;`,
+          ts: `const { data, error } = await supabase.functions.invoke('rag-stream', {
+  body: {
+    prompt: 'deno edge streaming',
+    topK: 3
+  }
+});`,
+          rows: [
+            { title: 'Streaming AI Responses in Edge Functions', path: '/docs/guides/functions/streaming', score: '0.938' },
+            { title: 'Connecting to Pooler from Deno Runtime', path: '/docs/guides/functions/postgres-connect', score: '0.884' },
+            { title: 'Regional Latency & Cold Start Guide', path: '/docs/guides/functions/edge-regions', score: '0.831' }
+          ]
+        }
+      };
+
+      let activeLang = 'sql';
+      let activePreset = 'rls';
+
+      const codeOutput = document.getElementById('codeOutput');
+      const vectorResults = document.getElementById('vectorResults');
+      const latencyReadout = document.getElementById('latencyReadout');
+
+      const render = (jitter = false) => {
+        const p = PRESETS[activePreset];
+        codeOutput.textContent = activeLang === 'sql' ? p.sql : p.ts;
+
+        const baseMs = parseFloat(p.latency);
+        const ms = jitter ? (baseMs + (Math.random() * 1.8 - 0.9)).toFixed(1) : p.latency.replace(' ms', '');
+        latencyReadout.textContent = `${ms} ms (HNSW · ${p.rows.length} matches)`;
+
+        vectorResults.innerHTML = p.rows.map((r) => `
+          <div class="vector-row">
+            <div>
+              <div class="vector-row-title">${r.title}</div>
+              <div class="vector-row-path">${r.path}</div>
+            </div>
+            <div class="vector-score tabular">sim ${r.score}</div>
+          </div>
+        `).join('');
+      };
+
+      document.querySelectorAll('[data-lang]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeLang = tab.getAttribute('data-lang');
+          document.querySelectorAll('[data-lang]').forEach((t) => {
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
+          render(false);
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activePreset = chip.getAttribute('data-preset');
+          document.querySelectorAll('[data-preset]').forEach((c) => {
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+          });
+          render(true);
+        });
+      });
+
+      document.getElementById('runQueryBtn').addEventListener('click', () => {
+        render(true);
+      });
+
+      const copyBtn = document.getElementById('copyCodeBtn');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(codeOutput.textContent);
+          copyBtn.textContent = 'Copied';
+        } catch {
+          copyBtn.textContent = 'Copied';
+        }
+        setTimeout(() => { copyBtn.textContent = 'Copy code'; }, 1500);
+      });
+
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+      }
+
+      render(false);
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

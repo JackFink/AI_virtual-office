@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRAVA — Running, Cycling &amp; Telemetry HUD (gl-hlth-strava)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --canvas: #F7F7FA;
+      --panel: #FFFFFF;
+      --stone: #F2F2F0;
+      --ink: #21211F;
+      --charcoal: #43423F;
+      --muted: #64635E;
+      --hairline: #E0E0DE;
+      --blaze: #FC5200;
+      --blaze-safe: #C23E00;
+      --blaze-soft: rgba(252, 82, 0, 0.12);
+      --beacon-blue: #0060D0;
+      --charcoal-band: #21211F;
+      --charcoal-ink: #FFFFFF;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #141413;
+      --panel: #21211F;
+      --stone: #2B2B28;
+      --ink: #FAFAFA;
+      --charcoal: #D8D8D2;
+      --muted: #B0AEA8;
+      --hairline: #383834;
+      --blaze: #FC5200;
+      --blaze-safe: #C23E00;
+      --blaze-soft: rgba(252, 82, 0, 0.18);
+      --beacon-blue: #5AA3FF;
+      --charcoal-band: #181816;
+      --charcoal-ink: #FAFAFA;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Noto Sans KR", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p, figcaption {
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    .condensed {
+      font-family: "Barlow Condensed", "Noto Sans Condensed", Pretendard, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.015em;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Nav */
+    .strava-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--panel);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .strava-nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .strava-wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--blaze);
+      flex-shrink: 0;
+    }
+
+    .strava-mark-svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;
+    }
+
+    .nav-menu a {
+      min-height: 44px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--charcoal);
+      border-radius: 4px;
+    }
+
+    .nav-menu a:hover {
+      background: var(--stone);
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-outline-sm {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--panel);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-blaze-cta {
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 4px;
+      background: var(--blaze-safe);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-blaze-cta:hover {
+      opacity: 0.92;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--stone);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 16px 18px;
+      border-top: 1px solid var(--hairline);
+      background: var(--panel);
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mobile-drawer-list a {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 4px;
+      background: var(--stone);
+      border: 1px solid var(--hairline);
+      display: inline-flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* Hero Athletic Split */
+    .hero-hud {
+      padding: 40px 0 32px;
+    }
+
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy-panel {
+      background: var(--panel);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .kicker-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blaze-safe);
+    }
+
+    .kicker-accent {
+      width: 18px;
+      height: 3px;
+      background: var(--blaze);
+      display: inline-block;
+    }
+
+    .hero-h1 {
+      font-size: clamp(34px, 4.4vw, 54px);
+      font-weight: 800;
+      line-height: 1.02;
+      text-transform: uppercase;
+      margin: 12px 0 14px;
+    }
+
+    .hero-desc {
+      font-size: 15.5px;
+      color: var(--charcoal);
+      max-width: 50ch;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .kpi-box {
+      background: var(--stone);
+      border-radius: 4px;
+      padding: 12px 14px;
+    }
+
+    .kpi-box small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi-box strong {
+      display: block;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-top: 4px;
+    }
+
+    .hero-visual-panel {
+      background: var(--panel);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-visual-panel img {
+      width: 100%;
+      height: 100%;
+      min-height: 290px;
+      max-height: 360px;
+      object-fit: cover;
+    }
+
+    .segment-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+    }
+
+    .kom-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--blaze);
+      color: #181816;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Interactive Telemetry Console */
+    .telemetry-section {
+      padding: 12px 0 40px;
+    }
+
+    .telemetry-card {
+      background: var(--panel);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 28px;
+    }
+
+    .telemetry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 22px;
+    }
+
+    .sport-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sport-tab {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--stone);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--charcoal);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sport-tab.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--panel);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .chart-box {
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 18px;
+      background: var(--canvas);
+    }
+
+    .inspector-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .insp-cell {
+      background: var(--panel);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+
+    .insp-cell small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .insp-cell strong {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .elev-svg {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+
+    .split-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .split-pill {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--panel);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .split-pill.is-active {
+      background: var(--blaze);
+      border-color: var(--blaze);
+      color: #181816;
+    }
+
+    /* Heart Rate Zones */
+    .zones-box {
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 18px;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .zone-row {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--panel);
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .zone-row.is-active {
+      border-color: var(--blaze);
+      background: var(--blaze-soft);
+    }
+
+    .zone-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .zone-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--stone);
+      overflow: hidden;
+    }
+
+    .zone-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    /* Beacon & Challenges */
+    .beacon-band {
+      background: var(--charcoal-band);
+      color: var(--charcoal-ink);
+      border-radius: 8px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .beacon-band h2 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .beacon-band p {
+      color: #D2D0CA;
+      font-size: 14.5px;
+      max-width: 56ch;
+      margin-top: 6px;
+    }
+
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 64px;
+    }
+
+    .challenge-card {
+      background: var(--panel);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .challenge-media {
+      margin: -22px -22px 6px -22px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--stone);
+      overflow: hidden;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .challenge-media img {
+      width: 100%;
+      height: 156px;
+      object-fit: cover;
+    }
+
+    .ai-cap-sm {
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--stone);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .challenge-card small {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--blaze-safe);
+      text-transform: uppercase;
+    }
+
+    .challenge-card h3 {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .challenge-card p {
+      font-size: 14px;
+      color: var(--charcoal);
+    }
+
+    .strava-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 28px 0 48px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-flex {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hero-split, .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .challenge-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container, .strava-nav-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .nav-menu, .btn-outline-sm, .nav-actions .btn-blaze-cta {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .hero-copy-panel, .telemetry-card {
+        padding: 20px;
+      }
+      .kpi-strip, .inspector-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="strava-nav">
+    <div class="strava-nav-inner">
+      <a href="./gl-hlth-strava.html" class="strava-wordmark" aria-label="STRAVA">
+        <svg class="strava-mark-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10.8 2L4.2 15h3.9l2.7-5.4 2.7 5.4h3.9L10.8 2zm5.6 13l-1.9 3.8L12.6 15H9.6l4.9 9 4.9-9h-3z"/>
+        </svg>
+        <span>STRAVA</span>
+      </a>
+      <nav aria-label="Strava Navigation">
+        <ul class="nav-menu">
+          <li><a href="./gl-hlth-strava.html" aria-current="page">HUD 홈</a></li>
+          <li><a href="./gl-hlth-strava-category.html">종목·챌린지</a></li>
+          <li><a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a></li>
+          <li><a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="./gl-hlth-strava-company.html" class="btn-outline-sm">퍼포먼스 랩</a>
+        <a href="./gl-hlth-strava-category.html" class="btn-blaze-cta">종목 탐색</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-strava.html">HUD 홈</a>
+        <a href="./gl-hlth-strava-category.html">종목·챌린지</a>
+        <a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a>
+        <a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-hud">
+      <div class="container hero-split">
+        <div class="hero-copy-panel">
+          <div>
+            <span class="kicker-bar"><span class="kicker-accent" aria-hidden="true"></span><span>Top Sports · Community-Powered Motivation</span></span>
+            <h1 class="hero-h1 condensed">Train, Track &amp; Share Every Mile.</h1>
+            <p class="hero-desc">
+              Join for the tracking, stay for the community. 주간 러닝·사이클링 구간 페이스와 고도 상승량, Zone 1~5 심박 텔레메트리를 실시간 HUD로 분석하세요.
+            </p>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <small>Weekly Distance</small>
+              <strong class="condensed" id="kpiDist">78.4 km</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Elev Gain</small>
+              <strong class="condensed" id="kpiElev">+1,420 m</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Moving Time</small>
+              <strong class="condensed" id="kpiTime">6h 14m</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Avg HR</small>
+              <strong class="condensed" id="kpiHr">164 bpm</strong>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hero-visual-panel">
+          <img src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — 새벽 해안 업힐 도로를 달리는 인듀어런스 사이클리스트" />
+          <figcaption class="segment-footer">
+            <div>
+              <strong style="font-size:14.5px;">Coastal Ridge Climb · Segment #04</strong>
+              <div style="font-size:12.5px; color:var(--muted);" class="tabular">AI 생성 이미지 · Sample dataset · 1.82 km · Avg Grade 6.4%</div>
+            </div>
+            <span class="kom-badge tabular">PR · 05:12</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="telemetry-section" id="telemetry">
+      <div class="container">
+        <div class="telemetry-card">
+          <div class="telemetry-header">
+            <div>
+              <h2 style="font-size:22px; font-weight:800;">Weekly Activity Zone · Pace &amp; Elevation Profile</h2>
+              <p style="font-size:13.5px; color:var(--muted); margin-top:4px;">Sample dataset (예시 데이터) — 종목과 거리 구간(Split)을 선택해 페이스·고도·심박 존을 비교하세요.</p>
+            </div>
+            <div class="sport-tabs" role="tablist" aria-label="종목 전환">
+              <button type="button" class="sport-tab is-active" data-sport="run">Running 18.2 km</button>
+              <button type="button" class="sport-tab" data-sport="cycle">Cycling 64.5 km</button>
+              <button type="button" class="sport-tab" data-sport="trail">Trail 12.8 km</button>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="chart-box">
+              <div class="inspector-bar">
+                <div class="insp-cell">
+                  <small>Selected Split</small>
+                  <strong class="condensed" id="inspSplit">KM 3</strong>
+                </div>
+                <div class="insp-cell">
+                  <small>Pace / Speed</small>
+                  <strong class="condensed" id="inspPace">4:04 /km</strong>
+                </div>
+                <div class="insp-cell">
+                  <small>Elevation</small>
+                  <strong class="condensed" id="inspElev">198 m</strong>
+                </div>
+                <div class="insp-cell">
+                  <small>Heart Rate</small>
+                  <strong class="condensed" id="inspHr">174 bpm</strong>
+                </div>
+              </div>
+
+              <svg class="elev-svg" id="elevSvg" viewBox="0 0 640 210" role="img" aria-label="구간별 고도 및 페이스 프로파일 그래프"></svg>
+
+              <div class="split-pills" id="splitPills" role="group" aria-label="구간 스플릿 선택"></div>
+            </div>
+
+            <div class="zones-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:15px;">Heart Rate Zones (Z1–Z5)</strong>
+                <span style="font-size:12px; color:var(--muted);">클릭해 구간 필터</span>
+              </div>
+              <div id="zoneList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="beacon">
+      <div class="beacon-band">
+        <div>
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.08em; color:#FF8E57; text-transform:uppercase;">Feature highlight: Beacon.</span>
+          <h2>실시간 안전 위치 공유와 코스 이탈 알림</h2>
+          <p>장거리 야간 러닝이나 업힐 라이딩 중 지정된 비상 연락처로 실시간 GPS 좌표와 배터리 잔량을 자동 공유합니다.</p>
+        </div>
+        <a href="#telemetry" class="btn-blaze-cta" style="background:#FC5200; color:#181816;">Explore Beacon</a>
+      </div>
+
+      <div class="challenge-grid" id="challenges">
+        <article class="challenge-card">
+          <div class="challenge-media">
+            <img src="./img/jeju-forest.jpg" alt="숲길 러닝 트레일과 주간 마일리지 루트 맵" />
+          </div>
+          <small>Running Challenge · Maps &amp; Routes</small>
+          <h3>Monthly 100K Consistency</h3>
+          <p>월 누적 100km 달성을 목표로 페이스 존(Z2~Z4) 균형을 유지하는 글로벌 러닝 챌린지.</p>
+          <div style="margin-top:auto; font-size:13px; color:var(--muted);" class="tabular">진행률 78.4 / 100 km</div>
+        </article>
+        <article class="challenge-card">
+          <div class="challenge-media">
+            <img src="./img/gen-endurance-cyclist-dawn.jpg" alt="AI 생성 이미지 — 새벽 해안 도로를 달리는 그란폰도 사이클리스트" />
+            <div class="ai-cap-sm">AI 생성 이미지 · Cycling Endurance</div>
+          </div>
+          <small>Cycling Challenge · Gran Fondo</small>
+          <h3>Gran Fondo 130 km</h3>
+          <p>단일 라이딩 130km 완주 및 평균 파워(W)와 케이던스 일관성을 측정합니다.</p>
+          <div style="margin-top:auto; font-size:13px; color:var(--muted);" class="tabular">목표 고도 +1,850 m</div>
+        </article>
+        <article class="challenge-card">
+          <div class="challenge-media">
+            <img src="./img/jeju-seongsan.jpg" alt="성산 해안 능선 트레일과 누적 고도 챌린지 코스" />
+          </div>
+          <small>Walking &amp; Trail · Climbing</small>
+          <h3>Elevation 2,000m Climb</h3>
+          <p>누적 획득 고도 2,000m 달성 배지와 업힐 구간 PR 기록을 추적합니다.</p>
+          <div style="margin-top:auto; font-size:13px; color:var(--muted);" class="tabular">달성률 71% (1,420 m)</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="strava-footer">
+    <div class="container footer-flex">
+      <span><strong>STRAVA</strong> — Running, Cycling &amp; Walking Telemetry (`gl-hlth-strava` · Sample dataset)</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-weight:700;color:var(--ink);">
+        <a href="./gl-hlth-strava.html">HUD 홈</a>
+        <a href="./gl-hlth-strava-category.html">종목·챌린지</a>
+        <a href="./gl-hlth-strava-detail.html?item=namsan-loop">구간 분석</a>
+        <a href="./gl-hlth-strava-company.html">퍼포먼스 랩</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var SPORTS = {
+        run: {
+          dist: '78.4 km', elev: '+1,420 m', time: '6h 14m', hr: '164 bpm',
+          splits: [
+            { label: 'KM 1', pace: '4:32 /km', elev: 62, hr: 146, zone: 2 },
+            { label: 'KM 2', pace: '4:18 /km', elev: 118, hr: 158, zone: 3 },
+            { label: 'KM 3', pace: '4:04 /km', elev: 198, hr: 174, zone: 4 },
+            { label: 'KM 4', pace: '3:55 /km', elev: 245, hr: 184, zone: 5 },
+            { label: 'KM 5', pace: '4:10 /km', elev: 142, hr: 168, zone: 4 }
+          ],
+          zones: [
+            { z: 1, name: 'Z1 Recovery', min: '8m', pct: 10, color: '#918E89' },
+            { z: 2, name: 'Z2 Endurance', min: '22m', pct: 28, color: '#129398' },
+            { z: 3, name: 'Z3 Tempo', min: '19m', pct: 24, color: '#68B647' },
+            { z: 4, name: 'Z4 Threshold', min: '21m', pct: 27, color: '#E0A800' },
+            { z: 5, name: 'Z5 Anaerobic', min: '9m', pct: 11, color: '#DF2626' }
+          ]
+        },
+        cycle: {
+          dist: '214.0 km', elev: '+2,840 m', time: '7h 45m', hr: '154 bpm',
+          splits: [
+            { label: '15 KM', pace: '34.2 km/h', elev: 140, hr: 142, zone: 2 },
+            { label: '30 KM', pace: '31.5 km/h', elev: 320, hr: 156, zone: 3 },
+            { label: '45 KM', pace: '24.8 km/h', elev: 610, hr: 171, zone: 4 },
+            { label: '55 KM', pace: '21.4 km/h', elev: 790, hr: 181, zone: 5 },
+            { label: '64 KM', pace: '41.8 km/h', elev: 280, hr: 148, zone: 2 }
+          ],
+          zones: [
+            { z: 1, name: 'Z1 Recovery', min: '18m', pct: 14, color: '#918E89' },
+            { z: 2, name: 'Z2 Endurance', min: '48m', pct: 38, color: '#129398' },
+            { z: 3, name: 'Z3 Tempo', min: '32m', pct: 25, color: '#68B647' },
+            { z: 4, name: 'Z4 Threshold', min: '20m', pct: 16, color: '#E0A800' },
+            { z: 5, name: 'Z5 VO2 Max', min: '9m', pct: 7, color: '#DF2626' }
+          ]
+        },
+        trail: {
+          dist: '42.6 km', elev: '+1,980 m', time: '5h 18m', hr: '169 bpm',
+          splits: [
+            { label: 'KM 2', pace: '5:48 /km', elev: 210, hr: 152, zone: 3 },
+            { label: 'KM 5', pace: '6:35 /km', elev: 490, hr: 172, zone: 4 },
+            { label: 'KM 8', pace: '7:14 /km', elev: 760, hr: 185, zone: 5 },
+            { label: 'KM 10', pace: '5:12 /km', elev: 520, hr: 166, zone: 4 },
+            { label: 'KM 12', pace: '4:50 /km', elev: 260, hr: 155, zone: 3 }
+          ],
+          zones: [
+            { z: 1, name: 'Z1 Recovery', min: '6m', pct: 6, color: '#918E89' },
+            { z: 2, name: 'Z2 Endurance', min: '16m', pct: 18, color: '#129398' },
+            { z: 3, name: 'Z3 Tempo', min: '28m', pct: 31, color: '#68B647' },
+            { z: 4, name: 'Z4 Threshold', min: '26m', pct: 29, color: '#E0A800' },
+            { z: 5, name: 'Z5 Climb Max', min: '14m', pct: 16, color: '#DF2626' }
+          ]
+        }
+      };
+
+      var activeSport = 'run';
+      var activeSplitIdx = 2;
+      var activeZoneFilter = null;
+
+      var elevSvg = document.getElementById('elevSvg');
+      var splitPills = document.getElementById('splitPills');
+      var zoneList = document.getElementById('zoneList');
+
+      function renderTelemetry() {
+        var d = SPORTS[activeSport];
+        document.getElementById('kpiDist').textContent = d.dist;
+        document.getElementById('kpiElev').textContent = d.elev;
+        document.getElementById('kpiTime').textContent = d.time;
+        document.getElementById('kpiHr').textContent = d.hr;
+
+        var cur = d.splits[activeSplitIdx] || d.splits[0];
+        document.getElementById('inspSplit').textContent = cur.label;
+        document.getElementById('inspPace').textContent = cur.pace;
+        document.getElementById('inspElev').textContent = cur.elev + ' m';
+        document.getElementById('inspHr').textContent = cur.hr + ' bpm';
+
+        // SVG Elevation Profile
+        var maxElev = Math.max.apply(null, d.splits.map(function (s) { return s.elev; })) * 1.15;
+        var xs = [44, 182, 320, 458, 596];
+        var pts = d.splits.map(function (s, i) {
+          var y = 180 - Math.round((s.elev / maxElev) * 145);
+          return { x: xs[i], y: y, s: s, i: i };
+        });
+
+        var linePath = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p.x + ' ' + p.y; }).join(' ');
+        var areaPath = linePath + ' L ' + pts[pts.length - 1].x + ' 185 L ' + pts[0].x + ' 185 Z';
+
+        var gridLines = [40, 90, 140, 185].map(function (y) {
+          return '<line x1="24" y1="' + y + '" x2="620" y2="' + y + '" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 4"/>';
+        }).join('');
+
+        var markers = pts.map(function (p) {
+          var isSelected = p.i === activeSplitIdx;
+          var r = isSelected ? 7 : 5;
+          var fill = isSelected ? '#FC5200' : '#FFFFFF';
+          var stroke = '#FC5200';
+          return '<g class="svg-pt" data-idx="' + p.i + '" style="cursor:pointer;">' +
+            '<circle cx="' + p.x + '" cy="' + p.y + '" r="22" fill="transparent"/>' +
+            '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"/>' +
+            '<text x="' + p.x + '" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" fill-opacity="0.72">' + p.s.label + '</text>' +
+          '</g>';
+        }).join('');
+
+        elevSvg.innerHTML = gridLines +
+          '<path d="' + areaPath + '" fill="#FC5200" fill-opacity="0.16"/>' +
+          '<path d="' + linePath + '" fill="none" stroke="#FC5200" stroke-width="3" stroke-linejoin="round"/>' +
+          markers;
+
+        elevSvg.querySelectorAll('.svg-pt').forEach(function (g) {
+          g.addEventListener('click', function () {
+            activeSplitIdx = parseInt(g.getAttribute('data-idx'), 10);
+            activeZoneFilter = d.splits[activeSplitIdx].zone;
+            renderTelemetry();
+          });
+        });
+
+        splitPills.innerHTML = d.splits.map(function (s, i) {
+          var active = i === activeSplitIdx ? ' is-active' : '';
+          return '<button type="button" class="split-pill tabular' + active + '" data-split="' + i + '">' + s.label + ' · ' + s.pace + '</button>';
+        }).join('');
+
+        splitPills.querySelectorAll('[data-split]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeSplitIdx = parseInt(btn.dataset.split, 10);
+            activeZoneFilter = d.splits[activeSplitIdx].zone;
+            renderTelemetry();
+          });
+        });
+
+        zoneList.innerHTML = d.zones.map(function (z) {
+          var active = activeZoneFilter === z.z ? ' is-active' : '';
+          return '<button type="button" class="zone-row' + active + '" data-zone="' + z.z + '">' +
+            '<div class="zone-top"><span>' + z.name + '</span><span class="tabular">' + z.min + ' (' + z.pct + '%)</span></div>' +
+            '<div class="zone-track"><div class="zone-fill" style="width:' + z.pct + '%; background:' + z.color + ';"></div></div>' +
+          '</button>';
+        }).join('');
+
+        zoneList.querySelectorAll('[data-zone]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var zNum = parseInt(btn.dataset.zone, 10);
+            activeZoneFilter = zNum;
+            var matchIdx = d.splits.findIndex(function (s) { return s.zone === zNum; });
+            if (matchIdx >= 0) activeSplitIdx = matchIdx;
+            renderTelemetry();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-sport]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('[data-sport]').forEach(function (t) { t.classList.remove('is-active'); });
+          tab.classList.add('is-active');
+          activeSport = tab.dataset.sport;
+          activeSplitIdx = 2;
+          activeZoneFilter = null;
+          renderTelemetry();
+        });
+      });
+
+      renderTelemetry();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

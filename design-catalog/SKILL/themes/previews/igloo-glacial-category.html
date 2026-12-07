@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #141820;
       --bg-subtle: #1E2430;
@@ -73,6 +72,7 @@
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <header class="topbar">
@@ -120,8 +120,10 @@
     </div>
     <aside class="mobile-shell">
       <div class="mono" style="padding:12px 16px;background:var(--bg-base);border-bottom:1px solid var(--border);">SPATIAL NODES</div>
+      <img src="./img/bench-igloo-ice.jpg" alt="GLACIER.00 결정질 빙하 코어 대표 이미지" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);" />
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
         <a href="./igloo-glacial-detail.html?id=monolith-01" class="btn btn-primary" style="width:100%;">빙하 코어 01 ›</a>
+        <a href="./igloo-glacial-detail.html?id=monolith-02" class="btn" style="width:100%;">프로스트 파편 02 ›</a>
         <a href="./igloo-glacial-company.html" class="btn" style="width:100%;">아카이브 소개 ›</a>
       </div>
     </aside>
@@ -146,22 +148,26 @@
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
       });
       const ITEMS = [
-        { id: "monolith-01", c: "core", tag: "NODE 01", title: "결정질 빙하 코어 (Monolith)", desc: "굴절률 1.309 기반 다면체 크리스탈 프로스트 스컬프처" },
-        { id: "monolith-02", c: "core", tag: "NODE 02", title: "블루 프로스트 파편 클러스터", desc: "부유 입자와 저중력 궤도를 묘사한 보조 크리스탈 오브제" },
-        { id: "audio-01", c: "audio", tag: "NODE 03", title: "서브제로 앰비언트 사운드스케이프", desc: "스크롤 깊이에 따라 공명 필터가 변하는 공간 음향 레이어" }
+        { id: "monolith-01", c: "core", tag: "NODE 01 // IOR 1.309", title: "결정질 빙하 코어 (Monolith)", desc: "굴절률 1.309 기반 다면체 크리스탈 프로스트 스컬프처", img: "./img/bench-igloo-ice.jpg", alt: "결정질 빙하 코어 모놀리스 3D 아티팩트" },
+        { id: "monolith-02", c: "core", tag: "NODE 02 // POLYGON", title: "블루 프로스트 파편 클러스터", desc: "부유 입자와 저중력 궤도를 묘사한 보조 크리스탈 오브제", img: "./img/soft-modular-3d.jpg", alt: "다면체 모듈러 지오메트리 및 프로스트 파편 클러스터" },
+        { id: "monolith-02", c: "core", tag: "NODE 03 // COMPUTE", title: "스페이셜 엣지 셰이더 유닛", desc: "실시간 볼류메트릭 포그와 레이마칭 반사를 연산하는 하드웨어 노드", img: "./img/term-hardware-module.jpg", alt: "실시간 GLSL 볼류메트릭 포그 연산 하드웨어 모듈" },
+        { id: "monolith-01", c: "core", tag: "NODE 04 // OPTICS", title: "아크틱 글래스 프리즘 아티팩트", desc: "차가운 슬레이트 광원과 2px 샤프 엣지로 분광 효과를 구현한 광학 노드", img: "./img/gen-startup-glass-prism.jpg", alt: "AI 생성 이미지 — 아크틱 글래스 프리즘 굴절 스컬프처" },
+        { id: "audio-01", c: "audio", tag: "NODE 05 // ACOUSTIC", title: "서브제로 앰비언트 사운드스케이프", desc: "스크롤 깊이에 따라 공명 필터가 변하는 공간 음향 레이어", img: "./img/gen-acoustic-driver-cutaway.jpg", alt: "AI 생성 이미지 — 서브제로 공명 음향 드라이버 단면 아키텍처" },
+        { id: "audio-01", c: "audio", tag: "NODE 06 // CHAMBER", title: "아크틱 무향 리스닝 챔버", desc: "극저주파 앰비언트 잔향과 스페이셜 오디오 필드 캘리브레이션 공간", img: "./img/ths-listening-room.jpg", alt: "스페이셜 오디오 무향 리스닝 챔버 스튜디오" }
       ];
       let curC = "all", curQ = "", curS = "ready";
       const m = document.getElementById("mount");
+      const qInp = document.getElementById("qInp");
       function render() {
         if (curS === "loading") { m.innerHTML = `<div class="grid-3col">${[1,2,3].map(() => `<div class="card"><div class="sk" style="margin-bottom:8px;"></div><div class="sk"></div></div>`).join("")}</div>`; return; }
         if (curS === "error") { m.innerHTML = `<div class="card"><strong style="color:var(--danger);">공간 노드 조회 실패</strong><div style="margin-top:10px;"><button type="button" class="btn" id="rBtn">다시 시도</button></div></div>`; document.getElementById("rBtn").onclick = () => { curS = "ready"; render(); }; return; }
-        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ)));
-        if (!list.length) { m.innerHTML = `<div class="card"><strong>일치하는 아티팩트가 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; render(); }; return; }
-        m.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;"><div><span class="mono" style="color:var(--text-muted);">${x.tag}</span><h2 style="font-size:18px;margin-top:4px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./igloo-glacial-detail.html?id=${x.id}" class="btn btn-primary">상세 열기 ›</a></article>`).join("")}</div>`;
+        const list = curS === "empty" ? [] : ITEMS.filter((x) => (curC === "all" || x.c === curC) && (!curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ)));
+        if (!list.length) { m.innerHTML = `<div class="card"><strong>일치하는 아티팩트가 없습니다</strong><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="zBtn">전체 보기</button></div></div>`; document.getElementById("zBtn").onclick = () => { curC = "all"; curQ = ""; curS = "ready"; qInp.value = ""; render(); }; return; }
+        m.innerHTML = `<div class="grid-3col">${list.map((x) => `<article class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;"><img src="${x.img}" alt="${x.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><div style="padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1;"><div><span class="mono" style="color:var(--text-muted);">${x.tag}</span><h2 style="font-size:18px;margin-top:6px;">${x.title}</h2><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">${x.desc}</p></div><a href="./igloo-glacial-detail.html?id=${x.id}" class="btn btn-primary">상세 열기 ›</a></div></article>`).join("")}</div>`;
       }
       document.querySelectorAll(".f-btn").forEach((b) => b.onclick = () => { curC = b.dataset.c; curS = "ready"; document.querySelectorAll(".f-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
       document.querySelectorAll(".st-btn").forEach((b) => b.onclick = () => { curS = b.dataset.s; document.querySelectorAll(".st-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
-      document.getElementById("qInp").oninput = (e) => { curQ = e.target.value.trim().toLowerCase(); curS = "ready"; render(); };
+      qInp.oninput = (e) => { curQ = e.target.value.trim().toLowerCase(); curS = "ready"; render(); };
       render();
     })();
   </script>
@@ -253,6 +259,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

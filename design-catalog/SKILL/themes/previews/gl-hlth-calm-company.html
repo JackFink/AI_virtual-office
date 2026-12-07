@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calm — 수면 과학 &amp; Calm 연구소 (gl-hlth-calm)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+    :root, html[data-mode="dark"] {
+      --sky-top: #1A3E6F;
+      --sky-bottom: #0D1B36;
+      --page-bg: linear-gradient(180deg, #1A3E6F 0%, #102447 42%, #0D1B36 100%);
+      --nav-bg: rgba(13, 27, 54, 0.88);
+      --panel-bg: rgba(19, 38, 74, 0.88);
+      --panel-elevated: rgba(29, 53, 97, 0.92);
+      --ink: #FFFFFF;
+      --ink-muted: #C7D3EB;
+      --ink-subtle: #9FB3D6;
+      --hairline: rgba(255, 255, 255, 0.14);
+      --iris: #555BE4;
+      --dusk-coral: #F0758A;
+      --sky-calm: #75B2F0;
+      --pill-bg: #FFFFFF;
+      --pill-ink: #1A3E6F;
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --badge-bg: rgba(85, 91, 228, 0.28);
+      --badge-ink: #E2E6FF;
+    }
+    html[data-mode="light"] {
+      --page-bg: linear-gradient(180deg, #EEF4FC 0%, #F7F7F7 48%, #FFFFFF 100%);
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --panel-bg: #FFFFFF;
+      --panel-elevated: #F2F6FC;
+      --ink: #1C1C1C;
+      --ink-muted: #383838;
+      --ink-subtle: #596070;
+      --hairline: #DCE3EE;
+      --iris: #494FD4;
+      --dusk-coral: #C93B54;
+      --sky-calm: #1A5FB4;
+      --pill-bg: #1A3E6F;
+      --pill-ink: #FFFFFF;
+      --chip-bg: #EEF2F8;
+      --badge-bg: #E7EAFF;
+      --badge-ink: #2C319E;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--sky-bottom); background-image: var(--page-bg); color: var(--ink);
+      font-family: "Figtree", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    html[data-mode="light"], html[data-mode="light"] body { background: #F7F7F7; background-image: var(--page-bg); }
+    h1, h2, h3, p { margin: 0; word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    img { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+    .calm-nav { position: sticky; top: 0; z-index: 40; background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--hairline); }
+    .calm-nav-inner { max-width: 1200px; margin: 0 auto; padding: 12px 28px; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .calm-wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: "Noto Serif KR", Georgia, serif; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; flex-shrink: 0; }
+    .calm-orb-mark { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #60B4E7 0%, #555BE4 100%); flex-shrink: 0; }
+    .calm-links { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    .calm-links a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; color: var(--ink-muted); border-radius: 100px; white-space: nowrap; }
+    .calm-links a:hover, .calm-links a[aria-current="page"] { background: var(--chip-bg); color: var(--ink); font-weight: 700; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .calm-cta-pill { min-height: 44px; padding: 0 22px; border-radius: 100px; background: var(--pill-bg); color: var(--pill-ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 16px; border-radius: 100px; border: 1px solid var(--hairline); background: var(--chip-bg); font-size: 13px; font-weight: 600; }
+    .mobile-drawer { display: none; padding: 12px 20px 18px; border-top: 1px solid var(--hairline); background: var(--nav-bg); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 16px; border-radius: 100px; background: var(--chip-bg); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; }
+
+    /* Mission Hero */
+    .mission-band { padding: 56px 0 64px; }
+    .mission-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; align-items: center; }
+    .eyebrow-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 100px; background: var(--badge-bg); color: var(--badge-ink); font-size: 12.5px; font-weight: 700; margin-bottom: 16px; }
+    .hero-h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 700; line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 14px; }
+    .hero-lead { font-size: 17px; color: var(--ink-muted); max-width: 48ch; margin-bottom: 26px; }
+    .calm-cta-iris { min-height: 46px; padding: 0 24px; border-radius: 100px; background: var(--iris); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .calm-cta-ghost { min-height: 46px; padding: 0 22px; border-radius: 100px; border: 1px solid var(--hairline); background: var(--chip-bg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+    .hero-frame { border-radius: 20px; overflow: hidden; border: 1px solid var(--hairline); background: var(--panel-bg); }
+    .hero-frame img { width: 100%; height: 390px; object-fit: cover; }
+    .hero-cap { padding: 12px 18px; font-size: 12.5px; color: var(--ink-subtle); border-top: 1px solid var(--hairline); }
+
+    /* 3 Space Cards */
+    .spaces-band { border-top: 1px solid var(--hairline); padding: 64px 0; }
+    .spaces-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .space-card { background: var(--panel-bg); border: 1px solid var(--hairline); border-radius: 20px; overflow: hidden; min-width: 0; }
+    .space-card img { width: 100%; height: 220px; object-fit: cover; }
+    .space-body { padding: 22px; }
+    .space-kicker { font-size: 12px; font-weight: 700; color: var(--dusk-coral); }
+    .space-body h3 { font-size: 20px; font-weight: 700; margin: 8px 0; }
+    .space-body p { font-size: 14px; color: var(--ink-muted); }
+
+    /* Outcome Table */
+    .metrics-band { border-top: 1px solid var(--hairline); padding: 64px 0 76px; }
+    .table-wrap { overflow-x: auto; margin-top: 20px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--panel-bg); }
+    .calm-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .calm-table th, .calm-table td { padding: 15px 18px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .calm-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-subtle); background: var(--panel-elevated); }
+
+    .calm-footer { border-top: 1px solid var(--hairline); padding: 36px 0 56px; color: var(--ink-subtle); font-size: 13.5px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; color: var(--ink); }
+
+    @media (max-width: 960px) {
+      .mission-grid, .spaces-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .calm-links, .nav-right .calm-cta-pill { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .container, .calm-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .hero-frame img { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="calm-nav">
+    <div class="calm-nav-inner">
+      <a href="./gl-hlth-calm.html" class="calm-wordmark" aria-label="Calm 홈">
+        <span class="calm-orb-mark" aria-hidden="true"></span>
+        <span>Calm</span>
+      </a>
+      <nav aria-label="Calm 주요 메뉴">
+        <ul class="calm-links">
+          <li><a href="./gl-hlth-calm.html">홈</a></li>
+          <li><a href="./gl-hlth-calm-category.html">프로그램</a></li>
+          <li><a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a></li>
+          <li><a href="./gl-hlth-calm-company.html" aria-current="page">Calm 연구소</a></li>
+        </ul>
+      </nav>
+      <div class="nav-right">
+        <a href="./gl-hlth-calm-category.html" class="calm-cta-pill">프로그램 탐색</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-calm.html">홈</a>
+        <a href="./gl-hlth-calm-category.html">프로그램</a>
+        <a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a>
+        <a href="./gl-hlth-calm-company.html">Calm 연구소</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="mission-band">
+      <div class="container mission-grid">
+        <div>
+          <span class="eyebrow-pill">명상 및 수면 부문 글로벌 1위 앱 · Calm 연구소</span>
+          <h1 class="hero-h1">평온해진 마음, 달라진 삶.</h1>
+          <p class="hero-lead">
+            Calm은 순흑 대신 눈부심을 억제한 녹터널 인디고(#1A3E6F → #0D1B36)와 100px 완전 알약형 인터페이스를 통해, 잠들기 직전 침실에서도 눈과 마음이 가장 편안히 쉴 수 있는 디지털 안식처를 만듭니다.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="./gl-hlth-calm-category.html" class="calm-cta-iris">전체 프로그램 보기</a>
+            <a href="./gl-hlth-calm-detail.html?item=rain-on-leaves" class="calm-cta-ghost">사운드 세션 체험 →</a>
+          </div>
+        </div>
+        <div class="hero-frame">
+          <img src="./img/jeju-beach.jpg" alt="해질녘 고요한 바다 수평선과 Calm 수면 연구 철학" />
+          <div class="hero-cap">저자극 야간 호흡 &amp; 자연 사운드스케이프 연구 · Sample dataset / 예시 데이터</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spaces-band" aria-label="Calm 오디오 및 수면 연구 공간">
+      <div class="container">
+        <span class="eyebrow-pill">Calm Studio &amp; Research · Sample dataset / 예시 데이터</span>
+        <h2 style="font-size:clamp(26px,3vw,36px);font-weight:700;">세 가지 수면·마음챙김 아카이브</h2>
+
+        <div class="spaces-grid">
+          <article class="space-card">
+            <img src="./img/jeju-forest.jpg" alt="원시림 자연 현장 녹음(Field Recording) 환경" />
+            <div class="space-body">
+              <span class="space-kicker">01 · FIELD RECORDING</span>
+              <h3>자연 원음 음향 스튜디오</h3>
+              <p>인공 합성음 대신 실제 숲·바다·빗소리 현장 녹음을 40~48 dB 핑크 노이즈 대역으로 정제해 수면 중 각성을 막습니다.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/ths-sounds-forest.jpg" alt="Calm for Organizations 임직원 웰니스 휴식 공간" />
+            <div class="space-body">
+              <span class="space-kicker">02 · FOR ORGANIZATIONS</span>
+              <h3>기업 및 조직 멘탈 케어 랩</h3>
+              <p>글로벌 기업 임직원을 위한 5분 업무 전환 호흡, 번아웃 예방 코칭, 스트레스 회복 프로그램을 설계합니다.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <img src="./img/stay-cliff-pool.jpg" alt="고요한 물결이 있는 야간 호흡 리듬 연구 환경" />
+            <div class="space-body">
+              <span class="space-kicker">03 · BREATH CADENCE</span>
+              <h3>부교감 호흡 인터랙션 랩</h3>
+              <p>4-7-8 및 4-6 호흡 주기를 사인파 이징 오브와 결합해 취침 전 심박수와 호흡수를 안정적으로 낮춥니다.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-band" aria-label="Calm 수면 및 마음챙김 지표">
+      <div class="container">
+        <span class="eyebrow-pill">수면·만족도 벤치마크 · Sample dataset / 예시 데이터</span>
+        <h2 style="font-size:clamp(26px,3vw,34px);font-weight:700;">임상·경험 지표 요약</h2>
+        <div class="table-wrap">
+          <table class="calm-table tabular">
+            <thead>
+              <tr>
+                <th>연구 지표</th>
+                <th>기준 수치</th>
+                <th>적용 영역</th>
+                <th>비고</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>별 5개 리뷰 누적</strong></td>
+                <td>2,000,000+ 건</td>
+                <td>글로벌 앱 스토어</td>
+                <td>Calm 공식 헤딩 실측 반영</td>
+              </tr>
+              <tr>
+                <td><strong>야간 수면 음압 대역</strong></td>
+                <td>40 – 48 dB</td>
+                <td>Rain on Leaves / Ocean</td>
+                <td>Sample dataset · 핑크 노이즈 마스킹</td>
+              </tr>
+              <tr>
+                <td><strong>부교감 호흡 주기</strong></td>
+                <td>4-7-8 / 4-6 초</td>
+                <td>호흡 타이머 오브</td>
+                <td>날숨 연장 기반 미주신경 이완</td>
+              </tr>
+              <tr>
+                <td><strong>컨트롤 터치 영역</strong></td>
+                <td>100px 필 · &ge; 44px</td>
+                <td>모바일 · 데스크톱 공용</td>
+                <td>야간 오터치 방지 설계</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="calm-footer">
+    <div class="container footer-inner">
+      <span><strong>Calm</strong> — Calm 연구소 &amp; 브랜드 미션 (gl-hlth-calm · Sample dataset)</span>
+      <div class="footer-links">
+        <a href="./gl-hlth-calm.html">홈</a>
+        <a href="./gl-hlth-calm-category.html">프로그램</a>
+        <a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a>
+        <a href="./gl-hlth-calm-company.html">Calm 연구소</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

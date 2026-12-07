@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopify — Commerce Modules &amp; Hardware Solutions (gl-com-shopify)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas-night: #000000;
+      --canvas-night-elev: #0a0a0a;
+      --dark-forest: #0d291c;
+      --surface-elev-dark: #1e2c31;
+      --canvas-light: #ffffff;
+      --canvas-cream: #fbfbf5;
+      --aloe: #c1fbd4;
+      --pistachio: #d4f9e0;
+      --shopify-green: #95bf47;
+      --emerald-signal: #36f4a4;
+      --shade-30: #d4d4d8;
+      --shade-40: #a1a1aa;
+      --shade-60: #52525b;
+      --hairline-dark: #1e2c31;
+      --hairline-light: #e4e4e7;
+      --link-cool-1: #9dabad;
+      --link-cool-2: #9797a2;
+      --page-bg: #000000;
+      --page-ink: #ffffff;
+      --card-bg: #0a0a0a;
+      --card-border: rgba(255, 255, 255, 0.14);
+      --muted-ink: #a1a1aa;
+    }
+
+    html[data-mode="light"] {
+      --page-bg: #fbfbf5;
+      --page-ink: #000000;
+      --card-bg: #ffffff;
+      --card-border: #e4e4e7;
+      --muted-ink: #52525b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      max-width: 100%;
+      background: var(--page-bg);
+      color: var(--page-ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-feature-settings: "ss03";
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* Pill Buttons — ONLY pill geometry */
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 9999px; padding: 11px 22px; font-size: 15px; font-weight: 500; line-height: 1.2;
+      border: 1px solid transparent; transition: transform 0.14s ease, background-color 0.15s ease; white-space: nowrap;
+    }
+    .pill:active { transform: scale(0.97); }
+    .pill-emerald { background: var(--emerald-signal); color: #000000; border-color: var(--emerald-signal); font-weight: 600; }
+    .pill-aloe { background: var(--aloe); color: #000000; border-color: var(--aloe); font-weight: 600; }
+    .pill-outline-dark { background: #000000; color: #ffffff; border: 2px solid #ffffff; }
+    .pill-outline-light { background: #ffffff; color: #000000; border: 1px solid #000000; }
+    .pill-sm { padding: 8px 16px; font-size: 13px; }
+
+    html[data-mode="light"] .pill-outline-dark { background: #000000; color: #ffffff; border-color: #000000; }
+
+    /* Top Nav */
+    .top-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(0, 0, 0, 0.9); color: #ffffff;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+    html[data-mode="light"] .top-nav {
+      background: rgba(251, 251, 245, 0.92); color: #000000; border-bottom-color: var(--hairline-light);
+    }
+    .nav-inner { max-width: 1440px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .shopify-wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; flex-shrink: 0; }
+    .shopify-bag-mark { width: 26px; height: 26px; border-radius: 9999px; background: var(--dark-forest); color: var(--emerald-signal); border: 1px solid rgba(54, 244, 164, 0.45); display: inline-flex; align-items: center; justify-content: center; }
+    .nav-menu { display: flex; align-items: center; gap: 28px; list-style: none; margin: 0; padding: 0; }
+    .nav-menu a { font-size: 15px; font-weight: 500; opacity: 0.82; white-space: nowrap; }
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .mobile-menu-btn { display: none; border-radius: 9999px; padding: 8px 14px; background: transparent; border: 1px solid currentColor; color: inherit; font-size: 13px; }
+    .mobile-nav-drawer { display: none; padding: 12px 24px 20px; border-top: 1px solid var(--hairline-dark); }
+    .mobile-nav-drawer.is-open { display: block; }
+    .mobile-nav-drawer a { display: block; padding: 10px 0; font-size: 16px; }
+
+    /* Hero + Controls */
+    .cat-hero {
+      background: radial-gradient(circle at 82% 18%, rgba(13, 41, 28, 0.92) 0%, #000000 65%);
+      color: #ffffff;
+      padding: 64px 32px 48px;
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+    html[data-mode="light"] .cat-hero {
+      background: var(--canvas-cream);
+      color: #000000;
+      border-bottom-color: var(--hairline-light);
+    }
+    .inner { max-width: 1440px; margin: 0 auto; }
+    .eyebrow-cap {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 9999px;
+      background: rgba(54, 244, 164, 0.12); border: 1px solid rgba(54, 244, 164, 0.32);
+      color: var(--emerald-signal); font-size: 12px; font-weight: 500; letter-spacing: 0.72px; text-transform: uppercase; margin-bottom: 18px;
+    }
+    html[data-mode="light"] .eyebrow-cap {
+      background: var(--pistachio); border-color: rgba(0,0,0,0.12); color: #000000;
+    }
+    .display-xl {
+      margin: 0 0 16px;
+      font-size: clamp(36px, 4.8vw, 70px);
+      font-weight: 300;
+      line-height: 1.04;
+    }
+    .cat-sub {
+      margin: 0 0 28px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--shade-30);
+      max-width: 640px;
+    }
+    html[data-mode="light"] .cat-sub { color: var(--shade-60); }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    html[data-mode="light"] .controls-row { border-top-color: var(--hairline-light); }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .f-pill {
+      min-height: 44px; padding: 10px 18px; border-radius: 9999px;
+      background: rgba(255,255,255,0.06); color: #ffffff; border: 1px solid rgba(255,255,255,0.2);
+      font-size: 14px; font-weight: 500;
+    }
+    .f-pill.is-active { background: var(--emerald-signal); color: #000000; border-color: var(--emerald-signal); font-weight: 600; }
+    html[data-mode="light"] .f-pill { background: #ffffff; color: #000000; border-color: var(--hairline-light); }
+    html[data-mode="light"] .f-pill.is-active { background: #000000; color: #ffffff; border-color: #000000; }
+
+    .search-box {
+      height: 44px; width: 280px; max-width: 100%; padding: 0 18px; border-radius: 9999px;
+      border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.06); color: #ffffff; font-size: 14px; outline: none;
+    }
+    html[data-mode="light"] .search-box { background: #ffffff; color: #000000; border-color: var(--hairline-light); }
+
+    /* Grid Section */
+    .catalog-band { padding: 48px 32px 80px; }
+    .meta-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; font-size: 14px; color: var(--muted-ink); }
+    .solutions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+    .sol-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    html[data-mode="light"] .sol-card {
+      box-shadow: 0 8px 8px rgba(0,0,0,0.05), 0 4px 4px rgba(0,0,0,0.04), 0 2px 2px rgba(0,0,0,0.03);
+    }
+    .sol-media { position: relative; background: #000000; }
+    .sol-media img { width: 100%; height: 240px; object-fit: cover; }
+    .ai-badge {
+      position: absolute; bottom: 10px; right: 10px; padding: 4px 10px; border-radius: 9999px;
+      background: rgba(0,0,0,0.78); color: #ffffff; font-size: 11px; font-weight: 500;
+    }
+    .sol-body { padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .sol-tag {
+      display: inline-block; width: fit-content; padding: 4px 10px; border-radius: 9999px;
+      background: rgba(54,244,164,0.14); color: var(--emerald-signal); font-size: 11px; font-weight: 600;
+    }
+    html[data-mode="light"] .sol-tag { background: var(--aloe); color: #000000; }
+    .sol-body h2 { margin: 0; font-size: 22px; font-weight: 500; }
+    .sol-body p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted-ink); }
+    .sol-foot {
+      padding: 16px 24px 22px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Aloe Comparison Band */
+    .aloe-band {
+      background: var(--pistachio);
+      color: #000000;
+      padding: 64px 32px;
+    }
+    .table-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid var(--hairline-light);
+      overflow-x: auto;
+      margin-top: 24px;
+    }
+    .shopify-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    .shopify-table th, .shopify-table td { padding: 16px 20px; border-bottom: 1px solid var(--hairline-light); text-align: left; font-size: 14px; }
+    .shopify-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--shade-60); background: var(--canvas-cream); }
+
+    /* Footer */
+    .shopify-footer { background: #000000; color: #ffffff; padding: 64px 32px 96px; border-top: 1px solid var(--hairline-dark); }
+    .footer-grid { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .footer-grid h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+    .footer-grid ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-grid a { font-size: 14px; color: var(--link-cool-1); }
+    .footer-grid a:hover { color: #ffffff; text-decoration: underline; }
+    .footer-bottom { max-width: 1440px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--hairline-dark); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--link-cool-2); }
+
+    @media (max-width: 1024px) {
+      .solutions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .nav-menu, .nav-right .pill-outline-dark { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-inner { padding: 12px 16px; }
+      .cat-hero, .catalog-band, .aloe-band, .shopify-footer { padding-left: 16px; padding-right: 16px; }
+      .solutions-grid, .footer-grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="./gl-com-shopify.html" class="shopify-wordmark">
+        <span class="shopify-bag-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 7h12l1 13H5L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+        </span>
+        <span>shopify</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="./gl-com-shopify.html">Overview</a></li>
+        <li><a href="./gl-com-shopify-category.html" aria-current="page">Solutions</a></li>
+        <li><a href="./gl-com-shopify-detail.html?item=pos-terminal">POS &amp; Checkout</a></li>
+        <li><a href="./gl-com-shopify-company.html">Company</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <a href="./gl-com-shopify.html#pricing" class="pill pill-outline-dark pill-sm">View Pricing</a>
+        <a href="./gl-com-shopify-detail.html?item=pos-terminal" class="pill pill-emerald pill-sm">Start free trial</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+    <nav class="mobile-nav-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-com-shopify.html">Overview</a>
+      <a href="./gl-com-shopify-category.html">Solutions Catalog</a>
+      <a href="./gl-com-shopify-detail.html?item=pos-terminal">POS &amp; Checkout Detail</a>
+      <a href="./gl-com-shopify-company.html">Company &amp; Merchants</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="cat-hero">
+      <div class="inner">
+        <div class="eyebrow-cap">Shopify Commerce Stack · 2026</div>
+        <h1 class="display-xl">Every channel, one commerce operating system.</h1>
+        <p class="cat-sub">
+          Filter headless storefronts, point-of-sale hardware, and global checkout accelerators. Select any module to inspect architecture, pricing, and throughput SLAs.
+        </p>
+
+        <div class="controls-row">
+          <div class="filter-pills" role="group" aria-label="Filter commerce solutions">
+            <button type="button" class="f-pill is-active" data-cat="all">All Modules</button>
+            <button type="button" class="f-pill" data-cat="hardware">Retail POS Hardware</button>
+            <button type="button" class="f-pill" data-cat="storefront">Storefront &amp; Hydrogen</button>
+            <button type="button" class="f-pill" data-cat="checkout">Checkout &amp; Markets</button>
+          </div>
+          <div>
+            <label for="solSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search solutions</label>
+            <input type="search" id="solSearch" class="search-box" placeholder="Search POS, Hydrogen, Shop Pay..." />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-band" aria-label="Commerce Modules Grid">
+      <div class="inner">
+        <div class="meta-strip">
+          <span class="tabular" id="countLabel">6 solutions displayed</span>
+          <span>Sample dataset · 예시 데이터 (모듈별 상세 사양 연결)</span>
+        </div>
+        <div class="solutions-grid" id="solutionsGrid"></div>
+      </div>
+    </section>
+
+    <section class="aloe-band" aria-label="Platform SLA Comparison">
+      <div class="inner">
+        <span class="pill pill-aloe pill-sm" style="background:#ffffff;">Transactional Track · SLA Matrix</span>
+        <h2 class="display-xl" style="font-size:44px;margin-top:12px;">Built for peak flash drops.</h2>
+        <div class="table-card">
+          <table class="shopify-table tabular">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Category</th>
+                <th>Latency / Throughput</th>
+                <th>Global Coverage</th>
+                <th>Starting Tier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><a href="./gl-com-shopify-detail.html?item=pos-terminal" style="text-decoration:underline;">Shopify POS Terminal</a></strong></td>
+                <td>Retail POS Hardware</td>
+                <td>290 ms Tap-to-Pay</td>
+                <td>14 Countries (EMV/NFC)</td>
+                <td>$349 hardware</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-shopify-detail.html?item=hydrogen-edge" style="text-decoration:underline;">Hydrogen Edge Storefront</a></strong></td>
+                <td>Storefront &amp; Hydrogen</td>
+                <td>38 ms TTFB globally</td>
+                <td>300+ Edge PoPs</td>
+                <td>Included in Plan</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-shopify-detail.html?item=shop-pay" style="text-decoration:underline;">Shop Pay Express</a></strong></td>
+                <td>Checkout &amp; Markets</td>
+                <td>40,000 checkouts/min</td>
+                <td>175+ Countries</td>
+                <td>$0 setup</td>
+              </tr>
+              <tr>
+                <td><strong><a href="./gl-com-shopify-detail.html?item=markets-pro" style="text-decoration:underline;">Shopify Markets Pro</a></strong></td>
+                <td>Checkout &amp; Markets</td>
+                <td>Instant landed-cost FX</td>
+                <td>130+ Currencies</td>
+                <td>$79/mo tier</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shopify-footer">
+    <div class="footer-grid">
+      <div>
+        <div class="shopify-wordmark" style="margin-bottom:14px;">
+          <span class="shopify-bag-mark" aria-hidden="true">S</span>
+          <span>shopify</span>
+        </div>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:var(--link-cool-1);">
+          Global commerce infrastructure. Sample dataset / 예시 데이터 used for catalog simulation.
+        </p>
+      </div>
+      <div>
+        <h4>Shopify</h4>
+        <ul>
+          <li><a href="./gl-com-shopify.html">Overview</a></li>
+          <li><a href="./gl-com-shopify-company.html">About &amp; HQ</a></li>
+          <li><a href="./gl-com-shopify-company.html#milestones">Milestones</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="./gl-com-shopify-category.html">All Solutions</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=pos-terminal">POS Terminal</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=hydrogen-edge">Hydrogen Edge</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Checkout</h4>
+        <ul>
+          <li><a href="./gl-com-shopify-detail.html?item=shop-pay">Shop Pay</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=markets-pro">Markets Pro</a></li>
+          <li><a href="./gl-com-shopify.html#pricing">Pricing Plans</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>gl-com-shopify Design System Preview</span>
+      <span>Terms of Service · Privacy Policy · Global (USD)</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var SOLUTIONS = [
+        {
+          id: 'pos-terminal',
+          cat: 'hardware',
+          tag: 'Retail POS Hardware',
+          title: 'Shopify POS Terminal',
+          desc: 'All-in-one countertop tap-to-pay reader with customer-facing display and real-time online warehouse inventory sync.',
+          metric: '$349 · 290ms Auth',
+          img: './img/gen-pos-payment-terminal.jpg',
+          alt: 'AI 생성 이미지 — Modern countertop Shopify POS payment terminal in boutique retail store',
+          isAi: true
+        },
+        {
+          id: 'hydrogen-edge',
+          cat: 'storefront',
+          tag: 'Composable Storefront',
+          title: 'Hydrogen Edge Storefront',
+          desc: 'React-based headless storefronts deployed across 300+ global edge PoPs for sub-40ms product page hydration.',
+          metric: '38ms Edge TTFB',
+          img: './img/unixshop-brand-hq.jpg',
+          alt: 'Independent retail flagship architecture running Hydrogen storefront',
+          isAi: false
+        },
+        {
+          id: 'shop-pay',
+          cat: 'checkout',
+          tag: 'Accelerated Checkout',
+          title: 'Shop Pay Express',
+          desc: 'Biometric one-tap checkout engineered to boost mobile conversion by +15.4% across 175+ localized countries.',
+          metric: '+15.4% Conversion Lift',
+          img: './img/ed-ceramic-craft.jpg',
+          alt: 'Artisan ceramic studio merchant processing express global checkout orders',
+          isAi: false
+        },
+        {
+          id: 'markets-pro',
+          cat: 'checkout',
+          tag: 'Cross-Border FX',
+          title: 'Shopify Markets Pro',
+          desc: 'Automatic duty & import tax calculation, 130+ local currencies, and guaranteed landed-cost protection at checkout.',
+          metric: '130+ Currencies',
+          img: './img/neo-creative-loft.jpg',
+          alt: 'Design apparel loft studio managing international multi-currency drops',
+          isAi: false
+        },
+        {
+          id: 'pos-go-mobile',
+          cat: 'hardware',
+          tag: 'Mobile Retail',
+          title: 'POS Go Handheld Dock',
+          desc: 'Pocket-sized barcode scanner, card reader, and Wi-Fi register built for pop-ups and flagship floor staff.',
+          metric: '$299 · All-day Battery',
+          img: './img/hero-showroom.jpg',
+          alt: 'Architectural showroom space equipped with endless-aisle POS handhelds',
+          isAi: false
+        },
+        {
+          id: 'online-store-2',
+          cat: 'storefront',
+          tag: 'Visual Builder',
+          title: 'Online Store 2.0 Studio',
+          desc: 'Modular editorial lookbook blocks, 3D product viewers, and metafield-driven merchandising without code.',
+          metric: 'Included in All Plans',
+          img: './img/soft-workspace-hero.jpg',
+          alt: 'Merchant merchandising studio workstation running Online Store 2.0',
+          isAi: false
+        }
+      ];
+
+      var params = new URLSearchParams(window.location.search || '');
+      var initCat = params.get('cat') || 'all';
+      if (['all', 'hardware', 'storefront', 'checkout'].indexOf(initCat) === -1) initCat = 'all';
+
+      var state = { cat: initCat, query: '' };
+      var grid = document.getElementById('solutionsGrid');
+      var countLabel = document.getElementById('countLabel');
+      var searchInput = document.getElementById('solSearch');
+
+      function syncPills() {
+        document.querySelectorAll('.f-pill').forEach(function (b) {
+          b.classList.toggle('is-active', b.dataset.cat === state.cat);
+        });
+      }
+
+      function render() {
+        var list = SOLUTIONS.filter(function (s) {
+          if (state.cat !== 'all' && s.cat !== state.cat) return false;
+          if (state.query) {
+            var q = state.query.toLowerCase();
+            if ((s.title + ' ' + s.desc + ' ' + s.tag).toLowerCase().indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        countLabel.textContent = list.length + (list.length === 1 ? ' solution displayed' : ' solutions displayed');
+
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 24px;text-align:center;border:1px solid var(--card-border);border-radius:16px;color:var(--muted-ink);">No commerce modules match your search in Sample dataset.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (s) {
+          var aiBadge = s.isAi ? '<span class="ai-badge">AI 생성 이미지</span>' : '';
+          return (
+            '<article class="sol-card">' +
+              '<div>' +
+                '<a href="./gl-com-shopify-detail.html?item=' + s.id + '" class="sol-media" style="display:block;">' +
+                  '<img src="' + s.img + '" alt="' + s.alt + '" />' +
+                  aiBadge +
+                '</a>' +
+                '<div class="sol-body">' +
+                  '<span class="sol-tag">' + s.tag + '</span>' +
+                  '<h2><a href="./gl-com-shopify-detail.html?item=' + s.id + '">' + s.title + '</a></h2>' +
+                  '<p>' + s.desc + '</p>' +
+                  (s.isAi ? '<div style="font-size:11px;color:var(--muted-ink);">AI 생성 이미지 · Hardware Concept Visual</div>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="sol-foot">' +
+                '<strong class="tabular" style="font-size:14px;">' + s.metric + '</strong>' +
+                '<a href="./gl-com-shopify-detail.html?item=' + s.id + '" class="pill pill-emerald pill-sm">Inspect Spec →</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('.f-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.cat = btn.dataset.cat;
+          syncPills();
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', function (e) {
+        state.query = e.target.value.trim();
+        render();
+      });
+
+      syncPills();
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뮤지컬 〈레베카〉 · NOLDAY 스테이 패키지 예매 — NOL</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+  <style>
+    :root, html[data-mode="light"] {
+      --nol-canvas: #ffffff;
+      --nol-cool: #f7f8fb;
+      --nol-soft: #f2f3f7;
+      --nol-footer: #f6f7f9;
+      --nol-ink: #1b1c1f;
+      --nol-body: #34363b;
+      --nol-muted: #6e6f73;
+      --nol-hairline: #e9eaef;
+      --nol-blue: #3549ff;
+      --nol-cobalt: #4154ff;
+      --nol-btn-bg: #3549ff;
+      --nol-btn-ink: #ffffff;
+      --nol-sky-tint: #edf4ff;
+      --nol-sky-border: #c9dcff;
+      --nol-sky-ink: #1d3a8a;
+      --nol-purple: #8249d8;
+      --nol-purple-soft: #f3edff;
+      --nol-purple-ink: #5c25b3;
+      --nol-teal: #0b876e;
+      --nol-teal-soft: #e9f8f4;
+      --nol-dark-pill-bg: #1b1c1f;
+      --nol-dark-pill-ink: #ffffff;
+      --nol-shadow: 0 4px 20px rgba(27, 28, 31, 0.06);
+    }
+
+    html[data-mode="dark"] {
+      --nol-canvas: #0f1117;
+      --nol-cool: #171a24;
+      --nol-soft: #1f2433;
+      --nol-footer: #131620;
+      --nol-ink: #f8fafc;
+      --nol-body: #cbd5e1;
+      --nol-muted: #94a3b8;
+      --nol-hairline: #262b38;
+      --nol-blue: #8290ff;
+      --nol-cobalt: #8290ff;
+      --nol-btn-bg: #8290ff;
+      --nol-btn-ink: #0f172a;
+      --nol-sky-tint: #172136;
+      --nol-sky-border: #2c3e66;
+      --nol-sky-ink: #bfdbfe;
+      --nol-purple: #b48bff;
+      --nol-purple-soft: #271b3d;
+      --nol-purple-ink: #d8b4fe;
+      --nol-teal: #34d399;
+      --nol-teal-soft: #102b24;
+      --nol-dark-pill-bg: #f8fafc;
+      --nol-dark-pill-ink: #0f172a;
+      --nol-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--nol-canvas); color: var(--nol-ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      font-size: 14px; line-height: 1.45; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; background: transparent; border: 0; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* Shared 2-Row NOL Header */
+    .nol-header { position: sticky; top: 0; z-index: 40; background: var(--nol-canvas); border-bottom: 1px solid var(--nol-hairline); }
+    .nol-header-row1 { max-width: 1240px; margin: 0 auto; min-height: 64px; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .nol-brand-logo { display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; }
+    .nol-brand-svg { height: 24px; width: auto; display: block; }
+    .nol-search-form { flex: 1; max-width: 490px; height: 44px; background: var(--nol-soft); border-radius: 999px; padding: 0 6px 0 18px; display: flex; align-items: center; gap: 8px; border: 1.5px solid transparent; min-width: 0; }
+    .nol-search-form:focus-within { background: var(--nol-canvas); border-color: var(--nol-cobalt); }
+    .nol-search-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--nol-ink); font-family: inherit; font-size: 14px; font-weight: 500; }
+    .nol-search-form input::placeholder { color: var(--nol-muted); }
+    .nol-search-submit { width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nol-search-submit:hover { background: var(--nol-hairline); }
+
+    .nol-utils { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .nol-util-item { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 2px 4px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .nol-util-item:hover { background: var(--nol-cool); }
+    .nol-util-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+    .nol-util-badge { position: absolute; top: -5px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--nol-btn-bg); color: var(--nol-btn-ink); font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+
+    .nol-header-row2-wrap { border-top: 1px solid var(--nol-hairline); background: var(--nol-canvas); position: relative; }
+    .nol-header-row2 { max-width: 1240px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 24px; min-height: 46px; }
+    .nol-cat-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 8px 0 0; font-size: 14px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .nol-gnb-nav { display: flex; align-items: center; gap: 22px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .nol-gnb-nav::-webkit-scrollbar { display: none; }
+    .nol-gnb-link { min-height: 46px; display: inline-flex; align-items: center; font-size: 14.5px; font-weight: 600; color: var(--nol-muted); white-space: nowrap; border-bottom: 2px solid transparent; padding-top: 2px; }
+    .nol-gnb-link:hover { color: var(--nol-ink); }
+    .nol-gnb-link.is-active { color: var(--nol-ink); font-weight: 800; border-bottom-color: var(--nol-cobalt); }
+
+    .nol-mega-drawer { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--nol-canvas); border-top: 1px solid var(--nol-hairline); border-bottom: 1px solid var(--nol-hairline); box-shadow: var(--nol-shadow); z-index: 45; }
+    .nol-mega-drawer.is-open { display: block; }
+    .nol-mega-inner { max-width: 1240px; margin: 0 auto; padding: 20px 24px 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .nol-mega-col h3 { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--nol-muted); }
+    .nol-mega-links { display: flex; flex-direction: column; gap: 6px; }
+    .nol-mega-links a { font-size: 14px; font-weight: 600; padding: 6px 8px; border-radius: 8px; }
+    .nol-mega-links a:hover { background: var(--nol-cool); color: var(--nol-blue); }
+
+    /* Detail Content */
+    .nol-main { max-width: 1240px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 28px; }
+
+    .nol-crumb-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--nol-hairline);
+    }
+    .nol-crumb { font-size: 13px; color: var(--nol-muted); font-weight: 500; }
+    .nol-item-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nol-switch-pill {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--nol-hairline);
+      background: var(--nol-canvas);
+      color: var(--nol-body);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nol-switch-pill[aria-pressed="true"] {
+      background: var(--nol-dark-pill-bg);
+      border-color: var(--nol-dark-pill-bg);
+      color: var(--nol-dark-pill-ink);
+      font-weight: 700;
+    }
+
+    .nol-detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .nol-detail-grid > * { min-width: 0; }
+
+    .nol-gallery {
+      border: 1px solid var(--nol-hairline);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--nol-canvas);
+    }
+    .nol-gallery-main {
+      aspect-ratio: 16 / 10;
+      background: var(--nol-soft);
+      overflow: hidden;
+    }
+    .nol-gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .nol-gallery-caption {
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--nol-muted);
+      border-top: 1px solid var(--nol-hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nol-thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      background: var(--nol-cool);
+      border-top: 1px solid var(--nol-hairline);
+    }
+    .nol-thumb-btn {
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 44px;
+    }
+    .nol-thumb-btn[aria-pressed="true"] {
+      border-color: var(--nol-cobalt);
+    }
+    .nol-thumb-btn img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    /* Configurator Panel */
+    .nol-book-panel {
+      background: var(--nol-cool);
+      border: 1px solid var(--nol-hairline);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .nol-badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nol-purple-pill { display: inline-flex; padding: 4px 10px; border-radius: 8px; background: var(--nol-purple-soft); color: var(--nol-purple-ink); font-size: 12px; font-weight: 700; }
+    .nol-sky-pill { display: inline-flex; padding: 4px 10px; border-radius: 8px; background: var(--nol-sky-tint); color: var(--nol-sky-ink); font-size: 12px; font-weight: 700; }
+
+    .nol-book-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.3; }
+    .nol-book-meta { margin: 0; font-size: 13.5px; color: var(--nol-muted); }
+
+    .nol-opt-block { display: flex; flex-direction: column; gap: 8px; }
+    .nol-opt-label { font-size: 13px; font-weight: 700; color: var(--nol-body); }
+
+    .nol-opt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .nol-opt-btn {
+      padding: 10px 12px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--nol-hairline);
+      background: var(--nol-canvas);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+    }
+    .nol-opt-btn strong { font-size: 13.5px; color: var(--nol-ink); }
+    .nol-opt-btn span { font-size: 12px; color: var(--nol-muted); }
+    .nol-opt-btn[aria-pressed="true"] {
+      border-color: var(--nol-cobalt);
+      background: var(--nol-sky-tint);
+    }
+    .nol-opt-btn[aria-pressed="true"] strong,
+    .nol-opt-btn[aria-pressed="true"] span {
+      color: var(--nol-sky-ink);
+    }
+
+    .nol-stay-toggle {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--nol-hairline);
+      background: var(--nol-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .nol-stay-toggle[aria-pressed="true"] {
+      border-color: var(--nol-cobalt);
+      background: var(--nol-sky-tint);
+      color: var(--nol-sky-ink);
+    }
+
+    .nol-qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--nol-canvas);
+      border: 1px solid var(--nol-hairline);
+    }
+    .nol-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nol-step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--nol-hairline);
+      background: var(--nol-cool);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .nol-total-box {
+      padding-top: 14px;
+      border-top: 1px solid var(--nol-hairline);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nol-total-won {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--nol-blue);
+    }
+
+    .nol-action-row {
+      display: grid;
+      grid-template-columns: auto 1fr 1.3fr;
+      gap: 8px;
+    }
+    .nol-btn-wish {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--nol-hairline);
+      background: var(--nol-canvas);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .nol-btn-wish[aria-pressed="true"] {
+      border-color: #d92d48;
+      color: #d92d48;
+    }
+    .nol-btn-cart {
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid var(--nol-cobalt);
+      background: var(--nol-canvas);
+      color: var(--nol-blue);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .nol-btn-book {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--nol-btn-bg);
+      color: var(--nol-btn-ink);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* Info Tabs */
+    .nol-info-section {
+      border: 1px solid var(--nol-hairline);
+      border-radius: 20px;
+      background: var(--nol-canvas);
+      overflow: hidden;
+    }
+    .nol-info-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--nol-hairline);
+      background: var(--nol-cool);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nol-info-tab {
+      min-height: 48px;
+      padding: 0 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--nol-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .nol-info-tab[aria-pressed="true"] {
+      color: var(--nol-ink);
+      font-weight: 800;
+      border-bottom-color: var(--nol-cobalt);
+      background: var(--nol-canvas);
+    }
+    .nol-info-body {
+      padding: 22px 24px;
+      font-size: 14px;
+      color: var(--nol-body);
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    .nol-footer { background: var(--nol-footer); border-top: 1px solid var(--nol-hairline); padding: 32px 24px 72px; color: var(--nol-muted); font-size: 12.5px; line-height: 1.65; }
+    .nol-footer-inner { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .nol-footer-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--nol-hairline); }
+    .nol-footer-corp { font-size: 14px; font-weight: 800; color: var(--nol-ink); }
+    .nol-footer-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 600; color: var(--nol-body); }
+
+    .nol-toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(14px); background: #1b1c1f; color: #ffffff; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 150ms ease, transform 150ms ease; z-index: 70; max-width: calc(100vw - 32px); text-align: center; }
+    .nol-toast.is-open { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .nol-detail-grid { grid-template-columns: 1fr; }
+      .nol-mega-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .nol-header-row1 { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
+      .nol-search-form { order: 3; flex: 0 0 100%; max-width: 100%; }
+      .nol-utils { gap: 4px; }
+      .nol-util-item { min-width: 42px; font-size: 10.5px; }
+      .nol-header-row2 { padding: 0 16px; gap: 14px; }
+      .nol-main { padding: 18px 16px 56px; }
+      .nol-opt-grid { grid-template-columns: 1fr; }
+      .nol-action-row { grid-template-columns: auto 1fr; }
+      .nol-btn-book { grid-column: 1 / -1; }
+      .nol-footer { padding: 28px 16px 76px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="nol-header">
+    <div class="nol-header-row1">
+      <a href="./kr-mob-yanolja.html" class="nol-brand-logo" aria-label="NOL 홈">
+        <svg class="nol-brand-svg" viewBox="0 0 88 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 24V4H10.2L20.4 17.5V4H26.2V24H20.1L9.8 10.4V24H4Z" fill="var(--nol-blue)"/>
+          <path d="M43.5 3.5C50.7 3.5 55.8 8.2 55.8 14C55.8 19.8 50.7 24.5 43.5 24.5C36.3 24.5 31.2 19.8 31.2 14C31.2 8.2 36.3 3.5 43.5 3.5ZM43.5 9C39.6 9 37 11.1 37 14C37 16.9 39.6 19 43.5 19C47.4 19 50 16.9 50 14C50 11.1 47.4 9 43.5 9Z" fill="var(--nol-blue)"/>
+          <path d="M61.2 24V4H67.2V18.6H78.4V24H61.2Z" fill="var(--nol-blue)"/>
+          <circle cx="83.2" cy="21" r="3" fill="var(--nol-purple)"/>
+        </svg>
+      </a>
+
+      <form class="nol-search-form" id="nolSearchForm" role="search">
+        <input type="search" id="nolSearchInput" placeholder="최대70% 겨울여행 제철할인" aria-label="티켓, 숙소, 레저 통합 검색" />
+        <button type="submit" class="nol-search-submit" aria-label="검색하기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
+        </button>
+      </form>
+
+      <div class="nol-utils">
+        <a href="./kr-mob-yanolja-company.html" class="nol-util-item">
+          <span class="nol-util-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          </span>
+          <span>마이</span>
+        </a>
+        <button type="button" class="nol-util-item" id="headerWishBtn">
+          <span class="nol-util-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.8-9.2-9.2A5.3 5.3 0 0 1 12 6.8a5.3 5.3 0 0 1 9.2 4.5c-1.7 4.4-9.2 9.2-9.2 9.2Z"/></svg>
+            <span class="nol-util-badge tabular" id="wishBadge">1</span>
+          </span>
+          <span>찜</span>
+        </button>
+        <button type="button" class="nol-util-item" id="headerCartBtn">
+          <span class="nol-util-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.3 11.5h11.2l2-8H6.3"/></svg>
+            <span class="nol-util-badge tabular" id="cartBadge">0</span>
+          </span>
+          <span>장바구니</span>
+        </button>
+        <button type="button" class="nol-util-item" id="headerRecentBtn">
+          <span class="nol-util-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 2"/></svg>
+          </span>
+          <span>최근 본 상품</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nol-header-row2-wrap">
+      <div class="nol-header-row2">
+        <button type="button" class="nol-cat-trigger" id="megaCatBtn" aria-expanded="false" aria-controls="megaCatDrawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>전체 카테고리</span>
+        </button>
+        <nav class="nol-gnb-nav" aria-label="주요 여가 서비스">
+          <a href="./kr-mob-yanolja.html" class="nol-gnb-link">홈</a>
+          <a href="./kr-mob-yanolja-category.html?tab=ticket" class="nol-gnb-link is-active" aria-current="page">티켓</a>
+          <a href="./kr-mob-yanolja-category.html?tab=hotel" class="nol-gnb-link">특가</a>
+          <a href="./kr-mob-yanolja-company.html" class="nol-gnb-link">쿠폰·혜택</a>
+          <a href="./kr-mob-yanolja-category.html?tab=leisure" class="nol-gnb-link">요즘놀거리</a>
+        </nav>
+      </div>
+
+      <div class="nol-mega-drawer" id="megaCatDrawer" role="region" aria-label="전체 카테고리 메뉴">
+        <div class="nol-mega-inner">
+          <div class="nol-mega-col">
+            <h3>국내 숙소</h3>
+            <div class="nol-mega-links">
+              <a href="./kr-mob-yanolja-category.html?tab=hotel">호텔/리조트</a>
+              <a href="./kr-mob-yanolja-category.html?tab=hotel">펜션/풀빌라</a>
+            </div>
+          </div>
+          <div class="nol-mega-col">
+            <h3>NOL 티켓 · 공연</h3>
+            <div class="nol-mega-links">
+              <a href="./kr-mob-yanolja-category.html?tab=ticket">뮤지컬 · 콘서트</a>
+              <a href="./kr-mob-yanolja-category.html?tab=ticket">전시/행사 · 연극</a>
+            </div>
+          </div>
+          <div class="nol-mega-col">
+            <h3>레저 · 항공</h3>
+            <div class="nol-mega-links">
+              <a href="./kr-mob-yanolja-category.html?tab=leisure">12월 국내레저 인기놀거리</a>
+              <a href="./kr-mob-yanolja-category.html?tab=all">항공 · 해외숙소</a>
+            </div>
+          </div>
+          <div class="nol-mega-col">
+            <h3>NOL Universe</h3>
+            <div class="nol-mega-links">
+              <a href="./kr-mob-yanolja-company.html">NOL 멤버십 · 포인트 안내</a>
+              <a href="./kr-mob-yanolja-company.html">트리플 서비스 통합 안내</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="nol-main">
+    <div class="nol-crumb-bar">
+      <span class="nol-crumb">홈 &gt; NOL 티켓 · 스테이 패키지 &gt; 상품 상세</span>
+      <div class="nol-item-switcher" role="group" aria-label="추천 상품 전환">
+        <button type="button" class="nol-switch-pill" data-item="rebecca" aria-pressed="true">뮤지컬 〈레베카〉</button>
+        <button type="button" class="nol-switch-pill" data-item="sweeney" aria-pressed="false">뮤지컬 〈스위니토드〉 10주년</button>
+        <button type="button" class="nol-switch-pill" data-item="stay-package" aria-pressed="false">NOLDAY 스테이 패키지</button>
+      </div>
+    </div>
+
+    <section class="nol-detail-grid" aria-label="상품 이미지 및 예매 옵션">
+      <div class="nol-gallery">
+        <div class="nol-gallery-main">
+          <img id="mainPhoto" src="./img/ths-culture-salon.jpg" alt="뮤지컬 레베카 대극장 무대" />
+        </div>
+        <div class="nol-gallery-caption">
+          <span id="photoCaption">충무아트센터 대극장 · 좌석우위 단독 배정 구역</span>
+          <span class="tabular" id="ratingCaption">★4.9 (1,842명 후기)</span>
+        </div>
+        <div class="nol-thumb-strip" id="thumbStrip"></div>
+      </div>
+
+      <aside class="nol-book-panel" aria-label="회차·좌석 및 스테이 결합 옵션">
+        <div class="nol-badge-row">
+          <span class="nol-purple-pill" id="badgePrimary">NOL 티켓 좌석우위</span>
+          <span class="nol-sky-pill" id="badgeSecondary">NOLDAY 스테이 결합 할인</span>
+        </div>
+
+        <div>
+          <h1 class="nol-book-title" id="itemTitle">뮤지컬 〈레베카〉 2026 시즌</h1>
+          <p class="nol-book-meta" id="itemMeta">충무아트센터 대극장 · 26.11.24 ~ 27.03.14 · 175분</p>
+        </div>
+
+        <div class="nol-opt-block">
+          <span class="nol-opt-label">1. 공연 회차 · 체크인 일정</span>
+          <div class="nol-opt-grid" id="sessionGrid">
+            <button type="button" class="nol-opt-btn" data-session="12/18 (금) 19:30" aria-pressed="true">
+              <strong>12.18 (금)</strong>
+              <span>19:30 회차</span>
+            </button>
+            <button type="button" class="nol-opt-btn" data-session="12/19 (토) 14:00" aria-pressed="false">
+              <strong>12.19 (토)</strong>
+              <span>14:00 마티네</span>
+            </button>
+            <button type="button" class="nol-opt-btn" data-session="12/19 (토) 19:00" aria-pressed="false">
+              <strong>12.19 (토)</strong>
+              <span>19:00 나이트</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nol-opt-block">
+          <span class="nol-opt-label">2. 좌석 등급 선택</span>
+          <div class="nol-opt-grid" id="gradeGrid">
+            <button type="button" class="nol-opt-btn" data-grade="VIP" data-price="170000" aria-pressed="true">
+              <strong>VIP석</strong>
+              <span class="tabular">170,000원</span>
+            </button>
+            <button type="button" class="nol-opt-btn" data-grade="R" data-price="140000" aria-pressed="false">
+              <strong>R석</strong>
+              <span class="tabular">140,000원</span>
+            </button>
+            <button type="button" class="nol-opt-btn" data-grade="S" data-price="110000" aria-pressed="false">
+              <strong>S석</strong>
+              <span class="tabular">110,000원</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nol-opt-block">
+          <span class="nol-opt-label">3. 체크인 스테이 결합 &amp; 쿠폰</span>
+          <button type="button" class="nol-stay-toggle" id="stayBundleBtn" aria-pressed="false">
+            <span>+ 역삼아르누보호텔 1박 체크인 결합</span>
+            <strong class="tabular">+98,000원</strong>
+          </button>
+          <button type="button" class="nol-stay-toggle" id="couponBtn" aria-pressed="true">
+            <span>NOLDAY 10% 중복 할인 쿠폰 적용</span>
+            <strong class="tabular" id="couponSaved">-17,000원</strong>
+          </button>
+        </div>
+
+        <div class="nol-qty-row">
+          <span style="font-weight:700;">예매 매수</span>
+          <div class="nol-stepper">
+            <button type="button" class="nol-step-btn" id="qtyMinus" aria-label="매수 줄이기">-</button>
+            <strong class="tabular" id="qtyVal" style="min-width:34px;text-align:center;">2매</strong>
+            <button type="button" class="nol-step-btn" id="qtyPlus" aria-label="매수 늘리기">+</button>
+          </div>
+        </div>
+
+        <div class="nol-total-box">
+          <div>
+            <span style="display:block;font-size:12px;color:var(--nol-muted);" id="totalSummary">VIP석 2매 · 쿠폰 적용</span>
+            <strong style="font-size:14px;">총 결제 예정 금액</strong>
+          </div>
+          <span class="nol-total-won tabular" id="totalWon">306,000원</span>
+        </div>
+
+        <div class="nol-action-row">
+          <button type="button" class="nol-btn-wish" id="wishBtn" aria-pressed="false">찜</button>
+          <button type="button" class="nol-btn-cart" id="cartBtn">장바구니</button>
+          <button type="button" class="nol-btn-book" id="bookBtn">예매하기</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="nol-info-section" aria-label="상세 정보 및 이용 안내">
+      <div class="nol-info-tabs" role="tablist">
+        <button type="button" class="nol-info-tab" data-info="guide" aria-pressed="true">예매 · 캐스팅 안내</button>
+        <button type="button" class="nol-info-tab" data-info="checkin" aria-pressed="false">좌석 배치 · 체크인 안내</button>
+        <button type="button" class="nol-info-tab" data-info="refund" aria-pressed="false">취소 · 환불 규정</button>
+      </div>
+      <div class="nol-info-body" id="infoBody"></div>
+    </section>
+  </main>
+
+  <footer class="nol-footer">
+    <div class="nol-footer-inner">
+      <div class="nol-footer-top">
+        <span class="nol-footer-corp">(주)놀유니버스</span>
+        <div class="nol-footer-links">
+          <a href="./kr-mob-yanolja.html">NOL 홈</a>
+          <a href="./kr-mob-yanolja-category.html?tab=ticket">NOL 티켓 전체보기</a>
+          <a href="./kr-mob-yanolja-company.html">NOL Universe 멤버십</a>
+        </div>
+      </div>
+      <div>
+        (주)놀유니버스 | 대표이사: 배보찬, 최휘영 | 사업자등록번호: 824-81-02515 | 통신판매업신고: 성남-1012 | 고객센터: 1644-1346
+      </div>
+      <p style="margin:0;font-size:12px;">
+        (주)놀유니버스는 통신판매중개자로서 통신판매의 당사자가 아니며 상품의 예약·이용 및 환불 의무와 책임은 각 판매자에 있습니다. · 일부 AI 생성 이미지(gen-nol-leisure-concert.jpg) 포함
+      </p>
+    </div>
+  </footer>
+
+  <div class="nol-toast" id="nolToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toastEl = document.getElementById('nolToast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-open');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-open'), 2400);
+      }
+
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href^="./kr-mob-yanolja"]').forEach((a) => {
+          try {
+            const u = new URL(a.getAttribute('href'), window.location.href);
+            u.searchParams.set('mode', mode);
+            a.setAttribute('href', './' + u.pathname.split('/').pop() + u.search);
+          } catch (_) {}
+        });
+      }
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      const megaBtn = document.getElementById('megaCatBtn');
+      const megaDrawer = document.getElementById('megaCatDrawer');
+      megaBtn.addEventListener('click', () => {
+        const open = !megaDrawer.classList.contains('is-open');
+        megaDrawer.classList.toggle('is-open', open);
+        megaBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', (e) => {
+        if (!megaDrawer.contains(e.target) && !megaBtn.contains(e.target)) {
+          megaDrawer.classList.remove('is-open');
+          megaBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.getElementById('nolSearchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('nolSearchInput').value.trim();
+        const mode = root.getAttribute('data-mode') || 'light';
+        window.location.href = `./kr-mob-yanolja-category.html?mode=${encodeURIComponent(mode)}${q ? '&q=' + encodeURIComponent(q) : ''}`;
+      });
+
+      const ITEMS = {
+        rebecca: {
+          title: '뮤지컬 〈레베카〉 2026 시즌',
+          meta: '충무아트센터 대극장 · 26.11.24 ~ 27.03.14 · 175분 (인터미션 20분)',
+          rating: '★4.9 (1,842명 후기)',
+          badge1: 'NOL 티켓 좌석우위',
+          badge2: 'NOLDAY 스테이 결합 할인',
+          grades: [
+            { name: 'VIP석', price: 170000 },
+            { name: 'R석', price: 140000 },
+            { name: 'S석', price: 110000 }
+          ],
+          photos: [
+            { src: './img/ths-culture-salon.jpg', alt: '뮤지컬 레베카 대극장 무대 전경', cap: '충무아트센터 대극장 · 1층 VIP·R석 단독 배정 구역' },
+            { src: './img/gen-nol-leisure-concert.jpg', alt: 'NOL 스테이지 연말 페스티벌 및 콘서트 현장 (AI 생성 이미지)', cap: 'NOL 스테이지 시즌 스페셜 무대 전경 (AI 생성 이미지)' },
+            { src: './img/ths-exterior-hero.jpg', alt: '결합 숙소 역삼아르누보호텔 외관', cap: '체크인 결합 숙소: 역삼아르누보호텔 (15:00 체크인)' },
+            { src: './img/stay-cliff-pool.jpg', alt: '프리미엄 호캉스 라운지 및 수영장', cap: 'NOLDAY 연계 호캉스 패키지 객실 예시' }
+          ]
+        },
+        sweeney: {
+          title: '뮤지컬 〈스위니토드〉 10주년 기념 공연',
+          meta: '디큐브 링크아트센터 · 26.12.04 ~ 27.05.02 · 170분',
+          rating: '★4.9 (2,110명 후기)',
+          badge1: '장르 랭킹 1위',
+          badge2: '모바일 QR 입장 지원',
+          grades: [
+            { name: 'VIP석', price: 170000 },
+            { name: 'R석', price: 145000 },
+            { name: 'S석', price: 115000 }
+          ],
+          photos: [
+            { src: './img/detail-dark-hero.jpg', alt: '뮤지컬 스위니토드 무대 조명', cap: '디큐브 링크아트센터 · 오케스트라 피트 인접 구역' },
+            { src: './img/gen-nol-leisure-concert.jpg', alt: 'NOL 티켓 야외 공연 무대 연출 (AI 생성 이미지)', cap: 'NOL 티켓 시즌 스페셜 무대 (AI 생성 이미지)' },
+            { src: './img/ths-listening-room.jpg', alt: '극장 음향 감상 홀 내부', cap: '돌비 서라운드 음향 설계 대극장' },
+            { src: './img/fin-private-lounge.jpg', alt: '공연 연계 도심 호텔 라운지', cap: '공연 후 체크인 연계 호텔 라운지' }
+          ]
+        },
+        'stay-package': {
+          title: 'NOLDAY 크리스마스 강남 스테이 &amp; 쇼 패키지',
+          meta: '역삼아르누보호텔 1박 + NOL 티켓 공연 관람권 · 무료취소 지원',
+          rating: '★4.8 (1,210명 후기)',
+          badge1: 'NOLDAY 58% 특가',
+          badge2: '레이트 체크아웃 13:00',
+          grades: [
+            { name: '스위트 + VIP', price: 218000 },
+            { name: '디럭스 + R', price: 168000 },
+            { name: '스탠다드 + S', price: 129000 }
+          ],
+          photos: [
+            { src: './img/stay-cliff-pool.jpg', alt: '프리미엄 호텔 인피니티 풀', cap: 'NOLDAY 겨울 스테이 패키지 대표 이미지' },
+            { src: './img/ths-exterior-hero.jpg', alt: '역삼아르누보호텔 외관', cap: '역삼역 도보 5분 · 역삼아르누보호텔' },
+            { src: './img/gen-nol-leisure-concert.jpg', alt: '연말 야외 페스티벌 무대 (AI 생성 이미지)', cap: '패키지 포함 연말 공연 무대 (AI 생성 이미지)' },
+            { src: './img/jeju-stay.jpg', alt: '제주·국내 리조트 풀빌라 정원', cap: 'NOL 리조트·풀빌라 제휴 라인업' }
+          ]
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search || '');
+      let currentKey = ITEMS[params.get('item')] ? params.get('item') : 'rebecca';
+      let photoIdx = 0;
+      let gradeIdx = 0;
+      let qty = 2;
+      let stayBundle = false;
+      let couponOn = true;
+      let sessionText = '12/18 (금) 19:30';
+      let wished = false;
+      let cartCount = 0;
+      let infoTab = 'guide';
+
+      function formatKRW(n) { return `${n.toLocaleString('ko-KR')}원`; }
+
+      function renderItem() {
+        const item = ITEMS[currentKey];
+        document.getElementById('itemTitle').innerHTML = item.title;
+        document.getElementById('itemMeta').textContent = item.meta;
+        document.getElementById('ratingCaption').textContent = item.rating;
+        document.getElementById('badgePrimary').textContent = item.badge1;
+        document.getElementById('badgeSecondary').textContent = item.badge2;
+
+        document.querySelectorAll('[data-item]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.item === currentKey));
+        });
+
+        const ph = item.photos[photoIdx] || item.photos[0];
+        const mainPhoto = document.getElementById('mainPhoto');
+        mainPhoto.src = ph.src;
+        mainPhoto.alt = ph.alt;
+        document.getElementById('photoCaption').textContent = ph.cap;
+
+        document.getElementById('thumbStrip').innerHTML = item.photos.map((p, i) => `
+          <button type="button" class="nol-thumb-btn" data-pidx="${i}" aria-pressed="${i === photoIdx}">
+            <img src="${p.src}" alt="${p.alt}" />
+          </button>
+        `).join('');
+        document.querySelectorAll('[data-pidx]').forEach((btn) => {
+          btn.addEventListener('click', () => { photoIdx = Number(btn.dataset.pidx); renderItem(); });
+        });
+
+        document.getElementById('gradeGrid').innerHTML = item.grades.map((g, i) => `
+          <button type="button" class="nol-opt-btn" data-gidx="${i}" aria-pressed="${i === gradeIdx}">
+            <strong>${g.name}</strong>
+            <span class="tabular">${formatKRW(g.price)}</span>
+          </button>
+        `).join('');
+        document.querySelectorAll('[data-gidx]').forEach((btn) => {
+          btn.addEventListener('click', () => { gradeIdx = Number(btn.dataset.gidx); renderItem(); });
+        });
+
+        const base = item.grades[gradeIdx].price * qty;
+        const stayAdd = stayBundle ? 98000 : 0;
+        const sub = base + stayAdd;
+        const disc = couponOn ? Math.round(sub * 0.1) : 0;
+        const total = sub - disc;
+
+        document.getElementById('couponSaved').textContent = couponOn ? `-${formatKRW(disc)}` : '미적용';
+        document.getElementById('qtyVal').textContent = `${qty}매`;
+        document.getElementById('totalSummary').textContent = `${sessionText} · ${item.grades[gradeIdx].name} ${qty}매${stayBundle ? ' + 스테이 1박' : ''}${couponOn ? ' · 10% 쿠폰' : ''}`;
+        document.getElementById('totalWon').textContent = formatKRW(total);
+      }
+
+      const INFO_CONTENT = {
+        guide: '<strong>공연 및 NOLDAY 예매 안내</strong><br>• 본 상품은 NOL 티켓 좌석우위 단독 물량이 배정되어 있으며 예매 완료 즉시 모바일 바코드(QR)가 발급됩니다.<br>• 체크인 스테이 결합 옵션을 선택하면 공연장 인근 제휴 호텔 1박(15:00 체크인 / 익일 12:00 체크아웃)이 함께 확정됩니다.',
+        checkin: '<strong>좌석 배치 및 체크인 안내</strong><br>• VIP석 및 R석은 무대 정면 1층 중앙 블럭 우선 배정되며, 예매 단계에서 실시간 잔여 좌석을 확인할 수 있습니다.<br>• 호텔 결합 시 NOL 앱 마이페이지의 통합 예약 바코드로 프론트 비대면 체크인이 가능합니다.',
+        refund: '<strong>취소 및 환불 규정</strong><br>• 공연 티켓은 관람일 10일 전까지 전액 취소 가능하며, 관람일 9일~1일 전 취소 시 표준 예매처 취소 수수료 규정이 적용됩니다.<br>• 결합 숙소는 체크인 3일 전 17:00까지 100% 무료 취소를 지원합니다.'
+      };
+
+      function renderInfo() {
+        document.getElementById('infoBody').innerHTML = INFO_CONTENT[infoTab];
+      }
+
+      document.querySelectorAll('[data-item]').forEach((b) => {
+        b.addEventListener('click', () => { currentKey = b.dataset.item; photoIdx = 0; gradeIdx = 0; renderItem(); });
+      });
+
+      document.querySelectorAll('[data-session]').forEach((b) => {
+        b.addEventListener('click', () => {
+          sessionText = b.dataset.session;
+          document.querySelectorAll('[data-session]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          renderItem();
+        });
+      });
+
+      document.getElementById('stayBundleBtn').addEventListener('click', (e) => {
+        stayBundle = !stayBundle;
+        e.currentTarget.setAttribute('aria-pressed', String(stayBundle));
+        renderItem();
+      });
+
+      document.getElementById('couponBtn').addEventListener('click', (e) => {
+        couponOn = !couponOn;
+        e.currentTarget.setAttribute('aria-pressed', String(couponOn));
+        renderItem();
+      });
+
+      document.getElementById('qtyMinus').addEventListener('click', () => { qty = Math.max(1, qty - 1); renderItem(); });
+      document.getElementById('qtyPlus').addEventListener('click', () => { qty = Math.min(4, qty + 1); renderItem(); });
+
+      document.getElementById('wishBtn').addEventListener('click', (e) => {
+        wished = !wished;
+        e.currentTarget.setAttribute('aria-pressed', String(wished));
+        e.currentTarget.textContent = wished ? '찜완료' : '찜';
+        document.getElementById('wishBadge').textContent = String(wished ? 2 : 1);
+        showToast(wished ? '찜 목록에 추가되었습니다.' : '찜 목록에서 해제되었습니다.');
+      });
+
+      document.getElementById('cartBtn').addEventListener('click', () => {
+        cartCount += 1;
+        document.getElementById('cartBadge').textContent = String(cartCount);
+        showToast('선택한 회차·옵션이 장바구니에 담겼습니다.');
+      });
+
+      document.getElementById('bookBtn').addEventListener('click', () => {
+        const won = document.getElementById('totalWon').textContent;
+        showToast(`예매 접수가 완료되었습니다 (${won}).`);
+      });
+
+      document.querySelectorAll('[data-info]').forEach((b) => {
+        b.addEventListener('click', () => {
+          infoTab = b.dataset.info;
+          document.querySelectorAll('[data-info]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          renderInfo();
+        });
+      });
+
+      document.getElementById('headerWishBtn').addEventListener('click', () => showToast(`찜한 상품 ${document.getElementById('wishBadge').textContent}건`));
+      document.getElementById('headerCartBtn').addEventListener('click', () => showToast(`장바구니 ${cartCount}건`));
+      document.getElementById('headerRecentBtn').addEventListener('click', () => showToast('최근 본 상품: 뮤지컬 〈레베카〉, 역삼아르누보호텔'));
+
+      renderItem();
+      renderInfo();
+      rewriteLinks(root.getAttribute('data-mode') || 'light');
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Modules &amp; Workflows — Linear</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'light' || m === 'dark') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #08090a;
+      --canvas-deep: #010102;
+      --surface-1: #0f1011;
+      --surface-2: #141516;
+      --surface-3: #18191a;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+      --ink: #f7f8f8;
+      --ink-muted: #d0d6e0;
+      --ink-subtle: #8a8f98;
+      --ink-tertiary: #62666d;
+      --accent: #5e6ad2;
+      --accent-hover: #717ce0;
+      --accent-soft: rgba(94, 106, 210, 0.14);
+      --nav-glass: rgba(8, 9, 10, 0.8);
+    }
+    html[data-mode="light"] {
+      --canvas: #f8f9fa;
+      --canvas-deep: #ffffff;
+      --surface-1: #ffffff;
+      --surface-2: #f2f4f7;
+      --surface-3: #ebedf0;
+      --hairline: rgba(15, 23, 42, 0.09);
+      --hairline-strong: rgba(15, 23, 42, 0.16);
+      --ink: #0f1115;
+      --ink-muted: #343a46;
+      --ink-subtle: #5c6370;
+      --ink-tertiary: #848b98;
+      --accent: #5e6ad2;
+      --accent-hover: #4f5bc2;
+      --accent-soft: rgba(94, 106, 210, 0.1);
+      --nav-glass: rgba(248, 249, 250, 0.86);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    .ln-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: var(--nav-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .ln-header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ln-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .ln-nav { display: flex; align-items: center; gap: 24px; }
+    .ln-nav a { font-size: 13.5px; color: var(--ink-subtle); transition: color 0.15s ease; }
+    .ln-nav a:hover, .ln-nav a[aria-current="page"] { color: var(--ink); font-weight: 500; }
+    .ln-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .ln-btn-ghost {
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .ln-btn-primary {
+      background: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ln-btn-primary:hover { background: var(--accent-hover); }
+    .ln-btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ln-mobile-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-1);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+    }
+    .ln-mobile-drawer {
+      display: none;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px 16px;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .ln-mobile-drawer.open { display: grid; gap: 8px; }
+    .ln-mobile-drawer a { padding: 8px 10px; border-radius: 8px; font-size: 13.5px; color: var(--ink-muted); background: var(--surface-2); }
+
+    .ln-main { max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px; min-width: 0; }
+    .ln-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      margin-bottom: 18px;
+    }
+    .ln-eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .ln-hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 4.4vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      max-width: 780px;
+    }
+    .ln-hero p {
+      margin: 0;
+      max-width: 600px;
+      font-size: 17px;
+      color: var(--ink-subtle);
+      line-height: 1.55;
+    }
+
+    .ln-controls {
+      margin-top: 32px;
+      padding: 14px 18px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ln-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ln-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-subtle);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .ln-pill[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .ln-search {
+      width: 100%;
+      max-width: 320px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .ln-meta-row {
+      margin: 22px 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+    }
+
+    .ln-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .ln-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+    .ln-card:hover { border-color: var(--hairline-strong); }
+    .ln-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .ln-card-cap {
+      padding: 8px 18px;
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ln-card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      flex: 1;
+    }
+    .ln-tag {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .ln-card-body h2 {
+      margin: 10px 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .ln-card-body p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-subtle);
+      line-height: 1.5;
+    }
+    .ln-card-foot {
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ln-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+    }
+    .ln-footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .ln-footer-links a:hover { color: var(--ink-muted); }
+
+    @media (max-width: 960px) {
+      .ln-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .ln-nav, .ln-header-actions .ln-btn-ghost { display: none; }
+      .ln-mobile-btn { display: inline-flex; }
+      .ln-main { padding: 36px 16px 72px; }
+      .ln-grid { grid-template-columns: 1fr; }
+      .ln-search { max-width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="ln-header">
+    <div class="ln-header-inner">
+      <a href="./gl-saas-linear.html" class="ln-brand" aria-label="Linear home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#5E6AD2" fill-opacity="0.16" stroke="#5E6AD2" stroke-width="1.5"/>
+          <path d="M4.6 13.8L10.2 19.4M3.5 10.6L13.4 20.5M5.8 7.5L16.5 18.2M9.2 5.4L18.6 14.8" stroke="#5E6AD2" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>Linear</span>
+      </a>
+      <nav class="ln-nav" aria-label="Primary navigation">
+        <a href="./gl-saas-linear.html">Overview</a>
+        <a href="./gl-saas-linear-category.html" aria-current="page">Modules</a>
+        <a href="./gl-saas-linear-detail.html">Sync &amp; Specs</a>
+        <a href="./gl-saas-linear-company.html">Company</a>
+      </nav>
+      <div class="ln-header-actions">
+        <a href="./gl-saas-linear-company.html" class="ln-btn-ghost">Method</a>
+        <a href="./gl-saas-linear-detail.html" class="ln-btn-primary">Configure Plan</a>
+        <button type="button" class="ln-mobile-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+    <nav class="ln-mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="./gl-saas-linear.html">Overview (Home)</a>
+      <a href="./gl-saas-linear-category.html">Product Modules</a>
+      <a href="./gl-saas-linear-detail.html">Sync &amp; Pricing Specs</a>
+      <a href="./gl-saas-linear-company.html">Company &amp; Craft</a>
+    </nav>
+  </header>
+
+  <main class="ln-main">
+    <section class="ln-hero">
+      <div class="ln-eyebrow">
+        <span class="ln-eyebrow-dot"></span>
+        <span>Linear Modules · Release 2.9 · Sample dataset</span>
+      </div>
+      <h1>Purpose-built primitives for every stage of product delivery</h1>
+      <p>이슈 트리아지부터 자동화된 사이클 롤오버, 로드맵 마일스톤, 로컬 퍼스트 동기화 엔진까지 제품 개발의 모든 모듈을 탐색하세요.</p>
+
+      <div class="ln-controls">
+        <div class="ln-pills" role="group" aria-label="Module categories">
+          <button type="button" class="ln-pill" data-cat="all" aria-pressed="true">All (6)</button>
+          <button type="button" class="ln-pill" data-cat="planning" aria-pressed="false">Planning &amp; Cycles</button>
+          <button type="button" class="ln-pill" data-cat="sync" aria-pressed="false">Sync &amp; Git</button>
+          <button type="button" class="ln-pill" data-cat="enterprise" aria-pressed="false">Asks &amp; Security</button>
+        </div>
+        <input type="search" id="modSearch" class="ln-search" placeholder="Search Sync Engine, Cycles, Roadmaps, Asks..." aria-label="Filter Linear modules" />
+      </div>
+    </section>
+
+    <div class="ln-meta-row">
+      <span id="modCount" class="mono tabular">Showing 6 of 6 Linear modules</span>
+      <span class="mono">Sample dataset · 예시 데이터</span>
+    </div>
+
+    <section class="ln-grid" id="modGrid" aria-label="Linear module catalog"></section>
+  </main>
+
+  <footer class="ln-footer">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span>Linear Systems · Built for precision software craft</span>
+      <span class="mono">· Sample dataset (예시 데이터)</span>
+    </div>
+    <div class="ln-footer-links">
+      <a href="./gl-saas-linear.html">Overview</a>
+      <a href="./gl-saas-linear-category.html">Modules</a>
+      <a href="./gl-saas-linear-detail.html">Sync &amp; Specs</a>
+      <a href="./gl-saas-linear-company.html">Company</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      document.getElementById('modeToggleBtn')?.addEventListener('click', () => {
+        root.setAttribute('data-mode', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+
+      const MODULES = [
+        {
+          id: 'sync-engine',
+          cat: 'sync',
+          tag: 'Local-First GraphQL',
+          title: 'Local-First Sync Engine',
+          desc: 'IndexedDB 로컬 캐시에 즉시 반영하고 압축된 GraphQL 델타를 백그라운드에서 스트리밍하여 50ms 미만의 체감 속도를 보장합니다.',
+          metric: '< 50 ms',
+          img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'Linear 로컬 퍼스트 동기화 엔진 개발자 워크스테이션 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · IndexedDB Sync'
+        },
+        {
+          id: 'cycles',
+          cat: 'planning',
+          tag: 'Sprint Velocity',
+          title: 'Automated Cycles',
+          desc: '2주 단위 스프린트 경계에서 미완료 이슈를 자동 이월하고 실시간 번업 궤적과 스코프 크립을 추적합니다.',
+          metric: '2-wk auto',
+          img: './img/term-control-room.jpg',
+          alt: 'Linear Automated Cycles 번업 속도 및 스프린트 관제 대시보드',
+          cap: 'Velocity Burnup Telemetry'
+        },
+        {
+          id: 'roadmaps',
+          cat: 'planning',
+          tag: 'Initiatives',
+          title: 'Product Roadmaps',
+          desc: '1,200개 이상의 마일스톤과 팀 간 의존성 베지어 경로를 단일 타임라인에서 가상화하여 지연 없이 탐색합니다.',
+          metric: '1,200+ nodes',
+          img: './img/bench-perplexity-terminal.jpg',
+          alt: 'Linear Product Roadmaps 마일스톤 및 분기 타임라인 터미널',
+          cap: 'Timeline Virtualization'
+        },
+        {
+          id: 'git-sync',
+          cat: 'sync',
+          tag: 'PR Automation',
+          title: 'GitHub & GitLab Sync',
+          desc: '브랜치명과 PR 머지 트레일러를 파싱해 이슈 상태를 In Progress에서 Done으로 자동 전환하고 사이클 점수를 재계산합니다.',
+          metric: 'Zero-touch PR',
+          img: './img/term-hardware-module.jpg',
+          alt: 'Linear GitHub 및 GitLab PR 웹훅 자동화 클러스터 모듈',
+          cap: 'Webhook & Branch Sync'
+        },
+        {
+          id: 'asks',
+          cat: 'enterprise',
+          tag: 'Intake Queue',
+          title: 'Linear Asks',
+          desc: 'Slack과 사내 포털에서 유입되는 버그·지원 요청을 구조화된 Triage 큐로 수집하고 우선순위 P0–P3를 즉시 배정합니다.',
+          metric: 'Slack / API',
+          img: './img/gen-modern-hr-collaboration.jpg',
+          alt: 'Linear Asks 사내 팀 협업 및 인테이크 트리아지 워크플로우 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · Intake Triage'
+        },
+        {
+          id: 'security',
+          cat: 'enterprise',
+          tag: 'Enterprise Guard',
+          title: 'SOC 2 & SAML SSO',
+          desc: 'SAML 2.0 SSO, 감사 로그 스트리밍, 세분화된 팀 접근 제어와 99.98% 가용성 SLA를 제공합니다.',
+          metric: '99.98% SLA',
+          img: './img/gen-crypto-security-hardware.jpg',
+          alt: 'Linear 엔터프라이즈 보안 및 SAML SSO 하드웨어 모듈 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · SOC 2 Type II'
+        }
+      ];
+
+      let curCat = 'all';
+      const grid = document.getElementById('modGrid');
+      const countEl = document.getElementById('modCount');
+      const searchEl = document.getElementById('modSearch');
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const rows = MODULES.filter((m) => {
+          if (curCat !== 'all' && m.cat !== curCat) return false;
+          if (q && !m.title.toLowerCase().includes(q) && !m.desc.toLowerCase().includes(q) && !m.tag.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        countEl.textContent = `Showing ${rows.length} of ${MODULES.length} Linear modules`;
+        if (!rows.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;background:var(--surface-1);border:1px solid var(--hairline);border-radius:12px;padding:40px;text-align:center;color:var(--ink-subtle);">No modules match your search filter.</div>`;
+          return;
+        }
+
+        grid.innerHTML = rows.map((m) => `
+          <article class="ln-card">
+            <img src="${m.img}" alt="${m.alt}" />
+            <div class="ln-card-cap mono">
+              <span>${m.cap}</span>
+              <span>Sample dataset</span>
+            </div>
+            <div class="ln-card-body">
+              <div>
+                <span class="ln-tag">${m.tag}</span>
+                <h2>${m.title}</h2>
+                <p>${m.desc}</p>
+              </div>
+              <div class="ln-card-foot">
+                <span class="mono tabular" style="font-size:13px;color:var(--ink-muted);font-weight:500;">${m.metric}</span>
+                <a href="./gl-saas-linear-detail.html?item=${m.id}" class="ln-btn-secondary">Inspect →</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('.ln-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.ln-pill').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      searchEl.addEventListener('input', render);
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Stack Catalogue — Mercury</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #5266eb;
+      --primary-hover: #6275f5;
+      --periwinkle: #9cb4e8;
+      --obsidian: #19191b;
+      --obsidian-raised: #202026;
+      --obsidian-border: rgba(255, 255, 255, 0.1);
+      --ivory: #f7f7fa;
+      --ivory-card: #ffffff;
+      --ivory-lavender: #edecfb;
+      --ivory-border: #e1e2ea;
+      --ink-dark: #28253b;
+      --ink-dark-muted: #554e7b;
+      --on-dark: #ededf3;
+      --fog: #b6b6c2;
+    }
+    html[data-mode="light"] {
+      --obsidian: #f7f7fa;
+      --obsidian-raised: #ffffff;
+      --obsidian-border: #e1e2ea;
+      --on-dark: #19191b;
+      --fog: #5c5c6b;
+      --ivory: #19191b;
+      --ivory-card: #222229;
+      --ivory-border: rgba(255, 255, 255, 0.12);
+      --ink-dark: #ededf3;
+      --ink-dark-muted: #b6b6c2;
+      --ivory-lavender: #272940;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--obsidian);
+      color: var(--on-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      font-weight: 400;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; min-width: 0; }
+
+    .top-nav {
+      height: 72px;
+      border-bottom: 1px solid var(--obsidian-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .mercury-orb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--on-dark);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { font-size: 14px; color: var(--fog); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-dark); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-glass {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--obsidian-border);
+      background: rgba(156, 180, 232, 0.14);
+      color: var(--on-dark);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .btn-indigo {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-indigo:hover { background: var(--primary-hover); }
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid var(--obsidian-border);
+      background: var(--obsidian-raised);
+      color: var(--on-dark);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      border: 1px solid var(--obsidian-border);
+      background: var(--obsidian-raised);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 10px 0;
+      gap: 10px;
+    }
+    .mobile-drawer.open { display: grid; }
+
+    .hero-section { padding: 48px 0 56px; }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--periwinkle);
+      margin-bottom: 12px;
+    }
+    h1.arcadia-display {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 4.2vw, 52px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+    }
+    .hero-copy { margin: 0; font-size: 16px; font-weight: 300; color: var(--fog); max-width: 60ch; }
+    .controls-bar {
+      margin-top: 28px;
+      border: 1px solid var(--obsidian-border);
+      background: var(--obsidian-raised);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-pill {
+      border: 1px solid var(--obsidian-border);
+      background: transparent;
+      color: var(--fog);
+      border-radius: 9999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filter-pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .search-input {
+      border: 1px solid var(--obsidian-border);
+      background: var(--obsidian);
+      color: var(--on-dark);
+      border-radius: 9999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .ivory-band {
+      background: var(--ivory);
+      color: var(--ink-dark);
+      border-top: 1px solid var(--obsidian-border);
+      padding: 64px 0 80px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--ink-dark-muted);
+    }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .stack-card {
+      background: var(--ivory-card);
+      border: 1px solid var(--ivory-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .stack-card.is-lav { background: var(--ivory-lavender); }
+    .stack-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-bottom: 1px solid var(--ivory-border);
+    }
+    .stack-cap {
+      padding: 7px 18px;
+      font-size: 11px;
+      color: var(--ink-dark-muted);
+      border-bottom: 1px solid var(--ivory-border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stack-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      flex: 1;
+    }
+    .stack-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(82, 102, 235, 0.12);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 500;
+      width: fit-content;
+    }
+    .stack-body h2 { margin: 10px 0 6px; font-size: 20px; font-weight: 500; }
+    .stack-body p { margin: 0; font-size: 14px; color: var(--ink-dark-muted); }
+    .stack-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--ivory-border);
+    }
+    .stack-metric { font-size: 15px; font-weight: 500; color: var(--ink-dark); }
+
+    .site-footer {
+      border-top: 1px solid var(--obsidian-border);
+      padding: 36px 0;
+      font-size: 12px;
+      color: var(--fog);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .nav-links, .nav-actions .btn-glass { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .stack-grid { grid-template-columns: 1fr; }
+      .search-input { max-width: 100%; width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="container top-nav">
+    <div class="nav-left">
+      <a href="./gl-fin-mercury.html" class="brand-lockup"><span class="mercury-orb">M</span>MERCURY</a>
+      <ul class="nav-links" aria-label="Primary Navigation">
+        <li><a href="./gl-fin-mercury.html">홈</a></li>
+        <li><a href="./gl-fin-mercury-category.html" aria-current="page">상품·서비스</a></li>
+        <li><a href="./gl-fin-mercury-detail.html">트레저리·카드 상세</a></li>
+        <li><a href="./gl-fin-mercury-company.html">회사·신뢰</a></li>
+      </ul>
+    </div>
+    <div class="nav-actions">
+      <a href="./gl-fin-mercury-company.html" class="btn-glass">Safeguarding</a>
+      <a href="./gl-fin-mercury-detail.html" class="btn-indigo">Open account</a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-fin-mercury.html">홈 (Overview)</a>
+      <a href="./gl-fin-mercury-category.html">상품·서비스 목록</a>
+      <a href="./gl-fin-mercury-detail.html">트레저리·카드 상세</a>
+      <a href="./gl-fin-mercury-company.html">회사·신뢰 소개</a>
+    </nav>
+  </div>
+
+  <section class="hero-section">
+    <div class="container">
+      <div class="eyebrow">Obsidian &amp; Cool-Ivory Stack &middot; Sample dataset</div>
+      <h1 class="arcadia-display">Banking, treasury, and precision spend controls</h1>
+      <p class="hero-copy">
+        법인 운영 계좌부터 5.19% APY 미 국채 트레저리, 스코프 제어형 IO 법인카드, 듀얼 승인 송금 및 API 자동화까지 스타트업을 위한 단일 재무 스택입니다.
+      </p>
+
+      <div class="controls-bar">
+        <div class="pill-row" role="group" aria-label="Category filter">
+          <button type="button" class="filter-pill" data-cat="all" aria-pressed="true">All (6)</button>
+          <button type="button" class="filter-pill" data-cat="banking" aria-pressed="false">Banking &amp; Cards</button>
+          <button type="button" class="filter-pill" data-cat="treasury" aria-pressed="false">Treasury &amp; Capital</button>
+          <button type="button" class="filter-pill" data-cat="controls" aria-pressed="false">Controls &amp; API</button>
+        </div>
+        <input type="search" id="mercSearch" class="search-input" placeholder="Filter Treasury, IO Card, Wire, API..." aria-label="Filter Mercury products" />
+      </div>
+    </div>
+  </section>
+
+  <main class="ivory-band">
+    <div class="container">
+      <div class="meta-row">
+        <span id="mercCount" class="tnum">Showing 6 of 6 startup finance modules</span>
+        <span>Sample dataset &middot; 예시 데이터</span>
+      </div>
+      <div class="stack-grid" id="mercGrid"></div>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <div>MERCURY &middot; Precision Startup Banking Theme Preview</div>
+    <nav style="display:flex;gap:18px;flex-wrap:wrap;" aria-label="Footer navigation">
+      <a href="./gl-fin-mercury.html">홈 (Home)</a>
+      <a href="./gl-fin-mercury-category.html">상품·서비스</a>
+      <a href="./gl-fin-mercury-detail.html">트레저리·카드 상세</a>
+      <a href="./gl-fin-mercury-company.html">회사·신뢰</a>
+    </nav>
+    <div>All account figures &amp; wires are Sample dataset (예시 데이터)</div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtn = document.getElementById('modeToggleBtn');
+      modeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileBtn?.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+
+      const ITEMS = [
+        {
+          id: 'io-card',
+          cat: 'banking',
+          tag: '1.5% Cashback',
+          title: 'Mercury IO Credit & Metal Cards',
+          desc: '특정 클라우드·SaaS 가맹점 전용 가상카드와 물리 메탈 법인카드를 즉시 발급하고 한도를 실시간 통제합니다.',
+          metric: '$0 Annual Fee',
+          img: './img/gen-fintech-metal-card.jpg',
+          alt: 'Mercury IO 티타늄 법인카드 스튜디오 프리뷰 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · IO Credit Program',
+          lav: false
+        },
+        {
+          id: 'treasury',
+          cat: 'treasury',
+          tag: 'U.S. T-Bills',
+          title: 'Mercury Treasury',
+          desc: '유휴 운영 자금을 Vanguard 및 Morgan Stanley 국채 머니마켓 포트폴리오에 일일 유동성으로 운용합니다.',
+          metric: '5.19% Net APY',
+          img: './img/fin-private-lounge.jpg',
+          alt: 'Mercury Treasury 법인 자산 운용 및 자문 라운지',
+          cap: 'Daily Liquidity Treasury',
+          lav: true
+        },
+        {
+          id: 'wire-vault',
+          cat: 'controls',
+          tag: 'Dual-Control',
+          title: 'Checking & Wire Approvals',
+          desc: '임계 금액 이상 송금 시 창업자와 CFO의 이중 승인을 요구하며 국내·해외 전신송금을 수수료 0원으로 실행합니다.',
+          metric: '$0 Domestic Wire',
+          img: './img/fin-sculpture-vault.jpg',
+          alt: 'Mercury FDIC 스윕 네트워크 및 송금 승인 금고 아키텍처',
+          cap: 'FDIC Sweep Network',
+          lav: false
+        },
+        {
+          id: 'bill-pay',
+          cat: 'controls',
+          tag: 'AI OCR Workflow',
+          title: 'Bill Pay & Accounting Sync',
+          desc: '인보이스 PDF를 자동 파싱하여 NetSuite·QuickBooks·Xero 계정 과목에 매핑하고 승인 큐를 생성합니다.',
+          metric: 'Auto-Reconciled',
+          img: './img/gen-modern-hr-collaboration.jpg',
+          alt: 'Mercury 스타트업 재무팀의 인보이스 및 회계 자동화 협업 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · Finance Workflow',
+          lav: false
+        },
+        {
+          id: 'merc-api',
+          cat: 'controls',
+          tag: 'REST & Webhooks',
+          title: 'Mercury Banking API',
+          desc: '토큰 스코프 제한, ACH 대량 지급, 실시간 잔액 및 거래 웹훅을 스타트업 백엔드에 직접 통합합니다.',
+          metric: 'Read / Write Scoped',
+          img: './img/gen-developer-workstation-dark.jpg',
+          alt: 'Mercury Banking API 개발자 워크스테이션 환경 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · Developer Console',
+          lav: false
+        },
+        {
+          id: 'venture-debt',
+          cat: 'treasury',
+          tag: 'Non-Dilutive',
+          title: 'Working Capital & Venture Debt',
+          desc: 'SaaS 구독 매출과 현금 런웨이 데이터 기반으로 지분 희석 없는 비희석 성장 자금을 신속히 조달합니다.',
+          metric: 'Up to $5M Facility',
+          img: './img/gen-startup-glass-prism.jpg',
+          alt: 'Mercury 스타트업 성장 자금 및 비희석 금융 프리즘 콘셉트 (AI 생성 이미지)',
+          cap: 'AI 생성 이미지 · Growth Capital',
+          lav: true
+        }
+      ];
+
+      let curCat = 'all';
+      const grid = document.getElementById('mercGrid');
+      const countEl = document.getElementById('mercCount');
+      const searchEl = document.getElementById('mercSearch');
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const rows = ITEMS.filter((x) => {
+          if (curCat !== 'all' && x.cat !== curCat) return false;
+          if (q && !x.title.toLowerCase().includes(q) && !x.desc.toLowerCase().includes(q) && !x.tag.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        countEl.textContent = `Showing ${rows.length} of ${ITEMS.length} startup finance modules`;
+        if (!rows.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;background:var(--ivory-card);border:1px solid var(--ivory-border);border-radius:12px;padding:40px;text-align:center;color:var(--ink-dark-muted);">일치하는 모듈이 없습니다.</div>`;
+          return;
+        }
+
+        grid.innerHTML = rows.map((x) => `
+          <article class="stack-card ${x.lav ? 'is-lav' : ''}">
+            <img src="${x.img}" alt="${x.alt}" />
+            <div class="stack-cap">
+              <span>${x.cap}</span>
+              <span>Sample dataset</span>
+            </div>
+            <div class="stack-body">
+              <div>
+                <span class="stack-tag">${x.tag}</span>
+                <h2>${x.title}</h2>
+                <p>${x.desc}</p>
+              </div>
+              <div class="stack-foot">
+                <span class="stack-metric mono">${x.metric}</span>
+                <a href="./gl-fin-mercury-detail.html?item=${x.id}" class="btn-indigo" style="height:34px;padding:0 14px;font-size:12px;">Inspect &rarr;</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('.filter-pill').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+      searchEl.addEventListener('input', render);
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

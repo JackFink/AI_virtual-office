@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>닥터나우 (Dr.Now) — 비대면 진료 · 약국 처방전 상세 (kr-hlth-drnow)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+    <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface-clinical: #EEF1F4;
+      --surface-soft: #F7F8FA;
+      --ink: #23262C;
+      --ink-muted: #5A606B;
+      --ink-subtle: #78808C;
+      --hairline: #E2E6EB;
+      --orange: #FD7E14;
+      --orange-deep: #F76707;
+      --orange-ink: #B94700;
+      --trust-blue: #007AFF;
+      --trust-blue-deep: #1C7ED6;
+      --trust-ink: #005EC4;
+      --urgent-red: #FA5252;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --r-btn: 8px;
+      --r-card: 12px;
+      --r-pill: 100px;
+    }
+
+    html[data-mode="dark"] {
+      --canvas: #14161A;
+      --surface-clinical: #1E2128;
+      --surface-soft: #262A33;
+      --ink: #F4F6F8;
+      --ink-muted: #B6BCC7;
+      --ink-subtle: #9098A6;
+      --hairline: #2E333D;
+      --orange-ink: #FF9A44;
+      --trust-ink: #66B2FF;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3, p, figcaption, span, a { word-break: keep-all; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .drnow-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-cross {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--orange);
+      color: #1A1D22;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .drnow-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .drnow-nav::-webkit-scrollbar { display: none; }
+
+    .drnow-nav-link {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--r-btn);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .drnow-nav-link:hover,
+    .drnow-nav-link[aria-current="page"] {
+      background: var(--surface-clinical);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .btn-triage {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--r-btn);
+      background: var(--orange);
+      color: #16181D;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-triage:hover { background: var(--orange-deep); }
+
+    .clinic-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .gallery-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .gallery-main {
+      background: var(--surface-soft);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      overflow: hidden;
+    }
+
+    .gallery-main img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .gallery-cap {
+      padding: 12px 16px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      background: var(--canvas);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .thumb-btn {
+      border-radius: var(--r-btn);
+      overflow: hidden;
+      border: 2px solid var(--hairline);
+      background: var(--surface-clinical);
+      min-height: 44px;
+    }
+
+    .thumb-btn.is-active {
+      border-color: var(--orange-deep);
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .intake-card {
+      background: var(--surface-clinical);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-blue {
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--trust-ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-orange {
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(253, 126, 20, 0.16);
+      color: var(--orange-ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .intake-card h1 {
+      font-size: clamp(22px, 2.5vw, 29px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+    }
+
+    .fee-banner {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-btn);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .opt-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .opt-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .opt-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .opt-btn[aria-pressed="true"] {
+      background: var(--orange);
+      border-color: var(--orange-deep);
+      color: #16181D;
+      font-weight: 700;
+    }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 10px;
+    }
+
+    .btn-trust-outline {
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: var(--r-btn);
+      border: 1px solid var(--trust-blue);
+      background: var(--canvas);
+      color: var(--trust-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .triage-toast {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--trust-ink);
+      min-height: 20px;
+    }
+
+    .alt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .alt-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 24px;
+    }
+
+    .alt-block.is-rev .alt-media { order: 2; }
+
+    .alt-media {
+      border-radius: var(--r-btn);
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+    }
+
+    .alt-media img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .alt-cap {
+      padding: 8px 12px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--hairline);
+      background: var(--canvas);
+    }
+
+    .alt-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .alt-copy h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .alt-copy p {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    .spec-wrap {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 24px;
+      overflow-x: auto;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      margin-top: 12px;
+    }
+
+    .spec-table th, .spec-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    .spec-table th {
+      width: 180px;
+      background: var(--surface-clinical);
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .drnow-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface-soft);
+      padding: 24px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .detail-hero, .alt-block { grid-template-columns: 1fr; }
+      .alt-block.is-rev .alt-media { order: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .drnow-nav { order: 3; width: 100%; padding-bottom: 4px; }
+      .clinic-wrap { padding: 20px 16px 56px; gap: 28px; }
+      .intake-card, .alt-block { padding: 18px; }
+      .cta-row { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="drnow-header">
+    <div class="header-inner">
+      <a href="./kr-hlth-drnow.html" class="brand-logo">
+        <span class="brand-cross" aria-hidden="true">+</span>
+        닥터나우 (Dr.Now)
+      </a>
+      <nav class="drnow-nav" aria-label="닥터나우 주요 페이지">
+        <a href="./kr-hlth-drnow.html" class="drnow-nav-link">홈 · 비대면 진료</a>
+        <a href="./kr-hlth-drnow-category.html" class="drnow-nav-link">진료과목 · 약국</a>
+        <a href="./kr-hlth-drnow-detail.html?item=pediatrics" class="drnow-nav-link" aria-current="page">진료·처방 상세</a>
+        <a href="./kr-hlth-drnow-company.html" class="drnow-nav-link">제휴 네트워크</a>
+      </nav>
+      <a href="./kr-hlth-drnow-category.html" class="btn-triage">전체 과목 보기</a>
+    </div>
+  </header>
+
+  <main class="clinic-wrap">
+    <nav class="crumb" aria-label="브레드크럼">
+      <a href="./kr-hlth-drnow.html">닥터나우 홈</a>
+      <span>/</span>
+      <a href="./kr-hlth-drnow-category.html">진료과목 · 약국</a>
+      <span>/</span>
+      <strong id="crumbCat" style="color:var(--ink);">소아·내과</strong>
+      <span>/</span>
+      <span id="crumbTitle">소아청소년과 · 발열/기침</span>
+    </nav>
+
+    <section class="detail-hero" aria-label="진료과목 썸네일 및 트리아지 접수">
+      <div class="gallery-col">
+        <figure class="gallery-main">
+          <img id="mainImg" src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — 태블릿 비대면 진료 상담 화면" />
+          <figcaption class="gallery-cap">
+            <span id="mainCap">AI 생성 이미지 · 비대면 화상 문진 화면 (01/03)</span>
+            <span class="tabular" style="font-weight:700;color:var(--trust-ink);">예시 데이터</span>
+          </figcaption>
+        </figure>
+        <div class="thumb-grid" id="thumbGrid" role="group" aria-label="클리니컬 이미지 3종"></div>
+      </div>
+
+      <div class="intake-card">
+        <div class="badge-row">
+          <span class="badge-blue" id="docBadge">전문의 인증 · 실시간 대기</span>
+          <span class="badge-orange" id="waitBadge">평균 3분 내 연결</span>
+        </div>
+
+        <div>
+          <p style="font-size:12.5px;font-weight:700;color:var(--trust-ink);margin-bottom:4px;" id="clinicLabel">연세아이들의원 · 서울 서초구</p>
+          <h1 id="deptTitle">소아청소년과 비대면 진료 &amp; 약국 처방전 전송</h1>
+          <p style="font-size:14px;color:var(--ink-muted);margin-top:8px;" id="deptDesc">
+            예시 데이터 · 영유아 발열·기침·콧물 증상을 전문의가 화상·전화로 문진하고 인근 해열제 보유 약국으로 처방전을 즉시 전송합니다.
+          </p>
+        </div>
+
+        <div class="fee-banner">
+          <div>
+            <span style="font-size:12px;color:var(--ink-muted);display:block;">예상 본인부담 진료비</span>
+            <strong class="tabular" style="font-size:22px;font-weight:800;" id="feeValue">4,900원</strong>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:12px;color:var(--ink-muted);display:block;">예상 연결 대기</span>
+            <strong class="tabular" style="font-size:16px;color:var(--trust-ink);" id="etaValue">약 3분 (대기 2명)</strong>
+          </div>
+        </div>
+
+        <div>
+          <span class="opt-label">1. 증상 트리아지 단계 선택 (Triage Level)</span>
+          <div class="opt-grid" id="triagePills" role="group" aria-label="트리아지 단계 선택"></div>
+        </div>
+
+        <div>
+          <span class="opt-label">2. 비대면 진료 방식 &amp; 처방전 전송</span>
+          <div class="opt-grid" id="channelPills" role="group" aria-label="진료 방식 선택">
+            <button type="button" class="opt-btn" data-ch="화상 진료 · 인근 약국 즉시 전송" aria-pressed="true">화상 진료 + 약국 전송</button>
+            <button type="button" class="opt-btn" data-ch="전화 진료 · 최저가 약국 비교" aria-pressed="false">전화 진료 + 최저가 비교</button>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a href="./kr-hlth-drnow-company.html" class="btn-trust-outline">제휴 약국·의료기관 보기</a>
+          <button type="button" id="submitTriageBtn" class="btn-triage" style="min-height:48px;">비대면 진료 접수 시뮬레이션</button>
+        </div>
+        <div class="triage-toast" id="triageToast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="alt-list" aria-label="비대면 진료 3단계 프로세스 상세 안내">
+      <article class="alt-block">
+        <figure class="alt-media">
+          <img src="./img/gen-telemed-tablet.jpg" alt="AI 생성 이미지 — 환자가 모바일·태블릿으로 10초 문진표를 제출하고 전문의와 연결되는 모습" />
+          <figcaption class="alt-cap">AI 생성 이미지 · 01. 증상 선택 및 10초 문진 접수 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--orange-ink);">01 · 10-SECOND SYMPTOM TRIAGE</span>
+          <h2>증상 칩 선택부터 전문의 화상 문진까지 3분대 연결</h2>
+          <p>복잡한 사전 서류 없이 현재 증상, 복용 중인 약, 알레르기 여부를 체크하면 대기 인원이 가장 적은 제휴 전문의에게 자동 배정됩니다.</p>
+        </div>
+      </article>
+
+      <article class="alt-block is-rev">
+        <figure class="alt-media">
+          <img src="./img/med-diagnostic-suite.jpg" alt="면허 인증을 완료한 제휴 의원의 클리니컬 진단 및 상담실 환경" />
+          <figcaption class="alt-cap">02. 면허 인증 전문의의 임상 판단 및 복약 지도 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--trust-ink);">02 · BOARD-CERTIFIED CONSULTATION</span>
+          <h2>보건복지부 시범사업 기준을 준수하는 전문의 상담</h2>
+          <p>대면 진료 이력 확인 및 비대면 허용 기준에 따라 안전하게 처방 가능 여부를 판단하며, 응급 증상 의심 시 즉각 내원 안내를 우선합니다.</p>
+        </div>
+      </article>
+
+      <article class="alt-block">
+        <figure class="alt-media">
+          <img src="./img/gen-wellness-smart-ring.jpg" alt="AI 생성 이미지 — 약국 처방전 전송 이후 복약 알림과 생체 회복 리듬을 추적하는 스마트 링" />
+          <figcaption class="alt-cap">AI 생성 이미지 · 03. 약국 재고 확인 및 복약 회복 트래킹 (예시 데이터)</figcaption>
+        </figure>
+        <div class="alt-copy">
+          <span style="font-size:12px;font-weight:700;color:var(--trust-ink);">03 · PHARMACY INVENTORY &amp; RECOVERY</span>
+          <h2>주변 약국 보유 약제 확인 및 조제 완료 알림</h2>
+          <p>처방전 발행과 동시에 반경 내 조제 가능 약국 리스트와 비급여 최저가를 투명하게 확인하고 조제 완료 시 푸시 알림을 받습니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="spec-wrap" aria-label="진료 프로토콜 및 비용 기준표">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;">
+        <h2 style="font-size:19px;font-weight:800;">비대면 진료 프로토콜 · 급여/비급여 안내</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">예시 데이터 · Sample dataset</span>
+      </div>
+      <table class="spec-table tabular">
+        <tbody>
+          <tr><th scope="row">진료 대상 기준</th><td>보건복지부 비대면 진료 시범사업 기준 (휴일·야간 및 재진 등 허용 범위)</td></tr>
+          <tr><th scope="row">평균 연결 시간</th><td>주간 평균 3.8분 / 야간·일요일 평균 5.2분 (예시 데이터)</td></tr>
+          <tr><th scope="row">처방전 전송</th><td>전국 4,800여 제휴 약국 팩스·전자 전송 및 재고 연동</td></tr>
+          <tr><th scope="row">결제 및 영수증</th><td>앱 내 간편결제 · 실손보험 청구용 진료비 세부내역서 발급</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="drnow-footer">
+    <div class="footer-inner">
+      <div><strong>닥터나우 (Dr.Now)</strong> · 진료·처방 상세 · 예시 데이터 · Sample dataset</div>
+      <div class="tabular">Pretendard Variable · #FD7E14 / #007AFF</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function () {
+          const cur = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const DATA = {
+        pediatrics: {
+          cat: '소아·내과',
+          title: '소아청소년과 비대면 진료 & 약국 처방전 전송',
+          clinic: '연세아이들의원 · 김서현 소아청소년과 전문의',
+          desc: '예시 데이터 · 영유아 발열·기침·콧물 증상을 전문의가 화상·전화로 문진하고 인근 해열제 보유 약국으로 처방전을 즉시 전송합니다.',
+          triage: [
+            { label: '경증 외래 상담', fee: '4,900원 (급여)', eta: '약 3분 (대기 2명)' },
+            { label: '야간·일요일 급성 발열', fee: '6,100원 (야간가산)', eta: '약 4분 (우선 배정)' },
+            { label: '지속 복약 재처방', fee: '4,600원 (급여)', eta: '약 2분 (대기 1명)' }
+          ],
+          thumbs: [
+            { img: './img/gen-telemed-tablet.jpg', alt: 'AI 생성 이미지 — 소아청소년과 비대면 태블릿 진료 장면', cap: 'AI 생성 이미지 · 비대면 화상 문진 화면 (01/03)' },
+            { img: './img/med-diagnostic-suite.jpg', alt: '제휴 소아청소년과 전문의 상담실 및 진단 환경', cap: '전문의 인증 상담실 (02/03)' },
+            { img: './img/med-clinic-lobby.jpg', alt: '오프라인 제휴 의료기관 접수 데스크', cap: '제휴 클리닉 접수처 (03/03)' }
+          ]
+        },
+        cold: {
+          cat: '소아·내과',
+          title: '내과 감기/독감 비대면 진료 & 항바이러스 처방',
+          clinic: '서울바른내과 · 이민규 내과 전문의',
+          desc: '예시 데이터 · 인후통, 몸살, 독감 증상을 전화·화상으로 신속 진단하고 가까운 야간 운영 약국으로 처방전을 보냅니다.',
+          triage: [
+            { label: '일반 감기·인후통', fee: '4,600원 (급여)', eta: '약 2분 (대기 1명)' },
+            { label: '고열·독감 의심', fee: '5,800원 (급여)', eta: '약 3분 (대기 2명)' }
+          ],
+          thumbs: [
+            { img: './img/med-clinic-lobby.jpg', alt: '서울바른내과 제휴 클리닉 대기 공간', cap: '제휴 내과 의원 전경 (01/03)' },
+            { img: './img/gen-telemed-tablet.jpg', alt: 'AI 생성 이미지 — 비대면 진료 접수 태블릿 화면', cap: 'AI 생성 이미지 · 화상 문진 (02/03)' },
+            { img: './img/med-diagnostic-suite.jpg', alt: '임상 진단 장비가 갖춰진 내과 진료실', cap: '클리닉 진단실 (03/03)' }
+          ]
+        },
+        eyedrops: {
+          cat: '안과·피부',
+          title: '안과 안구건조·결막염 비대면 진료 & 점안액 처방',
+          clinic: '맑은눈안과의원 · 최도윤 안과 전문의',
+          desc: '예시 데이터 · 건조함, 이물감, 경미한 충혈에 대해 화상 문진 후 일회용 히알루론산 점안액 처방전을 발급합니다.',
+          triage: [
+            { label: '안구건조·인공눈물', fee: '5,200원 (급여)', eta: '약 2분 (대기 1명)' },
+            { label: '알레르기 결막염', fee: '5,500원 (급여)', eta: '약 3분 (대기 2명)' }
+          ],
+          thumbs: [
+            { img: './img/med-diagnostic-suite.jpg', alt: '정밀 안과 검사 장비가 설치된 제휴 클리닉', cap: '안과 진단실 환경 (01/03)' },
+            { img: './img/gen-telemed-tablet.jpg', alt: 'AI 생성 이미지 — 안과 화상 문진 태블릿 화면', cap: 'AI 생성 이미지 · 화상 진료 (02/03)' },
+            { img: './img/med-clinic-lobby.jpg', alt: '제휴 안과의원 로비', cap: '제휴 의원 로비 (03/03)' }
+          ]
+        },
+        hair: {
+          cat: '안과·피부',
+          title: '피부과 탈모 비대면 상담 & 최저가 약국 비교',
+          clinic: '스칼프메디컬의원 · 강태우 피부과 전문의',
+          desc: '예시 데이터 · 복약 이력과 두피 상태 확인 후 경구 탈모약을 처방하고 제휴 약국의 비급여 약제비를 투명하게 비교합니다.',
+          triage: [
+            { label: '1개월 복약 상담', fee: '10,000원 (비급여)', eta: '즉시 연결 (대기 0명)' },
+            { label: '3개월 장기 처방', fee: '10,000원 (비급여)', eta: '약 2분 (대기 1명)' }
+          ],
+          thumbs: [
+            { img: './img/med-clinic-lobby.jpg', alt: '제휴 피부과 의원 로비 전경', cap: '제휴 피부과 로비 (01/03)' },
+            { img: './img/gen-telemed-tablet.jpg', alt: 'AI 생성 이미지 — 탈모 비대면 상담 태블릿', cap: 'AI 생성 이미지 · 비대면 상담 (02/03)' },
+            { img: './img/med-diagnostic-suite.jpg', alt: '두피 진단 장비가 있는 클리닉실', cap: '진단 클리닉 (03/03)' }
+          ]
+        },
+        acne: {
+          cat: '안과·피부',
+          title: '피부과 여드름·트러블 사진 판독 비대면 진료',
+          clinic: '클린더마피부과 · 한지민 피부과 전문의',
+          desc: '예시 데이터 · 고해상도 병변 사진을 기반으로 염증 단계를 확인하고 국소 연고 및 피지 조절제를 처방합니다.',
+          triage: [
+            { label: '여드름 연고 처방', fee: '8,500원 (진료비)', eta: '약 4분 (대기 2명)' },
+            { label: '급성 염증 집중 상담', fee: '9,500원 (진료비)', eta: '약 5분 (대기 3명)' }
+          ],
+          thumbs: [
+            { img: './img/gen-telemed-tablet.jpg', alt: 'AI 생성 이미지 — 병변 사진 기반 비대면 피부과 진료', cap: 'AI 생성 이미지 · 병변 판독 (01/03)' },
+            { img: './img/med-diagnostic-suite.jpg', alt: '피부 진단 클리닉 장비실', cap: '피부과 진단실 (02/03)' },
+            { img: './img/med-clinic-lobby.jpg', alt: '제휴 피부과 접수 공간', cap: '제휴 클리닉 (03/03)' }
+          ]
+        },
+        wellness: {
+          cat: '만성·웰니스',
+          title: '가정의학과 만성질환·생체지표 연계 비대면 상담',
+          clinic: '라이프밸런스 가정의학과 · 박민서 전문의',
+          desc: '예시 데이터 · 심박·수면 리듬과 혈압 기록을 토대로 지속 복약 관리와 생활습관 처방을 제공합니다.',
+          triage: [
+            { label: '만성질환 정기 재진', fee: '4,900원 (급여)', eta: '약 5분 (대기 2명)' },
+            { label: '수면·피로 웰니스 상담', fee: '7,500원 (진료비)', eta: '약 3분 (대기 1명)' }
+          ],
+          thumbs: [
+            { img: './img/gen-wellness-smart-ring.jpg', alt: 'AI 생성 이미지 — 수면과 심박 변이를 측정하는 스마트 링', cap: 'AI 생성 이미지 · 생체지표 연동 (01/03)' },
+            { img: './img/gen-telemed-tablet.jpg', alt: 'AI 생성 이미지 — 태블릿 원격 상담 화면', cap: 'AI 생성 이미지 · 태블릿 진료 (02/03)' },
+            { img: './img/med-diagnostic-suite.jpg', alt: '가정의학과 진단 스위트', cap: '진단 클리닉 (03/03)' }
+          ]
+        }
+      };
+
+      const itemKey = (new URLSearchParams(window.location.search).get('item') || 'pediatrics').toLowerCase();
+      const info = DATA[itemKey] || DATA.pediatrics;
+
+      document.getElementById('crumbCat').textContent = info.cat;
+      document.getElementById('crumbTitle').textContent = info.title;
+      document.getElementById('clinicLabel').textContent = info.clinic;
+      document.getElementById('deptTitle').textContent = info.title;
+      document.getElementById('deptDesc').textContent = info.desc;
+
+      const mainImg = document.getElementById('mainImg');
+      const mainCap = document.getElementById('mainCap');
+      const thumbGrid = document.getElementById('thumbGrid');
+
+      function setThumb(idx) {
+        const t = info.thumbs[idx] || info.thumbs[0];
+        mainImg.src = t.img;
+        mainImg.alt = t.alt;
+        mainCap.textContent = t.cap;
+        thumbGrid.querySelectorAll('.thumb-btn').forEach(function (b, i) {
+          b.classList.toggle('is-active', i === idx);
+        });
+      }
+
+      thumbGrid.innerHTML = info.thumbs.map(function (t, i) {
+        return '<button type="button" class="thumb-btn ' + (i === 0 ? 'is-active' : '') + '" data-ti="' + i + '" aria-label="클리니컬 이미지 ' + (i + 1) + '"><img src="' + t.img + '" alt="' + t.alt + '" /></button>';
+      }).join('');
+      thumbGrid.querySelectorAll('[data-ti]').forEach(function (b) {
+        b.addEventListener('click', function () { setThumb(Number(b.dataset.ti)); });
+      });
+      setThumb(0);
+
+      let selTriage = info.triage[0];
+      let selChannel = '화상 진료 · 인근 약국 즉시 전송';
+
+      const triagePills = document.getElementById('triagePills');
+      triagePills.innerHTML = info.triage.map(function (t, i) {
+        return '<button type="button" class="opt-btn" data-tr="' + i + '" aria-pressed="' + String(i === 0) + '">' + t.label + '</button>';
+      }).join('');
+
+      function refreshTriage() {
+        document.getElementById('feeValue').textContent = selTriage.fee;
+        document.getElementById('etaValue').textContent = selTriage.eta;
+        document.getElementById('waitBadge').textContent = selTriage.eta;
+      }
+
+      triagePills.querySelectorAll('[data-tr]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selTriage = info.triage[Number(b.dataset.tr)];
+          triagePills.querySelectorAll('[data-tr]').forEach(function (x) {
+            x.setAttribute('aria-pressed', String(x === b));
+          });
+          refreshTriage();
+        });
+      });
+
+      document.querySelectorAll('[data-ch]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selChannel = b.dataset.ch;
+          document.querySelectorAll('[data-ch]').forEach(function (x) {
+            x.setAttribute('aria-pressed', String(x === b));
+          });
+        });
+      });
+
+      document.getElementById('submitTriageBtn').addEventListener('click', function () {
+        document.getElementById('triageToast').textContent = '접수 시뮬레이션 완료 · [' + selTriage.label + '] / ' + selChannel + ' (' + selTriage.eta + ', 예시 데이터)';
+      });
+
+      refreshTriage();
+
+      function syncModeLinks() {
+        const mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return;
+          const parts = raw.split('#');
+          const base = parts[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          const qIdx = base.indexOf('?');
+          const path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+          if (!/\.html$/i.test(path)) return;
+          const sp = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+          sp.set('mode', mode);
+          a.setAttribute('href', path + '?' + sp.toString() + hash);
+        });
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('mode') !== mode) {
+            u.searchParams.set('mode', mode);
+            window.history.replaceState(null, '', u.toString());
+          }
+        } catch (_) {}
+      }
+
+      syncModeLinks();
+      new MutationObserver(syncModeLinks).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

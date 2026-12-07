@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
+    <style>
     :root, html[data-mode="dark"] {
       --bg-base: #141820;
       --bg-subtle: #1E2430;
@@ -60,6 +59,13 @@
     .card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 2px; padding: 26px; }
     .hero-2col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center; }
     .grid-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .gallery-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--bg-base); }
+    .thumb-btn { border: 2px solid transparent; border-radius: 2px; overflow: hidden; cursor: pointer; background: var(--bg-subtle); padding: 0; transition: border-color 140ms ease; }
+    .thumb-btn[aria-pressed="true"] { border-color: var(--primary); }
+    .thumb-btn img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+    .detail-sections { display: flex; flex-direction: column; gap: 18px; }
+    .explain-row { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 24px; align-items: center; }
+    html[data-view="split"] .explain-row { grid-template-columns: 1fr; }
     .corner-row { display: flex; justify-content: space-between; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
     .corp-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     .corp-table th, .corp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
@@ -69,10 +75,11 @@
     .mobile-shell { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
 
     @media (max-width: 960px) {
-      .hero-2col, .grid-3col, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
+      .hero-2col, .grid-3col, .explain-row, html[data-view="split"] .stage-wrap { grid-template-columns: 1fr; }
     }
   </style>
   <style id="vincoDockPreload">[role="group"][aria-label*="화면 보기"],#modeToggleBtn,#themeToggle,#modeBtn,#dashBackBtn{display:none!important}</style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
 </head>
 <body>
   <header class="topbar">
@@ -99,34 +106,15 @@
   </header>
   <main class="stage-wrap">
     <div class="web-col">
-      <section class="card hero-2col">
-        <figure style="border:1px solid var(--border);border-radius:2px;overflow:hidden;">
-          <img src="./img/bench-igloo-ice.jpg" alt="AI 생성 — 결정질 빙하 모놀리스 3D 아티팩트" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
-          <figcaption class="mono" style="padding:8px 12px;background:var(--bg-base);color:var(--text-muted);">MONOLITH 01 (AI 생성)</figcaption>
-        </figure>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <span class="mono" style="color:var(--text-muted);">SECTOR 01 // CRYSTALLINE STRUCTURE</span>
-          <h1 style="font-size:28px;">결정질 빙하 모놀리스 (Monolith 01)</h1>
-          <p style="color:var(--text-muted);">차가운 실버-블루 빛 굴절과 얇은 1px 보더가 결합된 Igloo Inc. 벤치마크 핵심 오브제입니다.</p>
-          <table class="corp-table">
-            <tbody>
-              <tr><th>표면 굴절률</th><td>IOR 1.309 · 아크틱 미스트 반사</td></tr>
-              <tr><th>대표 컬러 토큰</th><td>#141820 슬레이트 · #B6BAC5 프로스트 실버</td></tr>
-              <tr><th>모서리 규격</th><td>2px 샤프 크리스탈 엣지</td></tr>
-            </tbody>
-          </table>
-          <a href="./igloo-glacial-category.html" class="btn btn-primary" style="width:fit-content;">모듈 목록으로 돌아가기</a>
-        </div>
-      </section>
-    </div>
-    <aside class="mobile-shell">
-      <div class="mono" style="padding:12px 16px;background:var(--bg-base);border-bottom:1px solid var(--border);">ARTIFACT 01</div>
-      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <img src="./img/bench-igloo-ice.jpg" alt="AI 생성 — 모바일 아티팩트 이미지" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
-        <strong>결정질 빙하 모놀리스</strong>
-        <a href="./igloo-glacial.html" class="btn btn-primary" style="width:100%;">공간 스테이지 홈</a>
+      <div class="grp" role="group" aria-label="아티팩트 전환" style="width:fit-content;">
+        <button type="button" class="pill p-btn" data-id="monolith-01" aria-pressed="true">01 // 결정질 빙하 코어</button>
+        <button type="button" class="pill p-btn" data-id="monolith-02" aria-pressed="false">02 // 프로스트 파편 클러스터</button>
+        <button type="button" class="pill p-btn" data-id="audio-01" aria-pressed="false">03 // 서브제로 공간 음향</button>
       </div>
-    </aside>
+      <section class="card hero-2col" id="detMount" aria-live="polite"></section>
+      <section class="detail-sections" id="detailSections" aria-label="스페이셜 엔지니어링 상세 해설"></section>
+    </div>
+    <aside class="mobile-shell" id="mDetMount" aria-label="모바일 아티팩트 요약"></aside>
   </main>
   <script>(function(){      const root = document.documentElement;
       const params = new URLSearchParams(window.location.search);
@@ -144,7 +132,90 @@
         const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
         root.setAttribute("data-mode", next);
         modeBtn.textContent = next === "dark" ? "라이트 모드" : "다크 모드";
-      });})();</script>
+      });
+
+      const DATA = {
+        "monolith-01": {
+          tag: "SECTOR 01 // CRYSTALLINE STRUCTURE",
+          title: "결정질 빙하 모놀리스 (Monolith 01)",
+          desc: "차가운 실버-블루 빛 굴절과 얇은 1px 보더가 결합된 Igloo Inc. 벤치마크 핵심 오브제입니다.",
+          img: "./img/bench-igloo-ice.jpg",
+          cap: "MONOLITH 01 — 결정질 빙하 모놀리스 스컬프처",
+          gallery: [
+            { src: "./img/bench-igloo-ice.jpg", alt: "결정질 빙하 모놀리스 3D 아티팩트", cap: "MONOLITH 01 — 빙하 코어 전면 굴절 뷰" },
+            { src: "./img/soft-modular-3d.jpg", alt: "다면체 프로스트 지오메트리 와이어프레임 스터디", cap: "POLYGON STUDY — 다면체 메쉬 토폴로지" },
+            { src: "./img/gen-startup-glass-prism.jpg", alt: "AI 생성 이미지 — IOR 1.309 아크틱 프리즘 분산 테스트", cap: "OPTICS TEST — 아크틱 글래스 프리즘 (AI 생성 이미지)" }
+          ],
+          sections: [
+            { tag: "SPATIAL NOTE 01 · MESH TOPOLOGY", title: "로우폴리 다면체 파셋과 미세 균열 노멀 맵", desc: "640개 삼각형 파셋으로 단순화한 기본 빙하 코어 위에 마이크로 크리스탈 노멀 맵을 중첩하여 GPU 부하 없이 날카로운 빙하 면을 재현합니다.", metric: "640 Triangles · 60 FPS WebGL2", src: "./img/soft-modular-3d.jpg", alt: "3D 모듈러 지오메트리 및 크리스탈 파셋 구조", cap: "로우폴리 크리스탈 메쉬 및 라이팅 스터디" },
+            { tag: "SPATIAL NOTE 02 · REFRACTION SHADER", title: "IOR 1.309 얼음 굴절률 & 색수차(Chromatic Aberration)", desc: "실제 천연 빙하의 광학 굴절률 1.309를 GLSL 프래그먼트 셰이더에 반영해 시선 각도에 따라 #141820 슬레이트와 #B6BAC5 실버가 교차합니다.", metric: "IOR 1.309 · GLSL Dispersion", src: "./img/gen-startup-glass-prism.jpg", alt: "AI 생성 이미지 — 광학 굴절률 1.309 프리즘 분광 시뮬레이션", cap: "IOR 1.309 광학 분광 테스트 (AI 생성 이미지)" },
+            { tag: "SPATIAL NOTE 03 · ACOUSTIC SYNC", title: "스크롤 깊이 연동 서브제로 공명 음향", desc: "사용자가 아티팩트 주변을 회전하거나 줌인할 때 140Hz 이하 극저주파 앰비언트 노이즈의 로우패스 컷오프가 실시간으로 연동됩니다.", metric: "140 Hz Sub-Zero Resonance", src: "./img/gen-acoustic-driver-cutaway.jpg", alt: "AI 생성 이미지 — 공간 음향 공명 드라이버 단면 아키텍처", cap: "서브제로 공명 음향 드라이버 구조 (AI 생성 이미지)" }
+          ],
+          rows: [["표면 굴절률", "IOR 1.309 · 아크틱 미스트 반사"], ["대표 컬러 토큰", "#141820 슬레이트 · #B6BAC5 프로스트 실버"], ["모서리 규격", "2px 샤프 크리스탈 엣지"]]
+        },
+        "monolith-02": {
+          tag: "SECTOR 02 // ORBITAL FRAGMENTS",
+          title: "블루 프로스트 파편 클러스터 (Cluster 02)",
+          desc: "중심 모놀리스 주변을 저중력 타원 궤도로 부유하는 보조 결정 파편들과 실시간 엣지 연산 노드 아티팩트입니다.",
+          img: "./img/soft-modular-3d.jpg",
+          cap: "CLUSTER 02 — 저중력 부유 파편 메쉬",
+          gallery: [
+            { src: "./img/soft-modular-3d.jpg", alt: "블루 프로스트 파편 클러스터 3D 렌더링", cap: "CLUSTER 02 — 부유 결정체 궤도 분포" },
+            { src: "./img/term-hardware-module.jpg", alt: "스페이셜 엣지 연산 하드웨어 노드", cap: "EDGE NODE — GPU 인스턴싱 연산 유닛" },
+            { src: "./img/bench-igloo-ice.jpg", alt: "빙하 코어 모놀리스 기준 광원", cap: "CORE LINK — 중심 모놀리스 광학 동기화" }
+          ],
+          sections: [
+            { tag: "SPATIAL NOTE 01 · INSTANCING", title: "단일 드로우콜 GPU 인스턴싱 부유 입자", desc: "128개의 프로스트 결정 파편을 단일 InstancedMesh로 배치하여 모바일 디바이스에서도 프레임 드랍 없이 궤도 물리 모션을 유지합니다.", metric: "128 Instances · 1 Draw Call", src: "./img/term-hardware-module.jpg", alt: "실시간 3D 인스턴싱 연산 하드웨어 모듈", cap: "단일 드로우콜 GPU 인스턴싱 아키텍처" },
+            { tag: "SPATIAL NOTE 02 · DEPTH FOG", title: "거리 감쇠 볼류메트릭 미스트 레이어", desc: "Z축 깊이에 비례하여 배경 슬레이트 #141820으로 자연스럽게 소멸하는 지수 안개(Exponential Fog)로 공간감을 극대화합니다.", metric: "Depth Fog · 1px Grid Overlay", src: "./img/gen-startup-glass-prism.jpg", alt: "AI 생성 이미지 — 거리 감쇠 볼류메트릭 포그와 프리즘 반사", cap: "볼류메트릭 포그 깊이감 테스트 (AI 생성 이미지)" },
+            { tag: "SPATIAL NOTE 03 · INTERACTION", title: "포인터 패럴랙스 및 관성 감쇠(Damping)", desc: "마우스·터치 입력 속도에 0.08 선형 보간(Lerp) 감쇠를 적용하여 얼음 위를 미끄러지듯 정밀하게 시점이 따라옵니다.", metric: "Lerp 0.08 · Cubic-Bezier", src: "./img/bench-igloo-ice.jpg", alt: "결정질 빙하 코어 관성 인터랙션 뷰", cap: "시점 패럴랙스 및 관성 감쇠 검증" }
+          ],
+          rows: [["인스턴스 수", "128개 다면체 프로스트 파편 (InstancedMesh)"], ["물리 감쇠율", "Lerp 0.08 · 240ms 전환 곡선"], ["렌더링 부하", "모바일 30fps+ / 데스크톱 60fps 고정"]]
+        },
+        "audio-01": {
+          tag: "SECTOR 03 // SPATIAL AUDIO",
+          title: "서브제로 앰비언트 사운드스케이프 (Audio 01)",
+          desc: "빙하 균열음과 극지 바람 파형을 Web Audio API 컨볼루션 리버브로 합성하는 공간 음향 아키텍처입니다.",
+          img: "./img/ths-listening-room.jpg",
+          cap: "AUDIO 01 — 아크틱 무향 리스닝 챔버",
+          gallery: [
+            { src: "./img/ths-listening-room.jpg", alt: "아크틱 스페이셜 오디오 리스닝 챔버", cap: "AUDIO 01 — 무향 공간 음향 스튜디오" },
+            { src: "./img/gen-acoustic-driver-cutaway.jpg", alt: "AI 생성 이미지 — 초저주파 음향 드라이버 단면 구조", cap: "DRIVER CUTAWAY — 공명 트랜스듀서 (AI 생성 이미지)" },
+            { src: "./img/bench-igloo-ice.jpg", alt: "음향 반응형 빙하 코어 비주얼", cap: "AUDIO REACTIVE — 파형 연동 모놀리스" }
+          ],
+          sections: [
+            { tag: "AUDIO NOTE 01 · TRANSDUCER", title: "극저주파 40–140Hz 공명 캘리브레이션", desc: "대형 스튜디오 모니터와 헤드폰 환경 모두에서 과도한 부밍 없이 투명한 얼음 공명을 전달하도록 대역폭을 정밀 조율했습니다.", metric: "40–140 Hz Sub-Bass Profile", src: "./img/gen-acoustic-driver-cutaway.jpg", alt: "AI 생성 이미지 — 초저주파 공명 트랜스듀서 단면", cap: "음향 드라이버 단면 및 공명 댐핑 (AI 생성 이미지)" },
+            { tag: "AUDIO NOTE 02 · CONVOLUTION", title: "빙하 동굴 임펄스 응답(IR) 실시간 리버브", desc: "실제 빙하 협곡의 잔향 특성을 모델링한 3.2초 임펄스 응답을 Web Audio ConvolverNode에 적용해 입체적인 공간감을 부여합니다.", metric: "3.2s Glacial IR · Stereo Field", src: "./img/ths-listening-room.jpg", alt: "스페이셜 리버브 테스트를 위한 리스닝 룸", cap: "임펄스 응답 리버브 검증 리스닝 룸" },
+            { tag: "AUDIO NOTE 03 · REACTIVE", title: "오디오 스펙트럼 연동 크리스탈 발광", desc: "FFT 64-band 주파수 분석 데이터를 셰이더 유니폼으로 전달해 특정 음역대에서 모놀리스 엣지가 미세하게 명멸합니다.", metric: "64-Band FFT · Shader Uniform", src: "./img/soft-modular-3d.jpg", alt: "FFT 스펙트럼 반응형 3D 크리스탈 메쉬", cap: "FFT 주파수 연동 실시간 셰이더 반응" }
+          ],
+          rows: [["음향 엔진", "Web Audio API · ConvolverNode + BiquadFilter"], ["주파수 대역", "40Hz – 16kHz 무손실 루프 스템"], ["접근성 제어", "최초 클릭 이후 음소거/재생 즉시 전환 지원"]]
+        }
+      };
+
+      let curId = DATA[params.get("id")] ? params.get("id") : "monolith-01";
+      let curThumbIdx = 0;
+      const mount = document.getElementById("detMount");
+      const secMount = document.getElementById("detailSections");
+      const mMount = document.getElementById("mDetMount");
+
+      function render() {
+        const d = DATA[curId];
+        const activeImg = d.gallery[curThumbIdx] || d.gallery[0];
+        document.querySelectorAll(".p-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === curId)));
+        mount.innerHTML = `<figure style="border:1px solid var(--border);border-radius:2px;overflow:hidden;"><img id="heroImg" src="${activeImg.src}" alt="${activeImg.alt}" style="width:100%;aspect-ratio:16/9;object-fit:cover;" /><figcaption id="heroCap" class="mono" style="padding:8px 12px;background:var(--bg-base);color:var(--text-muted);">${activeImg.cap}</figcaption><div class="gallery-thumbs" role="group" aria-label="아티팩트 갤러리 썸네일">${d.gallery.map((g, i) => `<button type="button" class="thumb-btn" data-idx="${i}" aria-pressed="${i === curThumbIdx}" aria-label="갤러리 이미지 ${i + 1}: ${g.cap}"><img src="${g.src}" alt="${g.alt}" /></button>`).join("")}</div></figure><div style="display:flex;flex-direction:column;gap:12px;"><span class="mono" style="color:var(--text-muted);">${d.tag}</span><h1 style="font-size:28px;">${d.title}</h1><p style="color:var(--text-muted);">${d.desc}</p><table class="corp-table"><tbody>${d.rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</tbody></table><a href="./igloo-glacial-category.html" class="btn btn-primary" style="width:fit-content;">모듈 목록으로 돌아가기</a></div>`;
+        mount.querySelectorAll(".thumb-btn").forEach((btn) => btn.addEventListener("click", () => {
+          curThumbIdx = Number(btn.dataset.idx);
+          const g = d.gallery[curThumbIdx];
+          document.getElementById("heroImg").src = g.src;
+          document.getElementById("heroImg").alt = g.alt;
+          document.getElementById("heroCap").textContent = g.cap;
+          mount.querySelectorAll(".thumb-btn").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.idx) === curThumbIdx)));
+        }));
+        secMount.innerHTML = d.sections.map((s) => `<article class="card explain-row"><figure style="border:1px solid var(--border);border-radius:2px;overflow:hidden;"><img src="${s.src}" alt="${s.alt}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border);"/><figcaption class="mono" style="padding:8px 12px;color:var(--text-muted);background:var(--bg-base);">${s.cap}</figcaption></figure><div style="display:flex;flex-direction:column;gap:10px;"><span class="mono" style="color:var(--text-muted);">${s.tag}</span><h2 style="font-size:21px;">${s.title}</h2><p style="color:var(--text-muted);">${s.desc}</p><div class="mono" style="margin-top:4px;padding:8px 12px;border-left:2px solid var(--primary);background:var(--bg-base);width:fit-content;">${s.metric}</div></div></article>`).join("");
+        mMount.innerHTML = `<div class="mono" style="padding:12px 16px;background:var(--bg-base);border-bottom:1px solid var(--border);">ARTIFACT BRIEF</div><div style="padding:16px;display:flex;flex-direction:column;gap:10px;"><img src="${activeImg.src}" alt="${activeImg.alt}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--border);" /><strong>${d.title}</strong><p style="font-size:13px;color:var(--text-muted);">${d.desc}</p><a href="./igloo-glacial.html" class="btn btn-primary" style="width:100%;">공간 스테이지 홈</a></div>`;
+      }
+      document.querySelectorAll(".p-btn").forEach((b) => b.addEventListener("click", () => { curId = b.dataset.id; curThumbIdx = 0; render(); }));
+      render();
+      })();</script>
   <script id="viewPersistScript">
     (function () {
       const root = document.documentElement;
@@ -233,6 +304,6 @@
       document.addEventListener("click", ensureAnchorState, true);
     })();
   </script>
-  <script src="./_preview-dock.js?v=triad4"></script>
+  <script src="./_preview-dock.js?v=triad5"></script>
 </body>
 </html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calm — 수면 오디오 세션 &amp; 사운드스케이프 상세 (gl-hlth-calm)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+    :root, html[data-mode="dark"] {
+      --sky-top: #1A3E6F;
+      --sky-bottom: #0D1B36;
+      --page-bg: linear-gradient(180deg, #1A3E6F 0%, #102447 42%, #0D1B36 100%);
+      --nav-bg: rgba(13, 27, 54, 0.88);
+      --panel-bg: rgba(19, 38, 74, 0.88);
+      --panel-elevated: rgba(29, 53, 97, 0.92);
+      --ink: #FFFFFF;
+      --ink-muted: #C7D3EB;
+      --ink-subtle: #9FB3D6;
+      --hairline: rgba(255, 255, 255, 0.14);
+      --iris: #555BE4;
+      --iris-hover: #6461E0;
+      --dusk-coral: #F0758A;
+      --sky-calm: #75B2F0;
+      --pill-bg: #FFFFFF;
+      --pill-ink: #1A3E6F;
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --chip-ink: #FFFFFF;
+      --badge-bg: rgba(85, 91, 228, 0.28);
+      --badge-ink: #E2E6FF;
+    }
+    html[data-mode="light"] {
+      --page-bg: linear-gradient(180deg, #EEF4FC 0%, #F7F7F7 48%, #FFFFFF 100%);
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --panel-bg: #FFFFFF;
+      --panel-elevated: #F2F6FC;
+      --ink: #1C1C1C;
+      --ink-muted: #383838;
+      --ink-subtle: #596070;
+      --hairline: #DCE3EE;
+      --iris: #494FD4;
+      --iris-hover: #3B41BD;
+      --dusk-coral: #C93B54;
+      --sky-calm: #1A5FB4;
+      --pill-bg: #1A3E6F;
+      --pill-ink: #FFFFFF;
+      --chip-bg: #EEF2F8;
+      --chip-ink: #1A3E6F;
+      --badge-bg: #E7EAFF;
+      --badge-ink: #2C319E;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--sky-bottom); background-image: var(--page-bg); color: var(--ink);
+      font-family: "Figtree", Pretendard, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    html[data-mode="light"], html[data-mode="light"] body { background: #F7F7F7; background-image: var(--page-bg); }
+    h1, h2, h3, p { margin: 0; word-break: keep-all; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: transparent; color: inherit; }
+    img { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+    .calm-nav { position: sticky; top: 0; z-index: 40; background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--hairline); }
+    .calm-nav-inner { max-width: 1200px; margin: 0 auto; padding: 12px 28px; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .calm-wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: "Noto Serif KR", Georgia, serif; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; flex-shrink: 0; }
+    .calm-orb-mark { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #60B4E7 0%, #555BE4 100%); flex-shrink: 0; }
+    .calm-links { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    .calm-links a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; color: var(--ink-muted); border-radius: 100px; white-space: nowrap; }
+    .calm-links a:hover, .calm-links a[aria-current="page"] { background: var(--chip-bg); color: var(--ink); font-weight: 700; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .calm-cta-pill { min-height: 44px; padding: 0 22px; border-radius: 100px; background: var(--pill-bg); color: var(--pill-ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .mobile-menu-btn { display: none; min-height: 44px; padding: 0 16px; border-radius: 100px; border: 1px solid var(--hairline); background: var(--chip-bg); font-size: 13px; font-weight: 600; }
+    .mobile-drawer { display: none; padding: 12px 20px 18px; border-top: 1px solid var(--hairline); background: var(--nav-bg); }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mobile-drawer-list a { min-height: 44px; padding: 0 16px; border-radius: 100px; background: var(--chip-bg); border: 1px solid var(--hairline); display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; }
+
+    /* Detail Hero */
+    .detail-shell { padding: 28px 0 64px; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-subtle); margin-bottom: 24px; }
+    .breadcrumb a { border-bottom: 1px solid var(--hairline); }
+
+    .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 36px; align-items: start; }
+    .gallery-card { background: var(--panel-bg); border: 1px solid var(--hairline); border-radius: 20px; overflow: hidden; min-width: 0; }
+    .main-stage img { width: 100%; height: 390px; object-fit: cover; }
+    .stage-cap { padding: 12px 18px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--panel-elevated); font-size: 12.5px; color: var(--ink-subtle); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .thumb-btn { padding: 0; border-right: 1px solid var(--hairline); opacity: 0.72; }
+    .thumb-btn:last-child { border-right: 0; }
+    .thumb-btn.is-active { opacity: 1; outline: 2px solid var(--iris); outline-offset: -2px; }
+    .thumb-btn img { width: 100%; height: 90px; object-fit: cover; }
+
+    .session-panel { background: var(--panel-bg); border: 1px solid var(--hairline); border-radius: 20px; padding: 28px; min-width: 0; }
+    .eyebrow-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 100px; background: var(--badge-bg); color: var(--badge-ink); font-size: 12.5px; font-weight: 700; }
+    .pdp-h1 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 700; line-height: 1.18; margin-top: 12px; }
+    .pdp-lead { font-size: 15.5px; color: var(--ink-muted); margin-top: 10px; }
+
+    .opt-label { display: block; margin-top: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-subtle); }
+    .pill-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .sound-pill { min-height: 44px; padding: 0 18px; border-radius: 100px; background: var(--chip-bg); color: var(--chip-ink); border: 1px solid var(--hairline); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; }
+    .sound-pill.is-active { background: var(--iris); border-color: var(--iris); color: #FFFFFF; }
+
+    .player-box { margin-top: 22px; padding: 18px 20px; border-radius: 16px; background: var(--panel-elevated); border: 1px solid var(--hairline); }
+    .calm-cta-iris { min-height: 46px; padding: 0 24px; border-radius: 100px; background: var(--iris); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .calm-cta-ghost { min-height: 46px; padding: 0 20px; border-radius: 100px; border: 1px solid var(--hairline); background: var(--chip-bg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+    .play-status { margin-top: 10px; font-size: 13px; color: var(--sky-calm); font-weight: 600; min-height: 20px; }
+
+    /* 3 Alternating Visual + Detailed Acoustic Explanation Sections */
+    .alt-band { border-top: 1px solid var(--hairline); padding: 64px 0; }
+    .alt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; }
+    .alt-grid.is-rev .alt-media { order: 2; }
+    .alt-media { border-radius: 20px; overflow: hidden; border: 1px solid var(--hairline); background: var(--panel-bg); min-width: 0; }
+    .alt-media img { width: 100%; height: 320px; object-fit: cover; }
+    .alt-cap { padding: 10px 18px; font-size: 12px; color: var(--ink-subtle); border-top: 1px solid var(--hairline); }
+    .alt-copy h2 { font-size: clamp(24px, 2.8vw, 32px); font-weight: 700; line-height: 1.24; margin: 10px 0 12px; }
+    .alt-copy p { font-size: 15.5px; color: var(--ink-muted); margin-bottom: 18px; }
+
+    /* Spec Table */
+    .spec-band { border-top: 1px solid var(--hairline); padding: 64px 0 72px; }
+    .table-wrap { overflow-x: auto; margin-top: 20px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--panel-bg); }
+    .calm-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .calm-table th, .calm-table td { padding: 15px 18px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 14px; }
+    .calm-table th { width: 220px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-subtle); background: var(--panel-elevated); }
+
+    .calm-footer { border-top: 1px solid var(--hairline); padding: 36px 0 56px; color: var(--ink-subtle); font-size: 13.5px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; color: var(--ink); }
+
+    @media (max-width: 960px) {
+      .pdp-grid, .alt-grid { grid-template-columns: 1fr; }
+      .alt-grid.is-rev .alt-media { order: 0; }
+    }
+    @media (max-width: 720px) {
+      .calm-links, .nav-right .calm-cta-pill { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .container, .calm-nav-inner { padding-left: 16px; padding-right: 16px; }
+      .main-stage img, .alt-media img { height: 250px; }
+      .calm-table th { width: 130px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="calm-nav">
+    <div class="calm-nav-inner">
+      <a href="./gl-hlth-calm.html" class="calm-wordmark" aria-label="Calm 홈">
+        <span class="calm-orb-mark" aria-hidden="true"></span>
+        <span>Calm</span>
+      </a>
+      <nav aria-label="Calm 주요 메뉴">
+        <ul class="calm-links">
+          <li><a href="./gl-hlth-calm.html">홈</a></li>
+          <li><a href="./gl-hlth-calm-category.html">프로그램</a></li>
+          <li><a href="./gl-hlth-calm-detail.html?item=rain-on-leaves" aria-current="page">세션 상세</a></li>
+          <li><a href="./gl-hlth-calm-company.html">Calm 연구소</a></li>
+        </ul>
+      </nav>
+      <div class="nav-right">
+        <a href="./gl-hlth-calm-category.html" class="calm-cta-pill">전체 프로그램</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">메뉴</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-list">
+        <a href="./gl-hlth-calm.html">홈</a>
+        <a href="./gl-hlth-calm-category.html">프로그램</a>
+        <a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a>
+        <a href="./gl-hlth-calm-company.html">Calm 연구소</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="detail-shell">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./gl-hlth-calm.html">Calm</a>
+          <span>/</span>
+          <a href="./gl-hlth-calm-category.html">프로그램</a>
+          <span>/</span>
+          <span id="crumbTitle">한라산 삼나무 숲의 밤비</span>
+        </nav>
+
+        <div class="pdp-grid">
+          <div class="gallery-card">
+            <div class="main-stage">
+              <img id="mainImg" src="./img/jeju-forest.jpg" alt="안개 낀 고요한 제주 삼나무 숲속 야간 수면 사운드스케이프 배경" />
+            </div>
+            <div class="stage-cap">
+              <span id="stageCap">자연 현장 녹음 사운드스케이프 · Sample dataset</span>
+              <span class="tabular" id="stageMeta">Rain on Leaves · 48 dB</span>
+            </div>
+            <div class="thumb-strip" role="group" aria-label="세션 배경 풍경">
+              <button type="button" class="thumb-btn is-active" data-t="0">
+                <img src="./img/jeju-forest.jpg" alt="안개 낀 삼나무 숲속 풍경" />
+              </button>
+              <button type="button" class="thumb-btn" data-t="1">
+                <img src="./img/stay-cliff-pool.jpg" alt="해질녘 수평선과 고요한 물결" />
+              </button>
+              <button type="button" class="thumb-btn" data-t="2">
+                <img src="./img/jeju-beach.jpg" alt="새벽 해안의 잔잔한 파도" />
+              </button>
+            </div>
+          </div>
+
+          <div class="session-panel">
+            <span class="eyebrow-pill" id="itemTag">SLEEP STORY · 수면</span>
+            <h1 class="pdp-h1" id="itemTitle">한라산 삼나무 숲의 밤비</h1>
+            <p class="pdp-lead" id="itemDesc">
+              속도를 천천히 늦추는 저자극 내레이션과 48 dB 빗방울 원음이 잠들기 직전 긴장을 가라앉히고 깊은 서파 수면 진입을 돕습니다.
+            </p>
+
+            <span class="opt-label">1. 앰비언트 사운드스케이프 레이어</span>
+            <div class="pill-row" role="radiogroup" aria-label="사운드스케이프 선택">
+              <button type="button" class="sound-pill is-active" data-snd="Rain on Leaves · 48 dB">Rain on Leaves</button>
+              <button type="button" class="sound-pill" data-snd="Midnight Ocean · 42 dB">Midnight Ocean</button>
+              <button type="button" class="sound-pill" data-snd="Forest Wind · 40 dB">Forest Wind</button>
+            </div>
+
+            <span class="opt-label">2. 수면 페이드아웃 타이머</span>
+            <div class="pill-row" role="radiogroup" aria-label="타이머 선택">
+              <button type="button" class="sound-pill tabular is-active" data-dur="04:00">04:00</button>
+              <button type="button" class="sound-pill tabular" data-dur="08:00">08:00</button>
+              <button type="button" class="sound-pill tabular" data-dur="15:00">15:00</button>
+              <button type="button" class="sound-pill tabular" data-dur="32:00">32:00</button>
+            </div>
+
+            <span class="opt-label">3. 동시 호흡 케이던스</span>
+            <div class="pill-row" role="radiogroup" aria-label="호흡 패턴 선택">
+              <button type="button" class="sound-pill is-active" data-breath="4-7-8 수면 호흡">4-7-8 수면 호흡</button>
+              <button type="button" class="sound-pill" data-breath="4-4-4-4 박스 호흡">4-4-4-4 박스 호흡</button>
+            </div>
+
+            <div class="player-box">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                <div>
+                  <div style="font-size:12px;color:var(--ink-subtle);">선택된 야간 세션 구성 (예시 데이터)</div>
+                  <strong class="tabular" id="sessionSummary" style="font-size:14.5px;">Rain on Leaves · 48 dB · 04:00 · 4-7-8 수면 호흡</strong>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="calm-cta-iris" id="playBtn">세션 미리듣기 재생</button>
+                <a href="./gl-hlth-calm-category.html" class="calm-cta-ghost">목록으로</a>
+              </div>
+              <div class="play-status" id="playStatus" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Alternating Visual + Detailed Acoustic & Sleep Sections -->
+    <section class="alt-band" aria-label="저자극 핑크 노이즈 음압 설계">
+      <div class="container alt-grid">
+        <div class="alt-media">
+          <img src="./img/jeju-forest.jpg" alt="안개 낀 제주 삼나무 숲의 야간 자연 현장 녹음 환경" />
+          <div class="alt-cap">01 · 40–48 dB 저자극 핑크 노이즈 &amp; 자연 원음 레이어링</div>
+        </div>
+        <div class="alt-copy">
+          <span class="eyebrow-pill">01 · 음향 아키텍처</span>
+          <h2>갑작스러운 고주파 없이 부드럽게 감싸는 핑크 노이즈.</h2>
+          <p>
+            수면 중 깨어나기 쉬운 고주파 영역을 감쇠하고, 나뭇잎에 떨어지는 빗소리와 42~48 dB 대역의 일정한 자연 음향을 결합해 침실 주변 생활 소음을 완만하게 마스킹합니다.
+          </p>
+          <a href="./gl-hlth-calm.html#soundscape" class="calm-cta-ghost">홈 사운드 스튜디오 열기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band" aria-label="4-7-8 부교감 호흡 케이던스">
+      <div class="container alt-grid is-rev">
+        <div class="alt-media">
+          <img src="./img/stay-cliff-pool.jpg" alt="해질녘 수평선처럼 천천히 가라앉는 야간 호흡 리듬" />
+          <div class="alt-cap">02 · 사인파(Sine) 이징 호흡 오브 &amp; 트와일라잇 아이리스</div>
+        </div>
+        <div class="alt-copy">
+          <span class="eyebrow-pill">02 · 호흡 생리학</span>
+          <h2>날숨을 길게 설계해 심박과 긴장을 낮추는 4-7-8 리듬.</h2>
+          <p>
+            들숨(4초)보다 긴 날숨(8초)을 유도하면 미주신경이 활성화되어 교감신경의 각성 상태를 완화합니다. 시각 안내 오브 역시 급격한 바운스 대신 완만한 사인파 곡선으로 움직입니다.
+          </p>
+          <a href="./gl-hlth-calm-category.html?cat=stress" class="calm-cta-ghost">스트레스 세션 더 보기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt-band" aria-label="서파 수면 유도 내레이션">
+      <div class="container alt-grid">
+        <div class="alt-media">
+          <img src="./img/jeju-beach.jpg" alt="잔잔한 새벽 파도와 완속 페이드아웃 수면 스토리" />
+          <div class="alt-cap">03 · 0.8x 완속 내레이션 &amp; 점진적 페이드아웃</div>
+        </div>
+        <div class="alt-copy">
+          <span class="eyebrow-pill">03 · 서파 수면 스토리</span>
+          <h2>끝까지 듣지 않고 잠들도록 설계된 내레이션 템포.</h2>
+          <p>
+            수면 스토리는 시간이 지날수록 문장 간 휴지기를 늘리고 음량을 6 dB씩 서서히 낮춰, 청취자가 결말을 의식하기 전에 자연스럽게 얕은 수면에서 깊은 서파 수면으로 넘어가도록 돕습니다.
+          </p>
+          <a href="./gl-hlth-calm-company.html" class="calm-cta-ghost">Calm 연구소 보기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-band" aria-label="오디오 세션 상세 스펙">
+      <div class="container">
+        <span class="eyebrow-pill">세션 기술 명세 · Sample dataset / 예시 데이터</span>
+        <h2 style="font-size:28px;font-weight:700;margin-top:10px;">음향 및 야간 시인성 사양</h2>
+        <div class="table-wrap">
+          <table class="calm-table tabular">
+            <tbody>
+              <tr><th>권장 음압 레벨</th><td>40 dB – 48 dB (침실 야간 청각 피로 최소화 대역)</td></tr>
+              <tr><th>호흡 케이던스</th><td>4-7-8 수면 호흡 / 4-4-4-4 박스 호흡 / 4-6 이완 호흡</td></tr>
+              <tr><th>야간 UI 배경</th><td>#1A3E6F → #0D1B36 녹터널 인디고 (순흑 OLED 잔상 억제)</td></tr>
+              <tr><th>컨트롤 곡률</th><td>100px 완전 알약형 터치 컨트롤 (최소 44×44px 보장)</td></tr>
+              <tr><th>페이드아웃</th><td>종료 120초 전부터 -6 dB 선형 감쇠 자동 적용</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="calm-footer">
+    <div class="container footer-inner">
+      <span><strong>Calm</strong> — 세션 상세 &amp; 호흡 사운드스케이프 (gl-hlth-calm · Sample dataset)</span>
+      <div class="footer-links">
+        <a href="./gl-hlth-calm.html">홈</a>
+        <a href="./gl-hlth-calm-category.html">프로그램</a>
+        <a href="./gl-hlth-calm-detail.html?item=rain-on-leaves">세션 상세</a>
+        <a href="./gl-hlth-calm-company.html">Calm 연구소</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') || 'dark';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var ITEMS = {
+        'rain-on-leaves': {
+          tag: 'SLEEP STORY · 수면',
+          title: '한라산 삼나무 숲의 밤비',
+          desc: '속도를 천천히 늦추는 저자극 내레이션과 48 dB 빗방울 원음이 잠들기 직전 긴장을 가라앉히고 깊은 서파 수면 진입을 돕습니다.'
+        },
+        'midnight-ocean': {
+          tag: 'STRESS & ANXIETY · 스트레스',
+          title: '미드나잇 오션 긴장 완화',
+          desc: '밤바다의 느린 조수 리듬과 42 dB 저주파 파동으로 저녁 시간 높아진 긴장과 어깨의 힘을 뺍니다.'
+        },
+        'forest-wind': {
+          tag: 'SLEEP SOUNDSCAPE · 앰비언스',
+          title: '포레스트 윈드 · 침엽수림의 바람',
+          desc: '침엽수림을 스치는 야간 산바람과 40 dB 정적 앰비언스가 생각의 소음을 고요히 덮어줍니다.'
+        },
+        'coastal-dawn': {
+          tag: 'BREATHWORK · 4-7-8 호흡',
+          title: '새벽 해안 부교감 호흡 리셋',
+          desc: '규칙적인 호흡 카운트다운과 새벽 파도 소리로 부교감 신경을 빠르게 활성화합니다.'
+        },
+        'team-daily-calm': {
+          tag: 'FOR ORGANIZATIONS · 마음챙김',
+          title: '팀 집중 회복 · 데일리 캄',
+          desc: '업무 전환 전 10분 호흡 리셋과 조직 구성원의 심리적 회복 탄력성을 높이는 B2B 마음챙김 세션입니다.'
+        },
+        'deep-sleep-scan': {
+          tag: 'SLEEP · 바디스캔',
+          title: '깊은 밤 전신 이완 바디스캔',
+          desc: '신체 각 부위의 긴장을 순차적으로 내려놓아 깊은 잠으로 이어지는 가이드 수면 명상입니다.'
+        }
+      };
+
+      var THUMBS = [
+        { src: './img/jeju-forest.jpg', alt: '안개 낀 고요한 제주 삼나무 숲속 야간 수면 사운드스케이프 배경', cap: '자연 현장 녹음 사운드스케이프 · Sample dataset' },
+        { src: './img/stay-cliff-pool.jpg', alt: '해질녘 수평선과 절벽 풀장 명상 풍경', cap: '황혼 수평선 · 저자극 야간 시각 테마' },
+        { src: './img/jeju-beach.jpg', alt: '새벽 해안의 잔잔한 파도 풍경', cap: '미드나잇 오션 · 42 dB 파동 앰비언스' }
+      ];
+
+      var p = new URLSearchParams(window.location.search || '');
+      var item = ITEMS[p.get('item')] || ITEMS['rain-on-leaves'];
+      document.getElementById('crumbTitle').textContent = item.title;
+      document.getElementById('itemTag').textContent = item.tag;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemDesc').textContent = item.desc;
+
+      var state = { t: 0, snd: 'Rain on Leaves · 48 dB', dur: '04:00', breath: '4-7-8 수면 호흡', playing: false };
+
+      function render() {
+        var th = THUMBS[state.t];
+        var mainImg = document.getElementById('mainImg');
+        mainImg.src = th.src;
+        mainImg.alt = th.alt;
+        document.getElementById('stageCap').textContent = th.cap;
+        document.getElementById('stageMeta').textContent = state.snd;
+        document.getElementById('sessionSummary').textContent = state.snd + ' · ' + state.dur + ' · ' + state.breath;
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.t = Number(btn.dataset.t);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-snd]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-snd]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.snd = btn.dataset.snd;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-dur]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-dur]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.dur = btn.dataset.dur;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-breath]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-breath]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          state.breath = btn.dataset.breath;
+          render();
+        });
+      });
+
+      document.getElementById('playBtn').addEventListener('click', function () {
+        state.playing = !state.playing;
+        this.textContent = state.playing ? '세션 일시정지' : '세션 미리듣기 재생';
+        document.getElementById('playStatus').textContent = state.playing
+          ? '재생 중 (Sample dataset): ' + item.title + ' — ' + state.snd + ' (' + state.dur + ')'
+          : '일시정지됨 · 언제든 다시 이어 들을 수 있습니다.';
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

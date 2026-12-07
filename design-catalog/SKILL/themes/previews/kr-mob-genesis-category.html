@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모델 라인업 — 제네시스 (GENESIS Korea)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #000000;
+      --surface-1: #111111;
+      --surface-2: #1B1B1D;
+      --surface-ultimate: #252527;
+      --border: #3A3A3C;
+      --border-soft: #2A2A2D;
+      --ink: #F5F5F5;
+      --silver: #CECED0;
+      --ink-muted: #B7B7BA;
+      --ink-subtle: #929296;
+      --bronze: #AF6249;
+      --magma: #EF303D;
+      --cta-bg: #CECED0;
+      --cta-ink: #111111;
+      --cta-hover: #FFFFFF;
+      --nav-bg: rgba(0, 0, 0, 0.86);
+      --font-head: "GenesisSansHeadKr", "Outfit", "Noto Sans KR", -apple-system, sans-serif;
+      --font-body: "GenesisSansTextKr", "Noto Sans KR", "Outfit", -apple-system, sans-serif;
+    }
+
+    html[data-mode="light"] {
+      --canvas: #FFFFFF;
+      --surface-1: #FAFAFB;
+      --surface-2: #F5F5F5;
+      --surface-ultimate: #EAEAEB;
+      --border: #CECED0;
+      --border-soft: #DCDCE0;
+      --ink: #111111;
+      --silver: #252527;
+      --ink-muted: #3A3A3C;
+      --ink-subtle: #535356;
+      --cta-bg: #111111;
+      --cta-ink: #FFFFFF;
+      --cta-hover: #252527;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background-color: var(--canvas); color: var(--ink);
+      font-family: var(--font-body); font-size: 14px; line-height: 1.55;
+      word-break: keep-all; -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    .gn-header {
+      position: sticky; top: 0; z-index: 40; height: 64px;
+      background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .gn-header-inner {
+      max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .gn-wordmark {
+      font-family: var(--font-head); font-size: 18px; font-weight: 500;
+      letter-spacing: 0.28em; text-transform: uppercase; flex-shrink: 0;
+    }
+    .gn-nav {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
+    .gn-nav::-webkit-scrollbar { display: none; }
+    .gn-nav a {
+      font-size: 13px; font-weight: 500; color: var(--ink-muted); letter-spacing: 0.04em;
+      min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center;
+      white-space: nowrap; border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .gn-nav a:hover { color: var(--ink); }
+    .gn-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--silver); }
+    .gn-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .gn-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 0 22px; border-radius: 0; font-size: 13.5px;
+      font-weight: 500; letter-spacing: 0.04em; transition: background 0.18s ease, color 0.18s ease;
+    }
+    .gn-btn-primary { background: var(--cta-bg); border: 1px solid var(--cta-bg); color: var(--cta-ink); }
+    .gn-btn-primary:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
+    .gn-btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    .gn-btn-outline:hover { border-color: var(--silver); }
+
+    .gn-wrap { max-width: 1280px; margin: 0 auto; padding: 44px 28px 72px; }
+    .gn-filter-panel {
+      background: var(--surface-ultimate); border: 1px solid var(--border);
+      border-radius: 4px; padding: 28px; margin-bottom: 28px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .gn-filter-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .gn-eyebrow {
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ink-subtle); margin-bottom: 8px;
+    }
+    .gn-filter-head h1 {
+      margin: 0; font-family: var(--font-head); font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+      font-weight: 300; letter-spacing: -0.02em; line-height: 1.18;
+    }
+    .gn-sample-pill {
+      font-size: 11px; letter-spacing: 0.06em; color: var(--ink-subtle);
+      border: 1px solid var(--border); padding: 6px 12px; border-radius: 2px; background: var(--surface-1);
+    }
+
+    .gn-controls {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center;
+    }
+    .gn-search {
+      width: 100%; min-height: 46px; padding: 0 16px; border-radius: 2px;
+      border: 1px solid var(--border); background: var(--surface-1);
+      color: var(--ink); font-family: inherit; font-size: 14px; outline: none;
+    }
+    .gn-search:focus { border-color: var(--silver); }
+    .gn-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .gn-tab {
+      min-height: 44px; padding: 0 18px; border-radius: 2px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--ink-muted); font-size: 13px; font-weight: 500; letter-spacing: 0.04em;
+    }
+    .gn-tab[aria-pressed="true"] {
+      background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-ink); font-weight: 600;
+    }
+
+    .gn-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .gn-card {
+      background: var(--surface-1); border: 1px solid var(--border); border-radius: 4px;
+      display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+      transition: border-color 0.18s ease;
+    }
+    .gn-card:hover { border-color: var(--silver); }
+    .gn-card-media {
+      position: relative; aspect-ratio: 16 / 10; background: #000000;
+      border-bottom: 1px solid var(--border); overflow: hidden;
+    }
+    .gn-card-media img { width: 100%; height: 100%; object-fit: cover; }
+    .gn-card-tag {
+      position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 2px;
+      background: rgba(17, 17, 17, 0.88); border: 1px solid rgba(206, 206, 208, 0.35);
+      color: #F5F5F5; font-size: 11px; letter-spacing: 0.1em;
+    }
+    .gn-ai-cap {
+      position: absolute; bottom: 10px; right: 10px; padding: 4px 9px; border-radius: 2px;
+      background: rgba(0, 0, 0, 0.85); border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #CECED0; font-size: 11px;
+    }
+    .gn-card-body {
+      padding: 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0;
+    }
+    .gn-card-sub { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bronze); }
+    .gn-card-title {
+      margin: 0; font-family: var(--font-head); font-size: 21px; font-weight: 400; letter-spacing: -0.01em;
+    }
+    .gn-card-desc { margin: 0; font-size: 13.5px; color: var(--ink-muted); flex: 1; }
+    .gn-spec-strip {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 6px;
+    }
+    .gn-spec-cell { background: var(--surface-2); padding: 10px 12px; min-width: 0; }
+    .gn-spec-cell span { display: block; font-size: 10px; letter-spacing: 0.08em; color: var(--ink-subtle); }
+    .gn-spec-cell strong { font-size: 13px; font-weight: 500; }
+    .gn-card-foot {
+      padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .gn-price { font-family: var(--font-head); font-size: 18px; font-weight: 400; }
+
+    .gn-footer {
+      max-width: 1280px; margin: 0 auto; padding: 24px 28px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-subtle);
+    }
+    .gn-footer-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .gn-footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 1024px) {
+      .gn-header { height: auto; }
+      .gn-header-inner { flex-wrap: wrap; padding-top: 8px; padding-bottom: 4px; }
+      .gn-nav { order: 3; width: 100%; border-top: 1px solid var(--border-soft); }
+      .gn-controls { grid-template-columns: 1fr; }
+      .gn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .gn-header-inner, .gn-wrap, .gn-footer { padding-left: 16px; padding-right: 16px; }
+      .gn-btn-outline.hide-sm { display: none; }
+      .gn-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="gn-header">
+    <div class="gn-header-inner">
+      <a href="./kr-mob-genesis.html" class="gn-wordmark">GENESIS</a>
+
+      <nav class="gn-nav" aria-label="Genesis navigation">
+        <a href="./kr-mob-genesis.html">쇼룸</a>
+        <a href="./kr-mob-genesis-category.html" aria-current="page">모델 라인업</a>
+        <a href="./kr-mob-genesis-detail.html?item=gv80">제원·시승 상세</a>
+        <a href="./kr-mob-genesis-company.html">스페이스·브랜드</a>
+      </nav>
+
+      <div class="gn-actions">
+        <a href="./kr-mob-genesis-detail.html?item=gv80" class="gn-btn gn-btn-outline hide-sm">시승 신청</a>
+        <a href="./kr-mob-genesis.html#configurator" class="gn-btn gn-btn-primary">내 차 만들기</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="gn-wrap">
+    <section class="gn-filter-panel" aria-label="제네시스 라인업 필터">
+      <div class="gn-filter-head">
+        <div>
+          <div class="gn-eyebrow">ARCHITECTURAL LINEUP · SEDAN · SUV · ELECTRIFIED</div>
+          <h1>GENESIS MODEL LINEUP</h1>
+        </div>
+        <span class="gn-sample-pill tabular" id="countLabel">6 MODELS · 예시 데이터 · Sample dataset</span>
+      </div>
+
+      <div class="gn-controls">
+        <input type="search" id="searchInput" class="gn-search" placeholder="모델명 또는 파워트레인 검색 (예: GV80, G90, Magma, 800V)" aria-label="제네시스 모델 검색" />
+        <div class="gn-tabs" role="group" aria-label="차종 필터">
+          <button type="button" class="gn-tab" data-cat="all" aria-pressed="true">전체 모델</button>
+          <button type="button" class="gn-tab" data-cat="suv" aria-pressed="false">SUV</button>
+          <button type="button" class="gn-tab" data-cat="sedan" aria-pressed="false">세단</button>
+          <button type="button" class="gn-tab" data-cat="ev" aria-pressed="false">일렉트리파이드</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="gn-grid" id="modelGrid" aria-live="polite"></section>
+  </main>
+
+  <footer class="gn-footer">
+    <span>GENESIS Korea · 제네시스 (Genesis) · 예시 데이터 · Sample dataset</span>
+    <nav class="gn-footer-links" aria-label="Footer Navigation">
+      <a href="./kr-mob-genesis.html">쇼룸</a>
+      <a href="./kr-mob-genesis-category.html">모델 라인업</a>
+      <a href="./kr-mob-genesis-detail.html?item=gv80">제원·시승 상세</a>
+      <a href="./kr-mob-genesis-company.html">스페이스·브랜드</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function rewriteLinks(mode) {
+        document.querySelectorAll('a[href]').forEach((a) => {
+          const raw = a.getAttribute('href');
+          if (!raw || /^(https?:|mailto:|tel:|#)/i.test(raw)) return;
+          const [baseAndQ, hash] = raw.split('#');
+          const [base, q] = baseAndQ.split('?');
+          if (!/\.html$/i.test(base)) return;
+          const sp = new URLSearchParams(q || '');
+          sp.set('mode', mode);
+          a.setAttribute('href', base + '?' + sp.toString() + (hash ? '#' + hash : ''));
+        });
+      }
+
+      const models = [
+        {
+          id: 'gv80',
+          cat: 'suv',
+          eyebrow: 'FLAGSHIP SUV · BLACK EDITION',
+          title: 'GV80 3.5T AWD BLACK',
+          desc: '모노리스 블랙 익스테리어와 투라인 헤드램프, 프리뷰 전자제어 서스펜션이 조화를 이룬 플래그십 SUV.',
+          power: '380 PS',
+          drive: 'e-LSD AWD',
+          price: '₩ 89,500,000',
+          img: './img/ev-studio-profile.jpg',
+          alt: '다크 스튜디오 조명 아래 전시된 제네시스 GV80 프로파일 실루엣',
+          isAi: false
+        },
+        {
+          id: 'g90',
+          cat: 'sedan',
+          eyebrow: 'CHAUFFEUR FLAGSHIP · LWB',
+          title: 'G90 Long Wheel Base',
+          desc: '48V 일렉트릭 슈퍼차저와 멀티 챔버 에어 서스펜션, 뒷좌석 퍼스트 클래스 VIP 시트를 갖춘 최상위 세단.',
+          power: '415 PS',
+          drive: 'Rear Steer AWD',
+          price: '₩ 138,000,000',
+          img: './img/hero-showroom.jpg',
+          alt: '모노리스 쇼룸 공간에 전시된 제네시스 G90 플래그십 세단',
+          isAi: false
+        },
+        {
+          id: 'gv60',
+          cat: 'ev',
+          eyebrow: 'HIGH PERFORMANCE EV · MAGMA',
+          title: 'GV60 Magma EV',
+          desc: '800V 초급속 아키텍처와 듀얼 모터 부스트 모드로 역동적인 트랙·일상 주행을 겸비한 퍼포먼스 EV.',
+          power: '650 PS',
+          drive: '800V Dual AWD',
+          price: '₩ 96,400,000',
+          img: './img/gen-ev-chassis-battery.jpg',
+          alt: 'AI 생성 이미지 — 800V 고전압 배터리 팩과 듀얼 모터 EV 섀시 구조',
+          isAi: true
+        },
+        {
+          id: 'g80-ev',
+          cat: 'ev',
+          eyebrow: 'EXECUTIVE ELECTRIFIED SEDAN',
+          title: 'Electrified G80',
+          desc: '94.5kWh 고밀도 배터리와 액티브 로드 노이즈 캔슬링으로 구현한 정숙한 럭셔리 전기 비즈니스 세단.',
+          power: '370 PS',
+          drive: 'WLTP 475 km',
+          price: '₩ 84,900,000',
+          img: './img/ev-cockpit-interior.jpg',
+          alt: '울과 나파 가죽으로 마감된 제네시스 전동화 세단 파노라믹 콕핏',
+          isAi: false
+        },
+        {
+          id: 'gv70',
+          cat: 'suv',
+          eyebrow: 'DYNAMIC URBAN SUV',
+          title: 'GV70 2.5T Sport Package',
+          desc: '여백의 미가 살아있는 실내 콕핏과 다이내믹 토크 벡터링으로 완성된 스포티 중형 럭셔리 SUV.',
+          power: '304 PS',
+          drive: 'AWD Sport+',
+          price: '₩ 56,800,000',
+          img: './img/gen-ev-adventure-suv.jpg',
+          alt: 'AI 생성 이미지 — 장거리 투어링 주행 중인 제네시스 다이나믹 럭셔리 SUV',
+          isAi: true
+        },
+        {
+          id: 'g70-sb',
+          cat: 'sedan',
+          eyebrow: 'SPORT SHOOTING BRAKE',
+          title: 'G70 Shooting Brake',
+          desc: '유려한 쿠페형 루프라인과 확장된 적재 공간을 결합한 유러피언 그랜드 투어링 스포츠 세단.',
+          power: '252 PS',
+          drive: 'RWD / AWD',
+          price: '₩ 45,600,000',
+          img: './img/detail-dark-hero.jpg',
+          alt: '다크 스튜디오 라이팅이 비추는 제네시스 G70 슈팅 브레이크 디테일',
+          isAi: false
+        }
+      ];
+
+      let activeCat = 'all';
+      let query = '';
+      const grid = document.getElementById('modelGrid');
+      const countEl = document.getElementById('countLabel');
+
+      function render() {
+        const q = query.trim().toLowerCase();
+        const list = models.filter((m) => {
+          const catOk = activeCat === 'all' || m.cat === activeCat;
+          const qOk = !q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.eyebrow.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+        countEl.textContent = `${list.length} MODELS · 예시 데이터 · Sample dataset`;
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 16px;text-align:center;border:1px solid var(--border);color:var(--ink-subtle);">검색 조건에 맞는 모델이 없습니다.</div>';
+          return;
+        }
+        grid.innerHTML = list.map((m) => `
+          <article class="gn-card">
+            <div class="gn-card-media">
+              <img src="${m.img}" alt="${m.alt}" loading="lazy" />
+              <span class="gn-card-tag">${m.eyebrow}</span>
+              ${m.isAi ? '<span class="gn-ai-cap">AI 생성 이미지</span>' : ''}
+            </div>
+            <div class="gn-card-body">
+              <div class="gn-card-sub">${m.isAi ? 'BESPOKE LINEUP · AI 생성 이미지 포함' : 'BESPOKE LINEUP'}</div>
+              <h2 class="gn-card-title">${m.title}</h2>
+              <p class="gn-card-desc">${m.desc}</p>
+              <div class="gn-spec-strip tabular">
+                <div class="gn-spec-cell"><span>MAX OUTPUT</span><strong>${m.power}</strong></div>
+                <div class="gn-spec-cell"><span>POWERTRAIN</span><strong>${m.drive}</strong></div>
+              </div>
+              <div class="gn-card-foot">
+                <strong class="gn-price tabular">${m.price}</strong>
+                <a href="./kr-mob-genesis-detail.html?item=${m.id}" class="gn-btn gn-btn-primary">제원 · 견적 보기</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+        rewriteLinks(root.getAttribute('data-mode') || 'dark');
+      }
+
+      document.querySelectorAll('.gn-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.gn-tab').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        query = e.target.value;
+        render();
+      });
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        rewriteLinks(next);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('mode', next);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      });
+
+      render();
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>

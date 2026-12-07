@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopify — Commerce OS &amp; Conversion Studio (gl-com-shopify)</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search || '');
+      var m = (p.get('mode') || '').toLowerCase();
+      if (m === 'dark' || m === 'light') {
+        document.documentElement.setAttribute('data-mode', m);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas-night: #000000;
+      --canvas-night-elev: #0a0a0a;
+      --dark-forest: #0d291c;
+      --surface-elev-dark: #1e2c31;
+      --canvas-light: #ffffff;
+      --canvas-cream: #fbfbf5;
+      --aloe: #c1fbd4;
+      --pistachio: #d4f9e0;
+      --shopify-green: #95bf47;
+      --emerald-signal: #36f4a4;
+      --ink: #000000;
+      --on-dark: #ffffff;
+      --shade-30: #d4d4d8;
+      --shade-40: #a1a1aa;
+      --shade-50: #71717a;
+      --shade-60: #52525b;
+      --shade-70: #3f3f46;
+      --hairline-dark: #1e2c31;
+      --hairline-light: #e4e4e7;
+      --link-cool-1: #9dabad;
+      --link-cool-2: #9797a2;
+      --page-bg: #000000;
+      --page-ink: #ffffff;
+      --card-bg: #0a0a0a;
+      --card-border: rgba(255, 255, 255, 0.12);
+      --muted-ink: #a1a1aa;
+    }
+
+    html[data-mode="light"] {
+      --page-bg: #fbfbf5;
+      --page-ink: #000000;
+      --card-bg: #ffffff;
+      --card-border: #e4e4e7;
+      --muted-ink: #52525b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      max-width: 100%;
+      background: var(--page-bg);
+      color: var(--page-ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-feature-settings: "ss03";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Pill Buttons — ONLY pill geometry in the system */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 9999px;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.25;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill:active {
+      transform: scale(0.97);
+    }
+
+    .pill-outline-dark {
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+    }
+
+    .pill-outline-dark:hover {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .pill-emerald {
+      background: var(--emerald-signal);
+      color: #000000;
+      border-color: var(--emerald-signal);
+      font-weight: 600;
+    }
+
+    .pill-aloe {
+      background: var(--aloe);
+      color: #000000;
+      border-color: var(--aloe);
+      font-weight: 600;
+    }
+
+    .pill-solid-black {
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .pill-solid-black:active {
+      background: var(--shade-70);
+    }
+
+    .pill-outline-light {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+    }
+
+    .pill-sm {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.9);
+      color: #ffffff;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+
+    html[data-mode="light"] .top-nav {
+      background: rgba(251, 251, 245, 0.92);
+      color: #000000;
+      border-bottom-color: var(--hairline-light);
+    }
+
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .shopify-wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .shopify-bag-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: var(--dark-forest);
+      color: var(--emerald-signal);
+      border: 1px solid rgba(54, 244, 164, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-menu a {
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.86;
+      white-space: nowrap;
+    }
+
+    .nav-menu a:hover {
+      opacity: 1;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      border-radius: 9999px;
+      padding: 8px 14px;
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      font-size: 13px;
+    }
+
+    .mobile-nav-drawer {
+      display: none;
+      padding: 12px 24px 20px;
+      border-top: 1px solid var(--hairline-dark);
+    }
+
+    .mobile-nav-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-nav-drawer a {
+      display: block;
+      padding: 10px 0;
+      font-size: 16px;
+    }
+
+    /* Cinematic Obsidian + Dark Forest Hero */
+    .hero-band {
+      background: radial-gradient(circle at 80% 15%, rgba(13, 41, 28, 0.95) 0%, #000000 62%);
+      color: #ffffff;
+      padding: 72px 32px 64px;
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+
+    .hero-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .eyebrow-cap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(54, 244, 164, 0.12);
+      border: 1px solid rgba(54, 244, 164, 0.32);
+      color: var(--emerald-signal);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.72px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .display-xxl {
+      margin: 0 0 24px;
+      font-size: clamp(44px, 6.6vw, 96px);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      max-width: 1040px;
+    }
+
+    .hero-subrow {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    .hero-lead {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.56;
+      color: var(--shade-30);
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-photo-frame {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--canvas-night);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+    }
+
+    .hero-photo-frame img {
+      width: 100%;
+      height: 460px;
+      object-fit: cover;
+    }
+
+    .hero-photo-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding: 20px 24px;
+      background: rgba(10, 10, 10, 0.94);
+      border-top: 1px solid var(--hairline-dark);
+    }
+
+    .stat-cell {
+      min-width: 0;
+    }
+
+    .stat-val {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--emerald-signal);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--link-cool-1);
+      margin-top: 4px;
+    }
+
+    /* Interactive Commerce OS Studio (Storefront + POS + Checkout Simulator) */
+    .studio-band {
+      background: var(--dark-forest);
+      color: #ffffff;
+      padding: 80px 32px;
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+
+    .studio-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .studio-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .display-lg {
+      margin: 0;
+      font-size: clamp(32px, 3.8vw, 55px);
+      font-weight: 300;
+      line-height: 1.14;
+    }
+
+    .studio-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-tab {
+      border-radius: 9999px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .studio-tab.is-active {
+      background: var(--emerald-signal);
+      color: #000000;
+      border-color: var(--emerald-signal);
+      font-weight: 600;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .studio-canvas-card {
+      background: var(--canvas-night-elev);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 1px 2px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .studio-browser-bar {
+      padding: 12px 18px;
+      background: #050505;
+      border-bottom: 1px solid var(--hairline-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .browser-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--link-cool-1);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .studio-panel-body {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .studio-preview-img {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    .studio-preview-img img {
+      width: 100%;
+      height: 310px;
+      object-fit: cover;
+    }
+
+    .studio-panel-copy h3 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .studio-panel-copy p {
+      margin: 0 0 18px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--shade-30);
+    }
+
+    .mini-spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mini-spec-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+
+    .mini-spec-item strong {
+      color: var(--emerald-signal);
+    }
+
+    /* Simulator Right Panel */
+    .sim-card {
+      background: #000000;
+      border-radius: 20px;
+      border: 1px solid rgba(54, 244, 164, 0.25);
+      box-shadow: 0 1px 2px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sim-header h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .sample-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(149, 191, 71, 0.16);
+      color: var(--shopify-green);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .sim-control {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--shade-30);
+    }
+
+    .sim-range {
+      width: 100%;
+      accent-color: var(--emerald-signal);
+    }
+
+    .sim-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+
+    .sim-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sim-kpi {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--dark-forest);
+      border: 1px solid rgba(54, 244, 164, 0.22);
+      min-width: 0;
+    }
+
+    .sim-kpi-num {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--emerald-signal);
+      line-height: 1.15;
+    }
+
+    .sim-kpi-cap {
+      font-size: 12px;
+      color: var(--link-cool-1);
+      margin-top: 4px;
+    }
+
+    .conversion-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .conversion-bar-track {
+      height: 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .conversion-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--shopify-green), var(--emerald-signal));
+      transition: width 0.25s ease;
+    }
+
+    /* Merchant Showcase */
+    .merchants-band {
+      background: #000000;
+      color: #ffffff;
+      padding: 80px 32px;
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+
+    .merchants-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .merchant-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 36px;
+    }
+
+    .merchant-card {
+      background: var(--canvas-night-elev);
+      border-radius: 20px 20px 12px 12px;
+      border: 1px solid var(--hairline-dark);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .merchant-card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+    }
+
+    .merchant-body {
+      padding: 22px;
+    }
+
+    .merchant-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--emerald-signal);
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .merchant-body h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .merchant-body p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--shade-40);
+    }
+
+    .merchant-metric {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Light Transactional Track (Cream + Aloe + Pistachio) */
+    .transactional-band {
+      background: var(--canvas-cream);
+      color: #000000;
+      padding: 80px 32px;
+    }
+
+    .transactional-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .pricing-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .billing-pills {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1px solid var(--hairline-light);
+      gap: 4px;
+    }
+
+    .billing-pill {
+      border-radius: 9999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 0;
+      background: transparent;
+      color: var(--shade-60);
+    }
+
+    .billing-pill.is-active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .pricing-card {
+      background: #ffffff;
+      color: #000000;
+      border-radius: 12px;
+      padding: 32px;
+      border: 1px solid var(--hairline-light);
+      box-shadow: 0 8px 8px rgba(0, 0, 0, 0.06), 0 4px 4px rgba(0, 0, 0, 0.05), 0 2px 2px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .pricing-card.is-featured {
+      background: var(--aloe);
+      border-color: rgba(0, 0, 0, 0.12);
+    }
+
+    .pricing-tier-name {
+      font-size: 28px;
+      font-weight: 500;
+      margin: 0 0 8px;
+    }
+
+    .pricing-price {
+      font-size: 48px;
+      font-weight: 300;
+      line-height: 1.1;
+      margin: 14px 0 18px;
+    }
+
+    .pricing-price span {
+      font-size: 15px;
+      color: var(--shade-60);
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin: 0 0 28px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: #18181b;
+    }
+
+    .pistachio-banner {
+      background: var(--pistachio);
+      color: #000000;
+      border-radius: 12px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    .shopify-footer {
+      background: #000000;
+      color: #ffffff;
+      padding: 64px 32px 96px;
+      border-top: 1px solid var(--hairline-dark);
+    }
+
+    .footer-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .footer-grid h4 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .footer-grid ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-grid a {
+      font-size: 14px;
+      color: var(--link-cool-1);
+    }
+
+    .footer-grid a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-bottom {
+      max-width: 1440px;
+      margin: 40px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--link-cool-2);
+    }
+
+    @media (max-width: 1024px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .studio-panel-body {
+        grid-template-columns: 1fr;
+      }
+      .merchant-grid,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-photo-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-menu,
+      .nav-right .pill-outline-light,
+      .nav-right .pill-outline-dark {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .nav-inner {
+        padding: 12px 16px;
+      }
+      .hero-band,
+      .studio-band,
+      .merchants-band,
+      .transactional-band,
+      .shopify-footer {
+        padding: 48px 16px;
+      }
+      .hero-photo-frame img {
+        height: 260px;
+      }
+      .hero-photo-strip {
+        grid-template-columns: 1fr;
+      }
+      .sim-kpis {
+        grid-template-columns: 1fr;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./_local-fonts.css" />
+</head>
+<body>
+  <button type="button" id="modeToggleBtn" hidden aria-hidden="true"></button>
+
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="./gl-com-shopify.html" class="shopify-wordmark">
+        <span class="shopify-bag-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 7h12l1 13H5L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+        </span>
+        <span>shopify</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="./gl-com-shopify.html" style="opacity:1;text-decoration:underline;text-underline-offset:6px;">Overview</a></li>
+        <li><a href="./gl-com-shopify-category.html">Solutions</a></li>
+        <li><a href="./gl-com-shopify-detail.html?item=pos-terminal">POS &amp; Checkout</a></li>
+        <li><a href="./gl-com-shopify-company.html">Company</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <a href="./gl-com-shopify-category.html" class="pill pill-outline-dark pill-sm">Explore Catalog</a>
+        <a href="./gl-com-shopify-detail.html?item=pos-terminal" class="pill pill-emerald pill-sm">Start free trial</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+    <nav class="mobile-nav-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="./gl-com-shopify.html">Overview</a>
+      <a href="./gl-com-shopify-category.html">Solutions Catalog</a>
+      <a href="./gl-com-shopify-detail.html?item=pos-terminal">POS &amp; Checkout Detail</a>
+      <a href="./gl-com-shopify-company.html">Company &amp; Merchants</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Cinematic Obsidian + Dark Forest Hero -->
+    <section class="hero-band">
+      <div class="hero-inner">
+        <div class="eyebrow-cap">Global Commerce OS · Edition 2026</div>
+        <h1 class="display-xxl">Making commerce better for everyone.</h1>
+        <div class="hero-subrow">
+          <p class="hero-lead">
+            From one-person ateliers to global flagship fleets—unify online storefronts, retail POS, and accelerated checkout on one obsidian-grade operating system.
+          </p>
+          <div class="hero-actions">
+            <a href="#studio" class="pill pill-outline-dark">Launch Simulator</a>
+            <a href="#pricing" class="pill pill-emerald">Start free trial</a>
+          </div>
+        </div>
+
+        <div class="hero-photo-frame">
+          <img src="./img/unixshop-brand-hq.jpg" alt="Independent brand flagship headquarters running unified commerce operations" />
+          <div class="hero-photo-strip">
+            <div class="stat-cell">
+              <div class="stat-val tabular">+15.4%</div>
+              <div class="stat-label">Average checkout conversion lift</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val tabular">175+</div>
+              <div class="stat-label">Countries &amp; localized currencies</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val tabular">99.99%</div>
+              <div class="stat-label">Edge storefront uptime SLA</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val tabular">40ms</div>
+              <div class="stat-label">Global Hydrogen edge response</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Storefront Builder + POS + Global Checkout Simulator -->
+    <section class="studio-band" id="studio">
+      <div class="studio-inner">
+        <div class="studio-top">
+          <div>
+            <div class="eyebrow-cap" style="margin-bottom:12px;">Interactive Commerce Studio</div>
+            <h2 class="display-lg">Build, sell in person, convert globally.</h2>
+          </div>
+          <div class="studio-tabs" role="tablist" aria-label="Commerce Channels">
+            <button type="button" class="studio-tab is-active" data-channel="storefront">Storefront Builder</button>
+            <button type="button" class="studio-tab" data-channel="pos">Retail POS</button>
+            <button type="button" class="studio-tab" data-channel="checkout">Global Checkout</button>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left Live Channel Workspace -->
+          <div class="studio-canvas-card">
+            <div class="studio-browser-bar">
+              <span class="browser-url" id="channelUrl">https://atelier-kuro.myshopify.com/builder</span>
+              <button type="button" class="pill pill-aloe pill-sm" id="previewAccentToggle">Theme: Obsidian Forest</button>
+            </div>
+            <div class="studio-panel-body">
+              <div class="studio-preview-img">
+                <img id="channelImg" src="./img/ed-ceramic-craft.jpg" alt="Ceramic craft merchant storefront collection" />
+              </div>
+              <div class="studio-panel-copy">
+                <h3 id="channelTitle">Modular Storefront Builder</h3>
+                <p id="channelDesc">
+                  Drag-free Hydrogen section blocks render editorial lookbooks and real-time inventory availability in 130+ currencies without touching liquid boilerplate.
+                </p>
+                <div class="mini-spec-list" id="channelSpecs">
+                  <div class="mini-spec-item"><span>Active Sections</span><strong>Hero + Lookbook + 3D</strong></div>
+                  <div class="mini-spec-item"><span>Edge Render Time</span><strong class="tabular">38 ms</strong></div>
+                  <div class="mini-spec-item"><span>Localized Markets</span><strong class="tabular">KRW · USD · EUR · JPY</strong></div>
+                </div>
+                <button type="button" class="pill pill-emerald pill-sm" id="channelActionBtn">Deploy Theme Snapshot</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Checkout Conversion Simulator -->
+          <aside class="sim-card" aria-label="Global Checkout Conversion Metrics Simulator">
+            <div>
+              <div class="sim-header">
+                <h3>Conversion Simulator</h3>
+                <span class="sample-pill">Sample dataset · 예시 데이터</span>
+              </div>
+
+              <div class="sim-control" style="margin-top:18px;">
+                <div class="sim-label-row">
+                  <span>Monthly Storefront Sessions</span>
+                  <strong class="tabular" id="sessionsVal">120,000</strong>
+                </div>
+                <input type="range" class="sim-range" id="sessionsRange" min="20000" max="500000" step="10000" value="120000" />
+              </div>
+
+              <div class="sim-control" style="margin-top:14px;">
+                <div class="sim-label-row">
+                  <span>Average Order Value (AOV)</span>
+                  <strong class="tabular" id="aovVal">$118</strong>
+                </div>
+                <input type="range" class="sim-range" id="aovRange" min="45" max="350" step="5" value="118" />
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+                <label class="sim-toggle-row">
+                  <span>1-Tap Accelerated Checkout (Shop Pay)</span>
+                  <input type="checkbox" id="toggleShopPay" checked />
+                </label>
+                <label class="sim-toggle-row">
+                  <span>Unified POS + Online Inventory Sync</span>
+                  <input type="checkbox" id="togglePos" checked />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <div class="sim-kpis">
+                <div class="sim-kpi">
+                  <div class="sim-kpi-num tabular" id="kpiRate">4.12%</div>
+                  <div class="sim-kpi-cap">Projected Conversion Rate</div>
+                </div>
+                <div class="sim-kpi">
+                  <div class="sim-kpi-num tabular" id="kpiGmv">$583,392</div>
+                  <div class="sim-kpi-cap">Monthly Projected GMV</div>
+                </div>
+                <div class="sim-kpi">
+                  <div class="sim-kpi-num tabular" id="kpiLift">+18.4%</div>
+                  <div class="sim-kpi-cap">Checkout Lift vs. Baseline</div>
+                </div>
+                <div class="sim-kpi">
+                  <div class="sim-kpi-num tabular" id="kpiSpeed">290ms</div>
+                  <div class="sim-kpi-cap">Payment Authorization</div>
+                </div>
+              </div>
+
+              <div class="conversion-bar-wrap" style="margin-top:14px;">
+                <div class="sim-label-row">
+                  <span>Funnel Efficiency Index</span>
+                  <strong class="tabular" id="efficiencyPct">86 / 100</strong>
+                </div>
+                <div class="conversion-bar-track">
+                  <div class="conversion-bar-fill" id="efficiencyBar" style="width:86%;"></div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Merchant Showcase -->
+    <section class="merchants-band" id="merchants">
+      <div class="merchants-inner">
+        <div class="eyebrow-cap">Merchant Showcase</div>
+        <h2 class="display-lg">Built by independent icons and global flagships.</h2>
+        <div class="merchant-grid">
+          <article class="merchant-card">
+            <img src="./img/ed-ceramic-craft.jpg" alt="Ceramic objects studio atelier" />
+            <div class="merchant-body">
+              <span class="merchant-tag">Artisan Homeware</span>
+              <h3>Kiln &amp; Clay Objects</h3>
+              <p>Unified Tokyo pop-up POS with global multi-currency drops across 18 markets.</p>
+              <div class="merchant-metric tabular">+42% Cross-border orders</div>
+            </div>
+          </article>
+
+          <article class="merchant-card">
+            <img src="./img/neo-creative-loft.jpg" alt="Independent fashion and audio studio loft" />
+            <div class="merchant-body">
+              <span class="merchant-tag">Design Apparel</span>
+              <h3>Form &amp; Loom Studio</h3>
+              <p>Custom Hydrogen storefront with instant Shop Pay checkout during seasonal launches.</p>
+              <div class="merchant-metric tabular">3.9s Avg. mobile checkout</div>
+            </div>
+          </article>
+
+          <article class="merchant-card">
+            <img src="./img/hero-showroom.jpg" alt="Modernist hardware and gallery flagship showroom" />
+            <div class="merchant-body">
+              <span class="merchant-tag">Flagship Retail</span>
+              <h3>Nordic Acoustics Hall</h3>
+              <p>Endless-aisle in-store tablets synced directly to regional fulfillment warehouses.</p>
+              <div class="merchant-metric tabular">99.8% Inventory accuracy</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transactional Track (Cream + Aloe + Pistachio) -->
+    <section class="transactional-band" id="pricing">
+      <div class="transactional-inner">
+        <div class="pricing-head">
+          <div>
+            <div class="eyebrow-cap" style="background:var(--pistachio);color:#000;border-color:rgba(0,0,0,0.12);">Transactional Track</div>
+            <h2 class="display-lg" style="color:#000;">Start for free, scale without limits.</h2>
+          </div>
+          <div class="billing-pills" role="group" aria-label="Billing Cycle">
+            <button type="button" class="billing-pill is-active" data-bill="annual">Pay yearly (Save 25%)</button>
+            <button type="button" class="billing-pill" data-bill="monthly">Pay monthly</button>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <div>
+              <h3 class="pricing-tier-name">Basic</h3>
+              <p style="margin:0;color:var(--shade-60);font-size:15px;">For solo entrepreneurs launching a flagship online.</p>
+              <div class="pricing-price tabular" data-annual="$29" data-monthly="$39">$29 <span>/ mo</span></div>
+              <ul class="pricing-features">
+                <li>10 inventory locations</li>
+                <li>24/7 chat support</li>
+                <li>Localized global selling (3 markets)</li>
+              </ul>
+            </div>
+            <a href="#studio" class="pill pill-solid-black">Start free trial</a>
+          </article>
+
+          <article class="pricing-card is-featured">
+            <div>
+              <span class="pill pill-solid-black pill-sm" style="margin-bottom:14px;padding:4px 12px;font-size:11px;">Most Popular</span>
+              <h3 class="pricing-tier-name">Shopify</h3>
+              <p style="margin:0;color:#18181b;font-size:15px;">For fast-growing brands unifying online + retail POS.</p>
+              <div class="pricing-price tabular" data-annual="$79" data-monthly="$105">$79 <span>/ mo</span></div>
+              <ul class="pricing-features">
+                <li>5 additional staff accounts</li>
+                <li>Lowest card processing rates</li>
+                <li>Full analytics &amp; POS Pro ready</li>
+              </ul>
+            </div>
+            <a href="#studio" class="pill pill-solid-black">Start free trial</a>
+          </article>
+
+          <article class="pricing-card">
+            <div>
+              <h3 class="pricing-tier-name">Advanced</h3>
+              <p style="margin:0;color:var(--shade-60);font-size:15px;">As your business scales across continents.</p>
+              <div class="pricing-price tabular" data-annual="$299" data-monthly="$399">$299 <span>/ mo</span></div>
+              <ul class="pricing-features">
+                <li>Custom reports &amp; duties calculation</li>
+                <li>15 staff accounts + 10x checkout capacity</li>
+                <li>Custom market pricing &amp; FX</li>
+              </ul>
+            </div>
+            <a href="#studio" class="pill pill-outline-light">Contact sales</a>
+          </article>
+        </div>
+
+        <div class="pistachio-banner">
+          <div>
+            <strong style="font-size:20px;display:block;margin-bottom:4px;">Need enterprise-grade composable architecture?</strong>
+            <span style="font-size:15px;color:#18181b;">Shopify Plus powers custom B2B, Hydrogen storefronts, and high-volume flash drops.</span>
+          </div>
+          <a href="./gl-com-shopify-detail.html?item=hydrogen-edge" class="pill pill-solid-black">Explore Plus</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shopify-footer">
+    <div class="footer-grid">
+      <div>
+        <div class="shopify-wordmark" style="margin-bottom:14px;">
+          <span class="shopify-bag-mark" aria-hidden="true">S</span>
+          <span>shopify</span>
+        </div>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:var(--link-cool-1);">
+          Global commerce infrastructure. Sample dataset / 예시 데이터 used for simulator telemetry.
+        </p>
+      </div>
+      <div>
+        <h4>Shopify</h4>
+        <ul>
+          <li><a href="./gl-com-shopify-company.html">About</a></li>
+          <li><a href="./gl-com-shopify-company.html#spaces">Merchants</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="./gl-com-shopify-company.html#milestones">Milestones</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="./gl-com-shopify-category.html">All Modules</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=pos-terminal">POS Terminal</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=shop-pay">Shop Pay</a></li>
+          <li><a href="./gl-com-shopify-detail.html?item=hydrogen-edge">Hydrogen Edge</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="./gl-com-shopify.html">Overview</a></li>
+          <li><a href="./gl-com-shopify-category.html?cat=hardware">Retail Hardware</a></li>
+          <li><a href="./gl-com-shopify-category.html?cat=checkout">Global Checkout</a></li>
+          <li><a href="./gl-com-shopify-company.html">Commerce HQ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>gl-com-shopify Design System Preview</span>
+      <span>Terms of Service · Privacy Policy · Global (USD)</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var modeBtn = document.getElementById('modeToggleBtn');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      var mobileBtn = document.getElementById('mobileMenuBtn');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('is-open');
+          mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var channels = {
+        storefront: {
+          url: 'https://atelier-kuro.myshopify.com/builder',
+          img: './img/ed-ceramic-craft.jpg',
+          title: 'Modular Storefront Builder',
+          desc: 'Drag-free Hydrogen section blocks render editorial lookbooks and real-time inventory availability in 130+ currencies without touching boilerplate.',
+          specs: [
+            ['Active Sections', 'Hero + Lookbook + 3D'],
+            ['Edge Render Time', '38 ms'],
+            ['Localized Markets', 'KRW · USD · EUR · JPY']
+          ],
+          action: 'Deploy Theme Snapshot'
+        },
+        pos: {
+          url: 'pos://flagship-seoul.shopify.local/register-02',
+          img: './img/hero-showroom.jpg',
+          title: 'Unified Retail POS Terminal',
+          desc: 'Tap-to-pay checkout, real-time warehouse stock lookup, and buy-online-return-in-store synced to one unified customer profile.',
+          specs: [
+            ['Hardware Status', 'POS Go + Tap Reader Online'],
+            ['Inventory Sync', 'Real-time (1.1s)'],
+            ['Omnichannel Cart', 'Email Receipt + Ship to Home']
+          ],
+          action: 'Simulate Tap-to-Pay Order'
+        },
+        checkout: {
+          url: 'https://shop.app/checkout/global-express',
+          img: './img/unixshop-brand-hq.jpg',
+          title: 'Global Accelerated Checkout',
+          desc: 'Localized payment methods, automatic duty & tax calculation, and biometric 1-tap Shop Pay across 175+ countries.',
+          specs: [
+            ['Checkout Conversion', '4.12% (+18.4% Lift)'],
+            ['Auth Latency', '290 ms'],
+            ['Supported Wallets', 'Shop Pay · Apple Pay · Cards']
+          ],
+          action: 'Run Global Stress Check'
+        }
+      };
+
+      var channelUrl = document.getElementById('channelUrl');
+      var channelImg = document.getElementById('channelImg');
+      var channelTitle = document.getElementById('channelTitle');
+      var channelDesc = document.getElementById('channelDesc');
+      var channelSpecs = document.getElementById('channelSpecs');
+      var channelActionBtn = document.getElementById('channelActionBtn');
+
+      document.querySelectorAll('.studio-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.studio-tab').forEach(function (t) { t.classList.remove('is-active'); });
+          tab.classList.add('is-active');
+          var data = channels[tab.dataset.channel];
+          channelUrl.textContent = data.url;
+          channelImg.src = data.img;
+          channelTitle.textContent = data.title;
+          channelDesc.textContent = data.desc;
+          channelActionBtn.textContent = data.action;
+          channelSpecs.innerHTML = data.specs.map(function (row) {
+            return '<div class="mini-spec-item"><span>' + row[0] + '</span><strong class="tabular">' + row[1] + '</strong></div>';
+          }).join('');
+        });
+      });
+
+      var accentToggle = document.getElementById('previewAccentToggle');
+      var accentState = 0;
+      if (accentToggle) {
+        accentToggle.addEventListener('click', function () {
+          accentState = (accentState + 1) % 2;
+          accentToggle.textContent = accentState === 0 ? 'Theme: Obsidian Forest' : 'Theme: Aloe Mint';
+          accentToggle.style.background = accentState === 0 ? '#c1fbd4' : '#36f4a4';
+        });
+      }
+
+      if (channelActionBtn) {
+        channelActionBtn.addEventListener('click', function () {
+          var prev = channelActionBtn.textContent;
+          channelActionBtn.textContent = 'Synced · Edge Verified';
+          setTimeout(function () { channelActionBtn.textContent = prev; }, 1400);
+        });
+      }
+
+      // Simulator Logic
+      var sessionsRange = document.getElementById('sessionsRange');
+      var aovRange = document.getElementById('aovRange');
+      var toggleShopPay = document.getElementById('toggleShopPay');
+      var togglePos = document.getElementById('togglePos');
+
+      function updateSimulator() {
+        var sessions = Number(sessionsRange.value);
+        var aov = Number(aovRange.value);
+        var hasShopPay = toggleShopPay.checked;
+        var hasPos = togglePos.checked;
+
+        document.getElementById('sessionsVal').textContent = sessions.toLocaleString('en-US');
+        document.getElementById('aovVal').textContent = '$' + aov;
+
+        var baseRate = 3.12;
+        var rate = baseRate + (hasShopPay ? 0.68 : 0) + (hasPos ? 0.32 : 0);
+        var gmv = Math.round(sessions * (rate / 100) * aov);
+        var lift = (((rate - baseRate) / baseRate) * 100).toFixed(1);
+        var speed = hasShopPay ? '290ms' : '640ms';
+        var eff = Math.min(98, Math.round(58 + (hasShopPay ? 20 : 0) + (hasPos ? 8 : 0) + (sessions / 500000) * 10));
+
+        document.getElementById('kpiRate').textContent = rate.toFixed(2) + '%';
+        document.getElementById('kpiGmv').textContent = '$' + gmv.toLocaleString('en-US');
+        document.getElementById('kpiLift').textContent = '+' + lift + '%';
+        document.getElementById('kpiSpeed').textContent = speed;
+        document.getElementById('efficiencyPct').textContent = eff + ' / 100';
+        document.getElementById('efficiencyBar').style.width = eff + '%';
+      }
+
+      [sessionsRange, aovRange, toggleShopPay, togglePos].forEach(function (el) {
+        el.addEventListener('input', updateSimulator);
+        el.addEventListener('change', updateSimulator);
+      });
+      updateSimulator();
+
+      // Billing cycle switch
+      document.querySelectorAll('.billing-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.billing-pill').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var mode = btn.dataset.bill;
+          document.querySelectorAll('.pricing-price').forEach(function (el) {
+            el.innerHTML = el.dataset[mode] + ' <span>/ mo</span>';
+          });
+        });
+      });
+    })();
+  </script>
+  <script src="./_preview-dock.js?v=triad5"></script>
+</body>
+</html>
