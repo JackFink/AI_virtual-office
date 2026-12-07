@@ -70,7 +70,7 @@
   ],
   "staff_execution_mode": "parallel",
   "require_user_approval": true,
-  "updated_at": "2026-12-02T19:30:06Z",
+  "updated_at": "2026-12-07T03:53:34Z",
   "team_configs": {
     "team-mgmt": {
       "lead": {
@@ -525,6 +525,51 @@
           "instruction": "조사 근거를 바탕으로 포지셔닝, 채널별 콘텐츠 캘린더, 전환 퍼널 및 KPI 측정 구조를 기획합니다."
         },
         {
+          "id": "PART_WEATHER_FACT_CHECK",
+          "name": "기상 데이터 수집·예보 팩트검증 파트 담당",
+          "stage_label": "기상 데이터 팩트 검증",
+          "icon": "🧩",
+          "part_kind": "research",
+          "is_lead": false,
+          "enabled": true,
+          "removable": true,
+          "default_cli_role": "researcher",
+          "legacy_aliases": [
+            "PART_WEATHER_FACT_CHECK"
+          ],
+          "instruction": "[모름] 현 시점 기상 수치는 미확인 상태이므로, 실행 단계에서 기상청 공식 발표 자료를 조회해 오늘의 기온·강수·바람·특보 및 향후 전망 수치를 수집하세요. [확실] 수집한 모든 수치와 전망에는 발표 시각과 출처를 명시하고, 확인되지 않은 체감 해석이나 추정치는 사실과 명확히 구분해 기획·제작 파트로 전달하세요."
+        },
+        {
+          "id": "PART_BLOG_PIPELINE_OPS",
+          "name": "블로그 파이프라인 스킬·SEO 편집 파트 담당",
+          "stage_label": "블로그 파이프라인 실행",
+          "icon": "🧩",
+          "part_kind": "custom",
+          "is_lead": false,
+          "enabled": true,
+          "removable": true,
+          "default_cli_role": "builder",
+          "legacy_aliases": [
+            "PART_BLOG_PIPELINE_OPS"
+          ],
+          "instruction": "장착된 `sagiout-blog-pipeline` 스킬 지침(1인칭 \"본인\", 해라체 \"~다\", 한 문장 빈 줄 짧은 호흡, 엉뚱한 도입부+말장난 2회 이상, `##` 직후 `[사진]`+한 줄 감탄, 선전포고/예고 마무리, 1,500자 이상)에 맞춰 블로그 원고(`blog_post.md`)의 사실 정합성과 문체를 검수·조율하세요. YAML 메타정보·마크다운 표·체크리스트·보고서체·`[확실]`/`[추정]`/`[모름]` 태그는 블로그 본문에 넣지 마세요."
+        },
+        {
+          "id": "PART_BLOG_MD_DELIVERY",
+          "name": "블로그 마크다운 원고 집필·파일 제출 파트 담당",
+          "stage_label": "마크다운 원고 제출",
+          "icon": "🧩",
+          "part_kind": "custom",
+          "is_lead": false,
+          "enabled": true,
+          "removable": true,
+          "default_cli_role": "builder",
+          "legacy_aliases": [
+            "PART_BLOG_MD_DELIVERY"
+          ],
+          "instruction": "리서치·팩트검증 결과를 종합해 장착된 `sagiout-blog-pipeline` 스킬 문체(1인칭 \"본인\", 해라체 \"~다\", 한 문장 빈 줄 짧은 호흡, 엉뚱한 도입부+말장난 2회 이상, `##` 직후 `[사진]`+한 줄 감탄, 선전포고/예고 마무리, 1,500자 이상)로 실제 게시 가능한 완성형 블로그 원고(`blog_post.md`)를 직접 집필·제출합니다. YAML 메타데이터·마크다운 표·체크리스트·경어체·`[확실]` 태그는 본문에 포함하지 마세요."
+        },
+        {
           "id": "PART_BUILD",
           "name": "카피·콘텐츠 패키지 제작 파트 담당",
           "stage_label": "카피·콘텐츠 제작",
@@ -544,7 +589,7 @@
       ],
       "staff_execution_mode": "parallel",
       "require_user_approval": true,
-      "updated_at": "2026-12-02T19:07:20Z"
+      "updated_at": "2026-12-07T03:53:34Z"
     }
   }
 }

@@ -78,6 +78,39 @@ from backend.gdrive_client import (
     upload_file_to_folder as gdrive_upload_file,
     upload_mission_bundle,
 )
+from backend.blogger_client import (
+    build_blogger_authorize_url,
+    create_post as blogger_create_post,
+    delete_post as blogger_delete_post,
+    disconnect_blogger,
+    exchange_blogger_oauth_code,
+    get_blogger_status,
+    list_blogs as blogger_list_blogs,
+    list_posts as blogger_list_posts,
+    patch_post as blogger_patch_post,
+    publish_markdown_file as blogger_publish_markdown_file,
+    publish_post as blogger_publish_post,
+    revert_post as blogger_revert_post,
+    save_blogger_oauth_client_json,
+    set_default_blog_id as blogger_set_default_blog_id,
+    update_post as blogger_update_post,
+)
+from backend.naver_blog_client import (
+    get_naver_status,
+    launch_naver_browser,
+    post_markdown_to_naver,
+    prepare_naver_html,
+    save_naver_config,
+    stop_naver_browser,
+)
+from backend.sns_client import (
+    disconnect_sns_channel,
+    get_all_sns_status,
+    launch_sns_browser,
+    save_sns_channel_config,
+    stop_sns_browser,
+    verify_sns_channel_api,
+)
 from backend.team_manager import (
     assign_member_to_team,
     build_teams_and_workspaces_payload,
@@ -4291,6 +4324,15 @@ _GITHUB_SKILL_ALIASES: Dict[str, str] = {
     "morluto/rea": "reverse-engineer-anything",
     "reverse-engineer-anything": "reverse-engineer-anything",
     "reverse_engineer_anything": "reverse-engineer-anything",
+    "sagiout-blog-pipeline": "sagiout-blog-pipeline",
+    "sagiout_blog_pipeline": "sagiout-blog-pipeline",
+    "sagiout": "sagiout-blog-pipeline",
+    "사기아웃": "sagiout-blog-pipeline",
+    "사기아웃 블로그": "sagiout-blog-pipeline",
+    "블로그 파이프라인": "sagiout-blog-pipeline",
+    "블로그 파이프라인 스킬": "sagiout-blog-pipeline",
+    "블로그 파이프라인 스킬 실행": "sagiout-blog-pipeline",
+    "블로그 자동화 파이프라인": "sagiout-blog-pipeline",
 }
 
 _SKILL_MD_CACHE: Dict[str, Tuple[float, str]] = {}
@@ -4399,6 +4441,11 @@ def resolve_equipped_skill_instructions(
             cand_slug = re.sub(r"[^a-z0-9_-]", "-", norm).strip("-")
             if cand_slug and _locate_skill_md(cand_slug):
                 slug = cand_slug
+        if not slug:
+            for alias_k, alias_slug in sorted(_GITHUB_SKILL_ALIASES.items(), key=lambda kv: len(kv[0]), reverse=True):
+                if alias_k in norm:
+                    slug = alias_slug
+                    break
         if slug and slug not in matched_slugs:
             matched_slugs.append(slug)
 
@@ -5673,6 +5720,22 @@ def _refine_intent_from_plan(plan_text: str, current_spec: Dict[str, Any]) -> Di
         if picked in MISSION_INTENT_SPECS:
             return dict(MISSION_INTENT_SPECS[picked])
     return current_spec
+
+
+def _is_blog_post_task(goal: str, skills: Optional[List[str]] = None) -> bool:
+    """Returns True when the mission goal or equipped skills indicate blog post writing (e.g., sagiout-blog-pipeline)."""
+    g = (goal or "").lower()
+    if any(tok in g for tok in ("블로그", "포스팅", "사기아웃", "sagiout")):
+        return True
+    for raw_sk in skills or []:
+        norm = re.sub(r"\s+", " ", str(raw_sk or "").strip().lower())
+        if not norm:
+            continue
+        if _GITHUB_SKILL_ALIASES.get(norm) == "sagiout-blog-pipeline":
+            return True
+        if any(tok in norm for tok in ("sagiout-blog-pipeline", "sagiout", "사기아웃", "블로그 파이프라인")):
+            return True
+    return False
 
 
 def _strip_outer_code_fence(text: str) -> str:
@@ -7306,13 +7369,23 @@ def _run_mission_pipeline(
                 "  * WEB: `index.html`, `styles.css`, `app.js`\n"
                 "  * CODE: `main.py` 등 실행 가능한 실제 소스 파일\n"
             )
+            all_team_skills = [
+                sk
+                for sq in part_squads.values()
+                for sk in (sq.get("lead", {}).get("skills") or [])
+            ]
+            blog_plan_note = (
+                "\n4) 블로그 포스팅 특수 규칙: 본 작업은 블로그 원고 작성이므로 `DOCUMENT` 모드라도 기획서(`proposal_document.md`)·표·체크리스트를 강제하지 마세요. 리서치 파트는 사실·출처를 검증하되, 집필·편집·제작 파트는 `blog_post.md`를 중심으로 장착된 블로그 스킬(`sagiout-blog-pipeline` 등)의 문체·호흡·구조 지침을 최우선 적용하도록 분장하세요."
+                if _is_blog_post_task(goal, all_team_skills)
+                else ""
+            )
             plan_prompt = (
                 f"당신은 프로젝트를 총괄 지휘하는 '{lead_def['name']}'({lead_assignee['emp_name']})입니다.\n"
                 f"사용자의 업무 지시 '{goal}'를 분석하여 산출물 모드를 확정하고 각 파트장에게 내릴 업무 분장 지시서(ORDER)를 작성하세요.\n"
                 f"1) 첫 줄에 반드시 `DELIVERABLE_MODE: {deliverable_mode}` 형식으로 명시하세요 (선택지: RESEARCH_HTML, RESEARCH, DOCUMENT, WEB, CODE).\n"
                 f"2) 산출물 기준 (코딩 요청이 아닌 조사·기획 업무에 불필요한 `.py` 코드를 지시하지 마세요):\n{mode_guide_lines}"
                 f"3) 현재 투입된 실무 파트 목록:\n{parts_roster_desc}\n"
-                f"각 파트(부하직원 순회 → 파트장 취합)가 수행할 핵심 과업과 검증 기준을 6줄 이내 한국어로 명확히 분장하세요."
+                f"각 파트(부하직원 순회 → 파트장 취합)가 수행할 핵심 과업과 검증 기준을 6줄 이내 한국어로 명확히 분장하세요.{blog_plan_note}"
                 f"{existing_folder_ctx[:9000]}"
                 f"{figma_design_ctx}"
                 f"{design_catalog_ctx}"
@@ -7463,11 +7536,19 @@ def _run_mission_pipeline(
                 if staff_reports
                 else ""
             )
-            concise_rule = (
-                "핵심 팩트와 구조 위주로 간결하고 신속하게(12줄 이내) 확정 정리하세요."
-                if profile_clean == "quick"
-                else "누락 없이 구체적인 세부 정보·비교 항목·근거 출처와 [확실]/[추정]/[불확실]/[모름] 등급을 체계적으로 확정하세요."
+            is_blog_non_research = (
+                p_def.get("part_kind") != "research"
+                and _is_blog_post_task(goal, p_ass.get("skills"))
             )
+            if profile_clean == "quick":
+                concise_rule = "핵심 팩트와 구조 위주로 간결하고 신속하게(12줄 이내) 확정 정리하세요."
+            elif is_blog_non_research:
+                concise_rule = (
+                    "장착된 블로그 스킬의 문체·호흡·금지 포맷 규칙을 최우선으로 준수해 블로그 포스팅 원고·편집안을 작성하세요. "
+                    "(블로그 본문 내 [확실]/[추정]/[모름] 태그, 마크다운 표, 체크리스트, 경어체 삽입 금지)"
+                )
+            else:
+                concise_rule = "누락 없이 구체적인 세부 정보·비교 항목·근거 출처와 [확실]/[추정]/[불확실]/[모름] 등급을 체계적으로 확정하세요."
             if p_def.get("part_kind") == "research":
                 part_prompt = (
                     f"당신은 '{p_def['name']}'의 파트장 '{p_ass['emp_name']}'입니다. 지침: {p_def['instruction']}\n"
@@ -7705,12 +7786,27 @@ def _run_mission_pipeline(
                         f"[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{build_staff_section}"
                     )
                 elif deliverable_mode == "DOCUMENT":
-                    b_prompt = (
-                        f"당신은 '{build_part_def['name']}' 파트장 '{b_ass['emp_name']}'입니다. 사용자의 업무 지시 '{goal}'에 맞는 실무 기획/제안 문서를 작성하세요.\n"
-                        f"- {no_tool_rule}\n"
-                        f"- 첫 줄에 `### FILE: proposal_document.md`를 적고 목적·배경, 핵심 전략, 세부 실행 표(Markdown Table), 기대효과 및 체크리스트를 충실히 작성하세요.{repair_clause}\n\n"
-                        f"[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{build_staff_section}"
-                    )
+                    squad_skills = list(b_ass.get("skills") or []) + [
+                        sk
+                        for sq in part_squads.values()
+                        for sk in (sq.get("lead", {}).get("skills") or [])
+                    ]
+                    if _is_blog_post_task(goal, squad_skills):
+                        b_prompt = (
+                            f"당신은 '{build_part_def['name']}' 파트장 '{b_ass['emp_name']}'입니다. 사용자의 업무 지시 '{goal}'에 맞는 실제 블로그 게시용 완성형 원고를 작성하세요.\n"
+                            f"- {no_tool_rule}\n"
+                            f"- 첫 줄에 `### FILE: blog_post.md`를 적고 실제 블로그 포스팅 본문을 완성하세요.\n"
+                            f"- 장착된 스킬(`sagiout-blog-pipeline` 등)의 문체·짧은 호흡·구조·금지 포맷 규칙을 100% 최우선으로 준수하세요.\n"
+                            f"- YAML frontmatter(`--- title: ... ---`), `> 3줄 핵심 요약` 박스, 마크다운 표(`| ... |`), `- [ ]` 체크리스트, `~합니다`/`~입니다` 경어체·기사체, `[확실]`/`[추정]`/`[모름]` 태그는 최종 `blog_post.md` 본문에 절대 넣지 마세요.{repair_clause}\n\n"
+                            f"[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{build_staff_section}"
+                        )
+                    else:
+                        b_prompt = (
+                            f"당신은 '{build_part_def['name']}' 파트장 '{b_ass['emp_name']}'입니다. 사용자의 업무 지시 '{goal}'에 맞는 실무 기획/제안 문서를 작성하세요.\n"
+                            f"- {no_tool_rule}\n"
+                            f"- 첫 줄에 `### FILE: proposal_document.md`를 적고 목적·배경, 핵심 전략, 세부 실행 표(Markdown Table), 기대효과 및 체크리스트를 충실히 작성하세요.{repair_clause}\n\n"
+                            f"[총괄팀장 지시서]:\n{stage_outputs.get('LEAD_PLANNING', '')}{upstream_section}{build_staff_section}"
+                        )
                 elif deliverable_mode == "WEB":
                     b_prompt = (
                         f"당신은 '{build_part_def['name']}' 파트장 '{b_ass['emp_name']}'입니다. 사용자의 업무 지시 '{goal}'에 맞는 완성형 웹 화면 산출물을 작성하세요.\n"
@@ -9958,6 +10054,142 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == "/ops/blogger/status":
+            try:
+                return self._send_json(get_blogger_status())
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+        if path == "/ops/naver/status":
+            try:
+                return self._send_json(get_naver_status())
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+        if path == "/ops/sns/status":
+            try:
+                return self._send_json(get_all_sns_status())
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+        if path == "/ops/blog/markdown-files":
+            try:
+                excluded_names = {
+                    "readme.md",
+                    "research_report.md",
+                    "weather_fact_check_report.md",
+                    "proposal_document.md",
+                }
+                items: List[Dict[str, Any]] = []
+                if DELIVERABLES_DIR.is_dir():
+                    candidates = []
+                    for md_f in DELIVERABLES_DIR.rglob("*.md"):
+                        low_nm = md_f.name.lower()
+                        if low_nm in excluded_names or low_nm.endswith("_통합보고서.md"):
+                            continue
+                        try:
+                            st = md_f.stat()
+                        except OSError:
+                            continue
+                        is_blog_main = 0 if low_nm == "blog_post.md" else 1
+                        candidates.append((is_blog_main, -st.st_mtime, md_f, st))
+                    candidates.sort(key=lambda x: (x[0], x[1]))
+                    for _, _, md_f, st in candidates[:20]:
+                        rel_path = md_f.relative_to(ROOT).as_posix()
+                        first_h1 = ""
+                        try:
+                            txt = md_f.read_text(encoding="utf-8", errors="replace")
+                            for ln in txt.splitlines():
+                                s = ln.strip()
+                                if s.startswith("# "):
+                                    first_h1 = s[2:].strip()
+                                    break
+                        except Exception:
+                            pass
+                        b_state: Dict[str, Any] = {}
+                        st_file = md_f.parent / ".blogger_state.json"
+                        if st_file.is_file():
+                            try:
+                                raw_st = json.loads(st_file.read_text(encoding="utf-8"))
+                                if isinstance(raw_st, dict) and isinstance(raw_st.get(md_f.name), dict):
+                                    b_state = raw_st[md_f.name]
+                            except Exception:
+                                pass
+                        items.append(
+                            {
+                                "rel_path": rel_path,
+                                "name": md_f.name,
+                                "title": first_h1 or md_f.stem,
+                                "size": st.st_size,
+                                "updated_at": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                "blogger_post_id": str(b_state.get("post_id") or ""),
+                                "blogger_status": str(b_state.get("status") or ""),
+                                "blogger_url": str(b_state.get("url") or ""),
+                            }
+                        )
+                return self._send_json({"ok": True, "items": items})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+        if path == "/ops/blogger/oauth/start":
+            host_hdr = self.headers.get("Host") or "127.0.0.1:8080"
+            redirect_uri = f"http://{host_hdr}/ops/blogger/oauth/callback"
+            try:
+                auth_url = build_blogger_authorize_url(redirect_uri)
+                self.send_response(302)
+                self.send_header("Location", auth_url)
+                self.end_headers()
+                return
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+        if path == "/ops/blogger/oauth/callback":
+            import html as _html
+            qs = parse_qs(parsed.query)
+            err = qs.get("error", [""])[0]
+            code = qs.get("code", [""])[0]
+            state = qs.get("state", [""])[0]
+            host_hdr = self.headers.get("Host") or "127.0.0.1:8080"
+            redirect_uri = f"http://{host_hdr}/ops/blogger/oauth/callback"
+            if err or not code:
+                msg = f"Google Blogger 인증이 취소되었거나 실패했습니다: {err or '코드 없음'}"
+                ok_flag = False
+            else:
+                try:
+                    tok_info = exchange_blogger_oauth_code(code, state, redirect_uri)
+                    msg = f"Google Blogger API v3 연결이 완료되었습니다! ({tok_info.get('email') or '연결됨'})"
+                    ok_flag = True
+                except Exception as exc:
+                    msg = f"Blogger 토큰 발급 오류: {exc}"
+                    ok_flag = False
+            doc = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>Google Blogger 연결</title></head>
+<body style="font-family:'DM Sans','Noto Sans KR',sans-serif;background:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+<div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:28px 32px;max-width:460px;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,0.08)">
+  <h2 style="margin:0 0 10px;color:{'#0f6848' if ok_flag else '#dc2626'}">{'📝 Blogger 연결 완료' if ok_flag else '⚠️ 연결 실패'}</h2>
+  <p style="font-size:13.5px;color:#334155;line-height:1.6">{_html.escape(msg)}</p>
+</div>
+<script>
+  try {{ if (window.opener) {{ window.opener.postMessage({{ type: 'NEXUS_BLOGGER_CONNECTED', ok: {'true' if ok_flag else 'false'} }}, '*'); setTimeout(() => window.close(), 1200); }} }} catch (_) {{}}
+</script></body></html>"""
+            body = doc.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/ops/blogger/blogs":
+            try:
+                return self._send_json({"ok": True, "items": blogger_list_blogs()})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+        if path == "/ops/blogger/posts":
+            qs = parse_qs(parsed.query)
+            blog_id = (qs.get("blog_id", [""])[0] or "").strip() or None
+            status = (qs.get("status", ["all"])[0] or "all").strip()
+            try:
+                max_results = int(qs.get("max_results", ["20"])[0])
+            except ValueError:
+                max_results = 20
+            try:
+                return self._send_json({"ok": True, "items": blogger_list_posts(blog_id=blog_id, status=status, max_results=max_results)})
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
         if path == "/chat/messages":
             qs = parse_qs(parsed.query)
             try:
@@ -10813,6 +11045,203 @@ class VirtualOfficeHandler(SimpleHTTPRequestHandler):
                         }
                     )
 
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action입니다: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/blogger/connect":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                action = str(payload.get("action") or "").lower().strip()
+
+                if action == "save_client":
+                    raw_json = str(payload.get("client_secret_json") or "").strip()
+                    saved_info = save_blogger_oauth_client_json(raw_json)
+                    return self._send_json(
+                        {
+                            **saved_info,
+                            "oauth_start_url": "/ops/blogger/oauth/start",
+                            "blogger_status": get_blogger_status(),
+                        }
+                    )
+
+                if action == "set_blog":
+                    bid = str(payload.get("blog_id") or "").strip()
+                    res = blogger_set_default_blog_id(bid)
+                    return self._send_json({**res, "blogger_status": get_blogger_status()})
+
+                if action == "disconnect":
+                    res = disconnect_blogger()
+                    return self._send_json({**res, "blogger_status": get_blogger_status()})
+
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action입니다: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/blogger/posts":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                action = str(payload.get("action") or "").lower().strip()
+                blog_id = str(payload.get("blog_id") or "").strip() or None
+                post_id = str(payload.get("post_id") or "").strip()
+                labels_raw = payload.get("labels")
+                labels_list = (
+                    [str(x).strip() for x in labels_raw if str(x).strip()]
+                    if isinstance(labels_raw, list)
+                    else None
+                )
+
+                if action == "create":
+                    title = str(payload.get("title") or "").strip()
+                    content = str(payload.get("content") or payload.get("content_html") or "")
+                    is_draft = bool(payload.get("is_draft", True))
+                    post_res = blogger_create_post(title=title, content_html=content, labels=labels_list, is_draft=is_draft, blog_id=blog_id)
+                    return self._send_json({"ok": True, "post": post_res})
+
+                if action == "update":
+                    title = str(payload.get("title") or "").strip()
+                    content = str(payload.get("content") or payload.get("content_html") or "")
+                    post_res = blogger_update_post(post_id=post_id, title=title, content_html=content, labels=labels_list, blog_id=blog_id)
+                    return self._send_json({"ok": True, "post": post_res})
+
+                if action == "patch":
+                    title = payload.get("title")
+                    content = payload.get("content") if "content" in payload else payload.get("content_html")
+                    post_res = blogger_patch_post(post_id=post_id, title=title, content_html=content, labels=labels_list, blog_id=blog_id)
+                    return self._send_json({"ok": True, "post": post_res})
+
+                if action == "publish":
+                    publish_date = str(payload.get("publish_date") or "").strip() or None
+                    post_res = blogger_publish_post(post_id=post_id, publish_date=publish_date, blog_id=blog_id)
+                    return self._send_json({"ok": True, "post": post_res})
+
+                if action == "revert":
+                    post_res = blogger_revert_post(post_id=post_id, blog_id=blog_id)
+                    return self._send_json({"ok": True, "post": post_res})
+
+                if action == "delete":
+                    use_trash = bool(payload.get("use_trash", True))
+                    del_res = blogger_delete_post(post_id=post_id, use_trash=use_trash, blog_id=blog_id)
+                    return self._send_json({"ok": True, "result": del_res})
+
+                if action == "publish_markdown":
+                    md_path = str(payload.get("md_path") or "").strip()
+                    mode = str(payload.get("mode") or "create").lower().strip()
+                    is_draft = bool(payload.get("is_draft", True))
+                    upload_images = bool(payload.get("upload_images", True))
+                    optimize_images = bool(payload.get("optimize_images", True))
+                    res = blogger_publish_markdown_file(
+                        md_path=md_path,
+                        blog_id=blog_id,
+                        post_id=post_id or None,
+                        labels=labels_list,
+                        is_draft=is_draft,
+                        upload_images=upload_images,
+                        mode=mode,
+                        optimize_images=optimize_images,
+                    )
+                    return self._send_json(res)
+
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action입니다: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/naver/connect":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                action = str(payload.get("action") or "").lower().strip()
+                if action == "configure":
+                    cfg = save_naver_config(
+                        blog_id=payload.get("blog_id"),
+                        cdp_port=payload.get("cdp_port"),
+                        default_tags=payload.get("default_tags") if isinstance(payload.get("default_tags"), list) else None,
+                        default_category=payload.get("default_category"),
+                        browser_type=payload.get("browser_type"),
+                        browser_exe=payload.get("browser_exe"),
+                    )
+                    return self._send_json({"ok": True, "config": cfg, "naver_status": get_naver_status()})
+                if action == "launch_login":
+                    res = launch_naver_browser(
+                        blog_id=str(payload.get("blog_id") or "").strip() or None,
+                        open_login=bool(payload.get("open_login", True)),
+                        cdp_port=payload.get("cdp_port"),
+                        browser_type=payload.get("browser_type"),
+                        browser_exe=payload.get("browser_exe"),
+                    )
+                    return self._send_json({**res, "naver_status": get_naver_status()}, 200 if res.get("ok") else 400)
+                if action == "stop":
+                    res = stop_naver_browser(cdp_port=payload.get("cdp_port"))
+                    return self._send_json({**res, "naver_status": get_naver_status()})
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action입니다: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/sns/connect":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                action = str(payload.get("action") or "").lower().strip()
+                platform = str(payload.get("platform") or "").lower().strip()
+                if action == "configure":
+                    item = save_sns_channel_config(platform, payload)
+                    return self._send_json({"ok": True, "item": item, "sns_status": get_all_sns_status()})
+                if action == "verify_api":
+                    res = verify_sns_channel_api(platform)
+                    return self._send_json({**res, "sns_status": get_all_sns_status()}, 200 if res.get("ok") else 400)
+                if action == "launch_browser":
+                    res = launch_sns_browser(
+                        platform=platform,
+                        browser_type=payload.get("browser_type"),
+                        open_login=bool(payload.get("open_login", True)),
+                        cdp_port=payload.get("cdp_port"),
+                    )
+                    return self._send_json({**res, "sns_status": get_all_sns_status()}, 200 if res.get("ok") else 400)
+                if action == "stop_browser":
+                    res = stop_sns_browser(platform)
+                    return self._send_json({**res, "sns_status": get_all_sns_status()})
+                if action == "disconnect":
+                    res = disconnect_sns_channel(platform, stop_browser=bool(payload.get("stop_browser", False)))
+                    return self._send_json({**res, "sns_status": get_all_sns_status()})
+                return self._send_json({"ok": False, "error": f"지원하지 않는 action입니다: {action}"}, 400)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/ops/naver/posts":
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}") if raw else {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                action = str(payload.get("action") or "draft").lower().strip()
+                md_path = str(payload.get("md_path") or "").strip()
+                blog_id = str(payload.get("blog_id") or "").strip() or None
+                tags_raw = payload.get("tags")
+                tags_list = (
+                    [str(x).strip() for x in tags_raw if str(x).strip()]
+                    if isinstance(tags_raw, list)
+                    else None
+                )
+                optimize_images = bool(payload.get("optimize_images", True))
+                if action == "prepare":
+                    return self._send_json(prepare_naver_html(md_path=md_path, tags=tags_list, optimize_images=optimize_images))
+                if action in ("draft", "publish"):
+                    res = post_markdown_to_naver(
+                        md_path=md_path,
+                        blog_id=blog_id,
+                        tags=tags_list,
+                        auto_publish=(action == "publish"),
+                        is_private=bool(payload.get("is_private", False)),
+                        optimize_images=optimize_images,
+                        dry_run=bool(payload.get("dry_run", False)),
+                        cdp_port=payload.get("cdp_port"),
+                    )
+                    return self._send_json(res, 200 if res.get("ok") else 400)
                 return self._send_json({"ok": False, "error": f"지원하지 않는 action입니다: {action}"}, 400)
             except Exception as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, 400)

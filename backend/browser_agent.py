@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
 
 import websockets
 
@@ -26,23 +26,68 @@ _SESSION_LOCK = threading.RLock()
 _BOT_BROWSER_SESSIONS: Dict[str, Dict[str, Any]] = {}
 
 
-def find_local_browser_exe() -> Optional[str]:
-    """로컬 환경에서 사용 가능한 Chrome 또는 Edge 실행 파일 경로를 탐지합니다."""
+def detect_installed_browsers() -> Dict[str, Optional[str]]:
+    """로컬 환경에서 사용 가능한 웨일(Whale), Chrome, Edge 실행 파일 경로를 각각 탐지합니다."""
     if os.name == "nt":
-        candidates = [
-            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-            os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
-            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-        ]
-        for p in candidates:
-            if p and os.path.exists(p):
-                return p
-    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge"):
-        hit = shutil.which(name)
-        if hit:
-            return hit
+        mapping = {
+            "whale": [
+                r"C:\Program Files\Naver\Naver Whale\Application\whale.exe",
+                r"C:\Program Files (x86)\Naver\Naver Whale\Application\whale.exe",
+                os.path.expandvars(r"%LOCALAPPDATA%\Naver\Naver Whale\Application\whale.exe"),
+            ],
+            "chrome": [
+                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+            ],
+            "edge": [
+                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+            ],
+        }
+        found: Dict[str, Optional[str]] = {"whale": None, "chrome": None, "edge": None}
+        for btype, paths in mapping.items():
+            for p in paths:
+                if p and os.path.exists(p):
+                    found[btype] = p
+                    break
+        if not found["whale"]:
+            found["whale"] = shutil.which("whale") or shutil.which("naver-whale")
+        if not found["chrome"]:
+            found["chrome"] = shutil.which("chrome") or shutil.which("google-chrome")
+        if not found["edge"]:
+            found["edge"] = shutil.which("msedge")
+        return found
+    return {
+        "whale": shutil.which("naver-whale") or shutil.which("whale"),
+        "chrome": shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("chrome"),
+        "edge": shutil.which("microsoft-edge") or shutil.which("msedge"),
+    }
+
+
+def find_local_browser_exe(
+    preferred: Optional[str] = None,
+    custom_path: Optional[str] = None,
+) -> Optional[str]:
+    """로컬 환경에서 지정 또는 기본 브라우저(Whale/Chrome/Edge) 실행 파일 경로를 탐지합니다."""
+    if custom_path and str(custom_path).strip() and os.path.exists(str(custom_path).strip()):
+        return str(custom_path).strip()
+
+    installed = detect_installed_browsers()
+    pref = str(preferred or "").strip().lower()
+    if pref == "whale":
+        order = ("whale", "chrome", "edge")
+    elif pref == "edge":
+        order = ("edge", "chrome", "whale")
+    elif pref == "chrome":
+        order = ("chrome", "edge", "whale")
+    else:
+        order = ("chrome", "edge", "whale")
+
+    for key in order:
+        exe = installed.get(key)
+        if exe:
+            return exe
     return None
 
 
@@ -61,9 +106,12 @@ def find_free_cdp_port(start: int = 19240, end: int = 19320) -> int:
     raise RuntimeError("사용 가능한 CDP 포트를 확보하지 못했습니다.")
 
 
+_DIRECT_OPENER = build_opener(ProxyHandler({}))
+
+
 def _http_get_json(url: str, timeout: float = 2.0) -> Any:
     req = Request(url, headers={"Accept": "application/json"})
-    with urlopen(req, timeout=timeout) as resp:
+    with _DIRECT_OPENER.open(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
 
@@ -78,6 +126,94 @@ def _wait_cdp_ready(port: int, timeout_sec: float = 10.0) -> Optional[Dict[str, 
             pass
         time.sleep(0.25)
     return None
+
+
+def probe_cdp_ready(port: int, timeout_sec: float = 0.25) -> Optional[Dict[str, Any]]:
+    """포트 오픈 여부를 빠르게 확인한 뒤 열려 있을 때만 CDP /json/version을 조회합니다."""
+    if _is_port_free(int(port)):
+        return None
+    return _wait_cdp_ready(int(port), timeout_sec=timeout_sec)
+
+
+def is_non_interactive_desktop() -> bool:
+    """Windows에서 현재 프로세스가 사용자 가시 데스크톱(Default)이 아닌 격리 데스크톱에서 실행 중인지 확인합니다."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        import ctypes.wintypes as wt
+
+        u32 = ctypes.windll.user32
+        k32 = ctypes.windll.kernel32
+        hdesk = u32.GetThreadDesktop(k32.GetCurrentThreadId())
+        if not hdesk:
+            return False
+        buf = ctypes.create_unicode_buffer(256)
+        need = wt.DWORD()
+        if not u32.GetUserObjectInformationW(hdesk, 2, buf, 512, ctypes.byref(need)):
+            return False
+        name = str(buf.value or "").strip()
+        return bool(name and name.lower() != "default")
+    except Exception:
+        return False
+
+
+def bring_cdp_page_to_front(port: int, navigate_url: Optional[str] = None) -> bool:
+    """이미 실행 중인 CDP 브라우저의 활성 페이지 탭을 전면으로 가져오고 필요 시 URL을 엽니다."""
+    target = get_active_page_target(int(port))
+    ws_url = (target or {}).get("webSocketDebuggerUrl")
+    if not ws_url:
+        return False
+
+    async def _front() -> bool:
+        async with websockets.connect(ws_url, open_timeout=3.0, close_timeout=2.0, proxy=None) as ws:
+            msg_id = 1
+            await ws.send(json.dumps({"id": msg_id, "method": "Page.enable"}))
+            try:
+                await asyncio.wait_for(ws.recv(), timeout=1.5)
+            except Exception:
+                pass
+            if navigate_url:
+                msg_id += 1
+                await ws.send(json.dumps({"id": msg_id, "method": "Page.navigate", "params": {"url": navigate_url}}))
+                try:
+                    await asyncio.wait_for(ws.recv(), timeout=2.0)
+                except Exception:
+                    pass
+            msg_id += 1
+            await ws.send(json.dumps({"id": msg_id, "method": "Page.bringToFront"}))
+            try:
+                await asyncio.wait_for(ws.recv(), timeout=1.5)
+            except Exception:
+                pass
+        return True
+
+    try:
+        return asyncio.run(_front())
+    except Exception:
+        return False
+
+
+def close_cdp_browser(port: int) -> bool:
+    """CDP Browser.close 명령을 전송해 열린 브라우저 프로세스를 종료합니다."""
+    ver = probe_cdp_ready(int(port), timeout_sec=0.5)
+    ws_url = (ver or {}).get("webSocketDebuggerUrl")
+    if not ws_url:
+        return False
+
+    async def _send_close() -> bool:
+        async with websockets.connect(ws_url, open_timeout=2.5, close_timeout=2.0, proxy=None) as ws:
+            await ws.send(json.dumps({"id": 1, "method": "Browser.close"}))
+            try:
+                await asyncio.wait_for(ws.recv(), timeout=1.5)
+            except Exception:
+                pass
+        return True
+
+    try:
+        return asyncio.run(_send_close())
+    except Exception:
+        return False
 
 
 def get_active_page_target(cdp_port: int) -> Optional[Dict[str, Any]]:
@@ -97,13 +233,29 @@ def get_active_page_target(cdp_port: int) -> Optional[Dict[str, Any]]:
                 return it
     try:
         req = Request(f"http://127.0.0.1:{cdp_port}/json/new?about:blank", method="PUT")
-        with urlopen(req, timeout=3.0) as resp:
+        with _DIRECT_OPENER.open(req, timeout=3.0) as resp:
             created = json.loads(resp.read().decode("utf-8", errors="replace"))
             if isinstance(created, dict) and created.get("webSocketDebuggerUrl"):
                 return created
     except Exception:
         pass
     return None
+
+
+def open_fresh_page_target(cdp_port: int, url: str = "about:blank") -> Optional[Dict[str, Any]]:
+    """이전 탭의 막힌 알림창/상태와 분리된 새 페이지 탭을 생성해 반환합니다(실패 시 기존 활성 탭 폴백)."""
+    from urllib.parse import quote as _url_quote
+
+    safe_url = _url_quote(str(url or "about:blank"), safe=":/?=&")
+    try:
+        req = Request(f"http://127.0.0.1:{cdp_port}/json/new?{safe_url}", method="PUT")
+        with _DIRECT_OPENER.open(req, timeout=3.5) as resp:
+            created = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if isinstance(created, dict) and created.get("webSocketDebuggerUrl"):
+                return created
+    except Exception:
+        pass
+    return get_active_page_target(cdp_port)
 
 
 def start_local_chrome_session(

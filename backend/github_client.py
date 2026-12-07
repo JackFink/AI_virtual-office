@@ -33,6 +33,10 @@ _SENSITIVE_PATTERNS = (
     "figma_config.json",
     "gdrive_token.json",
     "gdrive_oauth_client.json",
+    "blogger_token.json",
+    "blogger_oauth_client.json",
+    "naver_blog_config.json",
+    "sns_channels_config.json",
     "*.pem",
     "*.key",
 )

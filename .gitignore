@@ -43,6 +43,10 @@ data/login_helper_*.cmd
 config/cli/login_scripts/*.cmd
 config/cli/gdrive_token.json
 config/cli/gdrive_oauth_client.json
+config/cli/blogger_token.json
+config/cli/blogger_oauth_client.json
+config/cli/naver_blog_config.json
+config/cli/sns_channels_config.json
 config/cli/github_config.json
 config/cli/figma_config.json
 config/cli/workspace_settings.json

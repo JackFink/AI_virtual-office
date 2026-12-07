@@ -24,6 +24,9 @@ WORKSPACE_SETTINGS_SAMPLE_FILE = CLI_CONFIG_DIR / "workspace_settings.sample.jso
 GDRIVE_OAUTH_CLIENT_FILE = CLI_CONFIG_DIR / "gdrive_oauth_client.json"
 GDRIVE_OAUTH_CLIENT_SAMPLE_FILE = CLI_CONFIG_DIR / "gdrive_oauth_client.sample.json"
 GDRIVE_TOKEN_FILE = CLI_CONFIG_DIR / "gdrive_token.json"
+BLOGGER_OAUTH_CLIENT_FILE = CLI_CONFIG_DIR / "blogger_oauth_client.json"
+BLOGGER_OAUTH_CLIENT_SAMPLE_FILE = CLI_CONFIG_DIR / "blogger_oauth_client.sample.json"
+BLOGGER_TOKEN_FILE = CLI_CONFIG_DIR / "blogger_token.json"
 GITHUB_CONFIG_FILE = CLI_CONFIG_DIR / "github_config.json"
 FIGMA_CONFIG_FILE = CLI_CONFIG_DIR / "figma_config.json"
 DESIGN_CATALOG_CONFIG_FILE = CLI_CONFIG_DIR / "design_catalog_config.json"
@@ -35,6 +38,8 @@ PART_ROLES_FILE = CLI_CONFIG_DIR / "part_roles.json"
 VOICE_SETTINGS_FILE = CLI_CONFIG_DIR / "voice_settings.json"
 BOT_CHANNELS_FILE = CLI_CONFIG_DIR / "bot_channels.json"
 LOCAL_LLM_CONFIG_FILE = CLI_CONFIG_DIR / "local_llm_config.json"
+NAVER_BLOG_CONFIG_FILE = CLI_CONFIG_DIR / "naver_blog_config.json"
+SNS_CHANNELS_CONFIG_FILE = CLI_CONFIG_DIR / "sns_channels_config.json"
 
 # [2] 캐릭터 시뮬레이터 코디 · 페르소나 · 스킬 전용 폴더 (config/characters/)
 CHAR_CONFIG_DIR = ROOT / "config" / "characters"

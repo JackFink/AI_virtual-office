@@ -73,6 +73,43 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _list_workspace_skills_summary() -> str:
+    """Reads ROOT_DIR/.agents/skills/*/SKILL.md and summarizes skill name + description (140 chars) for planner_prompt."""
+    skills_dir = ROOT_DIR / ".agents" / "skills"
+    if not skills_dir.is_dir():
+        return "- (설치된 워크스페이스 스킬 없음)"
+    lines: List[str] = []
+    for child in sorted(skills_dir.iterdir(), key=lambda p: p.name.lower()):
+        if not child.is_dir():
+            continue
+        md_path = child / "SKILL.md"
+        if not md_path.is_file():
+            continue
+        try:
+            raw = md_path.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
+        skill_id = child.name.strip()
+        desc_txt = ""
+        fm_match = re.match(r"\A---\r?\n(.*?)\r?\n---", raw, flags=re.DOTALL)
+        if fm_match:
+            fm = fm_match.group(1)
+            name_m = re.search(r"(?m)^name:\s*(.+)$", fm)
+            if name_m:
+                cand_name = name_m.group(1).strip().strip("\"'")
+                if cand_name:
+                    skill_id = cand_name
+            desc_m = re.search(r"(?ms)^description:\s*(?:[>|][-+]?\s*\r?\n((?:[ \t]+.+\r?\n?)+)|(.+))$", fm)
+            if desc_m:
+                raw_desc = desc_m.group(1) or desc_m.group(2) or ""
+                desc_txt = re.sub(r"\s+", " ", raw_desc).strip().strip("\"'")
+        if not desc_txt:
+            body = re.sub(r"\A---\r?\n.*?\r?\n---\r?\n*", "", raw, count=1, flags=re.DOTALL).strip()
+            desc_txt = next((ln.lstrip("#*- ").strip() for ln in body.splitlines() if ln.strip()), "")
+        lines.append(f"- `{skill_id}`: {desc_txt[:140]}")
+    return "\n".join(lines) if lines else "- (설치된 워크스페이스 스킬 없음)"
+
+
 def load_secretary_settings() -> Dict[str, Any]:
     with _SEC_LOCK:
         merged = dict(DEFAULT_SECRETARY_SETTINGS)
@@ -1435,12 +1472,17 @@ def create_or_handle_secretary_turn(
             f"  · 파트별 인원 현황: {' / '.join(part_summaries) if part_summaries else '기본 파트 구성'}"
         )
     teams_context = "\n".join(teams_desc_lines)
+    workspace_skills_ctx = _list_workspace_skills_summary()
 
     planner_prompt = (
         f"당신은 대표님 직속 전담 비서 '{sec_name}'입니다.\n"
         f"대표님의 제안/지시문을 분석해 (1) 가장 적합한 1개 이상의 수행 팀 선정 및 구체적 지시문 작성, "
         f"(2) 선정한 팀 내 담당자가 0명인 공백 파트 충원 및 이번 프로젝트에 필수적인 도메인 특화 담당업무(기존 파트에 없는 전문 업무) 신설·전담 직원 배치 계획(`staffing_plan`)을 JSON으로 작성하세요.\n\n"
         f"[등록된 팀 및 파트별 담당자 현황]\n{teams_context}\n\n"
+        f"[설치된 워크스페이스 전문 스킬 목록 (.agents/skills)]\n{workspace_skills_ctx}\n\n"
+        f"[스킬 연동 필수 규칙]\n"
+        f"- 대표님 요청과 일치하는 설치 스킬(예: 블로그 포스팅/사기아웃 → `sagiout-blog-pipeline`)이 있으면 `staffing_plan`의 해당 직원 `skills` 배열에 **정확한 영문 스킬 ID(`sagiout-blog-pipeline` 등)를 반드시 포함**하세요.\n"
+        f"- 해당 스킬에 고유한 문체·구조·금지 포맷 규칙이 정해져 있는 경우 임의로 \"SEO 보고서·요약 표·체크리스트\" 형식을 강제하지 말고 장착된 스킬 지침을 따르도록 `goal`과 `part_instruction`을 작성하세요.\n\n"
         f"[대표님 말씀]\n{msg}\n\n"
         f"반드시 아래 JSON 형식으로만 응답하세요 (코드블록 없이 순수 JSON 권장):\n"
         f"{{\n"
